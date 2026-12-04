@@ -1097,6 +1097,12 @@ export function getTraits(sd, actorType, items = []) {
 }
 
 /** Toggles Barbarian Rage; its turn-based end conditions remain player-managed. */
+function parseCastRange(idata) {
+  const raw = idata?.range?.value ?? idata?.range;
+  const val = typeof raw === 'number' ? raw : typeof raw === 'string' ? Number(raw.match(/[\d.]+/)?.[0]) : NaN;
+  return Number.isFinite(val) && val > 0 ? val : undefined;
+}
+
 export async function toggleRage(actor, item) {
   if (!actor || !item?.id) return false;
   const data = item.system || item.data || {};
@@ -1130,6 +1136,7 @@ export async function toggleRage(actor, item) {
     });
   }
   await postItemToChat(actor, { ...item, system: { ...data, uses: { ...uses, value: value - 1 }, rageActive: true, rageTurnState } });
+  window.Loom?.itemUsed?.(actor.id, item.id);
   return true;
 }
 
@@ -1367,6 +1374,7 @@ export async function applyHeal(actor, amount, options = {}) {
   // with raw HTML is always escaped for safety (the literal `<div>` tag showed
   // up as text in chat before this was found while testing the sheet).
   const label = options.label || 'Heal';
+
   return window.Loom.ChatMessage.create({
     speaker: window.Loom.ChatMessage.getSpeaker({ actor }),
     content: `${label}: +${actualHealing}`,
@@ -2206,6 +2214,7 @@ export async function rollWeaponAttack(actor, item, options = {}) {
     return null;
   }
   const masteryDc = mastery?.property === 'topple' ? weaponMasterySaveDC(abilityMod, prof) : null;
+  const attackRange = parseCastRange(idata);
   return sdr5eRoll({ label: `Attack: ${item.name}`, parts, actor, advantage, extraMeta: {
     isAttack: true, isRanged, srd5eAttackAction: options.attackAction === true, srd5eAttackAbility: abilityKey,
     srd5eWeaponProperties: weaponDefinition?.properties || [],
@@ -2241,6 +2250,7 @@ export async function rollWeaponAttack(actor, item, options = {}) {
       damageType: String(idata.damage?.type || idata.damageType || '').toLowerCase(),
     } } : {}),
     ...(targets.length ? { targets } : {}), actorId: actor.id, itemId: item.id,
+    ...(attackRange ? { range: attackRange } : {}),
   } });
 }
 
@@ -2978,8 +2988,10 @@ export async function rollSpellAttack(actor, item, options = {}) {
   const advantage = applyWeaponAttackConditionModifiers(currentAdvantageMode(), conditions, false,
     actor.systemData?.resources?.exhaustion ?? 0, false, sapCount, vexCount, situation);
   const castSlotLevel = options.castAtLevel ?? options.slotLevel;
+  const spellRange = parseCastRange(idata);
   return sdr5eRoll({ label: `Spell Attack: ${item.name}`, parts, actor, advantage, extraMeta: {
     isAttack: true, ...(targets.length ? { targets } : {}), actorId: actor.id, itemId: item.id, isSpell: true,
+    ...(spellRange ? { range: spellRange } : {}),
     ...(castSlotLevel != null ? { castSlotLevel: Number(castSlotLevel) } : {}),
     ...combatEffectConsumptionMeta(effectState.source, effectState.effects),
   } });
@@ -3574,6 +3586,9 @@ export async function castSpell(actor, item, options = {}) {
   if (isFreeRitual) parts.push(localizeSpell('RitualCastNotice'));
   parts.push(`Save DC ${dc}`, `Attack ${attack >= 0 ? '+' : ''}${attack}`);
 
+  const castRange = parseCastRange(idata);
+  window.Loom?.itemUsed?.(actor.id, item.id, castRange ? { range: castRange } : undefined);
+
   return window.Loom.ChatMessage.create({
     speaker: window.Loom.ChatMessage.getSpeaker({ actor }),
     content: `Casts ${item.name}`,
@@ -3839,6 +3854,8 @@ export async function activateFeature(actor, item) {
   }
 
   await postItemToChat(actor, item);
+  const featRange = parseCastRange(idata);
+  window.Loom?.itemUsed?.(actor.id, item.id, featRange ? { range: featRange } : undefined);
   return true;
 }
 
@@ -3902,6 +3919,8 @@ export async function useConsumable(actor, item) {
 
   // 5-6) quantity / destroy and post card (post before delete so card has data)
   await postItemToChat(actor, item);
+  const itemRange = parseCastRange(idata);
+  window.Loom?.itemUsed?.(actor.id, item.id, itemRange ? { range: itemRange } : undefined);
   // Determine if empty: uses reached 0 or no uses at all (always consumes quantity)
   const wasMax = Number(idata.uses?.max) || 0;
   const wasValue = Number(idata.uses?.value) || 0;
