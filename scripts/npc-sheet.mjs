@@ -372,9 +372,9 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
         : (Number(idata.uses?.max) > 0 ? `${idata.uses.value ?? 0}/${idata.uses.max}` : '—');
       const monsterRoll = monster ? (monster.attackBonus !== null && monster.attackBonus !== undefined ? fmtMod(monster.attackBonus)
         : (monster.saveDC ? `DC ${monster.saveDC} ${String(monster.saveAbility || '').toUpperCase()}`.trim() : '—')) : null;
-      const attackBonus = monsterRoll ?? (idata.attackBonus !== undefined && idata.attackBonus !== null && idata.attackBonus !== '')
+      const attackBonus = monsterRoll ?? ((idata.attackBonus !== undefined && idata.attackBonus !== null && idata.attackBonus !== '')
         ? fmtMod(idata.attackBonus)
-        : (iType === 'weapon' ? fmtMod((attrs.prof?.value ?? 2) + (sd.abilities?.str?.modifier ?? 0)) : '—');
+        : (iType === 'weapon' ? fmtMod((attrs.prof?.value ?? 2) + (sd.abilities?.str?.modifier ?? 0)) : '—'));
       const enriched = {
         ...i,
         imgUrl: i.imgUrl || i.img || i.avatarUrl || '',
@@ -1373,7 +1373,9 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     const item = this._findItem(itemId);
     const bonus = (item?.system || item?.data || {}).monster?.attackBonus;
     if (!item || bonus === null || bonus === undefined) return;
-    await sdr5eRoll({ label: `Attack: ${item.name}`, parts: [{ label: 'Attack', value: Number(bonus) || 0 }], actor: this.document });
+    // isAttack lets Frightened apply; a compendium entry has no conditions to read.
+    await sdr5eRoll({ label: `Attack: ${item.name}`, parts: [{ label: 'Attack', value: Number(bonus) || 0 }], actor: this.document,
+      extraMeta: { isAttack: this.apiRoute === '/actors' } });
   }
 
   // Creates the stat block's traits and actions as items, plus its spells copied from the spell compendium.

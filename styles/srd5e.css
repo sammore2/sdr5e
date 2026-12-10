@@ -22242,3 +22242,7 @@ html .sdrn-npc-root.sdrn-npc-root .sdrn-npc-main-content {
 .sdrn-btn-dmg:hover {
   background: #dc2626 !important;
 }
+.sdrn-tab-panel > *,
+.sdrn-npc-root .sdrn-quadrant-4 > * {
+  flex-shrink: 0;
+}
