@@ -150,5 +150,14 @@
       "name": "Primary Party",
       "hint": "Group actor used to calculate encounter difficulty."
     }
-  ]
+  ],
+  "theme": "fantasy",
+  "outfitItemType": "item",
+  "excludeCharacterSelectTypes": [
+    "npc",
+    "group",
+    "vehicle",
+    "encounter"
+  ],
+  "starterOutfit": "peasant"
 }
