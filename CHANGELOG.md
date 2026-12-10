@@ -5,6 +5,13 @@ Each release tag `vX.Y.Z` publishes the section headed `## [X.Y.Z]` as its relea
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-10
+
+### Fixed
+- NPC portrait: the Token button shows the token image saved by the portrait editor, and falls back to the art when there is none.
+- NPC header: long names are no longer cut off; the rest, XP, proficiency and CR buttons move below the name when it needs the room.
+- NPC features and actions can be deleted again (the sheet reported "Item not found").
+
 ## [0.5.1] - 2026-12-10
 
 ### Fixed
