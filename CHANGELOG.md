@@ -5,6 +5,19 @@ Each release tag `vX.Y.Z` publishes the section headed `## [X.Y.Z]` as its relea
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-10
+
+### Added
+- All 330 creatures carry their full SRD 5.2 stat block: traits, actions, bonus actions, reactions, legendary actions and spellcasting.
+- Creature attacks roll with the stat block attack bonus and damage; saving throw actions show their DC; uses and Recharge are tracked.
+- A world NPC gets its stat block as items the first time the GM opens its sheet, and its spells are copied from the spell compendium.
+
+### Fixed
+- Creature AC showed 10 and Initiative added Dexterity twice; both now match the stat block.
+
+### Changed
+- NPC AC is the total shown on the sheet; Dexterity is no longer added on top of it.
+
 ## [0.5.3] - 2026-12-10
 
 ### Fixed
