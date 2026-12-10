@@ -21,12 +21,15 @@ html .sdrn-npc-root.sdrn-npc-root {
     gap: 12px;
     width: 100%;
     box-sizing: border-box;
-    padding-right: 90px; // Clearance for Loom window native buttons [copy][:][X]
+    flex-wrap: wrap; // a long name pushes the cluster to its own line instead of being cut
+    row-gap: 6px;
   }
 
   .sdrn-npc-name-input {
-    flex: 1;
+    flex: 1 1 auto;
+    field-sizing: content; // the field grows with the name
     min-width: 140px;
+    max-width: 100%;
     background: transparent !important;
     border: none !important;
     border-bottom: 1px solid rgba(201, 161, 90, 0.3) !important;
@@ -50,6 +53,7 @@ html .sdrn-npc-root.sdrn-npc-root {
     align-items: center;
     gap: 8px;
     flex-shrink: 0;
+    margin-left: auto;
   }
 
   .sdrn-rest-btns {

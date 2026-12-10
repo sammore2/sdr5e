@@ -48,7 +48,7 @@
           <div class="sdrn-npc-portrait-ring">
             <button type="button" class="sdrn-npc-portrait-btn" data-action="pick-portrait" title="Alterar retrato">
               {{#if _portraitUrl}}
-              <img src="{{_portraitUrl}}" alt="{{name}}" class="sdrn-npc-portrait-img" />
+              <img src="{{_portraitUrl}}" alt="{{name}}" class="sdrn-npc-portrait-img" onerror="this.onerror=null;this.src='{{_artUrl}}'" />
               {{else}}
               <div class="sdrn-npc-portrait-placeholder"><i class="fas fa-dragon"></i></div>
               {{/if}}
@@ -99,7 +99,7 @@
       <div class="sdrn-quadrant-2">
         <!-- Linha 1: Título e Top Cluster -->
         <div class="sdrn-npc-title-row">
-          <input type="text" class="sdrn-npc-name-input" name="name" value="{{name}}" placeholder="Non-Player Character" />
+          <input type="text" class="sdrn-npc-name-input" name="name" value="{{name}}" title="{{name}}" placeholder="Non-Player Character" />
 
           <div class="sdrn-npc-top-cluster">
             <div class="sdrn-rest-btns">

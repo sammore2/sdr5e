@@ -321,13 +321,11 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     // Portrait choice per actor: 'art' shows the actor picture, 'token' shows the prototype token image when one is set.
     const portraitCfg = sd.portrait || {};
     const _portraitSource = portraitCfg.source === 'token' ? 'token' : 'art';
-    let tokenImg = portraitCfg.tokenImg || '';
-    if (_portraitSource === 'token' && !tokenImg && this.document?.id) {
-      // The actor row has no token art field; its placed tokens carry the token image.
-      const casts = await api.get(`/cast/by-actor/${this.document.id}`).catch(() => []);
-      tokenImg = (Array.isArray(casts) ? casts : []).find((c) => c?.avatarUrl)?.avatarUrl || '';
-    }
-    const _portraitUrl = (_portraitSource === 'token' ? tokenImg : '') || this.document?.avatarUrl || this.document?.img || '';
+    const _artUrl = this.document?.avatarUrl || this.document?.img || '';
+    // The actor row has no token art field: Loom's portrait editor saves "<name>.Portrait.<ext>" as the
+    // actor picture and the token beside it as "<name>.Token.<ext>". The template falls back to the art if that file is missing.
+    const tokenImg = portraitCfg.tokenImg || (/\.Portrait\./.test(_artUrl) ? _artUrl.replace('.Portrait.', '.Token.') : '');
+    const _portraitUrl = (_portraitSource === 'token' ? tokenImg : '') || _artUrl;
     const _headerImg = portraitCfg.headerImg || '';
     // Passive Investigation and Insight use the same rule as Passive Perception.
     const _passiveInvestigation = passiveScore(skills.investigation?.total, applyAbilityCheckConditionModifiers(0, conditions));
@@ -459,6 +457,7 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       ...this.document,
       avatarUrl: this.document?.avatarUrl || this.document?.img || '',
       _portraitUrl,
+      _artUrl,
       _portraitSource,
       _headerImg,
       _passiveInvestigation,
@@ -1324,8 +1323,9 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
   }
 
   async _deleteItem(itemId) {
-    if (!itemId) return;
-    await api.delete(`/items/${itemId}`);
+    if (!itemId || !this.document?.id) return;
+    // Embedded items are removed through the actor's own item route.
+    await api.delete(`/actors/${this.document.id}/items/${itemId}`);
     await this._reloadDocument();
   }
 

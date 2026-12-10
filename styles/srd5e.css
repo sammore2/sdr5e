@@ -20571,11 +20571,14 @@ html .sdrn-npc-root.sdrn-npc-root .sdrn-npc-title-row {
   gap: 12px;
   width: 100%;
   box-sizing: border-box;
-  padding-right: 90px;
+  flex-wrap: wrap;
+  row-gap: 6px;
 }
 html .sdrn-npc-root.sdrn-npc-root .sdrn-npc-name-input {
-  flex: 1;
+  flex: 1 1 auto;
+  field-sizing: content;
   min-width: 140px;
+  max-width: 100%;
   background: transparent !important;
   border: none !important;
   border-bottom: 1px solid rgba(201, 161, 90, 0.3) !important;
@@ -20597,6 +20600,7 @@ html .sdrn-npc-root.sdrn-npc-root .sdrn-npc-top-cluster {
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
+  margin-left: auto;
 }
 html .sdrn-npc-root.sdrn-npc-root .sdrn-rest-btns {
   display: flex;
