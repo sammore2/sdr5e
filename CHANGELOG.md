@@ -5,6 +5,13 @@ Each release tag `vX.Y.Z` publishes the section headed `## [X.Y.Z]` as its relea
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-10
+
+### Fixed
+- NPC portrait Token fallback no longer uses an inline handler, which the page security policy blocked.
+- Opening a creature from the compendium no longer floods the console with "Actor not found".
+- Deleting an NPC feature that was already removed no longer errors, and the row leaves the sheet at once.
+
 ## [0.5.2] - 2026-12-10
 
 ### Fixed
