@@ -274,7 +274,8 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     const attrs = sd.attributes || {};
     const res = sd.resources || {};
     const details = sd.details || {};
-    const conditions = await getActorConditions(this.document?.id);
+    // Compendium entries are not world actors: there is no actor row or token to read conditions from.
+    const conditions = this.apiRoute === '/actors' ? await getActorConditions(this.document?.id) : [];
     const effectsData = await getEffectsSheetData(this.document);
     this._movementContext = await resolveMovementSheetContext({ actorId: this.document?.id, combat: window.Loom?.combat, api,
       selectedCastId: this._movementCastId, actorLedger: sd.srd5eMovementLedger,
@@ -324,7 +325,12 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     const _artUrl = this.document?.avatarUrl || this.document?.img || '';
     // The actor row has no token art field: Loom's portrait editor saves "<name>.Portrait.<ext>" as the
     // actor picture and the token beside it as "<name>.Token.<ext>". The template falls back to the art if that file is missing.
-    const tokenImg = portraitCfg.tokenImg || (/\.Portrait\./.test(_artUrl) ? _artUrl.replace('.Portrait.', '.Token.') : '');
+    let tokenImg = portraitCfg.tokenImg || (/\.Portrait\./.test(_artUrl) ? _artUrl.replace('.Portrait.', '.Token.') : '');
+    // The page's security policy blocks inline onerror, so check the derived file before showing it.
+    if (_portraitSource === 'token' && tokenImg && !portraitCfg.tokenImg) {
+      const exists = await fetch(tokenImg, { method: 'HEAD' }).then((r) => r.ok).catch(() => false);
+      if (!exists) tokenImg = '';
+    }
     const _portraitUrl = (_portraitSource === 'token' ? tokenImg : '') || _artUrl;
     const _headerImg = portraitCfg.headerImg || '';
     // Passive Investigation and Insight use the same rule as Passive Perception.
@@ -457,7 +463,6 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       ...this.document,
       avatarUrl: this.document?.avatarUrl || this.document?.img || '',
       _portraitUrl,
-      _artUrl,
       _portraitSource,
       _headerImg,
       _passiveInvestigation,
@@ -1324,8 +1329,14 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
 
   async _deleteItem(itemId) {
     if (!itemId || !this.document?.id) return;
-    // Embedded items are removed through the actor's own item route.
-    await api.delete(`/actors/${this.document.id}/items/${itemId}`);
+    // NPC items are world items linked to the actor: try the actor's item route, then the world route.
+    // A 404 on both means the item is already gone and only a stale copy was on screen.
+    try {
+      await api.delete(`/actors/${this.document.id}/items/${itemId}`);
+    } catch {
+      await api.delete(`/items/${itemId}`).catch(() => {});
+    }
+    if (Array.isArray(this.document.items)) this.document.items = this.document.items.filter((i) => i.id !== itemId);
     await this._reloadDocument();
   }
 

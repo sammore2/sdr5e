@@ -560,7 +560,8 @@ export class Sdr5eCharacterSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     const attrs = sd.attributes || {};
     const res = sd.resources || {};
     const details = sd.details || {};
-    const conditions = await getActorConditions(this.document?.id);
+    // Compendium entries are not world actors: there is no actor row or token to read conditions from.
+    const conditions = this.apiRoute === '/actors' ? await getActorConditions(this.document?.id) : [];
     this._movementContext = await resolveMovementSheetContext({ actorId: this.document?.id, combat: window.Loom?.combat, api,
       selectedCastId: this._movementCastId, actorLedger: sd.srd5eMovementLedger,
       actorSpeeds: attrs.movement?.effective || attrs.movement || {}, conditions, localize: localizeSheet });
