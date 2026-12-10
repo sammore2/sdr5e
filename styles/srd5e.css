@@ -21404,6 +21404,17 @@ html .sdrn-npc-root.sdrn-npc-root .sdrn-summary-cr-pill {
 .sdrn-npc-root .sdrn-compact-chip.skill {
   cursor: pointer;
 }
+.sdrn-npc-root .sdrn-compact-chip.skill .sdrn-chip-roll {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
 .sdrn-npc-root .sdrn-compact-chip.skill:hover {
   background: rgba(35, 30, 22, 0.95);
   border-color: #f0c968;

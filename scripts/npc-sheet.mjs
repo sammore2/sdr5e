@@ -67,7 +67,8 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
   }
 
   get documentName() { return 'actor'; }
-  get apiRoute() { return '/actors'; }
+  // The engine routes compendium entries through its own route; world actors use /actors.
+  get apiRoute() { return this._apiRouteOverride || super.apiRoute || '/actors'; }
   get dataKey() { return 'systemData'; }
 
   async mount() {
@@ -320,7 +321,13 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     // Portrait choice per actor: 'art' shows the actor picture, 'token' shows the prototype token image when one is set.
     const portraitCfg = sd.portrait || {};
     const _portraitSource = portraitCfg.source === 'token' ? 'token' : 'art';
-    const _portraitUrl = (_portraitSource === 'token' ? portraitCfg.tokenImg : '') || this.document?.avatarUrl || this.document?.img || '';
+    let tokenImg = portraitCfg.tokenImg || '';
+    if (_portraitSource === 'token' && !tokenImg && this.document?.id) {
+      // The actor row has no token art field; its placed tokens carry the token image.
+      const casts = await api.get(`/cast/by-actor/${this.document.id}`).catch(() => []);
+      tokenImg = (Array.isArray(casts) ? casts : []).find((c) => c?.avatarUrl)?.avatarUrl || '';
+    }
+    const _portraitUrl = (_portraitSource === 'token' ? tokenImg : '') || this.document?.avatarUrl || this.document?.img || '';
     const _headerImg = portraitCfg.headerImg || '';
     // Passive Investigation and Insight use the same rule as Passive Perception.
     const _passiveInvestigation = passiveScore(skills.investigation?.total, applyAbilityCheckConditionModifiers(0, conditions));

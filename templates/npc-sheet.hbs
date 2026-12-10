@@ -199,10 +199,13 @@
           <div class="sdrn-chips-wrap">
             {{#each _skills}}
             {{#if proficient}}
-            <button type="button" class="sdrn-compact-chip skill" data-action="roll-skill" data-key="{{key}}" title="Rolar {{label}} ({{total}})">
-              <span>{{label}}</span>
-              <b>{{total}}</b>
-            </button>
+            <span class="sdrn-compact-chip skill">
+              <button type="button" class="sdrn-chip-roll" data-action="roll-skill" data-key="{{key}}" title="Rolar {{label}} ({{total}})">
+                <span>{{label}}</span>
+                <b>{{total}}</b>
+              </button>
+              <button type="button" class="sdrn-tag-del-btn" data-action="remove-skill-prof" data-key="{{key}}" data-edit-only title="Remover {{label}}">&times;</button>
+            </span>
             {{/if}}
             {{else}}
             <span class="sdrn-empty-chip">Nenhuma perícia</span>

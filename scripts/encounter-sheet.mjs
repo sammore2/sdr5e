@@ -357,6 +357,7 @@ export class Sdr5eEncounterSheet extends LoomHandlebarsMixin(LoomActorSheet) {
 
   get title(){ return this.document?.name || 'Encounter'; }
   get documentName(){ return 'actor'; }
-  get apiRoute(){ return '/actors'; }
+  // The engine routes compendium entries through its own route; world actors use /actors.
+  get apiRoute() { return this._apiRouteOverride || super.apiRoute || '/actors'; }
   get dataKey(){ return 'systemData'; }
 }
