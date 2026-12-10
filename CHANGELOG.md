@@ -5,6 +5,19 @@ Each release tag `vX.Y.Z` publishes the section headed `## [X.Y.Z]` as its relea
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-10
+
+### Added
+- 3D cast effects now get the spell range and the `itemUsed` hook.
+- Manifest declares the fantasy theme, the peasant starter outfit and which actor types stay out of character select.
+
+### Fixed
+- Chain Mail in the class starting kits now requires Strength 13, as in SRD 5.2.
+- Parchment in the class starting kits now costs 1 SP instead of 1 CP.
+
+### Changed
+- The rules journal glossary now has all 154 SRD 5.2 glossary terms (was 39), across seven pages A–Z.
+
 ## [0.4.1] - 2026-10-28
 
 ### Fixed
