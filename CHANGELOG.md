@@ -5,6 +5,14 @@ Each release tag `vX.Y.Z` publishes the section headed `## [X.Y.Z]` as its relea
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-10
+
+### Fixed
+- Creatures and vehicles open from the compendium again; the actor sheets no longer reported "Actor not found".
+- NPC portrait: the Token button now shows the actor's token image instead of the art.
+- NPC skills can be removed with the × button while the sheet is unlocked.
+- Feat icons in the compendium load again (the path was missing the ruleset folder).
+
 ## [0.5.0] - 2026-12-10
 
 ### Added
