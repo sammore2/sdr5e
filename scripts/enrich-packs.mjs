@@ -18,7 +18,7 @@ const ASSET_PREFIX = '/marketplace/rulesets/srd5e/assets/icons';
 const SPELL_EFFECTS = {
   'Bless': {
     name: 'Bless',
-    icon: `/10.png`,
+    icon: `${ASSET_PREFIX}/10.png`,
     description: '+1d4 (+2.5) em jogadas de ataque e salvaguardas.',
     durationUnit: 'minutes',
     duration: 1,
@@ -37,7 +37,7 @@ const SPELL_EFFECTS = {
   },
   'Bane': {
     name: 'Bane',
-    icon: `/10.png`,
+    icon: `${ASSET_PREFIX}/10.png`,
     description: '-1d4 (-2.5) em jogadas de ataque e salvaguardas.',
     durationUnit: 'minutes',
     duration: 1,
@@ -56,7 +56,7 @@ const SPELL_EFFECTS = {
   },
   'Shield': {
     name: 'Shield',
-    icon: `/10.png`,
+    icon: `${ASSET_PREFIX}/10.png`,
     description: '+5 de bônus na Classe de Armadura (AC).',
     durationUnit: 'rounds',
     duration: 1,
@@ -70,7 +70,7 @@ const SPELL_EFFECTS = {
   },
   'Shield of Faith': {
     name: 'Shield of Faith',
-    icon: `/10.png`,
+    icon: `${ASSET_PREFIX}/10.png`,
     description: '+2 de bônus na Classe de Armadura (AC).',
     durationUnit: 'minutes',
     duration: 10,
@@ -83,7 +83,7 @@ const SPELL_EFFECTS = {
   },
   'Mage Armor': {
     name: 'Mage Armor',
-    icon: `/10.png`,
+    icon: `${ASSET_PREFIX}/10.png`,
     description: 'Armadura Arcana: Base AC torna-se 13 + Mod de Destreza.',
     durationUnit: 'hours',
     duration: 8,
@@ -96,7 +96,7 @@ const SPELL_EFFECTS = {
   },
   'Haste': {
     name: 'Haste',
-    icon: `/10.png`,
+    icon: `${ASSET_PREFIX}/10.png`,
     description: '+2 na CA, vantagem em testes de Des, dobro de velocidade de movimento.',
     durationUnit: 'minutes',
     duration: 1,
@@ -110,7 +110,7 @@ const SPELL_EFFECTS = {
   },
   'Slow': {
     name: 'Slow',
-    icon: `/10.png`,
+    icon: `${ASSET_PREFIX}/10.png`,
     description: '-2 na CA, metade do deslocamento, sem reações.',
     durationUnit: 'minutes',
     duration: 1,
@@ -124,7 +124,7 @@ const SPELL_EFFECTS = {
   },
   'Hold Person': {
     name: 'Hold Person',
-    icon: `/10.png`,
+    icon: `${ASSET_PREFIX}/10.png`,
     description: 'Condição: Paralisado (Paralyzed). Incapacitado e não pode se mover.',
     durationUnit: 'minutes',
     duration: 1,
@@ -135,7 +135,7 @@ const SPELL_EFFECTS = {
   },
   'Hold Monster': {
     name: 'Hold Monster',
-    icon: `/10.png`,
+    icon: `${ASSET_PREFIX}/10.png`,
     description: 'Condição: Paralisado (Paralyzed). Incapacitado e não pode se mover.',
     durationUnit: 'minutes',
     duration: 1,
@@ -146,7 +146,7 @@ const SPELL_EFFECTS = {
   },
   'Blindness/Deafness': {
     name: 'Blindness',
-    icon: `/10.png`,
+    icon: `${ASSET_PREFIX}/10.png`,
     description: 'Condição: Cego (Blinded). Ataques contra têm vantagem; próprios têm desvantagem.',
     durationUnit: 'minutes',
     duration: 1,
@@ -157,7 +157,7 @@ const SPELL_EFFECTS = {
   },
   'Invisibility': {
     name: 'Invisibility',
-    icon: `/10.png`,
+    icon: `${ASSET_PREFIX}/10.png`,
     description: 'Condição: Invisível (Invisible). Vantagem em ataques próprios; desvantagem contra.',
     durationUnit: 'hours',
     duration: 1,
@@ -168,7 +168,7 @@ const SPELL_EFFECTS = {
   },
   'Greater Invisibility': {
     name: 'Greater Invisibility',
-    icon: `/10.png`,
+    icon: `${ASSET_PREFIX}/10.png`,
     description: 'Condição: Invisível (Invisible). Permanece invisível mesmo após atacar ou conjurar.',
     durationUnit: 'minutes',
     duration: 1,
@@ -179,7 +179,7 @@ const SPELL_EFFECTS = {
   },
   'Faerie Fire': {
     name: 'Faerie Fire',
-    icon: `/10.png`,
+    icon: `${ASSET_PREFIX}/10.png`,
     description: 'Luz mágica: Ataques contra o alvo têm vantagem se o atacante puder vê-lo.',
     durationUnit: 'minutes',
     duration: 1,
@@ -190,7 +190,7 @@ const SPELL_EFFECTS = {
   },
   'Fly': {
     name: 'Fly',
-    icon: `/10.png`,
+    icon: `${ASSET_PREFIX}/10.png`,
     description: 'Deslocamento de voo de 60 pés (18 metros).',
     durationUnit: 'minutes',
     duration: 10,
@@ -203,7 +203,7 @@ const SPELL_EFFECTS = {
   },
   'Pass without Trace': {
     name: 'Pass without Trace',
-    icon: `/10.png`,
+    icon: `${ASSET_PREFIX}/10.png`,
     description: '+10 de bônus em testes de Furtividade (Stealth) e não pode ser rastreado.',
     durationUnit: 'hours',
     duration: 1,
@@ -216,7 +216,7 @@ const SPELL_EFFECTS = {
   },
   'Barkskin': {
     name: 'Barkskin',
-    icon: `/10.png`,
+    icon: `${ASSET_PREFIX}/10.png`,
     description: 'Pele de Carvalho: A Classe de Armadura não pode ser menor que 16.',
     durationUnit: 'hours',
     duration: 1,
@@ -229,7 +229,7 @@ const SPELL_EFFECTS = {
   },
   'Heroism': {
     name: 'Heroism',
-    icon: `/10.png`,
+    icon: `${ASSET_PREFIX}/10.png`,
     description: 'Imune à condição Amedrontado (Frightened) e ganha Pontos de Vida Temporários.',
     durationUnit: 'minutes',
     duration: 1,
@@ -242,7 +242,7 @@ const SPELL_EFFECTS = {
   },
   'Aid': {
     name: 'Aid',
-    icon: `/10.png`,
+    icon: `${ASSET_PREFIX}/10.png`,
     description: '+5 no HP Máximo e pontos de vida atuais.',
     durationUnit: 'hours',
     duration: 8,
@@ -255,7 +255,7 @@ const SPELL_EFFECTS = {
   },
   'Longstrider': {
     name: 'Longstrider',
-    icon: `/10.png`,
+    icon: `${ASSET_PREFIX}/10.png`,
     description: '+10 pés (+3 metros) de velocidade de caminhada.',
     durationUnit: 'hours',
     duration: 1,
@@ -268,7 +268,7 @@ const SPELL_EFFECTS = {
   },
   'Guidance': {
     name: 'Guidance',
-    icon: `/10.png`,
+    icon: `${ASSET_PREFIX}/10.png`,
     description: '+1d4 (+2.5) em um teste de perícia ou habilidade.',
     durationUnit: 'minutes',
     duration: 1,
@@ -281,7 +281,7 @@ const SPELL_EFFECTS = {
   },
   'Resistance': {
     name: 'Resistance',
-    icon: `/10.png`,
+    icon: `${ASSET_PREFIX}/10.png`,
     description: '+1d4 (+2.5) em uma salvaguarda.',
     durationUnit: 'minutes',
     duration: 1,
@@ -299,7 +299,7 @@ const SPELL_EFFECTS = {
   },
   'Silence': {
     name: 'Silence',
-    icon: `/10.png`,
+    icon: `${ASSET_PREFIX}/10.png`,
     description: 'Condição: Silenciado (Silenced). Nenhum som pode ser criado ou ouvido.',
     durationUnit: 'minutes',
     duration: 10,
@@ -310,7 +310,7 @@ const SPELL_EFFECTS = {
   },
   'Death Ward': {
     name: 'Death Ward',
-    icon: `/10.png`,
+    icon: `${ASSET_PREFIX}/10.png`,
     description: 'Proteção contra a morte: a primeira vez que cair a 0 HP, cai a 1 HP em vez disso.',
     durationUnit: 'hours',
     duration: 8,
@@ -321,7 +321,7 @@ const SPELL_EFFECTS = {
   },
   'Foresight': {
     name: 'Foresight',
-    icon: `/10.png`,
+    icon: `${ASSET_PREFIX}/10.png`,
     description: 'Previsão: Vantagem em todas jogadas de ataque, testes e salvaguardas. Desvantagem contra.',
     durationUnit: 'hours',
     duration: 8,
@@ -335,7 +335,7 @@ const SPELL_EFFECTS = {
   },
   'True Seeing': {
     name: 'True Seeing',
-    icon: `/10.png`,
+    icon: `${ASSET_PREFIX}/10.png`,
     description: 'Visão Verdadeira: Enxerga no escuro, ilusões, formato original e plano etéreo.',
     durationUnit: 'hours',
     duration: 1,
@@ -346,7 +346,7 @@ const SPELL_EFFECTS = {
   },
   'Stoneskin': {
     name: 'Stoneskin',
-    icon: `/10.png`,
+    icon: `${ASSET_PREFIX}/10.png`,
     description: 'Pele de Pedra: Resistência a dano não mágico de concussão, perfuração e corte.',
     durationUnit: 'hours',
     duration: 1,
@@ -357,7 +357,7 @@ const SPELL_EFFECTS = {
   },
   'Spider Climb': {
     name: 'Spider Climb',
-    icon: `/10.png`,
+    icon: `${ASSET_PREFIX}/10.png`,
     description: 'Escalar como Aranha: Deslocamento de escalada igual ao deslocamento de caminhada.',
     durationUnit: 'hours',
     duration: 1,
@@ -368,7 +368,7 @@ const SPELL_EFFECTS = {
   },
   'Water Breathing': {
     name: 'Water Breathing',
-    icon: `/10.png`,
+    icon: `${ASSET_PREFIX}/10.png`,
     description: 'Respiração Aquática: Capacidade de respirar debaixo d’água.',
     durationUnit: 'hours',
     duration: 24,
@@ -379,7 +379,7 @@ const SPELL_EFFECTS = {
   },
   'See Invisibility': {
     name: 'See Invisibility',
-    icon: `/10.png`,
+    icon: `${ASSET_PREFIX}/10.png`,
     description: 'Ver o Invisível: Enxerga criaturas e objetos invisíveis e o plano etéreo.',
     durationUnit: 'hours',
     duration: 1,
@@ -893,7 +893,7 @@ export async function enrichPacks() {
     for (const row of json.tables[0].rows) {
       const data = JSON.parse(row.data || '{}');
       const isAsi = row.name.toLowerCase().includes('ability score');
-      const icon = isAsi ? `${ASSET_PREFIX}/svg/ability-score-improvement.svg` : `/10.png`;
+      const icon = isAsi ? `${ASSET_PREFIX}/svg/ability-score-improvement.svg` : `${ASSET_PREFIX}/10.png`;
       row.imgUrl = icon;
       data.imgUrl = icon;
       data.type = 'feat';
