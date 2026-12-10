@@ -16,9 +16,9 @@ const tool = (identifier, name, weight, price, toolType = 'musical', ability = '
   identifier, name, type: 'tool', quantity: 1, weight, price,
   source: 'SRD 5.2 (CC-BY-4.0)', description: '', toolType, ability,
 });
-const armor = (identifier, name, weight, price, armorType, acValue, stealthDisadvantage = false) => ({
+const armor = (identifier, name, weight, price, armorType, acValue, stealthDisadvantage = false, strengthReq = 0) => ({
   identifier, name, type: 'armor', quantity: 1, weight, price, source: 'SRD 5.2 (CC-BY-4.0)',
-  armorType, acValue, dexMax: armorType === 'light' ? null : 2, strengthReq: 0,
+  armorType, acValue, dexMax: armorType === 'light' ? null : 2, strengthReq,
   stealthDisadvantage, isMetal: false, equipped: false, primarySlot: 'torso',
 });
 const container = (identifier, name, price) => ({
@@ -52,7 +52,7 @@ export const CLASS_STARTING_EQUIPMENT_CATALOG = Object.freeze({
   tinderbox: gear('tinderbox', 'Tinderbox', 1, { gp: 0, sp: 5, cp: 0 }),
   waterskin: gear('waterskin', 'Waterskin', 5, { gp: 0, sp: 2, cp: 0 }),
   arrows: gear('arrows', 'Arrows', 0.05, { gp: 0, sp: 0, cp: 5 }),
-  parchment: gear('parchment', 'Parchment', 0, { gp: 0, sp: 0, cp: 1 }),
+  parchment: gear('parchment', 'Parchment', 0, { gp: 0, sp: 1, cp: 0 }),
   crowbar: gear('crowbar', 'Crowbar', 5, { gp: 2, sp: 0, cp: 0 }, 1, "Using a Crowbar gives Advantage on applicable Strength checks."),
   quiver: gear('quiver', 'Quiver', 1, { gp: 1, sp: 0, cp: 0 }),
   shortbow: weapon('shortbow', 'Shortbow', '1d6', 'piercing', 2, { gp: 25, sp: 0, cp: 0 }, ['Ammunition (Range 80/320; Arrow)', 'Two-Handed'], 'Vex', { rangeType: 'ranged', weaponGroup: 'bows', handlingType: 'twoHanded', ammunitionType: 'arrows' }),
@@ -69,7 +69,7 @@ export const CLASS_STARTING_EQUIPMENT_CATALOG = Object.freeze({
   mace: weapon('mace', 'Mace', '1d6', 'bludgeoning', 4, { gp: 5, sp: 0, cp: 0 }, [], 'Sap'),
   spear: weapon('spear', 'Spear', '1d6', 'piercing', 3, { gp: 1, sp: 0, cp: 0 }, ['Thrown (Range 20/60)', 'Versatile (1d8)'], 'Sap', { weaponGroup: 'spears', handlingType: 'versatile' }),
   sickle: weapon('sickle', 'Sickle', '1d4', 'slashing', 2, { gp: 1, sp: 0, cp: 0 }, ['Light'], 'Nick'),
-  'chain-mail': armor('chain-mail', 'Chain Mail', 55, { gp: 75, sp: 0, cp: 0 }, 'heavy', 16, true),
+  'chain-mail': armor('chain-mail', 'Chain Mail', 55, { gp: 75, sp: 0, cp: 0 }, 'heavy', 16, true, 13),
   greatsword: weapon('greatsword', 'Greatsword', '2d6', 'slashing', 6, { gp: 50, sp: 0, cp: 0 }, ['Heavy', 'Two-Handed'], 'Graze', { weaponType: 'martialM', handlingType: 'twoHanded', weaponGroup: 'swords' }),
   flail: weapon('flail', 'Flail', '1d8', 'bludgeoning', 2, { gp: 10, sp: 0, cp: 0 }, [], 'Sap', { weaponType: 'martialM' }),
   javelin: weapon('javelin', 'Javelin', '1d6', 'piercing', 2, { gp: 0, sp: 5, cp: 0 }, ['Thrown (Range 30/120)'], 'Slow'),
