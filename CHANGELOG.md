@@ -5,6 +5,13 @@ Each release tag `vX.Y.Z` publishes the section headed `## [X.Y.Z]` as its relea
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-10
+
+### Fixed
+- Long Features and Actions lists scroll instead of being cut off, on the NPC and character sheets.
+- The NPC Roll column showed +0 for creature actions; it shows the stat block attack bonus or save DC again.
+- Creature attacks count as attacks for the Frightened condition.
+
 ## [0.6.0] - 2026-12-10
 
 ### Added
