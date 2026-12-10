@@ -345,7 +345,7 @@
                     {{/if}}
                   </div>
                   <div class="sdrn-feature-titles">
-                    <button type="button" class="sdrn-feature-title-btn" data-action="open-item" data-id="{{id}}" title="Abrir">{{name}}</button>
+                    <button type="button" class="sdrn-feature-title-btn" data-action="{{openAction}}" data-id="{{id}}" title="Abrir">{{name}}</button>
                     <span class="sdrn-feature-type-sub">{{subtitle}}</span>
                   </div>
                 </div>
@@ -356,7 +356,7 @@
 
                 <div class="col-actions">
                   <button type="button" class="sdrn-icon-ctrl-btn" data-action="post-action-chat" data-id="{{id}}" title="Chat"><i class="fas fa-comment-alt"></i></button>
-                  <button type="button" class="sdrn-icon-ctrl-btn del" data-action="delete-item" data-id="{{id}}" data-edit-only title="Excluir"><i class="fas fa-trash-alt"></i></button>
+                  {{#unless virtual}}<button type="button" class="sdrn-icon-ctrl-btn del" data-action="delete-item" data-id="{{id}}" data-edit-only title="Excluir"><i class="fas fa-trash-alt"></i></button>{{/unless}}
                 </div>
               </div>
               {{else}}
@@ -387,7 +387,7 @@
                     {{/if}}
                   </div>
                   <div class="sdrn-feature-titles">
-                    <button type="button" class="sdrn-feature-title-btn" data-action="open-item" data-id="{{id}}" title="Abrir">{{name}}</button>
+                    <button type="button" class="sdrn-feature-title-btn" data-action="{{openAction}}" data-id="{{id}}" title="Abrir">{{name}}</button>
                     <span class="sdrn-feature-type-sub">{{subtitle}}</span>
                   </div>
                 </div>
@@ -395,14 +395,18 @@
                 <div class="col-uses">{{usesText}}</div>
 
                 <div class="col-roll">
-                  <button type="button" class="sdrn-table-action-btn atk" data-action="roll-attack" data-id="{{id}}" title="Ataque">
+                  {{#if rollAction}}
+                  <button type="button" class="sdrn-table-action-btn atk" data-action="{{rollAction}}" data-id="{{id}}" title="Ataque">
                     <i class="fas fa-dice-d20"></i> {{rollText}}
                   </button>
+                  {{else}}
+                  <span>{{rollText}}</span>
+                  {{/if}}
                 </div>
 
                 <div class="col-formula">
                   {{#if hasDamage}}
-                  <button type="button" class="sdrn-table-action-btn dmg" data-action="roll-damage" data-id="{{id}}" title="Dano">
+                  <button type="button" class="sdrn-table-action-btn dmg" data-action="{{damageAction}}" data-id="{{id}}" title="Dano">
                     <i class="fas fa-tint"></i> {{formulaText}}
                   </button>
                   {{else}}
@@ -412,7 +416,7 @@
 
                 <div class="col-actions">
                   <button type="button" class="sdrn-icon-ctrl-btn" data-action="post-action-chat" data-id="{{id}}" title="Chat"><i class="fas fa-comment-alt"></i></button>
-                  <button type="button" class="sdrn-icon-ctrl-btn del" data-action="delete-item" data-id="{{id}}" data-edit-only title="Excluir"><i class="fas fa-trash-alt"></i></button>
+                  {{#unless virtual}}<button type="button" class="sdrn-icon-ctrl-btn del" data-action="delete-item" data-id="{{id}}" data-edit-only title="Excluir"><i class="fas fa-trash-alt"></i></button>{{/unless}}
                 </div>
               </div>
               {{else}}
@@ -458,7 +462,7 @@
                 </div>
                 <div class="col-formula">{{formulaText}}</div>
                 <div class="col-actions">
-                  <button type="button" class="sdrn-icon-ctrl-btn del" data-action="delete-item" data-id="{{id}}" data-edit-only title="Excluir"><i class="fas fa-trash-alt"></i></button>
+                  {{#unless virtual}}<button type="button" class="sdrn-icon-ctrl-btn del" data-action="delete-item" data-id="{{id}}" data-edit-only title="Excluir"><i class="fas fa-trash-alt"></i></button>{{/unless}}
                 </div>
               </div>
               {{else}}
@@ -497,7 +501,7 @@
                 <div class="col-roll">&mdash;</div>
                 <div class="col-formula">&mdash;</div>
                 <div class="col-actions">
-                  <button type="button" class="sdrn-icon-ctrl-btn del" data-action="delete-item" data-id="{{id}}" data-edit-only title="Excluir"><i class="fas fa-trash-alt"></i></button>
+                  {{#unless virtual}}<button type="button" class="sdrn-icon-ctrl-btn del" data-action="delete-item" data-id="{{id}}" data-edit-only title="Excluir"><i class="fas fa-trash-alt"></i></button>{{/unless}}
                 </div>
               </div>
               {{else}}

@@ -506,7 +506,8 @@ export function prepNpc(sd, items = []) {
 
   const dexMod = sd.abilities.dex.modifier || 0;
   const base = Number(sd.attributes.da.base) || 10;
-  sd.attributes.da.value = base + (Number(sd.attributes.da.bonus) || 0) + (Number(sd.attributes.da.magic) || 0) + dexMod;
+  // NPC stat blocks give the total AC, so Dexterity is not added on top of the base.
+  sd.attributes.da.value = base + (Number(sd.attributes.da.bonus) || 0) + (Number(sd.attributes.da.magic) || 0);
   sd.attributes.initiative.total = dexMod + (Number(sd.attributes.initiative.value) || 0) + (Number(sd.attributes.initiative.bonus) || 0);
 
   prepSkills(sd, prof, items);

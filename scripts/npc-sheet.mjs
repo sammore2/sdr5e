@@ -17,7 +17,8 @@ import {
   ITEM_TYPE_ICON, ITEM_TYPE_SINGULAR, DAMAGE_TYPES, DAMAGE_TYPE_LABELS,
   CONDITIONS, SENSE_TYPES, SENSE_LABELS
 } from './config.mjs';
-import { fmtMod, setPathValue, currentAdvantageMode, passiveScore, getItemType } from './utils.mjs';
+import { fmtMod, setPathValue, currentAdvantageMode, passiveScore, getItemType, searchCompendiumEntries } from './utils.mjs';
+import { statBlockItems, SECTION_LABEL, spellNameKey } from './monster-statblock.mjs';
 import { initiativeBaseSources } from './initiative-mechanics.mjs';
 import { sdr5eRoll, rollDeathSave, applyHeal, applyDamage, getActorConditions, applyAbilityCheckConditionModifiers, applyPoisonedDisadvantage, getSaveConditionOutcome, getSaveCoverBonus, getSkillConditionOutcome, evaluateDamageFormula, postItemToChat, rollWeaponAttack, rollWeaponDamage } from './roll-engine.mjs';
 import { getDefaultData } from './schema.mjs';
@@ -345,7 +346,15 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       { label: 'Ferramentas', entries: profList('tools') },
     ].filter((group) => group.entries.length);
 
-    const items = this.document?.items || [];
+    const realItems = this.document?.items || [];
+    const hasStatBlockItems = realItems.some((i) => String((i.system || i.data || {}).identifier || '').startsWith('statblock-'));
+    const statBlockPending = !hasStatBlockItems && !sd.statBlockImported && (sd.statBlock?.entries?.length || 0) > 0;
+    // A world NPC gets its stat block as real items once (GM only); a compendium entry shows it read-only.
+    if (statBlockPending && this.apiRoute === '/actors' && window.Loom?.user?.isGM) void this._importStatBlock();
+    this._virtualItems = statBlockPending
+      ? statBlockItems(sd.statBlock, getDefaultData('feature')).map((it, index) => ({ ...it, id: `statblock-${index}`, virtual: true }))
+      : [];
+    const items = [...realItems, ...this._virtualItems];
     const _featuresList = [];
     const _attacksList = [];
     const _spellsList = [];
@@ -356,8 +365,14 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       const iType = getItemType(i);
       const idata = i.system || i.data || {};
       const formula = idata.damage?.formula || '';
-      const uses = idata.uses?.max ? `${idata.uses.value ?? 0}/${idata.uses.max}` : '—';
-      const attackBonus = (idata.attackBonus !== undefined && idata.attackBonus !== null && idata.attackBonus !== '')
+      const monster = idata.monster || null;
+      const isMonsterAction = !!monster?.section && monster.section !== 'trait';
+      const recharge = Number(idata.uses?.recharge) || 0;
+      const uses = recharge ? `Recharge ${recharge}${recharge < 6 ? '–6' : ''}`
+        : (Number(idata.uses?.max) > 0 ? `${idata.uses.value ?? 0}/${idata.uses.max}` : '—');
+      const monsterRoll = monster ? (monster.attackBonus !== null && monster.attackBonus !== undefined ? fmtMod(monster.attackBonus)
+        : (monster.saveDC ? `DC ${monster.saveDC} ${String(monster.saveAbility || '').toUpperCase()}`.trim() : '—')) : null;
+      const attackBonus = monsterRoll ?? (idata.attackBonus !== undefined && idata.attackBonus !== null && idata.attackBonus !== '')
         ? fmtMod(idata.attackBonus)
         : (iType === 'weapon' ? fmtMod((attrs.prof?.value ?? 2) + (sd.abilities?.str?.modifier ?? 0)) : '—');
       const enriched = {
@@ -371,12 +386,17 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
         usesText: uses,
         rollText: attackBonus,
         formulaText: formula || '—',
-        subtitle: idata.actionType || (iType === 'weapon' ? 'Ação' : (iType || 'Característica')),
+        subtitle: monster ? (SECTION_LABEL[monster.section] || 'Traço') : (idata.actionType || (iType === 'weapon' ? 'Ação' : (iType || 'Característica'))),
+        rollAction: iType === 'weapon' ? 'roll-attack' : (monster?.attackBonus !== null && monster?.attackBonus !== undefined ? 'roll-feature-attack' : ''),
+        damageAction: iType === 'weapon' ? 'roll-damage' : 'roll-action-damage',
+        openAction: i.virtual ? 'post-action-chat' : 'open-item',
       };
 
       if (iType === 'weapon') {
         _attacksList.push(enriched);
         _gearChips.push(i.name);
+      } else if (isMonsterAction) {
+        _attacksList.push(enriched);
       } else if (iType === 'spell') {
         _spellsList.push(enriched);
       } else if (['armor', 'consumable', 'tool', 'loot', 'container'].includes(iType)) {
@@ -1024,17 +1044,21 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       return;
     }
     if (action === 'roll-attack') {
-      const item = (this.document.items || []).find((i) => i.id === id);
+      const item = this._findItem(id);
       if (item) void rollWeaponAttack(this.document, item);
       return;
     }
     if (action === 'roll-damage') {
-      const item = (this.document.items || []).find((i) => i.id === id);
+      const item = this._findItem(id);
       if (item) void rollWeaponDamage(this.document, item);
       return;
     }
+    if (action === 'roll-feature-attack') {
+      void this._rollFeatureAttack(id);
+      return;
+    }
     if (action === 'roll-action-damage') {
-      const item = (this.document.items || []).find((i) => i.id === id);
+      const item = this._findItem(id);
       if (item?.type === 'weapon') void rollWeaponDamage(this.document, item);
       else void this._rollActionDamage(id);
       return;
@@ -1340,9 +1364,46 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     await this._reloadDocument();
   }
 
+  _findItem(id) {
+    return [...(this.document?.items || []), ...(this._virtualItems || [])].find((i) => i.id === id);
+  }
+
+  // Monster attacks carry the stat block's total attack bonus, not a weapon formula.
+  async _rollFeatureAttack(itemId) {
+    const item = this._findItem(itemId);
+    const bonus = (item?.system || item?.data || {}).monster?.attackBonus;
+    if (!item || bonus === null || bonus === undefined) return;
+    await sdr5eRoll({ label: `Attack: ${item.name}`, parts: [{ label: 'Attack', value: Number(bonus) || 0 }], actor: this.document });
+  }
+
+  // Creates the stat block's traits and actions as items, plus its spells copied from the spell compendium.
+  async _importStatBlock() {
+    if (this._statBlockImport) return this._statBlockImport;
+    const actor = this.document;
+    this._statBlockImport = (async () => {
+      const sd = actor.systemData || {};
+      const worldId = window.Loom?.world?.id || actor.worldId;
+      // Marked first, so a reopened sheet never imports the same block twice.
+      await api.put(`/actors/${actor.id}`, { systemData: { statBlockImported: true } });
+      for (const it of statBlockItems(sd.statBlock, getDefaultData('feature'))) {
+        await api.post('/items', { worldId, name: it.name, type: it.type, data: it.data, actorId: actor.id });
+      }
+      const spellNames = [...new Set((sd.statBlock?.entries || []).flatMap((e) => e.spellcasting?.spells || []).map((sp) => sp.name))];
+      for (const name of spellNames) {
+        const found = (await searchCompendiumEntries('spell', name.replace(/-/g, ''), true)).find((e) => spellNameKey(e.name) === spellNameKey(name))
+          || (await searchCompendiumEntries('spell', name.split(/[\s-]/)[0], true)).find((e) => spellNameKey(e.name) === spellNameKey(name));
+        if (!found) continue;
+        const data = typeof found.data === 'string' ? JSON.parse(found.data) : (found.data || getDefaultData('spell'));
+        await api.post('/items', { worldId, name: found.name, type: 'spell', imgUrl: found.imgUrl || '', data, actorId: actor.id });
+      }
+      await this._reloadDocument();
+    })().catch((err) => console.error('[srd5e] stat block import failed:', err));
+    return this._statBlockImport;
+  }
+
   async _rollActionDamage(itemId) {
     if (!itemId || !this.document) return;
-    const item = (this.document.items || []).find((i) => i.id === itemId);
+    const item = this._findItem(itemId);
     if (!item) return;
     const idata = item.system || item.data || {};
     const formula = idata.damage?.formula;
@@ -1360,7 +1421,7 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
 
   async _postActionToChat(itemId) {
     if (!itemId || !this.document) return;
-    const item = (this.document.items || []).find((i) => i.id === itemId);
+    const item = this._findItem(itemId);
     if (!item) return;
     await postItemToChat(this.document, item);
   }
