@@ -390,7 +390,9 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       const iType = getItemType(i);
       const idata = i.system || i.data || {};
       const formula = idata.damage?.formula || '';
-      const monster = idata.monster || null;
+      // Attack bonus and save DC may be typed on the item sheet as text ("+9"); blank means none.
+      const numOrNull = (v) => (v === null || v === undefined || String(v).trim() === '' || Number.isNaN(Number(String(v).replace('+', '')))) ? null : Number(String(v).replace('+', ''));
+      const monster = idata.monster ? { ...idata.monster, attackBonus: numOrNull(idata.monster.attackBonus), saveDC: numOrNull(idata.monster.saveDC) } : null;
       const isMonsterAction = !!monster?.section && monster.section !== 'trait';
       const recharge = Number(idata.uses?.recharge) || 0;
       const uses = recharge ? `Recharge ${recharge}${recharge < 6 ? '–6' : ''}`
@@ -1406,8 +1408,9 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
   // Monster attacks carry the stat block's total attack bonus, not a weapon formula.
   async _rollFeatureAttack(itemId) {
     const item = this._findItem(itemId);
-    const bonus = (item?.system || item?.data || {}).monster?.attackBonus;
-    if (!item || bonus === null || bonus === undefined) return;
+    const raw = (item?.system || item?.data || {}).monster?.attackBonus;
+    const bonus = (raw === null || raw === undefined || String(raw).trim() === '') ? NaN : Number(String(raw).replace('+', ''));
+    if (!item || Number.isNaN(bonus)) return;
     // isAttack lets Frightened apply; a compendium entry has no conditions to read.
     await sdr5eRoll({ label: `Attack: ${item.name}`, parts: [{ label: 'Attack', value: Number(bonus) || 0 }], actor: this.document,
       extraMeta: { isAttack: this.apiRoute === '/actors' } });

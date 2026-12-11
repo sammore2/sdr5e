@@ -132,6 +132,19 @@ export const ITEM_SHEET_SCHEMAS = {
     ] },
     { key: 'uses.recharge', label: 'Recharge (0 = none, e.g. 5 = "Recharge 5-6")', type: 'number' },
     { key: 'resourceCost', label: 'Class Resource Cost (0 = free)', type: 'number' },
+    // Rolls of creature actions on the NPC sheet. Text fields: blank means "no attack roll" / "no save".
+    { key: 'monster.attackBonus', label: 'Attack Bonus (blank = no attack roll, e.g. 9)', type: 'text' },
+    { key: 'damage.formula', label: 'Damage Formula (e.g. 1d8+4+2d6)', type: 'text' },
+    { key: 'damage.type', label: 'Damage Type (e.g. bludgeoning + necrotic)', type: 'text' },
+    { key: 'monster.saveDC', label: 'Save DC (blank = no save)', type: 'text' },
+    { key: 'monster.saveAbility', label: 'Save Ability', type: 'select', options: [
+      { value: '', label: '—' }, { value: 'str', label: 'STR' }, { value: 'dex', label: 'DEX' }, { value: 'con', label: 'CON' },
+      { value: 'int', label: 'INT' }, { value: 'wis', label: 'WIS' }, { value: 'cha', label: 'CHA' },
+    ] },
+    { key: 'monster.section', label: 'NPC Sheet Table', type: 'select', options: [
+      { value: '', label: 'Features' }, { value: 'trait', label: 'Features (Traço)' }, { value: 'action', label: 'Actions (Ação)' },
+      { value: 'bonus', label: 'Actions (Ação Bônus)' }, { value: 'reaction', label: 'Actions (Reação)' }, { value: 'legendary', label: 'Actions (Ação Lendária)' },
+    ] },
   ] }] },
   item: { tabs: [{ id: 'main', label: 'Item', fields: [
     { key: 'description', label: 'Description', type: 'textarea' },
