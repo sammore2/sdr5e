@@ -433,7 +433,8 @@
         "wizard-spells": "Spellbook",
         "wizard-prepared": "Prepared",
         "spells": "Spells",
-        "review": "Review"
+        "review": "Review",
+        "class-choices": "Class Features"
       },
       "StartingHP": "Starting HP",
       "ClassProficiencies": "Class proficiencies",
@@ -619,7 +620,38 @@
       "CreationRecoveryAcknowledged": "Checkpoint cleared after manual review. Confirm whether the character or item was created before retrying.",
       "CreateCharacter": "Create Character",
       "ApplyToSheet": "Apply to Sheet",
-      "MagicInitiateListTaken": "The {list} list is already used by the background's Magic Initiate. This feat is repeatable, but each time with a different spell list (SRD 5.2)."
+      "MagicInitiateListTaken": "The {list} list is already used by the background's Magic Initiate. This feat is repeatable, but each time with a different spell list (SRD 5.2).",
+      "ClassChoicesHeading": "Class Features",
+      "ClassChoicesHint": "Choices your class requires at this level (SRD 5.2).",
+      "CompleteClassChoices": "Complete the class feature choices before creating the character.",
+      "ClassChoice": {
+        "Kind": {
+          "fighting-style": "Fighting Style",
+          "divine-order": "Divine Order",
+          "primal-order": "Primal Order",
+          "rogue-expertise": "Expertise",
+          "warlock-invocation": "Eldritch Invocation",
+          "wizard-scholar": "Scholar"
+        },
+        "DivineOrder": {
+          "protector": "Protector",
+          "protectorHint": "Trained for battle: proficiency with Martial weapons and training with Heavy armor.",
+          "thaumaturge": "Thaumaturge",
+          "thaumaturgeHint": "One extra Cleric cantrip, and a bonus equal to your Wisdom modifier (minimum +1) to Intelligence (Arcana or Religion) checks."
+        },
+        "PrimalOrder": {
+          "magician": "Magician",
+          "magicianHint": "One extra Druid cantrip, and a bonus equal to your Wisdom modifier (minimum +1) to Intelligence (Arcana or Nature) checks.",
+          "warden": "Warden",
+          "wardenHint": "Trained for battle: proficiency with Martial weapons and training with Medium armor."
+        },
+        "ExtraCantrip": "Extra cantrip",
+        "FightingStyleHelp": "Choose a Fighting Style feat.",
+        "RogueExpertiseHelp": "Choose skills you are already proficient in; their proficiency bonus is doubled. At level 6 the Rogue picks two more.",
+        "InvocationHelp": "At level 1 a Warlock knows one Eldritch Invocation with no level prerequisite.",
+        "ScholarHelp": "Choose one of these skills you are proficient in to gain Expertise.",
+        "ScholarFallback": "You are not proficient in any of these skills: the chosen one grants proficiency and Expertise."
+      }
     },
     "Spell": {
       "DamageTypeChoose": "Choose the damage type",

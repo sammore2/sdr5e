@@ -433,7 +433,8 @@
         "wizard-spells": "Grimório",
         "wizard-prepared": "Preparadas",
         "spells": "Magias",
-        "review": "Revisão"
+        "review": "Revisão",
+        "class-choices": "Recursos de classe"
       },
       "StartingHP": "Pontos de vida iniciais",
       "ClassProficiencies": "Proficiências de classe",
@@ -619,7 +620,38 @@
       "CreationRecoveryAcknowledged": "Registro limpo após revisão manual. Confirme se o personagem ou item foi criado antes de tentar novamente.",
       "CreateCharacter": "Criar personagem",
       "ApplyToSheet": "Aplicar à ficha",
-      "MagicInitiateListTaken": "A lista {list} já foi usada pelo Iniciado em Magia do antecedente. Este talento pode ser repetido, mas cada vez com uma lista de magias diferente (SRD 5.2)."
+      "MagicInitiateListTaken": "A lista {list} já foi usada pelo Iniciado em Magia do antecedente. Este talento pode ser repetido, mas cada vez com uma lista de magias diferente (SRD 5.2).",
+      "ClassChoicesHeading": "Recursos de classe",
+      "ClassChoicesHint": "Escolhas que a sua classe exige neste nível (SRD 5.2).",
+      "CompleteClassChoices": "Complete as escolhas de recursos da classe antes de criar o personagem.",
+      "ClassChoice": {
+        "Kind": {
+          "fighting-style": "Estilo de Luta",
+          "divine-order": "Ordem Divina",
+          "primal-order": "Ordem Primal",
+          "rogue-expertise": "Especialização",
+          "warlock-invocation": "Invocação Mística",
+          "wizard-scholar": "Erudito"
+        },
+        "DivineOrder": {
+          "protector": "Protetor",
+          "protectorHint": "Treinado para o combate: proficiência com armas marciais e treinamento com armadura pesada.",
+          "thaumaturge": "Taumaturgo",
+          "thaumaturgeHint": "Um truque extra de Clérigo e bônus igual ao seu modificador de Sabedoria (mínimo +1) em testes de Inteligência (Arcanismo ou Religião)."
+        },
+        "PrimalOrder": {
+          "magician": "Mágico",
+          "magicianHint": "Um truque extra de Druida e bônus igual ao seu modificador de Sabedoria (mínimo +1) em testes de Inteligência (Arcanismo ou Natureza).",
+          "warden": "Guardião",
+          "wardenHint": "Treinado para o combate: proficiência com armas marciais e treinamento com armadura média."
+        },
+        "ExtraCantrip": "Truque extra",
+        "FightingStyleHelp": "Escolha um talento de Estilo de Luta.",
+        "RogueExpertiseHelp": "Escolha perícias em que você já é proficiente; o bônus de proficiência delas dobra. No nível 6 o Ladino escolhe mais duas.",
+        "InvocationHelp": "No nível 1 o Bruxo conhece uma Invocação Mística sem pré-requisito de nível.",
+        "ScholarHelp": "Escolha uma destas perícias em que você é proficiente para ganhar Especialização.",
+        "ScholarFallback": "Você não é proficiente em nenhuma destas perícias: a escolhida dá proficiência e Especialização."
+      }
     },
     "Spell": {
       "DamageTypeChoose": "Escolha o tipo de dano",

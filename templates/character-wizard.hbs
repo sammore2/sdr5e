@@ -190,6 +190,54 @@
     {{#unless _classEquipmentValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.CompleteClassEquipmentChoices"}}</p>{{/unless}}
     {{/if}}
 
+    {{#if _stepClassChoices}}
+    <h3>{{localize "SDR5E.CharacterWizard.ClassChoicesHeading"}}</h3>
+    <p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.ClassChoicesHint"}}</p>
+    {{#if _ccFighter}}
+    <h4>{{localize "SDR5E.CharacterWizard.ClassChoice.Kind.fighting-style"}}</h4>
+    <p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.ClassChoice.FightingStyleHelp"}}</p>
+    <div class="sdrn-wizard-choices" role="radiogroup">
+      {{#each _ccFightingStyles}}<label class="sdrn-wizard-choice"><input type="radio" name="w:classChoices.fightingStyle" value="{{id}}" {{#if selected}}checked{{/if}} />{{#if imgUrl}}<img class="sdrn-wizard-icon" src="{{imgUrl}}" alt="" />{{/if}}<span><strong>{{name}}</strong><br><small>{{summary}}</small></span></label>{{/each}}
+    </div>
+    {{/if}}
+    {{#if _ccCleric}}
+    <h4>{{localize "SDR5E.CharacterWizard.ClassChoice.Kind.divine-order"}}</h4>
+    <div class="sdrn-wizard-choices" role="radiogroup">
+      {{#each _ccDivineOrders}}<label class="sdrn-wizard-choice"><input type="radio" name="w:classChoices.divineOrder" value="{{value}}" {{#if selected}}checked{{/if}} /><span><strong>{{label}}</strong><br><small>{{hint}}</small></span></label>{{/each}}
+    </div>
+    {{#if _ccDivineCantrip}}<div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.ClassChoice.ExtraCantrip"}}</label><select name="w:classChoices.divineOrderCantrip"><option value="">—</option>{{#each _ccClericCantrips}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>{{/if}}
+    {{/if}}
+    {{#if _ccDruid}}
+    <h4>{{localize "SDR5E.CharacterWizard.ClassChoice.Kind.primal-order"}}</h4>
+    <div class="sdrn-wizard-choices" role="radiogroup">
+      {{#each _ccPrimalOrders}}<label class="sdrn-wizard-choice"><input type="radio" name="w:classChoices.primalOrder" value="{{value}}" {{#if selected}}checked{{/if}} /><span><strong>{{label}}</strong><br><small>{{hint}}</small></span></label>{{/each}}
+    </div>
+    {{#if _ccPrimalCantrip}}<div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.ClassChoice.ExtraCantrip"}}</label><select name="w:classChoices.primalOrderCantrip"><option value="">—</option>{{#each _ccDruidCantrips}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>{{/if}}
+    {{/if}}
+    {{#if _ccRogue}}
+    <h4>{{localize "SDR5E.CharacterWizard.ClassChoice.Kind.rogue-expertise"}} — {{_ccRogueCount}} / {{_ccRogueRequired}}</h4>
+    <p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.ClassChoice.RogueExpertiseHelp"}}</p>
+    <div class="sdrn-wizard-choices">
+      {{#each _ccRogueOptions}}<label class="sdrn-wizard-choice"><input type="checkbox" name="w:classChoices.rogueExpertise" value="{{key}}" {{#if selected}}checked{{/if}} /><span>{{label}}</span></label>{{/each}}
+    </div>
+    {{/if}}
+    {{#if _ccWarlock}}
+    <h4>{{localize "SDR5E.CharacterWizard.ClassChoice.Kind.warlock-invocation"}}</h4>
+    <p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.ClassChoice.InvocationHelp"}}</p>
+    <div class="sdrn-wizard-choices" role="radiogroup">
+      {{#each _ccInvocations}}<label class="sdrn-wizard-choice"><input type="radio" name="w:classChoices.invocation" value="{{identifier}}" {{#if selected}}checked{{/if}} /><span><strong>{{name}}</strong><br><small>{{summary}}</small></span></label>{{/each}}
+    </div>
+    {{/if}}
+    {{#if _ccScholar}}
+    <h4>{{localize "SDR5E.CharacterWizard.ClassChoice.Kind.wizard-scholar"}}</h4>
+    <p class="sdrn-wizard-hint">{{#if _ccScholarFallback}}{{localize "SDR5E.CharacterWizard.ClassChoice.ScholarFallback"}}{{else}}{{localize "SDR5E.CharacterWizard.ClassChoice.ScholarHelp"}}{{/if}}</p>
+    <div class="sdrn-wizard-choices" role="radiogroup">
+      {{#each _ccScholarOptions}}<label class="sdrn-wizard-choice"><input type="radio" name="w:classChoices.scholarSkill" value="{{key}}" {{#if selected}}checked{{/if}} /><span>{{label}}</span></label>{{/each}}
+    </div>
+    {{/if}}
+    {{#unless _classChoicesValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.CompleteClassChoices"}}</p>{{/unless}}
+    {{/if}}
+
     {{#if _stepProgression}}
     <h3>{{localize "SDR5E.CharacterWizard.LevelChoices"}} — {{localize "SDR5E.CharacterWizard.Level"}} {{_progressionLevel}}</h3>
     {{#if _stepSubclass}}

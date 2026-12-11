@@ -30,6 +30,7 @@ import { setItemSystemData } from './utils.mjs';
  */
 export async function grantClassFeatures(worldId, actorId, classIdentifier, fromLevel, toLevel, existingItems = [], {
   charismaScore, bardExpertiseSelections = {}, weaponMasterySelections = null, weaponMasteryProficiencies = [],
+  featurePatches = {},
 } = {}) {
   if (!classIdentifier || toLevel <= fromLevel) return;
   if (classIdentifier === 'bard' && !Number.isFinite(Number(charismaScore))) {
@@ -71,7 +72,7 @@ export async function grantClassFeatures(worldId, actorId, classIdentifier, from
     }
     const inspirationUses = classIdentifier === 'bard' && entry.data?.identifier === 'bardic-inspiration'
       ? syncBardicInspiration(entry.data.uses, charismaScore) : null;
-    const entryData = entry.data?.identifier === 'rage'
+    let entryData = entry.data?.identifier === 'rage'
       ? { ...entry.data, uses: syncRageUses(entry.data.uses, toLevel) }
       : classIdentifier === 'bard' && entry.data?.identifier === 'bardic-inspiration'
       ? { ...entry.data,
@@ -88,6 +89,9 @@ export async function grantClassFeatures(worldId, actorId, classIdentifier, from
       : weaponMastery
       ? weaponMastery.data
       : entry.data;
+    // Choices made in the creation wizard (Divine Order, Fighting Style, ...), keyed by feature identifier.
+    const patch = featurePatches[entry.data?.identifier];
+    if (patch) Object.assign(entryData === entry.data ? (entryData = { ...entry.data }) : entryData, patch);
     // Scaling tiers (Action Surge's 2nd use, Extra Attack's 3rd/4th attack,
     // etc.) replace the earlier item's data instead of adding a duplicate —
     // matched by name since that's the only stable link between compendium
