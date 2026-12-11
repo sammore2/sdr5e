@@ -13853,6 +13853,19 @@ input.sdrn-npc-sub-input:focus {
   margin: 3px 0 0;
   accent-color: var(--sdr-gold);
 }
+.sdrn-class-choice {
+  margin-bottom: 12px;
+}
+.sdrn-class-choice.is-incomplete > h4 {
+  color: #d9a066;
+}
+.sdrn-wizard-choice.is-disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.sdrn-wizard-prereq {
+  color: #c98b5a;
+}
 .sdrn-wizard-body {
   flex: 1;
   overflow-y: auto;

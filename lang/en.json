@@ -650,7 +650,32 @@
         "RogueExpertiseHelp": "Choose skills you are already proficient in; their proficiency bonus is doubled. At level 6 the Rogue picks two more.",
         "InvocationHelp": "At level 1 a Warlock knows one Eldritch Invocation with no level prerequisite.",
         "ScholarHelp": "Choose one of these skills you are proficient in to gain Expertise.",
-        "ScholarFallback": "You are not proficient in any of these skills: the chosen one grants proficiency and Expertise."
+        "ScholarFallback": "You are not proficient in any of these skills: the chosen one grants proficiency and Expertise.",
+        "Slot": {
+          "fighter-fighting-style": "Fighting Style (Fighter 1)",
+          "cleric-divine-order": "Divine Order (Cleric 1)",
+          "druid-primal-order": "Primal Order (Druid 1)",
+          "rogue-expertise-1": "Expertise (Rogue 1)",
+          "rogue-expertise-6": "Expertise (Rogue 6)",
+          "warlock-invocations": "Eldritch Invocations",
+          "wizard-scholar": "Scholar (Wizard 2)",
+          "barbarian-primal-knowledge": "Primal Knowledge (Barbarian 3)",
+          "paladin-fighting-style": "Fighting Style (Paladin 2)",
+          "ranger-fighting-style": "Fighting Style (Ranger 2)",
+          "ranger-deft-explorer-expertise": "Deft Explorer: Expertise (Ranger 2)",
+          "ranger-deft-explorer-languages": "Deft Explorer: Languages (Ranger 2)",
+          "ranger-expertise-9": "Expertise (Ranger 9)",
+          "cleric-blessed-strikes": "Blessed Strikes (Cleric 7)",
+          "druid-elemental-fury": "Elemental Fury (Druid 7)",
+          "sorcerer-metamagic": "Metamagic",
+          "champion-additional-fighting-style": "Additional Fighting Style (Champion 7)",
+          "hunter-hunters-prey": "Hunter's Prey (Hunter 3)",
+          "hunter-defensive-tactics": "Defensive Tactics (Hunter 7)",
+          "draconic-elemental-affinity": "Elemental Affinity (Draconic Sorcery 6)",
+          "lore-bonus-proficiencies": "Bonus Proficiencies (College of Lore 3)",
+          "land-circle-type": "Land Type (Circle of the Land 3)"
+        },
+        "Requires": "Requires"
       }
     },
     "Spell": {

@@ -27,8 +27,7 @@ import { searchCompendiumEntries } from './utils.mjs';
 import { getDefaultData } from './schema.mjs';
 import { grantClassFeatures } from './class-features.mjs';
 import { resolveExpertiseChoices, resolveBardExpertiseProgression } from './expertise-mechanics.mjs';
-import { creationClassChoiceKinds, emptyCreationClassChoices, isFightingStyleFeat, resolveCreationClassChoices, rogueExpertiseCount, wizardScholarOptions } from './creation-class-choices.mjs';
-import { WARLOCK_LEVEL_ONE_INVOCATIONS } from './warlock-invocations.mjs';
+import { classChoiceCantrips, classChoiceOptions, classChoiceSlots, isFightingStyleFeat, resolveClassChoices } from './creation-class-choices.mjs';
 import { getSetting } from './settings.mjs';
 import { backgroundMechanicsFor, resolveBackgroundChoices } from './background-mechanics.mjs';
 import { backgroundEquipmentPackageOptions, resolveBackgroundEquipment } from './background-equipment.mjs';
@@ -123,7 +122,7 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
     abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
     progressionSelections: {},
     bardExpertiseChoices: {},
-    classChoices: emptyCreationClassChoices(),
+    classChoices: {},
     classSpellChoices: { cantrips: [], prepared: [] },
     wizardSpellChoices: { cantripsByLevel: {}, spellbookByLevel: {}, prepared: [] },
   };
@@ -152,6 +151,7 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
 
   _existingActor = null;
   _fightingStyleEntries = [];
+  _allSpellEntries = [];
 
   _progressionPlan() {
     const classId = this._data.klass?.compendiumData?.classIdentifier || '';
@@ -191,7 +191,7 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
     // ability scores; level-up choices (subclass, ASI/feat, Expertise) need all three.
     return ['identity', 'class', ...classProficiencySteps, ...weaponMasteryStep, ...classEquipmentSteps,
       'background', 'race', 'languages', 'abilities',
-      ...(creationClassChoiceKinds(classIdentifier, level).length ? ['class-choices'] : []), ...choiceSteps, ...bardExpertiseSteps, ...wizardSpellSteps, 'review'];
+      ...(classChoiceSlots(classIdentifier, 0, level, this._data.subclass?.name).length ? ['class-choices'] : []), ...choiceSteps, ...bardExpertiseSteps, ...wizardSpellSteps, 'review'];
   }
 
   async _prepareContext() {
@@ -373,45 +373,36 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
     const resolvedBardExpertise = allBardExpertiseLevels.length
       ? resolveBardExpertiseProgression(allBardExpertiseSkills, this._data.bardExpertiseChoices, allBardExpertiseLevels)
       : { valid: true, selections: {} };
-    const classChoiceState = resolveCreationClassChoices({
-      classIdentifier: classIdentifierForEquipment, level: Number(this._data.level), selection: this._data.classChoices,
-      proficientSkills: bardProficientSkills, spellEntries: this._classSpellEntries,
-      baseCantripIds: this._data.classSpellChoices.cantrips, fightingStyleEntries: this._fightingStyleEntries,
+    const { slots: classSlots, ctx: classChoiceCtx, result: classChoiceState } = this._classChoiceSetup({
+      proficientSkills: bardProficientSkills, expertiseSkills: Object.values(resolvedBardExpertise.selections).flat(),
+      knownLanguages: resolvedLanguages.languages || [], baseCantripIds: this._data.classSpellChoices.cantrips,
     });
-    const classChoices = this._data.classChoices;
-    const orderCantrips = (classId, picked) => this._classSpellEntries
-      .filter((entry) => Number(entry.data?.spellLevel) === 0 && entry.data?.classes?.includes(classId)
-        && !this._data.classSpellChoices.cantrips.includes(entry.id))
-      .map((entry) => ({ id: entry.id, name: entry.name, imgUrl: entry.imgUrl, selected: entry.id === picked }));
-    const scholarChoice = wizardScholarOptions(bardProficientSkills);
+    const multiChoiceKinds = ['expertise', 'skills', 'languages', 'metamagic', 'invocations'];
+    const classChoiceViews = classSlots.map((slot) => {
+      const selection = this._data.classChoices[slot.id] || { values: [], cantrips: [] };
+      const values = selection.values || [];
+      const multi = multiChoiceKinds.includes(slot.kind);
+      const cantripPicker = classChoiceCantrips(slot, values[0], classChoiceCtx.spellEntries,
+        slot.kind === 'divine-order' || slot.kind === 'primal-order' ? classChoiceCtx.baseCantripIds : []);
+      return {
+        id: slot.id, multi, count: slot.count, chosen: values.length,
+        title: localizeCharacterWizard(`ClassChoice.Slot.${slot.id}`),
+        valid: !classChoiceState.errors.some((error) => error.slot === slot.id),
+        options: classChoiceOptions(slot, classChoiceCtx, this._data.classChoices).map((option) => ({
+          ...option,
+          label: option.skill ? localizeCharacterWizard(`ClassSkills.${option.value}`) : option.label,
+          checked: values.includes(option.value),
+          disabled: !!option.disabled || (multi && !values.includes(option.value) && values.length >= slot.count),
+        })),
+        cantrips: Array.from({ length: cantripPicker.count }, (_, index) => ({ index,
+          options: cantripPicker.options.map((entry) => ({ id: entry.id, name: entry.name,
+            selected: (selection.cantrips || [])[index] === entry.id })) })),
+      };
+    });
     const classChoiceContext = {
       _stepClassChoices: step === 'class-choices',
       _classChoicesValid: classChoiceState.valid,
-      _ccFighter: classChoiceState.kinds.includes('fighting-style'),
-      _ccFightingStyles: this._fightingStyleEntries.map((entry) => ({ id: entry.id, name: entry.name, imgUrl: entry.imgUrl,
-        summary: String(entry.data?.description || '').split(/\n\s*\n/).slice(1).join(' ').trim(),
-        selected: entry.id === classChoices.fightingStyle })),
-      _ccCleric: classChoiceState.kinds.includes('divine-order'),
-      _ccDivineOrders: ['protector', 'thaumaturge'].map((value) => ({ value, selected: classChoices.divineOrder === value,
-        label: localizeCharacterWizard(`ClassChoice.DivineOrder.${value}`), hint: localizeCharacterWizard(`ClassChoice.DivineOrder.${value}Hint`) })),
-      _ccDivineCantrip: classChoices.divineOrder === 'thaumaturge',
-      _ccClericCantrips: orderCantrips('cleric', classChoices.divineOrderCantrip),
-      _ccDruid: classChoiceState.kinds.includes('primal-order'),
-      _ccPrimalOrders: ['magician', 'warden'].map((value) => ({ value, selected: classChoices.primalOrder === value,
-        label: localizeCharacterWizard(`ClassChoice.PrimalOrder.${value}`), hint: localizeCharacterWizard(`ClassChoice.PrimalOrder.${value}Hint`) })),
-      _ccPrimalCantrip: classChoices.primalOrder === 'magician',
-      _ccDruidCantrips: orderCantrips('druid', classChoices.primalOrderCantrip),
-      _ccRogue: classChoiceState.kinds.includes('rogue-expertise'),
-      _ccRogueRequired: rogueExpertiseCount(this._data.level),
-      _ccRogueCount: classChoices.rogueExpertise.length,
-      _ccRogueOptions: bardProficientSkills.map((key) => ({ key, label: localizeCharacterWizard(`ClassSkills.${key}`),
-        selected: classChoices.rogueExpertise.includes(key) })),
-      _ccWarlock: classChoiceState.kinds.includes('warlock-invocation'),
-      _ccInvocations: WARLOCK_LEVEL_ONE_INVOCATIONS.map((entry) => ({ ...entry, selected: classChoices.invocation === entry.identifier })),
-      _ccScholar: classChoiceState.kinds.includes('wizard-scholar'),
-      _ccScholarFallback: scholarChoice.fallback,
-      _ccScholarOptions: scholarChoice.options.map((key) => ({ key, label: localizeCharacterWizard(`ClassSkills.${key}`),
-        selected: classChoices.scholarSkill === key })),
+      _classChoiceViews: classChoiceViews,
     };
     const hasClassEquipment = classStartingEquipmentPackageOptions(classIdentifierForEquipment).length > 0;
     const resolvedClassEquipment = hasClassEquipment
@@ -432,11 +423,9 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
         .replace('{level}', level)
         .replace('{skills}', skills.map((key) => localizeCharacterWizard(`ClassSkills.${key}`)).join(', '))));
     for (const entry of classChoiceState.summary) {
-      const value = Array.isArray(entry.value) ? entry.value.map((key) => localizeCharacterWizard(`ClassSkills.${key}`)).join(', ')
-        : entry.kind === 'divine-order' ? localizeCharacterWizard(`ClassChoice.DivineOrder.${entry.value}`)
-          : entry.kind === 'primal-order' ? localizeCharacterWizard(`ClassChoice.PrimalOrder.${entry.value}`)
-            : entry.kind === 'wizard-scholar' ? localizeCharacterWizard(`ClassSkills.${entry.value}`) : entry.value;
-      reviewChoices.push(`${localizeCharacterWizard(`ClassChoice.Kind.${entry.kind}`)}: ${value}${entry.cantrip ? ` (+ ${entry.cantrip})` : ''}`);
+      const view = classChoiceViews.find((candidate) => candidate.id === entry.slot);
+      const labels = entry.values.map((value) => view?.options.find((option) => option.value === value)?.label || value);
+      reviewChoices.push(`${view?.title || entry.slot}: ${labels.join(', ')}`);
     }
     if (masteryRequired) reviewChoices.push(`${classIdentifierForEquipment}: Weapon Mastery — ${this._data.weaponMasterySelections
       .map((id) => weaponMasteryChoice.options.find((weapon) => weapon.identifier === id)?.name || id).join(', ')}`);
@@ -786,18 +775,24 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
       void this.render();
       return;
     }
-    if (path === 'classChoices.rogueExpertise') {
-      const selected = new Set(this._data.classChoices.rogueExpertise);
-      if (target.checked) selected.add(target.value); else selected.delete(target.value);
-      this._data.classChoices.rogueExpertise = [...selected];
+    const cantripMatch = /^classChoicesCantrip\.([\w-]+)\.(\d+)$/.exec(path);
+    if (cantripMatch) {
+      const selection = (this._data.classChoices[cantripMatch[1]] ||= { values: [], cantrips: [] });
+      selection.cantrips[Number(cantripMatch[2])] = target.value;
       void this.render();
       return;
     }
     if (path.startsWith('classChoices.')) {
-      const key = path.slice('classChoices.'.length);
-      this._data.classChoices[key] = target.value;
-      if (key === 'divineOrder' && target.value !== 'thaumaturge') this._data.classChoices.divineOrderCantrip = '';
-      if (key === 'primalOrder' && target.value !== 'magician') this._data.classChoices.primalOrderCantrip = '';
+      const slotId = path.slice('classChoices.'.length);
+      const selection = (this._data.classChoices[slotId] ||= { values: [], cantrips: [] });
+      if (target.type === 'checkbox') {
+        const values = new Set(selection.values);
+        if (target.checked) values.add(target.value); else values.delete(target.value);
+        selection.values = [...values];
+      } else {
+        selection.values = [target.value];
+        selection.cantrips = [];
+      }
       void this.render();
       return;
     }
@@ -915,7 +910,7 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
       this._data.rogueAdditionalLanguage = '';
       this._data.classSpellChoices = { cantrips: [], prepared: [] };
       this._data.wizardSpellChoices = { cantripsByLevel: {}, spellbookByLevel: {}, prepared: [] };
-      this._data.classChoices = emptyCreationClassChoices();
+      this._data.classChoices = {};
       this._classSpellEntries = [];
       this._search.classSpell.query = '';
     }
@@ -985,10 +980,28 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
   }
 
   async _loadClassChoiceEntries() {
-    await this._loadClassSpellEntries();
-    if (this._data.klass?.compendiumData?.classIdentifier === 'fighter' && !this._fightingStyleEntries.length) {
+    if (!this._allSpellEntries.length) this._allSpellEntries = await searchCompendiumEntries('spell', '', true);
+    const classIdentifier = this._data.klass?.compendiumData?.classIdentifier || '';
+    const needsStyles = classChoiceSlots(classIdentifier, 0, Number(this._data.level) || 1, this._data.subclass?.name)
+      .some((slot) => slot.kind === 'fighting-style');
+    if (needsStyles && !this._fightingStyleEntries.length) {
       this._fightingStyleEntries = (await searchCompendiumEntries('feat', '', true)).filter(isFightingStyleFeat);
     }
+  }
+
+  /** Class/subclass choice slots for the starting level, their context and resolution. */
+  _classChoiceSetup({ proficientSkills, expertiseSkills, knownLanguages, baseCantripIds }) {
+    const classIdentifier = this._data.klass?.compendiumData?.classIdentifier || '';
+    const level = Number(this._data.level) || 1;
+    const slots = classChoiceSlots(classIdentifier, 0, level, this._data.subclass?.name);
+    const spells = this._allSpellEntries;
+    const ctx = {
+      classLevel: level, proficientSkills, expertiseSkills, knownLanguages, spellEntries: spells, baseCantripIds,
+      fightingStyleEntries: this._fightingStyleEntries,
+      warlockCantrips: spells.filter((entry) => this._data.classSpellChoices.cantrips.includes(entry.id)),
+      slotKinds: Object.fromEntries(slots.map((slot) => [slot.id, slot.kind])),
+    };
+    return { slots, ctx, result: resolveClassChoices(slots, this._data.classChoices, ctx) };
   }
 
   async _loadClassSpellEntries() {
@@ -1386,10 +1399,9 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
       showToast?.(localizeCharacterWizard('CompleteBardExpertiseChoices'), 'warning');
       return;
     }
-    const resolvedClassChoices = resolveCreationClassChoices({
-      classIdentifier, level: targetLevel, selection: this._data.classChoices, proficientSkills: bardProficientSkills,
-      spellEntries: this._classSpellEntries, baseCantripIds: resolvedClassSpells.cantrips.map((spell) => spell.id),
-      fightingStyleEntries: this._fightingStyleEntries,
+    const { result: resolvedClassChoices } = this._classChoiceSetup({
+      proficientSkills: bardProficientSkills, expertiseSkills: Object.values(resolvedBardExpertise.selections).flat(),
+      knownLanguages: resolvedLanguages.languages || [], baseCantripIds: resolvedClassSpells.cantrips.map((spell) => spell.id),
     });
     if (!resolvedClassChoices.valid) {
       showToast?.(localizeCharacterWizard('CompleteClassChoices'), 'warning');
@@ -1426,6 +1438,11 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
     }
     for (const skill of resolvedClassChoices.grantedSkills) charData.skills[skill].proficient = true;
     for (const skill of resolvedClassChoices.expertise) charData.skills[skill].multiplier = 2;
+    charData.classChoices = resolvedClassChoices.stored;
+    if (resolvedClassChoices.languages.length) {
+      charData.details.languages ||= { value: [], custom: '' };
+      charData.details.languages.value = [...new Set([...(charData.details.languages.value || []), ...resolvedClassChoices.languages])];
+    }
     charData.proficiencies.weapons = [...new Set([...resolvedClassProficiencies.weapons, ...resolvedClassChoices.weapons])];
     charData.proficiencies.armor = [...new Set([...resolvedClassProficiencies.armor, ...resolvedClassChoices.armor])];
     charData.proficiencies.tools = [...new Set([...(charData.proficiencies.tools || []), ...resolvedBackground.tools, ...humanFeatResolution.tools, ...resolvedChoices.tools])];
@@ -1524,7 +1541,10 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
         }
       }
       if (this._data.subclass.entryId && this._data.subclass.compendiumData) {
-        operations.push({ kind: 'item', label: `${this._data.subclass.name} (subclass)`, payload: { name: this._data.subclass.name, type: 'subclass', data: this._data.subclass.compendiumData } });
+        operations.push({ kind: 'item', label: `${this._data.subclass.name} (subclass)`, payload: { name: this._data.subclass.name, type: 'subclass',
+          data: Object.keys(resolvedClassChoices.subclassPatches).length
+            ? { ...this._data.subclass.compendiumData, subclassChoices: resolvedClassChoices.subclassPatches }
+            : this._data.subclass.compendiumData } });
       }
       for (const item of resolvedClassChoices.items) {
         operations.push({ kind: 'item', label: `${item.name} (class choice)`, payload: item });

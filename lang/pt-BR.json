@@ -650,7 +650,32 @@
         "RogueExpertiseHelp": "Escolha perícias em que você já é proficiente; o bônus de proficiência delas dobra. No nível 6 o Ladino escolhe mais duas.",
         "InvocationHelp": "No nível 1 o Bruxo conhece uma Invocação Mística sem pré-requisito de nível.",
         "ScholarHelp": "Escolha uma destas perícias em que você é proficiente para ganhar Especialização.",
-        "ScholarFallback": "Você não é proficiente em nenhuma destas perícias: a escolhida dá proficiência e Especialização."
+        "ScholarFallback": "Você não é proficiente em nenhuma destas perícias: a escolhida dá proficiência e Especialização.",
+        "Slot": {
+          "fighter-fighting-style": "Estilo de Luta (Guerreiro 1)",
+          "cleric-divine-order": "Ordem Divina (Clérigo 1)",
+          "druid-primal-order": "Ordem Primal (Druida 1)",
+          "rogue-expertise-1": "Especialização (Ladino 1)",
+          "rogue-expertise-6": "Especialização (Ladino 6)",
+          "warlock-invocations": "Invocações Místicas",
+          "wizard-scholar": "Erudito (Mago 2)",
+          "barbarian-primal-knowledge": "Conhecimento Primal (Bárbaro 3)",
+          "paladin-fighting-style": "Estilo de Luta (Paladino 2)",
+          "ranger-fighting-style": "Estilo de Luta (Patrulheiro 2)",
+          "ranger-deft-explorer-expertise": "Explorador Hábil: Especialização (Patrulheiro 2)",
+          "ranger-deft-explorer-languages": "Explorador Hábil: Idiomas (Patrulheiro 2)",
+          "ranger-expertise-9": "Especialização (Patrulheiro 9)",
+          "cleric-blessed-strikes": "Golpes Abençoados (Clérigo 7)",
+          "druid-elemental-fury": "Fúria Elemental (Druida 7)",
+          "sorcerer-metamagic": "Metamagia",
+          "champion-additional-fighting-style": "Estilo de Luta Adicional (Campeão 7)",
+          "hunter-hunters-prey": "Presa do Caçador (Caçador 3)",
+          "hunter-defensive-tactics": "Táticas Defensivas (Caçador 7)",
+          "draconic-elemental-affinity": "Afinidade Elemental (Feitiçaria Dracônica 6)",
+          "lore-bonus-proficiencies": "Proficiências Bônus (Colégio do Saber 3)",
+          "land-circle-type": "Tipo de Terreno (Círculo da Terra 3)"
+        },
+        "Requires": "Requer"
       }
     },
     "Spell": {
