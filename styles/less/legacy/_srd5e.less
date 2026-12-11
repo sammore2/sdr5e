@@ -15840,15 +15840,17 @@ input.sdrn-npc-sub-input:focus {
 
 .sdrn-wizard-steps {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
 }
 
 .sdrn-wizard-step-dot {
-  flex: 1;
+  flex: 1 1 auto;
   text-align: center;
-  text-transform: capitalize;
+  white-space: nowrap;
   font-size: 11px;
-  padding: 6px 4px;
+  line-height: 1.2;
+  padding: 6px 10px;
   border-radius: 4px;
   background: rgba(255, 255, 255, 0.05);
   color: #7a7266;

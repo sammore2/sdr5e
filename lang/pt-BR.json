@@ -418,6 +418,23 @@
       "LevelCap": "Este personagem chegou ao nível 20."
     },
     "CharacterWizard": {
+      "Steps": {
+        "identity": "Identidade",
+        "class": "Classe",
+        "class-proficiencies": "Proficiências",
+        "weapon-mastery": "Maestria",
+        "class-equipment": "Equipamento",
+        "background": "Antecedente",
+        "race": "Espécie",
+        "languages": "Idiomas",
+        "abilities": "Atributos",
+        "progression": "Nível",
+        "bard-expertise": "Especialização",
+        "wizard-spells": "Grimório",
+        "wizard-prepared": "Preparadas",
+        "spells": "Magias",
+        "review": "Revisão"
+      },
       "StartingHP": "Pontos de vida iniciais",
       "ClassProficiencies": "Proficiências de classe",
       "ClassProficiencySummary": "Proficiências da classe",

@@ -418,6 +418,23 @@
       "LevelCap": "This character has reached level 20."
     },
     "CharacterWizard": {
+      "Steps": {
+        "identity": "Identity",
+        "class": "Class",
+        "class-proficiencies": "Proficiencies",
+        "weapon-mastery": "Mastery",
+        "class-equipment": "Equipment",
+        "background": "Background",
+        "race": "Species",
+        "languages": "Languages",
+        "abilities": "Abilities",
+        "progression": "Level",
+        "bard-expertise": "Expertise",
+        "wizard-spells": "Spellbook",
+        "wizard-prepared": "Prepared",
+        "spells": "Spells",
+        "review": "Review"
+      },
       "StartingHP": "Starting HP",
       "ClassProficiencies": "Class proficiencies",
       "ClassProficiencySummary": "Class proficiencies",

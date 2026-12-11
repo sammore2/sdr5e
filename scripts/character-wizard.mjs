@@ -50,6 +50,14 @@ function localizeCharacterWizard(key) {
   return window.Loom?.i18n?.localize?.(`SDR5E.CharacterWizard.${key}`) || key;
 }
 
+function wizardStepLabel(stepId) {
+  const [, base, level] = /^(.*?)(?:-(\d+))?$/.exec(stepId);
+  const key = `SDR5E.CharacterWizard.Steps.${level ? stepId.slice(0, -level.length - 1) : base}`;
+  const localized = window.Loom?.i18n?.localize?.(key);
+  const label = localized && localized !== key ? localized : stepId;
+  return level ? `${label} ${level}` : label;
+}
+
 function mergeGeneratedData(existing, generated) {
   const result = structuredClone(existing || {});
   for (const [key, value] of Object.entries(generated || {})) {
@@ -175,8 +183,10 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
     const wizardSpellSteps = classIdentifier === 'wizard'
       ? [...Array.from({ length: level }, (_, index) => `wizard-spells-${index + 1}`), 'wizard-prepared']
       : ['bard', 'cleric', 'druid', 'sorcerer', 'warlock', 'paladin', 'ranger'].includes(classIdentifier) ? ['spells'] : [];
-    return [...BASE_STEPS.slice(0, 3), ...choiceSteps, BASE_STEPS[3], 'languages', ...classProficiencySteps,
-      ...weaponMasteryStep, ...bardExpertiseSteps, ...classEquipmentSteps, BASE_STEPS[4], ...wizardSpellSteps, 'review'];
+    // SRD 5.2 creation order: class, then origin (background, species, languages), then
+    // ability scores; level-up choices (subclass, ASI/feat, Expertise) need all three.
+    return ['identity', 'class', ...classProficiencySteps, ...weaponMasteryStep, ...classEquipmentSteps,
+      'background', 'race', 'languages', 'abilities', ...choiceSteps, ...bardExpertiseSteps, ...wizardSpellSteps, 'review'];
   }
 
   async _prepareContext() {
@@ -383,7 +393,7 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
     }));
     return {
       ...context,
-      _steps: activeSteps.map((s, i) => ({ id: s, active: i === this._step, done: i < this._step })),
+      _steps: activeSteps.map((s, i) => ({ id: s, label: wizardStepLabel(s), active: i === this._step, done: i < this._step })),
       // No `eq` helper exists in this project's Handlebars setup — precompute
       // one boolean per step instead of comparing `_step` in the template.
       _stepIdentity: step === 'identity',
@@ -878,6 +888,12 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
       const newId = entry.data?.classIdentifier || '';
       const subId = this._data.subclass.compendiumData?.classIdentifier || '';
       if (newId !== subId) await this._clearPick('subclass');
+    }
+    if (kind === 'klass' && !this._data.subclass.entryId) {
+      // Prefetch so the subclass step is never an empty list, however it is reached.
+      this._search.subclass.query = '';
+      this._search.subclass.results = [];
+      void this._runSearch('subclass');
     }
     await this.render();
     if (kind === 'race' && entry.data?.identifier === 'human') {
