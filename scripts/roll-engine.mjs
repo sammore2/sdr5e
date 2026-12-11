@@ -36,7 +36,7 @@ import { LoomDialog } from '/_loom/sdk/index.js';
 import { resolveSuperiorInspirationRecovery } from './bardic-inspiration.mjs';
 import { ITEM_ACTION_COST_LABEL_KEYS, normalizeItemActionCost, itemActionCostNoticeKey, itemActionReminderKey } from './item-action-costs.mjs';
 import { resolveHealersKitUse, HEALERS_KIT_USES } from './healers-kit-mechanics.mjs';
-import { rollPotionOfHealing, cappedHealingResult } from './potion-mechanics.mjs';
+import { rollPotionOfHealing, cappedHealingResult, consumableAfterUse } from './potion-mechanics.mjs';
 import { charmerTargetBlocked, isSingleAttackTargetCount, resolveAttackAgainstTarget } from './attack-target-mechanics.mjs';
 import { reconcileUnconsciousMarkers } from './unconscious-condition-mechanics.mjs';
 import { resolveMonsterZeroHp } from './monster-death-mechanics.mjs';
@@ -3930,27 +3930,9 @@ export async function useConsumable(actor, item) {
   await postItemToChat(actor, item);
   const itemRange = parseCastRange(idata);
   window.Loom?.itemUsed?.(actor.id, item.id, itemRange ? { range: itemRange } : undefined);
-  // Determine if empty: uses reached 0 or no uses at all (always consumes quantity)
-  const wasMax = Number(idata.uses?.max) || 0;
-  const wasValue = Number(idata.uses?.value) || 0;
-  const nowValue = wasMax > 0 ? wasValue - 1 : 0;
-  const isEmpty = wasMax > 0 ? nowValue <= 0 : true;
-  if (isEmpty) {
-    const qty = Number(idata.quantity) || 1;
-    const destroyOnEmpty = !!idata.destroyOnEmpty;
-    if (qty > 1) {
-      const newQty = qty - 1;
-      const resetUses = wasMax > 0 ? { ...idata.uses, value: wasMax } : idata.uses;
-      const newData = { ...idata, quantity: newQty, ...(wasMax > 0 ? { uses: resetUses } : {}) };
-      await window.Loom.api.put(`/items/${item.id}`, { data: newData });
-    } else if (destroyOnEmpty) {
-      await window.Loom.api.delete(`/items/${item.id}`);
-    } else if (wasMax > 0) {
-      // refill uses without destroying (e.g. wand with destroyOnEmpty false)
-      const newData = { ...idata, uses: { ...idata.uses, value: wasMax } };
-      await window.Loom.api.put(`/items/${item.id}`, { data: newData });
-    }
-  }
+  const after = consumableAfterUse(idata);
+  if (after?.delete) await window.Loom.api.delete(`/items/${item.id}`);
+  else if (after?.data) await window.Loom.api.put(`/items/${item.id}`, { data: after.data });
   return true;
 }
 

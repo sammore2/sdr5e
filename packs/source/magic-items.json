@@ -525,7 +525,7 @@
           "type": "consumable",
           "sortOrder": 245,
           "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/15.png",
-          "data": "{\"identifier\":\"\",\"description\":\"When you drink this potion, you are cured of all magical contagions. In addition, the following conditions end on you: Blinded, Deafened, Paralyzed, and Poisoned.\\n\\nThe clear, red liquid has tiny bubbles of light in it.\",\"weight\":0,\"quantity\":1,\"rarity\":\"rare\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"type\":\"consumable\",\"category\":\"Potion\",\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/15.png\",\"itemType\":\"consumable\"}",
+          "data": "{\"identifier\":\"\",\"description\":\"When you drink this potion, you are cured of all magical contagions. In addition, the following conditions end on you: Blinded, Deafened, Paralyzed, and Poisoned.\\n\\nThe clear, red liquid has tiny bubbles of light in it.\",\"weight\":0,\"quantity\":1,\"rarity\":\"rare\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"type\":\"consumable\",\"category\":\"Potion\",\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/15.png\",\"itemType\":\"consumable\",\"destroyOnEmpty\":true}",
           "folderId": ""
         },
         {
@@ -687,7 +687,7 @@
           "type": "consumable",
           "sortOrder": 252,
           "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/15.png",
-          "data": "{\"identifier\":\"\",\"description\":\"When you drink this potion, it removes any Exhaustion levels you have and ends the Poisoned condition on you. For the next 24 hours, you regain the maximum number of Hit Points for any Hit Point Die you spend.\\n\\nThis potion's crimson liquid regularly pulses with dull light, calling to mind a heartbeat.\",\"weight\":0,\"quantity\":1,\"rarity\":\"very rare\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"type\":\"consumable\",\"category\":\"Potion\",\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/15.png\",\"itemType\":\"consumable\"}",
+          "data": "{\"identifier\":\"\",\"description\":\"When you drink this potion, it removes any Exhaustion levels you have and ends the Poisoned condition on you. For the next 24 hours, you regain the maximum number of Hit Points for any Hit Point Die you spend.\\n\\nThis potion's crimson liquid regularly pulses with dull light, calling to mind a heartbeat.\",\"weight\":0,\"quantity\":1,\"rarity\":\"very rare\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"type\":\"consumable\",\"category\":\"Potion\",\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/15.png\",\"itemType\":\"consumable\",\"destroyOnEmpty\":true}",
           "folderId": ""
         },
         {
@@ -723,7 +723,7 @@
           "type": "consumable",
           "sortOrder": 251,
           "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/15.png",
-          "data": "{\"identifier\":\"\",\"description\":\"When you drink this potion, your physical age is reduced by 1d6 + 6 years, to a minimum of 13 years. Each time you subsequently drink a Potion of Longevity, there is 10 percent cumulative chance that you instead age by 1d6 + 6 years.\\n\\nSuspended in this amber liquid is a tiny heart that, against all reason, is still beating. These ingredients vanish when the potion is opened.\",\"weight\":0,\"quantity\":1,\"rarity\":\"very rare\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"type\":\"consumable\",\"category\":\"Potion\",\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/15.png\",\"itemType\":\"consumable\"}",
+          "data": "{\"identifier\":\"\",\"description\":\"When you drink this potion, your physical age is reduced by 1d6 + 6 years, to a minimum of 13 years. Each time you subsequently drink a Potion of Longevity, there is 10 percent cumulative chance that you instead age by 1d6 + 6 years.\\n\\nSuspended in this amber liquid is a tiny heart that, against all reason, is still beating. These ingredients vanish when the potion is opened.\",\"weight\":0,\"quantity\":1,\"rarity\":\"very rare\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"type\":\"consumable\",\"category\":\"Potion\",\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/15.png\",\"itemType\":\"consumable\",\"destroyOnEmpty\":true}",
           "folderId": ""
         },
         {
@@ -1020,7 +1020,7 @@
           "type": "consumable",
           "sortOrder": 250,
           "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/15.png",
-          "data": "{\"identifier\":\"\",\"description\":\"For 1 minute after you drink this potion, you have Resistance to all damage.\\n\\nThis potion's syrupy liquid looks like liquefied iron.\",\"weight\":0,\"quantity\":1,\"rarity\":\"rare\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"type\":\"consumable\",\"category\":\"Potion\",\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/15.png\",\"itemType\":\"consumable\"}",
+          "data": "{\"identifier\":\"\",\"description\":\"For 1 minute after you drink this potion, you have Resistance to all damage.\\n\\nThis potion's syrupy liquid looks like liquefied iron.\",\"weight\":0,\"quantity\":1,\"rarity\":\"rare\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"type\":\"consumable\",\"category\":\"Potion\",\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/15.png\",\"itemType\":\"consumable\",\"destroyOnEmpty\":true}",
           "folderId": ""
         },
         {

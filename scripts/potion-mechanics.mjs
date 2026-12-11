@@ -18,3 +18,18 @@ export function cappedHealingResult(currentHp, maxHp, amount) {
   const newValue = Math.min(cap, current + healing);
   return { newValue, actualHealing: Math.max(0, newValue - current) };
 }
+
+/**
+ * Item state after one use of a consumable, from its data before the use: { data } to save,
+ * { delete: true }, or null (unchanged). Uses go down by one; at 0 the next item of a stack starts
+ * full, the last one is destroyed when destroyOnEmpty, and anything else stays at 0 (no refill).
+ */
+export function consumableAfterUse(idata = {}) {
+  const max = Number(idata.uses?.max) || 0;
+  const value = max > 0 ? (Number(idata.uses?.value) || 0) - 1 : 0;
+  if (max > 0 && value > 0) return { data: { ...idata, uses: { ...idata.uses, value } } };
+  const qty = Number(idata.quantity) || 1;
+  if (qty > 1) return { data: { ...idata, quantity: qty - 1, ...(max > 0 ? { uses: { ...idata.uses, value: max } } : {}) } };
+  if (idata.destroyOnEmpty) return { delete: true };
+  return max > 0 ? { data: { ...idata, uses: { ...idata.uses, value: 0 } } } : null;
+}
