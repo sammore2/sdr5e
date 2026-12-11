@@ -27,7 +27,7 @@
     <h3>Race</h3>
     {{#if _racePicked}}
     <div class="sdrn-wizard-picked">
-      <strong>{{_data.race.name}}</strong> <span class="sdrn-wizard-hint">(from compendium)</span>
+      {{#if _data.race.imgUrl}}<img class="sdrn-wizard-icon sdrn-wizard-icon-lg" src="{{_data.race.imgUrl}}" alt="" />{{/if}}<strong>{{_data.race.name}}</strong>
       <button type="button" class="sdrn-wizard-btn" data-action="wizard-clear-race">Change</button>
     </div>
     {{#if _speciesChoice}}
@@ -57,7 +57,7 @@
     {{#unless _humanChoicesValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.CompleteHumanChoices"}}</p>{{/unless}}
     {{else}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.HumanFeatChoice"}}</p>
     <div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.Filter"}}</label><input type="text" id="sdrn-wizard-search-speciesFeat" data-wizard-search="speciesFeat" value="{{_humanFeatQuery}}" placeholder="{{localize 'SDR5E.CharacterWizard.FilterHint'}}" /></div>
-    {{#if _humanFeatResults}}<div class="sdrn-wizard-results">{{#each _humanFeatResults}}<button type="button" class="sdrn-wizard-result" data-action="wizard-pick-human-feat" data-id="{{id}}"><span>{{name}}</span> <small>{{sourceName}}</small></button>{{/each}}</div>{{else}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.NoFeatOptions"}}</p>{{/if}}
+    {{#if _humanFeatResults}}<div class="sdrn-wizard-results">{{#each _humanFeatResults}}<button type="button" class="sdrn-wizard-result" data-action="wizard-pick-human-feat" data-id="{{id}}">{{#if imgUrl}}<img class="sdrn-wizard-icon" src="{{imgUrl}}" alt="" />{{/if}}<span>{{name}}</span> <small>{{sourceName}}</small></button>{{/each}}</div>{{else}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.NoFeatOptions"}}</p>{{/if}}
     {{/if}}
     <p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.HumanTraitsManual"}}</p>
     {{/if}}
@@ -66,7 +66,7 @@
     {{#if _raceResults}}
     <div class="sdrn-wizard-results">
       {{#each _raceResults}}
-      <button type="button" class="sdrn-wizard-result" data-action="wizard-pick-race" data-id="{{id}}" data-source-id="{{sourceId}}">
+      <button type="button" class="sdrn-wizard-result" data-action="wizard-pick-race" data-id="{{id}}" data-source-id="{{sourceId}}">{{#if imgUrl}}<img class="sdrn-wizard-icon" src="{{imgUrl}}" alt="" />{{/if}}
         <span>{{name}}</span> <small>{{sourceName}}</small>
       </button>
       {{/each}}
@@ -80,7 +80,7 @@
     {{#if _stepBackground}}
     <h3>{{localize "SDR5E.CharacterWizard.Background"}}</h3>
     {{#if _backgroundPicked}}
-    <div class="sdrn-wizard-picked"><strong>{{_data.background.name}}</strong>
+    <div class="sdrn-wizard-picked">{{#if _data.background.imgUrl}}<img class="sdrn-wizard-icon sdrn-wizard-icon-lg" src="{{_data.background.imgUrl}}" alt="" />{{/if}}<strong>{{_data.background.name}}</strong>
       <button type="button" class="sdrn-wizard-btn" data-action="wizard-clear-background">{{localize "SDR5E.CharacterWizard.Change"}}</button>
     </div>
     {{#if _backgroundHasToolChoice}}<div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.BackgroundToolChoice"}}</label><select name="w:backgroundAbilities.tool"><option value="">—</option>{{#each _backgroundToolOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>{{/if}}
@@ -109,7 +109,7 @@
     {{#if _backgroundFeatAvailable}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.BackgroundFeatManual"}} {{_backgroundFeatName}}</p>{{else}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.BackgroundFeatUnavailable"}}</p>{{/if}}
     {{else}}
     <div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.Filter"}}</label><input type="text" id="sdrn-wizard-search-background" data-wizard-search="background" value="{{_backgroundQuery}}" placeholder="{{localize 'SDR5E.CharacterWizard.FilterHint'}}" /></div>
-    {{#if _backgroundResults}}<div class="sdrn-wizard-results">{{#each _backgroundResults}}<button type="button" class="sdrn-wizard-result" data-action="wizard-pick-background" data-id="{{id}}" data-source-id="{{sourceId}}"><span>{{name}}</span> <small>{{sourceName}}</small></button>{{/each}}</div>{{else}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.NoBackgroundOptions"}}</p>{{/if}}
+    {{#if _backgroundResults}}<div class="sdrn-wizard-results">{{#each _backgroundResults}}<button type="button" class="sdrn-wizard-result" data-action="wizard-pick-background" data-id="{{id}}" data-source-id="{{sourceId}}">{{#if imgUrl}}<img class="sdrn-wizard-icon" src="{{imgUrl}}" alt="" />{{/if}}<span>{{name}}</span> <small>{{sourceName}}</small></button>{{/each}}</div>{{else}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.NoBackgroundOptions"}}</p>{{/if}}
     {{/if}}
     {{/if}}
 
@@ -117,7 +117,7 @@
     <h3>Class</h3>
     {{#if _klassPicked}}
     <div class="sdrn-wizard-picked">
-      <strong>{{_data.klass.name}}</strong> <span class="sdrn-wizard-hint">(from compendium)</span>
+      {{#if _data.klass.imgUrl}}<img class="sdrn-wizard-icon sdrn-wizard-icon-lg" src="{{_data.klass.imgUrl}}" alt="" />{{/if}}<strong>{{_data.klass.name}}</strong>
       <button type="button" class="sdrn-wizard-btn" data-action="wizard-clear-klass">Change</button>
     </div>
     {{else}}
@@ -125,7 +125,7 @@
     {{#if _klassResults}}
     <div class="sdrn-wizard-results">
       {{#each _klassResults}}
-      <button type="button" class="sdrn-wizard-result" data-action="wizard-pick-klass" data-id="{{id}}" data-source-id="{{sourceId}}">
+      <button type="button" class="sdrn-wizard-result" data-action="wizard-pick-klass" data-id="{{id}}" data-source-id="{{sourceId}}">{{#if imgUrl}}<img class="sdrn-wizard-icon" src="{{imgUrl}}" alt="" />{{/if}}
         <span>{{name}}</span> <small>{{sourceName}}</small>
       </button>
       {{/each}}
@@ -195,7 +195,7 @@
     {{#if _stepSubclass}}
     <h4>{{localize "SDR5E.CharacterWizard.Subclass"}}</h4>
     {{#if _subclassPicked}}
-    <div class="sdrn-wizard-picked"><strong>{{_data.subclass.name}}</strong>
+    <div class="sdrn-wizard-picked">{{#if _data.subclass.imgUrl}}<img class="sdrn-wizard-icon sdrn-wizard-icon-lg" src="{{_data.subclass.imgUrl}}" alt="" />{{/if}}<strong>{{_data.subclass.name}}</strong>
       <button type="button" class="sdrn-wizard-btn" data-action="wizard-clear-subclass">{{localize "SDR5E.CharacterWizard.Change"}}</button>
     </div>
     {{else}}
@@ -203,7 +203,7 @@
     {{#if _subclassResults}}
     <div class="sdrn-wizard-results">
       {{#each _subclassResults}}
-      <button type="button" class="sdrn-wizard-result" data-action="wizard-pick-subclass" data-id="{{id}}" data-source-id="{{sourceId}}"><span>{{name}}</span> <small>{{sourceName}}</small></button>
+      <button type="button" class="sdrn-wizard-result" data-action="wizard-pick-subclass" data-id="{{id}}" data-source-id="{{sourceId}}">{{#if imgUrl}}<img class="sdrn-wizard-icon" src="{{imgUrl}}" alt="" />{{/if}}<span>{{name}}</span> <small>{{sourceName}}</small></button>
       {{/each}}
     </div>
     {{else}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.NoSubclassOptions"}}</p>{{/if}}
@@ -247,7 +247,7 @@
     {{else}}
     <div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.Filter"}}</label><input type="text" id="sdrn-wizard-search-feat" data-wizard-search="feat" value="{{_featQuery}}" placeholder="{{localize 'SDR5E.CharacterWizard.FilterHint'}}" /></div>
     {{#if _featResults}}<div class="sdrn-wizard-results">{{#each _featResults}}
-      <button type="button" class="sdrn-wizard-result" data-action="wizard-pick-feat" data-level="{{progressionLevel}}" data-id="{{id}}"><span>{{name}}</span> <small>{{sourceName}}</small></button>
+      <button type="button" class="sdrn-wizard-result" data-action="wizard-pick-feat" data-level="{{progressionLevel}}" data-id="{{id}}">{{#if imgUrl}}<img class="sdrn-wizard-icon" src="{{imgUrl}}" alt="" />{{/if}}<span>{{name}}</span> <small>{{sourceName}}</small></button>
     {{/each}}</div>{{else}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.NoFeatOptions"}}</p>{{/if}}
     {{/if}}
     {{/if}}
@@ -278,35 +278,37 @@
     {{#if _wizardPreparedStep}}
     <p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.WizardPreparedChoiceHint"}}</p>
     <p>{{localize "SDR5E.CharacterWizard.WizardPrepared"}}: {{_wizardPreparedCount}} / {{_wizardPreparedTarget}} — {{localize "SDR5E.CharacterWizard.Remaining"}} {{_wizardPreparedRemaining}}</p>
-    {{#each _wizardPreparedChoices}}<div class="sdrn-wizard-picked"><strong>{{name}}</strong><button type="button" class="sdrn-wizard-btn" data-action="wizard-toggle-wizard-prepared" data-id="{{id}}">{{localize "SDR5E.CharacterWizard.RemovePrepared"}}</button></div>{{/each}}
+    {{#each _wizardPreparedChoices}}<div class="sdrn-wizard-picked">{{#if imgUrl}}<img class="sdrn-wizard-icon" src="{{imgUrl}}" alt="" />{{/if}}<strong>{{name}}</strong><button type="button" class="sdrn-wizard-btn" data-action="wizard-toggle-wizard-prepared" data-id="{{id}}">{{localize "SDR5E.CharacterWizard.RemovePrepared"}}</button></div>{{/each}}
     <div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.Filter"}}</label><input type="text" id="sdrn-wizard-search-classSpell" data-wizard-search="classSpell" value="{{_wizardSpellQuery}}" placeholder="{{localize 'SDR5E.CharacterWizard.FilterHint'}}" /></div>
-    {{#each _wizardPreparedRows}}<div class="sdrn-wizard-picked"><span>{{name}} <small>{{localize "SDR5E.CharacterWizard.WizardSpellbook"}}</small></span><button type="button" class="sdrn-wizard-btn" data-action="wizard-toggle-wizard-prepared" data-id="{{id}}">{{#if selected}}{{localize "SDR5E.CharacterWizard.RemovePrepared"}}{{else}}{{localize "SDR5E.CharacterWizard.PrepareSpell"}}{{/if}}</button></div>{{/each}}
+    {{#each _wizardPreparedRows}}<div class="sdrn-wizard-picked">{{#if imgUrl}}<img class="sdrn-wizard-icon" src="{{imgUrl}}" alt="" />{{/if}}<span>{{name}} <small>{{localize "SDR5E.CharacterWizard.WizardSpellbook"}}</small></span><button type="button" class="sdrn-wizard-btn" data-action="wizard-toggle-wizard-prepared" data-id="{{id}}">{{#if selected}}{{localize "SDR5E.CharacterWizard.RemovePrepared"}}{{else}}{{localize "SDR5E.CharacterWizard.PrepareSpell"}}{{/if}}</button></div>{{/each}}
     {{#unless _wizardSpellsValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.CompleteWizardSpellChoices"}}</p>{{/unless}}
     {{else}}
     <p class="sdrn-wizard-hint">{{#if _wizardInitialSpellLevel}}{{localize "SDR5E.CharacterWizard.WizardSpellFoundation"}}{{else}}{{localize "SDR5E.CharacterWizard.WizardSpellAcquisitionHint"}}{{/if}}</p>
-    <p>{{localize "SDR5E.CharacterWizard.WizardSpellbook"}} — {{localize "SDR5E.CharacterWizard.Level"}} {{_wizardCreationStepLevel}}: {{_wizardSpellbookCount}} / {{_wizardStepCounts.spellbookCount}}</p>
-    {{#if _wizardStepCounts.cantripCount}}<p>{{localize "SDR5E.CharacterWizard.WizardCantrips"}} — {{localize "SDR5E.CharacterWizard.Level"}} {{_wizardCreationStepLevel}}: {{_wizardCantripCount}} / {{_wizardStepCounts.cantripCount}}</p>{{/if}}
-    {{#each _wizardCurrentSpellbookPicks}}<div class="sdrn-wizard-picked"><strong>{{name}}</strong><button type="button" class="sdrn-wizard-btn" data-action="wizard-toggle-wizard-book" data-id="{{id}}">{{localize "SDR5E.CharacterWizard.Remove"}}</button></div>{{/each}}
-    {{#each _wizardCurrentCantripPicks}}<div class="sdrn-wizard-picked"><strong>{{name}}</strong><button type="button" class="sdrn-wizard-btn" data-action="wizard-toggle-wizard-cantrip" data-id="{{id}}">{{localize "SDR5E.CharacterWizard.Remove"}}</button></div>{{/each}}
     <div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.Filter"}}</label><input type="text" id="sdrn-wizard-search-classSpell" data-wizard-search="classSpell" value="{{_classSpellQuery}}" placeholder="{{localize 'SDR5E.CharacterWizard.FilterHint'}}" /></div>
-    {{#if _wizardSpellRows}}<div class="sdrn-wizard-results">{{#each _wizardSpellRows}}
-      {{#if data.spellLevel}}
-      <button type="button" class="sdrn-wizard-result" data-action="wizard-toggle-wizard-book" data-id="{{id}}" {{#if alreadySelected}}{{#unless spellbookSelected}}disabled{{/unless}}{{/if}}>{{#if spellbookSelected}}✓ {{localize "SDR5E.CharacterWizard.Remove"}}{{else}}{{#if alreadySelected}}{{localize "SDR5E.CharacterWizard.WizardSpellAlreadyChosen"}}{{else}}{{localize "SDR5E.CharacterWizard.AddToSpellbook"}}{{/if}}{{/if}} — {{name}} <small>{{localize "SDR5E.CharacterWizard.SpellLevel"}} {{data.spellLevel}}</small></button>
-      {{else}}
-      <button type="button" class="sdrn-wizard-result" data-action="wizard-toggle-wizard-cantrip" data-id="{{id}}" {{#if alreadySelected}}{{#unless cantripSelected}}disabled{{/unless}}{{/if}}>{{#if cantripSelected}}✓ {{localize "SDR5E.CharacterWizard.Remove"}}{{else}}{{#if alreadySelected}}{{localize "SDR5E.CharacterWizard.WizardSpellAlreadyChosen"}}{{else}}{{localize "SDR5E.CharacterWizard.ChooseCantrip"}}{{/if}}{{/if}} — {{name}}</button>
-      {{/if}}
-    {{/each}}</div>{{else}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.NoClassSpells"}}</p>{{/if}}
+    <h4>{{localize "SDR5E.CharacterWizard.WizardSpellbook"}} — {{localize "SDR5E.CharacterWizard.Level"}} {{_wizardCreationStepLevel}}: {{_wizardSpellbookCount}} / {{_wizardStepCounts.spellbookCount}}</h4>
+    {{#each _wizardCurrentSpellbookPicks}}<div class="sdrn-wizard-picked">{{#if imgUrl}}<img class="sdrn-wizard-icon" src="{{imgUrl}}" alt="" />{{/if}}<strong>{{name}}</strong><button type="button" class="sdrn-wizard-btn" data-action="wizard-toggle-wizard-book" data-id="{{id}}">{{localize "SDR5E.CharacterWizard.Remove"}}</button></div>{{/each}}
+    <div class="sdrn-wizard-results">{{#each _wizardSpellRows}}{{#if data.spellLevel}}{{#unless spellbookSelected}}
+      <button type="button" class="sdrn-wizard-result" data-action="wizard-toggle-wizard-book" data-id="{{id}}" {{#if alreadySelected}}disabled{{/if}}>{{#if imgUrl}}<img class="sdrn-wizard-icon" src="{{imgUrl}}" alt="" />{{/if}}<span>{{name}}</span> <small>{{#if alreadySelected}}{{localize "SDR5E.CharacterWizard.WizardSpellAlreadyChosen"}}{{else}}{{localize "SDR5E.CharacterWizard.SpellLevel"}} {{data.spellLevel}}{{/if}}</small> {{#unless alreadySelected}}+{{/unless}}</button>
+    {{/unless}}{{/if}}{{/each}}</div>
+    {{#if _wizardStepCounts.cantripCount}}
+    <h4>{{localize "SDR5E.CharacterWizard.WizardCantrips"}} — {{localize "SDR5E.CharacterWizard.Level"}} {{_wizardCreationStepLevel}}: {{_wizardCantripCount}} / {{_wizardStepCounts.cantripCount}}</h4>
+    {{#each _wizardCurrentCantripPicks}}<div class="sdrn-wizard-picked">{{#if imgUrl}}<img class="sdrn-wizard-icon" src="{{imgUrl}}" alt="" />{{/if}}<strong>{{name}}</strong><button type="button" class="sdrn-wizard-btn" data-action="wizard-toggle-wizard-cantrip" data-id="{{id}}">{{localize "SDR5E.CharacterWizard.Remove"}}</button></div>{{/each}}
+    <div class="sdrn-wizard-results">{{#each _wizardSpellRows}}{{#unless data.spellLevel}}{{#unless cantripSelected}}
+      <button type="button" class="sdrn-wizard-result" data-action="wizard-toggle-wizard-cantrip" data-id="{{id}}" {{#if alreadySelected}}disabled{{/if}}>{{#if imgUrl}}<img class="sdrn-wizard-icon" src="{{imgUrl}}" alt="" />{{/if}}<span>{{name}}</span> <small>{{#if alreadySelected}}{{localize "SDR5E.CharacterWizard.WizardSpellAlreadyChosen"}}{{/if}}</small> {{#unless alreadySelected}}+{{/unless}}</button>
+    {{/unless}}{{/unless}}{{/each}}</div>
+    {{/if}}
+    {{#unless _wizardSpellRows}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.NoClassSpells"}}</p>{{/unless}}
     {{#unless _wizardSpellsValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.CompleteWizardSpellChoices"}}</p>{{/unless}}
     {{/if}}
     {{else}}
     {{#if _bardCreation}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.BardSpellRules"}}</p>{{else if _sorcererCreation}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.SorcererSpellRules"}}</p>{{else if _warlockCreation}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.WarlockSpellRules"}}</p>{{else if _paladinCreation}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.HalfCasterSpellRules"}}</p>{{else if _rangerCreation}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.HalfCasterSpellRules"}}</p>{{else}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.ClassSpellRules"}}</p>{{/if}}
     <p>{{localize "SDR5E.CharacterWizard.ClassCantripCount"}}: {{_classSpellCantripCount}} / {{_classSpellProgression.cantrips}} — {{localize "SDR5E.CharacterWizard.Remaining"}} {{_classSpellCantripsRemaining}}</p>
     <p>{{localize "SDR5E.CharacterWizard.ClassPreparedSpellCount"}}: {{_classSpellPreparedCount}} / {{_classSpellProgression.prepared}} — {{localize "SDR5E.CharacterWizard.Remaining"}} {{_classSpellPreparedRemaining}}</p>
-    {{#each _classSpellCantrips}}<div class="sdrn-wizard-picked"><strong>{{name}}</strong><button type="button" class="sdrn-wizard-btn" data-action="wizard-toggle-class-spell" data-id="{{id}}">{{localize "SDR5E.CharacterWizard.Remove"}}</button></div>{{/each}}
-    {{#each _classSpellPrepared}}<div class="sdrn-wizard-picked"><strong>{{name}}</strong><button type="button" class="sdrn-wizard-btn" data-action="wizard-toggle-class-spell" data-id="{{id}}">{{localize "SDR5E.CharacterWizard.Remove"}}</button></div>{{/each}}
+    {{#each _classSpellCantrips}}<div class="sdrn-wizard-picked">{{#if imgUrl}}<img class="sdrn-wizard-icon" src="{{imgUrl}}" alt="" />{{/if}}<strong>{{name}}</strong><button type="button" class="sdrn-wizard-btn" data-action="wizard-toggle-class-spell" data-id="{{id}}">{{localize "SDR5E.CharacterWizard.Remove"}}</button></div>{{/each}}
+    {{#each _classSpellPrepared}}<div class="sdrn-wizard-picked">{{#if imgUrl}}<img class="sdrn-wizard-icon" src="{{imgUrl}}" alt="" />{{/if}}<strong>{{name}}</strong><button type="button" class="sdrn-wizard-btn" data-action="wizard-toggle-class-spell" data-id="{{id}}">{{localize "SDR5E.CharacterWizard.Remove"}}</button></div>{{/each}}
     <div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.Filter"}}</label><input type="text" id="sdrn-wizard-search-classSpell" data-wizard-search="classSpell" value="{{_classSpellQuery}}" placeholder="{{localize 'SDR5E.CharacterWizard.FilterHint'}}" /></div>
     {{#if _classSpellResults}}<div class="sdrn-wizard-results">{{#each _classSpellResults}}
-      <button type="button" class="sdrn-wizard-result {{#if selected}}selected{{/if}}" data-action="wizard-toggle-class-spell" data-id="{{id}}"><span>{{name}}</span> <small>Level {{data.spellLevel}}</small> {{#if selected}}✓{{else}}+{{/if}}</button>
+      <button type="button" class="sdrn-wizard-result {{#if selected}}selected{{/if}}" data-action="wizard-toggle-class-spell" data-id="{{id}}">{{#if imgUrl}}<img class="sdrn-wizard-icon" src="{{imgUrl}}" alt="" />{{/if}}<span>{{name}}</span> <small>Level {{data.spellLevel}}</small> {{#if selected}}✓{{else}}+{{/if}}</button>
     {{/each}}</div>{{else}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.NoClassSpells"}}</p>{{/if}}
     {{#unless _classSpellChoicesValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.CompleteClassSpellChoices"}}</p>{{/unless}}
     {{/if}}

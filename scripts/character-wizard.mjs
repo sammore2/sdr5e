@@ -838,6 +838,7 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
     bucket.sourceId = sourceId;
     bucket.entryId = entryId;
     bucket.name = entry.name;
+    bucket.imgUrl = entry.imgUrl || '';
     bucket.compendiumData = entry.data || {};
     if (kind === 'klass') {
       this._data.classEquipment = { package: '', instrument: '', tool: '', holySymbol: '' };
@@ -989,6 +990,7 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
     bucket.sourceId = '';
     bucket.entryId = '';
     bucket.name = '';
+    bucket.imgUrl = '';
     bucket.compendiumData = null;
     if (kind === 'klass') {
       this._data.classEquipment = { package: '', instrument: '', tool: '', holySymbol: '' };

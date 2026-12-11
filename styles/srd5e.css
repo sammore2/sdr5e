@@ -13950,6 +13950,32 @@ input.sdrn-npc-sub-input:focus {
   color: #8a8272;
   font-size: 10px;
 }
+.sdrn-wizard-icon {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  object-fit: cover;
+  border: 1px solid rgba(201, 161, 90, 0.35);
+  background: rgba(0, 0, 0, 0.3);
+}
+.sdrn-wizard-icon-lg {
+  width: 44px;
+  height: 44px;
+}
+.sdrn-wizard-result:has(> .sdrn-wizard-icon) {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  column-gap: 8px;
+  align-items: center;
+}
+.sdrn-wizard-result > .sdrn-wizard-icon {
+  grid-row: 1 / span 3;
+}
+.sdrn-wizard-result:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
 /* ── Item "post to chat" card (sidebar-message-info-desc content) ───────── */
 .sdr5e-item-chat-subtitle {
   font-size: 10px;
