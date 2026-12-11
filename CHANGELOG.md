@@ -19,6 +19,7 @@ Each release tag `vX.Y.Z` publishes the section headed `## [X.Y.Z]` as its relea
 - Consumables: empty items no longer refill by themselves, and Elixir of Health and the Potions of Vitality, Longevity and Invulnerability are used up.
 - The side tab bar no longer flickers when the sheet updates.
 - The Long Rest prepare-spells window lists spells by level with their icons and a prepared counter, and names the class.
+- The Weapon Mastery Long Rest window and 16 other messages showed raw text keys instead of text; a test now checks every key the code uses.
 - Names in sheet lists no longer break mid-word, and feature rows use the full width.
 - A dropped item is created once; item sheet tabs scroll; subclass features and Fiend and Draconic spells are granted.
 

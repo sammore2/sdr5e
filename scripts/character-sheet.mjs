@@ -2138,7 +2138,7 @@ export class Sdr5eCharacterSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       groups.push(group);
       const section = document.createElement('fieldset');
       const legend = document.createElement('legend');
-      legend.textContent = `${localizeSheet(`SDR5E.Spellcasting.ClassNames.${classIdentifier}`)} — ${localizeSheet('SDR5E.Spellcasting.ClassLevel').replace('{level}', classData.levels)}`;
+      legend.textContent = `${localizeSheet(`SDR5E.ClassNames.${classIdentifier}`)} — ${localizeSheet('SDR5E.Spellcasting.ClassLevel').replace('{level}', classData.levels)}`;
       section.append(legend);
       const hint = document.createElement('p');
       hint.className = 'sdrn-prep-hint';
@@ -2293,7 +2293,7 @@ export class Sdr5eCharacterSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     for (const offer of offers) {
       const fieldset = document.createElement('fieldset');
       const legend = document.createElement('legend');
-      legend.textContent = `${offer.className} — ${localizeSheet('SDR5E.ClassFeatures.WeaponMasteryName')}`;
+      legend.textContent = `${localizeSheet(`SDR5E.ClassNames.${offer.classIdentifier}`)} — ${localizeSheet('SDR5E.ClassFeatures.WeaponMasteryName')}`;
       fieldset.append(legend);
       const selectControl = (labelText, options) => {
         const label = document.createElement('label');
