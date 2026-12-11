@@ -1305,7 +1305,9 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
       ? resolveRangerFavoredEnemySpell(this._classSpellEntries, this._data.classSpellChoices.prepared)
       : { valid: true, spell: null };
     const subclassName = this._data.subclass?.compendiumData?.name || this._data.subclass?.name || '';
-    const resolvedSubclassSpells = resolveSubclassAlwaysPreparedSpells(classIdentifier, subclassName, targetLevel, this._classSpellEntries);
+    // Subclass spells can be outside the class list (Fiend, Draconic), so resolve against every spell.
+    if (!this._allSpellEntries.length) this._allSpellEntries = await searchCompendiumEntries('spell', '', true);
+    const resolvedSubclassSpells = resolveSubclassAlwaysPreparedSpells(classIdentifier, subclassName, targetLevel, this._allSpellEntries);
     if (!resolvedWizardSpells.valid) {
       showToast?.(localizeCharacterWizard('CompleteWizardSpellChoices'), 'warning');
       return;
@@ -1572,6 +1574,7 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
       }
       operations.push({ kind: 'class-features', label: `${this._data.klass.name} class features`, payload: {
         classIdentifier: classData.classIdentifier, toLevel: targetLevel,
+        ...(subclassName ? { subclassName } : {}),
         ...(classData.classIdentifier === 'bard' ? { charismaScore: startingAbilityScores.cha } : {}),
         ...(classData.classIdentifier === 'bard' ? { bardExpertiseSelections: resolvedBardExpertise.selections } : {}),
         ...(weaponMasteryRequired ? { weaponMasterySelections: resolvedWeaponMastery.choices,
@@ -1652,7 +1655,7 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
             charismaScore: payload.charismaScore, bardExpertiseSelections: payload.bardExpertiseSelections,
             weaponMasterySelections: payload.weaponMasterySelections,
             weaponMasteryProficiencies: payload.weaponMasteryProficiencies,
-            featurePatches: payload.featurePatches || {},
+            featurePatches: payload.featurePatches || {}, subclassName: payload.subclassName || '',
           });
         },
       });
@@ -1711,7 +1714,7 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
             charismaScore: payload.charismaScore, bardExpertiseSelections: payload.bardExpertiseSelections,
             weaponMasterySelections: payload.weaponMasterySelections,
             weaponMasteryProficiencies: payload.weaponMasteryProficiencies,
-            featurePatches: payload.featurePatches || {},
+            featurePatches: payload.featurePatches || {}, subclassName: payload.subclassName || '',
           });
         },
       });

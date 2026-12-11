@@ -33,6 +33,7 @@ import { resolveWizardSignatureSpellChoices, resolveWizardSpellMasteryChoices } 
 import { selectClassFeaturesToGrant } from './class-feature-grants.mjs';
 import { createClassLevelUpJournal } from './wizard-levelup-journal.mjs';
 import { buildClassFeatureGrantPlan } from './class-feature-grant-plan.mjs';
+import { subclassFeatureGrants } from './subclass-features.mjs';
 import { resolveWeaponMasteryChoices, weaponMasteryCountAtLevel } from './weapon-mastery.mjs';
 import { resolveClericDivineOrderChoice } from './divine-order.mjs';
 import { multiclassProficiencyChoiceContext } from './class-proficiencies.mjs';
@@ -1119,6 +1120,11 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
     const currentScholar = existingFeatures.find((item) => (item.system || item.data || {}).classIdentifier === 'wizard'
       && Number((item.system || item.data || {}).levelGained) === 2
       && ((item.system || item.data || {}).identifier === 'scholar' || item.name === 'Scholar'));
+    const wizardSubclassName = this._subclassPick?.name
+      || items.find((item) => item.type === 'subclass' && (item.system || item.data || {}).classIdentifier === 'wizard')?.name || '';
+    for (const grant of subclassFeatureGrants('wizard', wizardSubclassName, classData.levels, existingFeatures, featureEntries)) {
+      addCreate(`subclass-feature-${grant.data.levelGained}-${keyPart(grant.name)}`, grant.name, 'feature', grant.data);
+    }
     let scholarGranted = false;
     for (const entry of featurePlan.selected) {
       let data = { ...entry.data };
@@ -1225,6 +1231,8 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
       charismaScore: nextAbilityScores.cha,
       bardExpertiseSelections: bardExpertiseChoice?.selected?.length
         ? { [classData.levels]: bardExpertiseChoice.selected } : {},
+      subclassName: this._subclassPick?.name || (actor.items || []).find((item) => item.type === 'subclass'
+        && (item.system || item.data || {}).classIdentifier === (classData.classIdentifier || (liveClassItem.system || liveClassItem.data || {}).classIdentifier))?.name || '',
     });
     if (featurePlan.skippedSourceCount) {
       const message = window.Loom?.i18n?.localize?.('SDR5E.Progression.UnverifiedClassFeaturesSkipped');

@@ -21,6 +21,7 @@ import { rangerFavoredEnemyUsesAtLevel, syncRangerFavoredEnemyUses } from './ran
 import { monkFocusPointsAtLevel, syncMonkFocusUses } from './monk-focus.mjs';
 import { resolveWeaponMasteryFeatureData } from './weapon-mastery.mjs';
 import { setItemSystemData } from './utils.mjs';
+import { subclassFeatureGrants } from './subclass-features.mjs';
 
 /**
  * `fromLevel` exclusive, `toLevel` inclusive — same convention as the level-
@@ -30,7 +31,7 @@ import { setItemSystemData } from './utils.mjs';
  */
 export async function grantClassFeatures(worldId, actorId, classIdentifier, fromLevel, toLevel, existingItems = [], {
   charismaScore, bardExpertiseSelections = {}, weaponMasterySelections = null, weaponMasteryProficiencies = [],
-  featurePatches = {},
+  featurePatches = {}, subclassName = '',
 } = {}) {
   if (!classIdentifier || toLevel <= fromLevel) return;
   if (classIdentifier === 'bard' && !Number.isFinite(Number(charismaScore))) {
@@ -114,6 +115,13 @@ export async function grantClassFeatures(worldId, actorId, classIdentifier, from
       if (!createdId) throw new Error(`Could not add class feature: ${entry.name}.`);
       existingItems.push({ id: createdId, name: entry.name, data: entryData });
     }
+  }
+
+  for (const grant of subclassFeatureGrants(classIdentifier, subclassName, toLevel, existingItems, entries)) {
+    const created = await api.post('/items', { worldId, name: grant.name, type: 'feature', data: grant.data, actorId });
+    const createdId = created?.data?.id || created?.id;
+    if (!createdId) throw new Error(`Could not add subclass feature: ${grant.name}.`);
+    existingItems.push({ id: createdId, name: grant.name, data: grant.data });
   }
 
   if (classIdentifier === 'barbarian') {

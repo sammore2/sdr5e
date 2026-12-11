@@ -4,6 +4,7 @@ import { bardicInspirationDieAtLevel, syncBardicInspiration } from './bardic-ins
 import { rangerFavoredEnemyUsesAtLevel, syncRangerFavoredEnemyUses } from './ranger-favored-enemy.mjs';
 import { monkFocusPointsAtLevel, syncMonkFocusUses } from './monk-focus.mjs';
 import { setItemSystemData } from './utils.mjs';
+import { subclassFeatureGrants } from './subclass-features.mjs';
 
 const dataOf = (item) => item?.system || item?.data || {};
 const keyPart = (value) => String(value || '').toLocaleLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -17,6 +18,7 @@ export function buildClassFeatureGrantPlan({
   existingItems = [],
   charismaScore,
   bardExpertiseSelections = {},
+  subclassName = '',
 } = {}) {
   if (!classIdentifier || !Number.isInteger(Number(fromLevel)) || !Number.isInteger(Number(toLevel))
     || Number(toLevel) <= Number(fromLevel) || !Array.isArray(featureEntries) || !Array.isArray(existingItems)) {
@@ -127,5 +129,8 @@ export function buildClassFeatureGrantPlan({
     if (JSON.stringify(uses) !== JSON.stringify(data.uses)) queueUpdate(focus, 'sync-monk-focus', { ...data, uses });
   }
 
+  for (const grant of subclassFeatureGrants(classIdentifier, subclassName, Number(toLevel), items, featureEntries)) {
+    queueCreate(`subclass-feature-${grant.data.levelGained}-${keyPart(grant.name)}`, grant.name, grant.data);
+  }
   return { operations, skippedSourceCount };
 }

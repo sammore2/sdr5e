@@ -11,6 +11,18 @@ const OATH_OF_DEVOTION_SPELLS = Object.freeze({
   13: ['Freedom of Movement', 'Guardian of Faith'],
   17: ['Commune', 'Flame Strike'],
 });
+const FIEND_PATRON_SPELLS = Object.freeze({
+  3: ['Burning Hands', 'Command', 'Scorching Ray', 'Suggestion'],
+  5: ['Fireball', 'Stinking Cloud'],
+  7: ['Fire Shield', 'Wall of Fire'],
+  9: ['Geas', 'Insect Plague'],
+});
+const DRACONIC_SORCERY_SPELLS = Object.freeze({
+  3: ['Alter Self', 'Chromatic Orb', 'Command', "Dragon's Breath"],
+  5: ['Fear', 'Fly'],
+  7: ['Arcane Eye', 'Charm Monster'],
+  9: ['Legend Lore', 'Summon Dragon'],
+});
 const CIRCLE_LAND_SPELLS = Object.freeze({
   arid: { 3: ['Blur', 'Burning Hands', 'Fire Bolt'], 5: ['Fireball'], 7: ['Blight'], 9: ['Wall of Stone'] },
   polar: { 3: ['Fog Cloud', 'Hold Person', 'Ray of Frost'], 5: ['Sleet Storm'], 7: ['Ice Storm'], 9: ['Cone of Cold'] },
@@ -26,7 +38,11 @@ export function subclassAlwaysPreparedSpellNames(classIdentifier, subclassName, 
     ? { subclassName: 'Life Domain', grantIdPrefix: 'life-domain', spells: LIFE_DOMAIN_SPELLS }
     : classIdentifier === 'paladin' && normalizedSubclass === 'oath of devotion'
       ? { subclassName: 'Oath of Devotion', grantIdPrefix: 'oath-of-devotion', spells: OATH_OF_DEVOTION_SPELLS }
-      : null;
+      : classIdentifier === 'warlock' && normalizedSubclass === 'fiend patron'
+        ? { subclassName: 'Fiend Patron', grantIdPrefix: 'fiend-patron', spells: FIEND_PATRON_SPELLS }
+        : classIdentifier === 'sorcerer' && normalizedSubclass === 'draconic sorcery'
+          ? { subclassName: 'Draconic Sorcery', grantIdPrefix: 'draconic-sorcery', spells: DRACONIC_SORCERY_SPELLS }
+          : null;
   if (!grantTable) return [];
   const level = Number(classLevel);
   if (!Number.isInteger(level) || level < 1 || level > 20) return [];
