@@ -395,8 +395,9 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       const monster = idata.monster ? { ...idata.monster, attackBonus: numOrNull(idata.monster.attackBonus), saveDC: numOrNull(idata.monster.saveDC) } : null;
       const isMonsterAction = !!monster?.section && monster.section !== 'trait';
       const recharge = Number(idata.uses?.recharge) || 0;
-      const uses = recharge ? `Recharge ${recharge}${recharge < 6 ? '–6' : ''}`
-        : (Number(idata.uses?.max) > 0 ? `${idata.uses.value ?? 0}/${idata.uses.max}` : '—');
+      const uses = (iType === 'spell' && !(Number(idata.uses?.max) > 0)) ? 'At will'
+        : (iType === 'spell' ? `${idata.uses.value ?? 0}/${idata.uses.max} /day` : null) ?? (recharge ? `Recharge ${recharge}${recharge < 6 ? '–6' : ''}`
+        : (Number(idata.uses?.max) > 0 ? `${idata.uses.value ?? 0}/${idata.uses.max}` : '—'));
       const monsterRoll = monster ? (monster.attackBonus !== null && monster.attackBonus !== undefined ? fmtMod(monster.attackBonus)
         : (monster.saveDC ? `DC ${monster.saveDC} ${String(monster.saveAbility || '').toUpperCase()}`.trim() : '—')) : null;
       const attackBonus = monsterRoll ?? ((idata.attackBonus !== undefined && idata.attackBonus !== null && idata.attackBonus !== '')
@@ -1100,6 +1101,10 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       else void this._rollActionDamage(id);
       return;
     }
+    if (action === 'cast-npc-spell') {
+      void this._castNpcSpell(id);
+      return;
+    }
     if (action === 'post-action-chat') {
       void this._postActionToChat(id);
       return;
@@ -1435,12 +1440,15 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       for (const it of statBlockItems(sd.statBlock, getDefaultData('feature'))) {
         await api.post('/items', { worldId, name: it.name, type: it.type, data: it.data, actorId: actor.id });
       }
-      const spellNames = [...new Set((sd.statBlock?.entries || []).flatMap((e) => e.spellcasting?.spells || []).map((sp) => sp.name))];
-      for (const name of spellNames) {
+      const spellFreq = new Map();
+      for (const sp of (sd.statBlock?.entries || []).flatMap((e) => e.spellcasting?.spells || [])) if (!spellFreq.has(sp.name)) spellFreq.set(sp.name, sp.freq);
+      for (const [name, freq] of spellFreq) {
         const found = (await searchCompendiumEntries('spell', name.replace(/-/g, ''), true)).find((e) => spellNameKey(e.name) === spellNameKey(name))
           || (await searchCompendiumEntries('spell', name.split(/[\s-]/)[0], true)).find((e) => spellNameKey(e.name) === spellNameKey(name));
         if (!found) continue;
         const data = typeof found.data === 'string' ? JSON.parse(found.data) : (found.data || getDefaultData('spell'));
+        const perDay = Number(String(freq || '').match(/^(\d+)\s*\/\s*Day/i)?.[1]) || 0;
+        data.uses = { ...(data.uses || {}), value: perDay, max: perDay, recovery: perDay ? 'lr' : 'none' };
         await api.post('/items', { worldId, name: found.name, type: 'spell', imgUrl: found.imgUrl || '', data, actorId: actor.id });
       }
       await this._reloadDocument();
@@ -1464,6 +1472,26 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       mode: 'public',
       meta: { label: `Damage: ${item.name}${typeSuffix}`, srd5eDamage: { amount: total, type } },
     });
+  }
+
+  // A creature casts "N/Day" spells from a pool of uses, not spell slots; At Will (max 0) costs nothing.
+  async _castNpcSpell(itemId) {
+    const item = this._findItem(itemId);
+    if (!item || !this.document) return;
+    const data = item.system || item.data || {};
+    const max = Number(data.uses?.max) || 0;
+    if (max > 0) {
+      const left = Number(data.uses?.value) || 0;
+      if (left <= 0) {
+        window.Loom?.showToast?.(`${item.name}: no uses left today.`, 'warning');
+        return;
+      }
+      if (!item.virtual) {
+        await api.put(`/items/${item.id}`, { data: { ...data, uses: { ...data.uses, value: left - 1 } } });
+      }
+    }
+    await postItemToChat(this.document, item);
+    if (max > 0) await this._reloadDocument();
   }
 
   async _postActionToChat(itemId) {

@@ -272,6 +272,12 @@ export const ITEM_SHEET_SCHEMAS = {
     { key: 'duration', label: 'Duration', type: 'text' },
     { key: 'concentration', label: 'Concentration', type: 'boolean' },
     { key: 'ritual', label: 'Ritual', type: 'boolean' },
+    // Creature spellcasting (2024): "2/Day" sets max 2; 0 means At Will. Cast on the NPC sheet spends one.
+    { key: 'uses.value', label: 'NPC Uses (current)', type: 'number' },
+    { key: 'uses.max', label: 'NPC Uses per Day (0 = At Will)', type: 'number' },
+    { key: 'uses.recovery', label: 'NPC Uses Recovery', type: 'select', options: [
+      { value: 'lr', label: 'Long Rest (N/Day)' }, { value: 'sr', label: 'Short Rest' }, { value: 'none', label: 'None' },
+    ] },
     { key: 'classes', label: 'Classes (comma-separated identifiers, e.g. "wizard, sorcerer")', type: 'csv' },
     { key: 'damage.formula', label: 'Damage Formula', type: 'text' },
     { key: 'damage.type', label: 'Damage Type', type: 'text' },
