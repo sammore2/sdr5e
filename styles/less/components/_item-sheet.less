@@ -143,3 +143,21 @@
     }
   }
 }
+
+// The item sheet scrolls inside the active tab: container and body fill the window
+// height so the tab panel (flex: 1; overflow-y: auto) has a height to scroll in.
+.sdrn-item-root > .sdrn-item-container,
+.sdrn-item-container > .sdrn-item-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.sdrn-item-container > .sdrn-item-header-v3,
+.sdrn-item-container > .sdrn-item-tabs {
+  flex-shrink: 0;
+}
+.sdrn-item-body > .sdrn-item-tab-panel {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(184, 146, 58, 0.35) transparent;
+}

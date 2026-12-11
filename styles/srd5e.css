@@ -22263,3 +22263,18 @@ html .sdrn-npc-root.sdrn-npc-root .sdrn-npc-main-content {
   border-color: #f0c968;
   color: #f0c968;
 }
+.sdrn-item-root > .sdrn-item-container,
+.sdrn-item-container > .sdrn-item-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.sdrn-item-container > .sdrn-item-header-v3,
+.sdrn-item-container > .sdrn-item-tabs {
+  flex-shrink: 0;
+}
+.sdrn-item-body > .sdrn-item-tab-panel {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(184, 146, 58, 0.35) transparent;
+}
