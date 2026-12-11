@@ -13,7 +13,7 @@
 
 import { LoomHandlebarsMixin, LoomActorSheet, effects, api, windowManager, showToast, LoomDialog } from '/_loom/sdk/index.js';
 import { ABILITY_KEYS, ABILITY_LABELS, SKILL_LABELS, ITEM_TYPE_ICON, ITEM_TYPE_LABEL, ITEM_TYPE_SINGULAR, SIZE_LABELS, SIZE_CARRY_MULTIPLIER, WEAPON_CATEGORY_CODES, WEAPON_CATEGORY_LABELS, DAMAGE_TYPES, DAMAGE_TYPE_LABELS, MULTICLASS_PREREQS } from './config.mjs';
-import { fmtMod, setPathValue, currentAdvantageMode, passiveScore, getItemType } from './utils.mjs';
+import { fmtMod, setPathValue, currentAdvantageMode, passiveScore, getItemType, withCompendiumIcon } from './utils.mjs';
 import { initiativeBaseSources } from './initiative-mechanics.mjs';
 import { getSetting } from './settings.mjs';
 import { resolveLevelUpEligibility, resolveXpProgress } from './xp-progression.mjs';
@@ -2063,6 +2063,7 @@ export class Sdr5eCharacterSheet extends LoomHandlebarsMixin(LoomActorSheet) {
   static async promptPreparedSpells(actor) {
     const classItems = (actor.items || []).filter((item) => item.type === 'class');
     const container = document.createElement('div');
+    container.className = 'sdrn-prep-dialog';
     const preparedClasses = classItems.map((item) => {
       const data = item.system || item.data || {};
       const subclass = (actor.items || []).find((entry) => entry.type === 'subclass'
@@ -2111,9 +2112,7 @@ export class Sdr5eCharacterSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       const addCandidate = (entry, isActorItem) => {
         const data = isActorItem ? (entry.system || entry.data || {}) : (entry.data || {});
         const normalized = String(entry.name).toLocaleLowerCase();
-        candidatesByName.set(normalized, isActorItem
-          ? { id: entry.id, name: entry.name, data, actorItem: true }
-          : { id: entry.id, name: entry.name, data, actorItem: false });
+        candidatesByName.set(normalized, { id: entry.id, name: entry.name, data, actorItem: !!isActorItem, imgUrl: entry.imgUrl || '' });
       };
       if (classIdentifier === 'wizard') {
         for (const item of owned) {
@@ -2139,13 +2138,14 @@ export class Sdr5eCharacterSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       groups.push(group);
       const section = document.createElement('fieldset');
       const legend = document.createElement('legend');
-      legend.textContent = `${classIdentifier} — ${classData.levels}`;
+      legend.textContent = `${localizeSheet(`SDR5E.Spellcasting.ClassNames.${classIdentifier}`)} — ${localizeSheet('SDR5E.Spellcasting.ClassLevel').replace('{level}', classData.levels)}`;
       section.append(legend);
       const hint = document.createElement('p');
+      hint.className = 'sdrn-prep-hint';
       const singleReplacement = ['paladin', 'ranger'].includes(classIdentifier);
       hint.textContent = singleReplacement
         ? localizeSheet('SDR5E.Spellcasting.PreparedSpellReplacementHint')
-        : `${localizeSheet(classIdentifier === 'wizard' ? 'SDR5E.Spellcasting.WizardPreparedListHint' : 'SDR5E.Spellcasting.PreparedListHint')} ${progression.prepared}`;
+        : localizeSheet(classIdentifier === 'wizard' ? 'SDR5E.Spellcasting.WizardPreparedListHint' : 'SDR5E.Spellcasting.PreparedListHint');
       section.append(hint);
       if (group.circleLandCandidates) {
         const label = document.createElement('label');
@@ -2189,20 +2189,37 @@ export class Sdr5eCharacterSheet extends LoomHandlebarsMixin(LoomActorSheet) {
         group.replacementOut = makeSelect(localizeSheet('SDR5E.Spellcasting.PreparedSpellToReplace'), currentPrepared);
         group.replacementIn = makeSelect(localizeSheet('SDR5E.Spellcasting.ReplacementPreparedSpell'), candidates);
       } else {
-        const list = document.createElement('div');
+        const counter = document.createElement('p');
+        counter.className = 'sdrn-prep-counter';
+        section.append(counter);
         for (const entry of candidates) {
-          const label = document.createElement('label');
-          const input = document.createElement('input');
-          input.type = 'checkbox';
-          input.value = entry.id;
-          input.checked = !!entry.data.prepared;
-          const name = document.createElement('span');
-          name.textContent = `${entry.name} (${localizeSheet('SDR5E.Spellcasting.SlotLevel')} ${entry.data.spellLevel})`;
-          label.append(input, name);
-          list.append(label);
-          group.inputs.push(input);
+          if (!entry.imgUrl) entry.imgUrl = (await withCompendiumIcon({ name: entry.name, type: 'spell' })).imgUrl || '';
         }
-        section.append(list);
+        const levels = [...new Set(candidates.map((entry) => Number(entry.data.spellLevel) || 0))].sort((a, b) => a - b);
+        for (const level of levels) {
+          const heading = document.createElement('h4');
+          heading.textContent = localizeSheet('SDR5E.CharacterWizard.SpellGroupLevel').replace('{level}', level);
+          const list = document.createElement('div');
+          list.className = 'sdrn-prep-list';
+          for (const entry of candidates.filter((candidate) => (Number(candidate.data.spellLevel) || 0) === level)) {
+            const label = document.createElement('label');
+            label.className = 'sdrn-prep-row';
+            const input = document.createElement('input');
+            input.type = 'checkbox';
+            input.value = entry.id;
+            input.checked = !!entry.data.prepared;
+            const icon = document.createElement(entry.imgUrl ? 'img' : 'i');
+            icon.className = entry.imgUrl ? 'sdrn-prep-icon' : 'sdrn-prep-icon fas fa-wand-sparkles';
+            if (entry.imgUrl) { icon.src = entry.imgUrl; icon.alt = ''; }
+            const name = document.createElement('span');
+            name.className = 'sdrn-prep-name';
+            name.textContent = entry.name;
+            label.append(input, icon, name);
+            list.append(label);
+            group.inputs.push(input);
+          }
+          section.append(heading, list);
+        }
         const updateAvailability = () => {
           const grantedNames = new Set(group.circleLandTerrainSelect
             ? circleLandAlwaysPreparedSpellNames(group.circleLandTerrainSelect.value, classData.levels)
@@ -2214,6 +2231,9 @@ export class Sdr5eCharacterSheet extends LoomHandlebarsMixin(LoomActorSheet) {
             if (grantedByTerrain) input.checked = false;
           }
           const count = group.inputs.filter((input) => input.checked).length;
+          counter.textContent = localizeSheet('SDR5E.Spellcasting.PreparedCount')
+            .replace('{count}', count).replace('{max}', progression.prepared);
+          counter.classList.toggle('is-full', count === progression.prepared);
           for (const input of group.inputs) {
             const entry = group.candidates.find((candidate) => candidate.id === input.value);
             const grantedByTerrain = grantedNames.has(String(entry?.name || '').toLocaleLowerCase());
@@ -2230,7 +2250,7 @@ export class Sdr5eCharacterSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     const selectedIds = await LoomDialog.wait({
       window: { title: localizeSheet('SDR5E.Spellcasting.PreparedListTitle') },
       content: container,
-      width: 520,
+      width: 600,
       buttons: [
         { action: 'cancel', label: localizeSheet('SDR5E.Spellcasting.Cancel'), variant: 'ghost', callback: () => null },
         { action: 'confirm', label: localizeSheet('SDR5E.Spellcasting.Confirm'), variant: 'primary', callback: () => groups.map((group) => ({

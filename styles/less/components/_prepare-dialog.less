@@ -1,0 +1,96 @@
+// Long Rest "prepare spells" dialog: spells grouped by level, one row per spell with its icon.
+.sdrn-prep-dialog {
+  max-height: 65vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.sdrn-prep-dialog fieldset {
+  margin: 0 0 10px;
+  padding: 10px 12px 12px;
+  border: 1px solid rgba(201, 161, 90, 0.3);
+  border-radius: 8px;
+}
+.sdrn-prep-dialog legend {
+  padding: 0 6px;
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #f0d59e;
+}
+.sdrn-prep-dialog .sdrn-prep-hint {
+  margin: 0 0 6px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #a89a80;
+}
+.sdrn-prep-dialog .sdrn-prep-counter {
+  margin: 0 0 4px;
+  font-weight: 700;
+  color: #e8e0d0;
+}
+.sdrn-prep-dialog .sdrn-prep-counter.is-full {
+  color: #f0d59e;
+}
+.sdrn-prep-dialog h4 {
+  margin: 10px 0 6px;
+  padding-bottom: 3px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #b8923a;
+  border-bottom: 1px solid rgba(201, 161, 90, 0.2);
+}
+.sdrn-prep-dialog .sdrn-prep-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.sdrn-prep-dialog .sdrn-prep-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 5px 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.sdrn-prep-dialog .sdrn-prep-row:hover {
+  border-color: rgba(201, 161, 90, 0.35);
+}
+.sdrn-prep-dialog .sdrn-prep-row:has(input:checked) {
+  background: rgba(212, 175, 55, 0.12);
+  border-color: rgba(212, 175, 55, 0.6);
+}
+.sdrn-prep-dialog .sdrn-prep-row:has(input:disabled:not(:checked)) {
+  opacity: 0.45;
+  cursor: default;
+}
+.sdrn-prep-dialog .sdrn-prep-row input {
+  flex: none;
+  margin: 0;
+  accent-color: #c9a15a;
+}
+.sdrn-prep-dialog .sdrn-prep-icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgba(201, 161, 90, 0.3);
+  border-radius: 4px;
+  object-fit: cover;
+}
+.sdrn-prep-dialog i.sdrn-prep-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: #b8923a;
+}
+.sdrn-prep-dialog .sdrn-prep-name {
+  font-size: 13px;
+  line-height: 1.2;
+  color: #e8e0d0;
+  overflow-wrap: normal;
+  word-break: normal;
+}

@@ -18,6 +18,7 @@ Each release tag `vX.Y.Z` publishes the section headed `## [X.Y.Z]` as its relea
 - Character creation: Apply to Sheet says what is still missing and opens the sheet with the result; a Human can take a second Magic Initiate with another list; class skills already granted by the background or species are left out; Weapon Mastery, Expertise and multiclass pickers stop at their limit; class spells are grouped into cantrips and spell levels.
 - Consumables: empty items no longer refill by themselves, and Elixir of Health and the Potions of Vitality, Longevity and Invulnerability are used up.
 - The side tab bar no longer flickers when the sheet updates.
+- The Long Rest prepare-spells window lists spells by level with their icons and a prepared counter, and names the class.
 - Names in sheet lists no longer break mid-word, and feature rows use the full width.
 - A dropped item is created once; item sheet tabs scroll; subclass features and Fiend and Draconic spells are granted.
 
