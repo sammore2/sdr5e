@@ -662,7 +662,14 @@
         </div>
 
         <!-- Botão Flutuante (+) -->
-        <button type="button" class="sdrn-fab-add" data-action="create-item" data-item-type="feature" title="Adicionar">
+        <div class="sdrn-fab-menu" role="menu" hidden>
+          <button type="button" role="menuitem" data-action="create-item" data-item-type="feature"><i class="fas fa-star"></i> Feature</button>
+          <button type="button" role="menuitem" data-action="create-item" data-item-type="feature" data-section="action"><i class="fas fa-bolt"></i> Action</button>
+          <button type="button" role="menuitem" data-action="create-item" data-item-type="weapon"><i class="fas fa-khanda"></i> Attack</button>
+          <button type="button" role="menuitem" data-action="create-item" data-item-type="spell"><i class="fas fa-wand-sparkles"></i> Spell</button>
+          <button type="button" role="menuitem" data-action="create-item" data-item-type="item"><i class="fas fa-box"></i> Item</button>
+        </div>
+        <button type="button" class="sdrn-fab-add" data-action="toggle-fab-menu" title="Adicionar" aria-haspopup="menu" aria-expanded="false">
           <i class="fas fa-plus"></i>
         </button>
 

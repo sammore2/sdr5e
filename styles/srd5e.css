@@ -22278,3 +22278,42 @@ html .sdrn-npc-root.sdrn-npc-root .sdrn-npc-main-content {
   scrollbar-width: thin;
   scrollbar-color: rgba(184, 146, 58, 0.35) transparent;
 }
+.sdrn-npc-root .sdrn-fab-menu {
+  position: absolute;
+  bottom: 62px;
+  right: 16px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  min-width: 130px;
+  background: rgba(16, 14, 11, 0.97);
+  border: 1px solid rgba(184, 146, 58, 0.55);
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+}
+.sdrn-npc-root .sdrn-fab-menu[hidden] {
+  display: none;
+}
+.sdrn-npc-root .sdrn-fab-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgba(184, 146, 58, 0.12);
+  color: #f7e6c4;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.sdrn-npc-root .sdrn-fab-menu button:hover,
+.sdrn-npc-root .sdrn-fab-menu button:focus-visible {
+  background: rgba(184, 146, 58, 0.15);
+  color: #f0c968;
+}
+.sdrn-npc-root .sdrn-fab-menu button i {
+  width: 14px;
+  color: #b8923a;
+}

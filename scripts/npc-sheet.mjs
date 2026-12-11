@@ -1112,7 +1112,14 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       void this._deleteItem(id);
       return;
     }
+    if (action === 'toggle-fab-menu') {
+      const menu = this.element?.querySelector('.sdrn-fab-menu');
+      if (menu) { menu.hidden = !menu.hidden; target?.setAttribute('aria-expanded', String(!menu.hidden)); }
+      return;
+    }
     if (action === 'create-item') {
+      const fabMenu = this.element?.querySelector('.sdrn-fab-menu');
+      if (fabMenu) fabMenu.hidden = true;
       const type = target?.dataset?.itemType || target?.closest?.('[data-item-type]')?.dataset?.itemType || 'feature';
       void this._createItem(type, target?.dataset?.section || '');
       return;
