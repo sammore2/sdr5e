@@ -5,6 +5,22 @@ Each release tag `vX.Y.Z` publishes the section headed `## [X.Y.Z]` as its relea
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-11
+
+### Added
+- Magic items cast their spells as in SRD 5.2: a Cast button on the sheet, charges with extra charges to upcast, the item's own save DC or attack bonus when it sets one, and charges regained at dawn on a Long Rest with the last-charge roll. Spell Scrolls hold their spell and follow the scroll rule.
+- Character creation and level-up cover the class and subclass choices for every level, the SRD 5.2 ability score methods, and Spell Mastery and Signature Spells for Wizards created at 18 or 20.
+- Every spell, feat, feature, magic item, species, subclass and vehicle has its own icon, and items created on a sheet keep it. Every creature in the compendium has art.
+- NPC sheet: creature spells use N/Day uses, Add Action creates a creature action, the floating + opens a menu, and skills can take Expertise. Creature action attack, damage and save can be edited on the item sheet.
+
+### Fixed
+- Casting a spell from the sheet threw an error; seven other undefined names were fixed too, and a test now guards against them.
+- Character creation: Apply to Sheet says what is still missing and opens the sheet with the result; a Human can take a second Magic Initiate with another list; class skills already granted by the background or species are left out; Weapon Mastery, Expertise and multiclass pickers stop at their limit; class spells are grouped into cantrips and spell levels.
+- Consumables: empty items no longer refill by themselves, and Elixir of Health and the Potions of Vitality, Longevity and Invulnerability are used up.
+- The side tab bar no longer flickers when the sheet updates.
+- Names in sheet lists no longer break mid-word, and feature rows use the full width.
+- A dropped item is created once; item sheet tabs scroll; subclass features and Fiend and Draconic spells are granted.
+
 ## [0.6.1] - 2026-12-10
 
 ### Fixed
