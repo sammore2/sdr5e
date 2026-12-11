@@ -1,0 +1,1861 @@
+{
+  "format": 1,
+  "pack": "equipment.sqlite",
+  "tables": [
+    {
+      "name": "entries",
+      "schema": "CREATE TABLE `entries` (`id` varchar(255), `name` varchar(255) not null, `type` varchar(255) default '', `sortOrder` integer default '0', `imgUrl` varchar(255) default '', `data` text default '{}', `folderId` varchar(255) not null default '', primary key (`id`))",
+      "columns": [
+        "id",
+        "name",
+        "type",
+        "sortOrder",
+        "imgUrl",
+        "data",
+        "folderId"
+      ],
+      "rows": [
+        {
+          "id": "01974789-6d62-5d94-a546-75d2f7119cd5",
+          "name": "Musical Instrument: Lyre",
+          "type": "tool",
+          "sortOrder": 46,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/tool.svg",
+          "data": "{\"identifier\":\"musical-instrument-lyre\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ability: Charisma Weight: Varies\\nUtilize: Play a known tune (DC 10), or improvise a song (DC 15)\\nVariants: Bagpipes (30 GP, 6 lb.), drum (6 GP, 3 lb.), dulcimer (25 GP, 10 lb.), flute (2 GP, 1 lb.), horn (3 GP, 2 lb.), lute (35 GP, 2 lb.), lyre (30 GP, 2 lb.), pan flute (12 GP, 2 lb.), shawm (2 GP, 1 lb.), viol (30 GP, 1 lb.)\",\"weight\":2,\"price\":{\"gp\":30,\"sp\":0,\"cp\":0},\"toolType\":\"musical\",\"ability\":\"cha\",\"bonus\":0}",
+          "folderId": "559adf10-fbf5-5a73-a1d2-f809978c466c"
+        },
+        {
+          "id": "04610ba8-75d4-507a-a54a-6be58a921c21",
+          "name": "Whip",
+          "type": "weapon",
+          "sortOrder": 187,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/weapon.svg",
+          "data": "{\"identifier\":\"whip\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Damage: 1d4 Slashing. Properties: Finesse, Reach. Mastery: Slow.\",\"weight\":3,\"price\":{\"gp\":2,\"sp\":0,\"cp\":0},\"weaponType\":\"martialM\",\"rangeType\":\"melee\",\"weaponGroup\":\"other\",\"handlingType\":\"oneHanded\",\"attackBonus\":0,\"damage\":{\"formula\":\"1d4\",\"type\":\"slashing\"},\"properties\":[\"Finesse\",\"Reach\"],\"mastery\":\"Slow\",\"equipped\":false}",
+          "folderId": "bf3e044a-2008-5fb5-aa55-27eea129e9ab"
+        },
+        {
+          "id": "04a226e5-6892-5695-a90e-4a2e0d2abc3a",
+          "name": "Greatsword",
+          "type": "weapon",
+          "sortOrder": 159,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/weapon.svg",
+          "data": "{\"identifier\":\"greatsword\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Damage: 2d6 Slashing. Properties: Heavy, Two-Handed. Mastery: Graze.\",\"weight\":6,\"price\":{\"gp\":50,\"sp\":0,\"cp\":0},\"weaponType\":\"martialM\",\"rangeType\":\"melee\",\"weaponGroup\":\"swords\",\"handlingType\":\"twoHanded\",\"attackBonus\":0,\"damage\":{\"formula\":\"2d6\",\"type\":\"slashing\"},\"properties\":[\"Heavy\",\"Two-Handed\"],\"mastery\":\"Graze\",\"equipped\":false}",
+          "folderId": "bf3e044a-2008-5fb5-aa55-27eea129e9ab"
+        },
+        {
+          "id": "059efd99-2937-5f7f-a03f-551d2c5110dd",
+          "name": "Bread (loaf)",
+          "type": "item",
+          "sortOrder": 189,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/consumable.svg",
+          "data": "{\"identifier\":\"bread-loaf\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"\",\"weight\":0,\"price\":{\"gp\":0,\"sp\":0,\"cp\":2},\"category\":\"food\",\"equipped\":false}",
+          "folderId": "f9ad153b-6721-5ce1-af0b-351c5afce430"
+        },
+        {
+          "id": "05c9ec23-64ce-55b4-aa95-e20af07feedd",
+          "name": "Breastplate",
+          "type": "armor",
+          "sortOrder": 9,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/equipment.svg",
+          "data": "{\"identifier\":\"breastplate\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Armor Class: 14 + Dex modifier (max 2).\",\"weight\":20,\"price\":{\"gp\":400,\"sp\":0,\"cp\":0},\"armorType\":\"medium\",\"acValue\":14,\"dexMax\":2,\"strengthReq\":0,\"stealthDisadvantage\":false,\"isMetal\":false,\"equipped\":false,\"primarySlot\":\"torso\"}",
+          "folderId": "4aa86d8e-88a9-513f-af8e-be0486c3a2e5"
+        },
+        {
+          "id": "063eb357-a3f7-59e2-a637-683ae7ac080a",
+          "name": "Case, Crossbow Bolt",
+          "type": "item",
+          "sortOrder": 92,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"case-crossbow-bolt\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Crossbow Bolt Case holds up to 20 Bolts.\",\"weight\":1,\"price\":{\"gp\":1,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "08b66b19-5de9-5836-ab96-389c15d39894",
+          "name": "Druidic Focus: Wooden staff",
+          "type": "item",
+          "sortOrder": 70,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"druidic-focus-wooden-staff\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Druidic Focus takes one of the forms in the Druidic Focuses table and is carved, tied with ribbon, or painted to channel primal magic. A Druid or Ranger can use such an object as a Spellcasting Focus.\",\"weight\":4,\"price\":{\"gp\":5,\"sp\":0,\"cp\":0},\"category\":\"focus\",\"equipped\":false}",
+          "folderId": "8d4f696a-d333-5554-a188-5c4cd26fd9f2"
+        },
+        {
+          "id": "093b2acb-325b-55aa-a914-a64d48a4f31d",
+          "name": "War Pick",
+          "type": "weapon",
+          "sortOrder": 185,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/weapon.svg",
+          "data": "{\"identifier\":\"war-pick\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Damage: 1d8 Piercing. Properties: Versatile (1d10). Mastery: Sap.\",\"weight\":2,\"price\":{\"gp\":5,\"sp\":0,\"cp\":0},\"weaponType\":\"martialM\",\"rangeType\":\"melee\",\"weaponGroup\":\"other\",\"handlingType\":\"versatile\",\"attackBonus\":0,\"damage\":{\"formula\":\"1d8\",\"type\":\"piercing\"},\"properties\":[\"Versatile (1d10)\"],\"mastery\":\"Sap\",\"equipped\":false}",
+          "folderId": "bf3e044a-2008-5fb5-aa55-27eea129e9ab"
+        },
+        {
+          "id": "0aa49e29-80ba-5664-a59f-dea96d867d46",
+          "name": "Wine (bottle), Common",
+          "type": "item",
+          "sortOrder": 191,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/consumable.svg",
+          "data": "{\"identifier\":\"wine-bottle-common\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"\",\"weight\":0,\"price\":{\"gp\":0,\"sp\":2,\"cp\":0},\"category\":\"food\",\"equipped\":false}",
+          "folderId": "f9ad153b-6721-5ce1-af0b-351c5afce430"
+        },
+        {
+          "id": "0d4f0e4a-95c6-5866-a446-b6380f9395c8",
+          "name": "Rope",
+          "type": "item",
+          "sortOrder": 137,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"rope\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"As a Utilize action, you can tie a knot with Rope if you succeed on a DC 10 Dexterity (Sleight of Hand) check. The Rope can be burst with a successful DC 20 Strength (Athletics) check.\\n\\nYou can bind an unwilling creature with the Rope only if the creature has the Grappled, Incapacitated, or Restrained condition. If the creature's legs are bound, the creature has the Restrained condition until it escapes. Escaping the Rope requires the creature to make a successful DC 15 Dexterity (Acrobatics) check as an action.\",\"weight\":5,\"price\":{\"gp\":1,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "0d6a5591-79d4-56d8-ade2-888e910d0f50",
+          "name": "Cartographer's Tools",
+          "type": "tool",
+          "sortOrder": 26,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/tool.svg",
+          "data": "{\"identifier\":\"cartographers-tools\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ability: Wisdom Weight: 6 lb.\\nUtilize: Draft a map of a small area (DC 15)\\nCraft: Map\",\"weight\":6,\"price\":{\"gp\":15,\"sp\":0,\"cp\":0},\"toolType\":\"artisan\",\"ability\":\"wis\",\"bonus\":0}",
+          "folderId": "559adf10-fbf5-5a73-a1d2-f809978c466c"
+        },
+        {
+          "id": "0de29bdd-7993-5b63-a184-bbf146212716",
+          "name": "Musical Instrument: Horn",
+          "type": "tool",
+          "sortOrder": 44,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/tool.svg",
+          "data": "{\"identifier\":\"musical-instrument-horn\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ability: Charisma Weight: Varies\\nUtilize: Play a known tune (DC 10), or improvise a song (DC 15)\\nVariants: Bagpipes (30 GP, 6 lb.), drum (6 GP, 3 lb.), dulcimer (25 GP, 10 lb.), flute (2 GP, 1 lb.), horn (3 GP, 2 lb.), lute (35 GP, 2 lb.), lyre (30 GP, 2 lb.), pan flute (12 GP, 2 lb.), shawm (2 GP, 1 lb.), viol (30 GP, 1 lb.)\",\"weight\":2,\"price\":{\"gp\":3,\"sp\":0,\"cp\":0},\"toolType\":\"musical\",\"ability\":\"cha\",\"bonus\":0}",
+          "folderId": "559adf10-fbf5-5a73-a1d2-f809978c466c"
+        },
+        {
+          "id": "0f5b3ba1-efc1-58e0-ad6b-ea3af2ef464f",
+          "name": "Waterskin",
+          "type": "item",
+          "sortOrder": 149,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"waterskin\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Waterskin holds up to 4 pints. If you don't drink sufficient water, you risk dehydration (see \\\"Rules Glossary\\\").\",\"weight\":5,\"price\":{\"gp\":0,\"sp\":2,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "0f636e30-1ac4-5c31-a274-4a0c6cc4534b",
+          "name": "Musical Instrument: Bagpipes",
+          "type": "tool",
+          "sortOrder": 40,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/tool.svg",
+          "data": "{\"identifier\":\"musical-instrument-bagpipes\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ability: Charisma Weight: Varies\\nUtilize: Play a known tune (DC 10), or improvise a song (DC 15)\\nVariants: Bagpipes (30 GP, 6 lb.), drum (6 GP, 3 lb.), dulcimer (25 GP, 10 lb.), flute (2 GP, 1 lb.), horn (3 GP, 2 lb.), lute (35 GP, 2 lb.), lyre (30 GP, 2 lb.), pan flute (12 GP, 2 lb.), shawm (2 GP, 1 lb.), viol (30 GP, 1 lb.)\",\"weight\":6,\"price\":{\"gp\":30,\"sp\":0,\"cp\":0},\"toolType\":\"musical\",\"ability\":\"cha\",\"bonus\":0}",
+          "folderId": "559adf10-fbf5-5a73-a1d2-f809978c466c"
+        },
+        {
+          "id": "0fd32f4b-8911-55ca-ab5c-b3f1020dd930",
+          "name": "Mace",
+          "type": "weapon",
+          "sortOrder": 170,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/weapon.svg",
+          "data": "{\"identifier\":\"mace\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Damage: 1d6 Bludgeoning. Mastery: Sap.\",\"weight\":4,\"price\":{\"gp\":5,\"sp\":0,\"cp\":0},\"weaponType\":\"simpleM\",\"rangeType\":\"melee\",\"weaponGroup\":\"other\",\"handlingType\":\"oneHanded\",\"attackBonus\":0,\"damage\":{\"formula\":\"1d6\",\"type\":\"bludgeoning\"},\"properties\":[],\"mastery\":\"Sap\",\"equipped\":false}",
+          "folderId": "bf3e044a-2008-5fb5-aa55-27eea129e9ab"
+        },
+        {
+          "id": "0ff466d1-d75e-5aab-a63e-5016dc5ee51f",
+          "name": "Component Pouch",
+          "type": "item",
+          "sortOrder": 99,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"component-pouch\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Component Pouch is watertight and filled with compartments that hold all the free Material components of your spells.\",\"weight\":2,\"price\":{\"gp\":25,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "117a0455-f9ed-56f6-a9b2-7681c36bde3a",
+          "name": "Weaver's Tools",
+          "type": "tool",
+          "sortOrder": 57,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/tool.svg",
+          "data": "{\"identifier\":\"weavers-tools\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ability: Dexterity Weight: 5 lb.\\nUtilize: Mend a tear in clothing (DC 10), or sew a Tiny design (DC 10)\\nCraft: Padded Armor, Basket, Bedroll, Blanket, Fine Clothes, Net, Robe, Rope, Sack, String, Tent, Traveler's Clothes\",\"weight\":5,\"price\":{\"gp\":1,\"sp\":0,\"cp\":0},\"toolType\":\"artisan\",\"ability\":\"dex\",\"bonus\":0}",
+          "folderId": "559adf10-fbf5-5a73-a1d2-f809978c466c"
+        },
+        {
+          "id": "11da0519-a5f2-548e-a337-011338c6c305",
+          "name": "Quarterstaff",
+          "type": "weapon",
+          "sortOrder": 176,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/weapon.svg",
+          "data": "{\"identifier\":\"quarterstaff\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Damage: 1d6 Bludgeoning. Properties: Versatile (1d8). Mastery: Topple.\",\"weight\":4,\"price\":{\"gp\":0,\"sp\":2,\"cp\":0},\"weaponType\":\"simpleM\",\"rangeType\":\"melee\",\"weaponGroup\":\"other\",\"handlingType\":\"versatile\",\"attackBonus\":0,\"damage\":{\"formula\":\"1d6\",\"type\":\"bludgeoning\"},\"properties\":[\"Versatile (1d8)\"],\"mastery\":\"Topple\",\"equipped\":false}",
+          "folderId": "bf3e044a-2008-5fb5-aa55-27eea129e9ab"
+        },
+        {
+          "id": "14789c2e-f191-5479-ad06-ce7556a26527",
+          "name": "Musical Instrument: Drum",
+          "type": "tool",
+          "sortOrder": 41,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/tool.svg",
+          "data": "{\"identifier\":\"musical-instrument-drum\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ability: Charisma Weight: Varies\\nUtilize: Play a known tune (DC 10), or improvise a song (DC 15)\\nVariants: Bagpipes (30 GP, 6 lb.), drum (6 GP, 3 lb.), dulcimer (25 GP, 10 lb.), flute (2 GP, 1 lb.), horn (3 GP, 2 lb.), lute (35 GP, 2 lb.), lyre (30 GP, 2 lb.), pan flute (12 GP, 2 lb.), shawm (2 GP, 1 lb.), viol (30 GP, 1 lb.)\",\"weight\":3,\"price\":{\"gp\":6,\"sp\":0,\"cp\":0},\"toolType\":\"musical\",\"ability\":\"cha\",\"bonus\":0}",
+          "folderId": "559adf10-fbf5-5a73-a1d2-f809978c466c"
+        },
+        {
+          "id": "1481608e-1a22-56d0-aee1-0ed4a18efa4d",
+          "name": "Ring Mail",
+          "type": "armor",
+          "sortOrder": 17,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/equipment.svg",
+          "data": "{\"identifier\":\"ring-mail\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Armor Class: 14. Disadvantage on Dexterity (Stealth) checks.\",\"weight\":40,\"price\":{\"gp\":30,\"sp\":0,\"cp\":0},\"armorType\":\"heavy\",\"acValue\":14,\"dexMax\":2,\"strengthReq\":0,\"stealthDisadvantage\":true,\"isMetal\":false,\"equipped\":false,\"primarySlot\":\"torso\"}",
+          "folderId": "4aa86d8e-88a9-513f-af8e-be0486c3a2e5"
+        },
+        {
+          "id": "14b5117e-4461-5530-a6db-feca3efe78d7",
+          "name": "Chain Shirt",
+          "type": "armor",
+          "sortOrder": 11,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/equipment.svg",
+          "data": "{\"identifier\":\"chain-shirt\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Armor Class: 13 + Dex modifier (max 2).\",\"weight\":20,\"price\":{\"gp\":50,\"sp\":0,\"cp\":0},\"armorType\":\"medium\",\"acValue\":13,\"dexMax\":2,\"strengthReq\":0,\"stealthDisadvantage\":false,\"isMetal\":false,\"equipped\":false,\"primarySlot\":\"torso\"}",
+          "folderId": "4aa86d8e-88a9-513f-af8e-be0486c3a2e5"
+        },
+        {
+          "id": "1539541e-2c23-5a87-a6ae-98607d6f235f",
+          "name": "Handaxe",
+          "type": "weapon",
+          "sortOrder": 162,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/weapon.svg",
+          "data": "{\"identifier\":\"handaxe\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Damage: 1d6 Slashing. Properties: Light, Thrown (Range 20/60). Mastery: Vex.\",\"weight\":2,\"price\":{\"gp\":5,\"sp\":0,\"cp\":0},\"weaponType\":\"simpleM\",\"rangeType\":\"melee\",\"weaponGroup\":\"axes\",\"handlingType\":\"oneHanded\",\"attackBonus\":0,\"damage\":{\"formula\":\"1d6\",\"type\":\"slashing\"},\"properties\":[\"Light\",\"Thrown (Range 20/60)\"],\"mastery\":\"Vex\",\"equipped\":false}",
+          "folderId": "bf3e044a-2008-5fb5-aa55-27eea129e9ab"
+        },
+        {
+          "id": "166fe36c-ace7-5175-ae18-4d67139131f1",
+          "name": "Bottle, Glass",
+          "type": "item",
+          "sortOrder": 87,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"bottle-glass\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Glass Bottle holds up to 1½ pints.\",\"weight\":2,\"price\":{\"gp\":2,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "175dc628-776f-5b00-a44d-4770c97505a7",
+          "name": "Bullets, Sling (20)",
+          "type": "item",
+          "sortOrder": 62,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"bullets-sling-20\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ammunition is required by a weapon that has the Ammunition property. A weapon's description specifies the type of ammunition used by the weapon. The Ammunition table lists the different types and the amount you get when you buy them. The table also lists the item that is typically used to store each type; storage must be bought separately.\",\"weight\":1.5,\"price\":{\"gp\":0,\"sp\":0,\"cp\":4},\"category\":\"ammunition\",\"equipped\":false}",
+          "folderId": "7fec6eb6-fcd8-529e-a375-e31827ea3fcb"
+        },
+        {
+          "id": "182f7486-3a6f-5ffd-ab4a-90d36d38979d",
+          "name": "Painter's Supplies",
+          "type": "tool",
+          "sortOrder": 51,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/tool.svg",
+          "data": "{\"identifier\":\"painters-supplies\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ability: Wisdom Weight: 5 lb.\\nUtilize: Paint a recognizable image of something you've seen (DC 10)\\nCraft: Druidic Focus, Holy Symbol\",\"weight\":5,\"price\":{\"gp\":10,\"sp\":0,\"cp\":0},\"toolType\":\"artisan\",\"ability\":\"wis\",\"bonus\":0}",
+          "folderId": "559adf10-fbf5-5a73-a1d2-f809978c466c"
+        },
+        {
+          "id": "19cfeb95-56f1-5027-a53d-0a15cd8af288",
+          "name": "Chain",
+          "type": "item",
+          "sortOrder": 94,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"chain\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"As a Utilize action, you can wrap a Chain around an unwilling creature within 5 feet of yourself that has the Grappled, Incapacitated, or Restrained condition if you succeed on a DC 13 Strength (Athletics) check. If the creature's legs are bound, the creature has the Restrained condition until it escapes. Escaping the Chain requires the creature to make a successful DC 18 Dexterity (Acrobatics) check as an action. Bursting the Chain requires a successful DC 20 Strength (Athletics) check as an action.\",\"weight\":10,\"price\":{\"gp\":5,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "1b513210-25e7-545e-a424-1506190ef215",
+          "name": "Hand Crossbow",
+          "type": "weapon",
+          "sortOrder": 161,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/weapon.svg",
+          "data": "{\"identifier\":\"hand-crossbow\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Damage: 1d6 Piercing. Properties: Ammunition (Range 30/120; Bolt), Light, Loading. Mastery: Vex.\",\"weight\":3,\"price\":{\"gp\":75,\"sp\":0,\"cp\":0},\"weaponType\":\"martialR\",\"rangeType\":\"ranged\",\"weaponGroup\":\"crossbows\",\"handlingType\":\"oneHanded\",\"attackBonus\":0,\"damage\":{\"formula\":\"1d6\",\"type\":\"piercing\"},\"properties\":[\"Ammunition (Range 30/120; Bolt)\",\"Light\",\"Loading\"],\"mastery\":\"Vex\",\"equipped\":false}",
+          "folderId": "bf3e044a-2008-5fb5-aa55-27eea129e9ab"
+        },
+        {
+          "id": "1be0faa6-3f4b-53ef-a60b-dde45122f5f0",
+          "name": "Heavy Crossbow",
+          "type": "weapon",
+          "sortOrder": 163,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/weapon.svg",
+          "data": "{\"identifier\":\"heavy-crossbow\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Damage: 1d10 Piercing. Properties: Ammunition (Range 100/400; Bolt), Heavy, Loading, Two-Handed. Mastery: Push.\",\"weight\":18,\"price\":{\"gp\":50,\"sp\":0,\"cp\":0},\"weaponType\":\"martialR\",\"rangeType\":\"ranged\",\"weaponGroup\":\"crossbows\",\"handlingType\":\"twoHanded\",\"attackBonus\":0,\"damage\":{\"formula\":\"1d10\",\"type\":\"piercing\"},\"properties\":[\"Ammunition (Range 100/400; Bolt)\",\"Heavy\",\"Loading\",\"Two-Handed\"],\"mastery\":\"Push\",\"equipped\":false}",
+          "folderId": "bf3e044a-2008-5fb5-aa55-27eea129e9ab"
+        },
+        {
+          "id": "1da3865e-e10a-599a-a75d-d16b11b398f6",
+          "name": "Musical Instrument: Dulcimer",
+          "type": "tool",
+          "sortOrder": 42,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/tool.svg",
+          "data": "{\"identifier\":\"musical-instrument-dulcimer\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ability: Charisma Weight: Varies\\nUtilize: Play a known tune (DC 10), or improvise a song (DC 15)\\nVariants: Bagpipes (30 GP, 6 lb.), drum (6 GP, 3 lb.), dulcimer (25 GP, 10 lb.), flute (2 GP, 1 lb.), horn (3 GP, 2 lb.), lute (35 GP, 2 lb.), lyre (30 GP, 2 lb.), pan flute (12 GP, 2 lb.), shawm (2 GP, 1 lb.), viol (30 GP, 1 lb.)\",\"weight\":10,\"price\":{\"gp\":25,\"sp\":0,\"cp\":0},\"toolType\":\"musical\",\"ability\":\"cha\",\"bonus\":0}",
+          "folderId": "559adf10-fbf5-5a73-a1d2-f809978c466c"
+        },
+        {
+          "id": "1e648c0d-186d-5ca5-a85f-0990952ac723",
+          "name": "Trident",
+          "type": "weapon",
+          "sortOrder": 184,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/weapon.svg",
+          "data": "{\"identifier\":\"trident\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Damage: 1d8 Piercing. Properties: Thrown (Range 20/60), Versatile (1d10). Mastery: Topple.\",\"weight\":4,\"price\":{\"gp\":5,\"sp\":0,\"cp\":0},\"weaponType\":\"martialM\",\"rangeType\":\"melee\",\"weaponGroup\":\"spears\",\"handlingType\":\"versatile\",\"attackBonus\":0,\"damage\":{\"formula\":\"1d8\",\"type\":\"piercing\"},\"properties\":[\"Thrown (Range 20/60)\",\"Versatile (1d10)\"],\"mastery\":\"Topple\",\"equipped\":false}",
+          "folderId": "bf3e044a-2008-5fb5-aa55-27eea129e9ab"
+        },
+        {
+          "id": "233997ff-a632-562a-ab8b-894d7e7d6bef",
+          "name": "Halberd",
+          "type": "weapon",
+          "sortOrder": 160,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/weapon.svg",
+          "data": "{\"identifier\":\"halberd\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Damage: 1d10 Slashing. Properties: Heavy, Reach, Two-Handed. Mastery: Cleave.\",\"weight\":6,\"price\":{\"gp\":20,\"sp\":0,\"cp\":0},\"weaponType\":\"martialM\",\"rangeType\":\"melee\",\"weaponGroup\":\"spears\",\"handlingType\":\"twoHanded\",\"attackBonus\":0,\"damage\":{\"formula\":\"1d10\",\"type\":\"slashing\"},\"properties\":[\"Heavy\",\"Reach\",\"Two-Handed\"],\"mastery\":\"Cleave\",\"equipped\":false}",
+          "folderId": "bf3e044a-2008-5fb5-aa55-27eea129e9ab"
+        },
+        {
+          "id": "249a3566-5477-551a-a18b-0540325fb1d8",
+          "name": "Potter's Tools",
+          "type": "tool",
+          "sortOrder": 53,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/tool.svg",
+          "data": "{\"identifier\":\"potters-tools\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ability: Intelligence Weight: 3 lb.\\nUtilize: Discern what a ceramic object held in the past 24 hours (DC 15)\\nCraft: Jug, Lamp\",\"weight\":3,\"price\":{\"gp\":10,\"sp\":0,\"cp\":0},\"toolType\":\"artisan\",\"ability\":\"int\",\"bonus\":0}",
+          "folderId": "559adf10-fbf5-5a73-a1d2-f809978c466c"
+        },
+        {
+          "id": "25ae01e5-d161-59ed-afc0-9aba1624a0e3",
+          "name": "Jeweler's Tools",
+          "type": "tool",
+          "sortOrder": 37,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/tool.svg",
+          "data": "{\"identifier\":\"jewelers-tools\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ability: Intelligence Weight: 2 lb.\\nUtilize: Discern a gem's value (DC 15)\\nCraft: Arcane Focus, Holy Symbol\",\"weight\":2,\"price\":{\"gp\":25,\"sp\":0,\"cp\":0},\"toolType\":\"artisan\",\"ability\":\"int\",\"bonus\":0}",
+          "folderId": "559adf10-fbf5-5a73-a1d2-f809978c466c"
+        },
+        {
+          "id": "27e04217-5ece-58cf-a7bf-364b5001e78d",
+          "name": "Bullets, Firearm",
+          "type": "item",
+          "sortOrder": 61,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"bullets-firearm\",\"quantity\":10,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ammunition is required by a weapon that has the Ammunition property. A weapon's description specifies the type of ammunition used by the weapon. The Ammunition table lists the different types and the amount you get when you buy them. The table also lists the item that is typically used to store each type; storage must be bought separately.\",\"weight\":0.2,\"price\":{\"gp\":0,\"sp\":3,\"cp\":0},\"category\":\"ammunition\",\"equipped\":false}",
+          "folderId": "7fec6eb6-fcd8-529e-a375-e31827ea3fcb"
+        },
+        {
+          "id": "281e5b47-263d-56a0-abc0-bc7e771f6412",
+          "name": "Musket",
+          "type": "weapon",
+          "sortOrder": 173,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/weapon.svg",
+          "data": "{\"identifier\":\"musket\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Damage: 1d12 Piercing. Properties: Ammunition (Range 40/120; Bullet), Loading, Two-Handed. Mastery: Slow.\",\"weight\":10,\"price\":{\"gp\":500,\"sp\":0,\"cp\":0},\"weaponType\":\"martialR\",\"rangeType\":\"ranged\",\"weaponGroup\":\"other\",\"handlingType\":\"twoHanded\",\"attackBonus\":0,\"damage\":{\"formula\":\"1d12\",\"type\":\"piercing\"},\"properties\":[\"Ammunition (Range 40/120; Bullet)\",\"Loading\",\"Two-Handed\"],\"mastery\":\"Slow\",\"equipped\":false}",
+          "folderId": "bf3e044a-2008-5fb5-aa55-27eea129e9ab"
+        },
+        {
+          "id": "2865b614-97bf-5e71-a477-b5218f2466d6",
+          "name": "Block and Tackle",
+          "type": "item",
+          "sortOrder": 85,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"block-and-tackle\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Block and Tackle allows you to hoist up to four times the weight you can normally lift.\",\"weight\":5,\"price\":{\"gp\":1,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "2a5d3f56-4f79-5c47-ac11-137845ad586a",
+          "name": "Wagon",
+          "type": "item",
+          "sortOrder": 8,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"wagon\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"\",\"weight\":400,\"price\":{\"gp\":35,\"sp\":0,\"cp\":0},\"category\":\"tack\",\"equipped\":false}",
+          "folderId": "0093cde6-0bbf-5aca-a07f-570e86f835c3"
+        },
+        {
+          "id": "2c5643cb-3bef-52b5-a700-122da60a727d",
+          "name": "Dungeoneer's Pack",
+          "type": "container",
+          "sortOrder": 103,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/container.svg",
+          "data": "{\"identifier\":\"dungeoneers-pack\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Dungeoneer's Pack contains the following items: Backpack, Caltrops, Crowbar, 2 flasks of Oil, 10 days of Rations, Rope, Tinderbox, 10 Torches, and Waterskin.\",\"weight\":55,\"price\":{\"gp\":12,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false,\"capacity\":{\"type\":\"weight\",\"value\":0},\"weightlessContents\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "2ccd14a0-1495-5e4d-af91-e96abae7fe29",
+          "name": "Antitoxin",
+          "type": "item",
+          "sortOrder": 77,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"antitoxin\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"As a Bonus Action, you can drink a vial of Antitoxin to gain Advantage on saving throws to avoid or end the Poisoned condition for 1 hour.\",\"weight\":0,\"price\":{\"gp\":50,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "2ce6ab97-7acd-5c7d-a9e0-ca711189a356",
+          "name": "Poison, Basic",
+          "type": "item",
+          "sortOrder": 128,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"poison-basic\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"As a Bonus Action, you can use a vial of Basic Poison to coat one weapon or up to three pieces of ammunition. A creature that takes Piercing or Slashing damage from the poisoned weapon or ammunition takes an extra 1d4 Poison damage. Once applied, the poison retains potency for 1 minute or until its damage is dealt, whichever comes first.\",\"weight\":0,\"price\":{\"gp\":100,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "2d3fa73e-7c5b-56cf-ab6a-5d2ad8771499",
+          "name": "Blowgun",
+          "type": "weapon",
+          "sortOrder": 151,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/weapon.svg",
+          "data": "{\"identifier\":\"blowgun\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Damage: 1 Piercing. Properties: Ammunition (Range 25/100; Needle), Loading. Mastery: Vex.\",\"weight\":1,\"price\":{\"gp\":10,\"sp\":0,\"cp\":0},\"weaponType\":\"martialR\",\"rangeType\":\"ranged\",\"weaponGroup\":\"other\",\"handlingType\":\"oneHanded\",\"attackBonus\":0,\"damage\":{\"formula\":\"1\",\"type\":\"piercing\"},\"properties\":[\"Ammunition (Range 25/100; Needle)\",\"Loading\"],\"mastery\":\"Vex\",\"equipped\":false}",
+          "folderId": "bf3e044a-2008-5fb5-aa55-27eea129e9ab"
+        },
+        {
+          "id": "311c8905-f8ef-508a-acfb-f2e8a693d7a0",
+          "name": "Shortbow",
+          "type": "weapon",
+          "sortOrder": 179,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/weapon.svg",
+          "data": "{\"identifier\":\"shortbow\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Damage: 1d6 Piercing. Properties: Ammunition (Range 80/320; Arrow), Two-Handed. Mastery: Vex.\",\"weight\":2,\"price\":{\"gp\":25,\"sp\":0,\"cp\":0},\"weaponType\":\"simpleR\",\"rangeType\":\"ranged\",\"weaponGroup\":\"bows\",\"handlingType\":\"twoHanded\",\"attackBonus\":0,\"damage\":{\"formula\":\"1d6\",\"type\":\"piercing\"},\"properties\":[\"Ammunition (Range 80/320; Arrow)\",\"Two-Handed\"],\"mastery\":\"Vex\",\"equipped\":false}",
+          "folderId": "bf3e044a-2008-5fb5-aa55-27eea129e9ab"
+        },
+        {
+          "id": "31fb64ef-cb66-5d65-a42f-71ca666727aa",
+          "name": "Arcane Focus: Crystal",
+          "type": "item",
+          "sortOrder": 64,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"arcane-focus-crystal\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"An Arcane Focus takes one of the forms in the Arcane Focuses table and is bejeweled or carved to channel arcane magic. A Sorcerer, Warlock, or Wizard can use such an item as a Spellcasting Focus.\",\"weight\":1,\"price\":{\"gp\":10,\"sp\":0,\"cp\":0},\"category\":\"focus\",\"equipped\":false}",
+          "folderId": "8d4f696a-d333-5554-a188-5c4cd26fd9f2"
+        },
+        {
+          "id": "32ce5314-3338-57cd-ac3d-6339ac3a57e4",
+          "name": "Clothes, Fine",
+          "type": "item",
+          "sortOrder": 97,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"clothes-fine\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Fine Clothes are made of expensive fabrics and adorned with expertly crafted details. Some events and locations admit only people wearing these clothes.\",\"weight\":6,\"price\":{\"gp\":15,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "359f4ec0-e8b8-5cf7-af12-972f45fa794c",
+          "name": "Lantern, Bullseye",
+          "type": "item",
+          "sortOrder": 116,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"lantern-bullseye\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Bullseye Lantern burns Oil as fuel to cast Bright Light in a 60-foot Cone and Dim Light for an additional 60 feet.\",\"weight\":2,\"price\":{\"gp\":10,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "36db9f10-2ba1-5a1e-a7cd-dab753472214",
+          "name": "Candle",
+          "type": "item",
+          "sortOrder": 91,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"candle\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"For 1 hour, a lit Candle sheds Bright Light in a 5-foot radius and Dim Light for an additional 5 feet.\",\"weight\":0,\"price\":{\"gp\":0,\"sp\":0,\"cp\":1},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "36fb43fe-575a-5ba0-acf0-b7a68d7d5ee1",
+          "name": "Disguise Kit",
+          "type": "tool",
+          "sortOrder": 29,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/tool.svg",
+          "data": "{\"identifier\":\"disguise-kit\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ability: Charisma Weight: 3 lb.\\nUtilize: Apply makeup (DC 10)\\nCraft: Costume\",\"weight\":3,\"price\":{\"gp\":25,\"sp\":0,\"cp\":0},\"toolType\":\"kit\",\"ability\":\"cha\",\"bonus\":0}",
+          "folderId": "559adf10-fbf5-5a73-a1d2-f809978c466c"
+        },
+        {
+          "id": "377726e1-4697-5b9e-a243-cf50127c6e80",
+          "name": "Holy Symbol: Emblem",
+          "type": "item",
+          "sortOrder": 73,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"holy-symbol-emblem\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Holy Symbol takes one of the forms in the Holy Symbol table and is bejeweled or painted to channel divine magic. A Cleric or Paladin can use a Holy Symbol as a Spellcasting Focus.\\n\\nThe table indicates whether a Holy Symbol needs to be held, worn, or borne on fabric (such as a tabard or banner) or a Shield.\",\"weight\":0,\"price\":{\"gp\":5,\"sp\":0,\"cp\":0},\"category\":\"focus\",\"equipped\":false}",
+          "folderId": "8d4f696a-d333-5554-a188-5c4cd26fd9f2"
+        },
+        {
+          "id": "38d31164-ca06-5c09-a165-0672d3cc35cd",
+          "name": "Pike",
+          "type": "weapon",
+          "sortOrder": 174,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/weapon.svg",
+          "data": "{\"identifier\":\"pike\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Damage: 1d10 Piercing. Properties: Heavy, Reach, Two-Handed. Mastery: Push.\",\"weight\":18,\"price\":{\"gp\":5,\"sp\":0,\"cp\":0},\"weaponType\":\"martialM\",\"rangeType\":\"melee\",\"weaponGroup\":\"spears\",\"handlingType\":\"twoHanded\",\"attackBonus\":0,\"damage\":{\"formula\":\"1d10\",\"type\":\"piercing\"},\"properties\":[\"Heavy\",\"Reach\",\"Two-Handed\"],\"mastery\":\"Push\",\"equipped\":false}",
+          "folderId": "bf3e044a-2008-5fb5-aa55-27eea129e9ab"
+        },
+        {
+          "id": "3adfcb17-327f-5a06-af56-b37cb16a6de1",
+          "name": "Musical Instrument: Viol",
+          "type": "tool",
+          "sortOrder": 49,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/tool.svg",
+          "data": "{\"identifier\":\"musical-instrument-viol\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ability: Charisma Weight: Varies\\nUtilize: Play a known tune (DC 10), or improvise a song (DC 15)\\nVariants: Bagpipes (30 GP, 6 lb.), drum (6 GP, 3 lb.), dulcimer (25 GP, 10 lb.), flute (2 GP, 1 lb.), horn (3 GP, 2 lb.), lute (35 GP, 2 lb.), lyre (30 GP, 2 lb.), pan flute (12 GP, 2 lb.), shawm (2 GP, 1 lb.), viol (30 GP, 1 lb.)\",\"weight\":1,\"price\":{\"gp\":30,\"sp\":0,\"cp\":0},\"toolType\":\"musical\",\"ability\":\"cha\",\"bonus\":0}",
+          "folderId": "559adf10-fbf5-5a73-a1d2-f809978c466c"
+        },
+        {
+          "id": "3bcd786f-fe85-5ec5-a341-64f8f5ca9e77",
+          "name": "Battleaxe",
+          "type": "weapon",
+          "sortOrder": 150,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/weapon.svg",
+          "data": "{\"identifier\":\"battleaxe\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Damage: 1d8 Slashing. Properties: Versatile (1d10). Mastery: Topple.\",\"weight\":4,\"price\":{\"gp\":10,\"sp\":0,\"cp\":0},\"weaponType\":\"martialM\",\"rangeType\":\"melee\",\"weaponGroup\":\"axes\",\"handlingType\":\"versatile\",\"attackBonus\":0,\"damage\":{\"formula\":\"1d8\",\"type\":\"slashing\"},\"properties\":[\"Versatile (1d10)\"],\"mastery\":\"Topple\",\"equipped\":false}",
+          "folderId": "bf3e044a-2008-5fb5-aa55-27eea129e9ab"
+        },
+        {
+          "id": "3dafbe36-8f9e-52b9-a40d-e6ba06e7d7e5",
+          "name": "Thieves' Tools",
+          "type": "tool",
+          "sortOrder": 55,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/tool.svg",
+          "data": "{\"identifier\":\"thieves-tools\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ability: Dexterity Weight: 1 lb.\\nUtilize: Pick a lock (DC 15), or disarm a trap (DC 15)\",\"weight\":1,\"price\":{\"gp\":25,\"sp\":0,\"cp\":0},\"toolType\":\"other\",\"ability\":\"dex\",\"bonus\":0}",
+          "folderId": "559adf10-fbf5-5a73-a1d2-f809978c466c"
+        },
+        {
+          "id": "3e398ab1-f963-5db3-ac50-1eebaa9d2dad",
+          "name": "Holy Symbol: Reliquary",
+          "type": "item",
+          "sortOrder": 74,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"holy-symbol-reliquary\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Holy Symbol takes one of the forms in the Holy Symbol table and is bejeweled or painted to channel divine magic. A Cleric or Paladin can use a Holy Symbol as a Spellcasting Focus.\\n\\nThe table indicates whether a Holy Symbol needs to be held, worn, or borne on fabric (such as a tabard or banner) or a Shield.\",\"weight\":2,\"price\":{\"gp\":5,\"sp\":0,\"cp\":0},\"category\":\"focus\",\"equipped\":false}",
+          "folderId": "8d4f696a-d333-5554-a188-5c4cd26fd9f2"
+        },
+        {
+          "id": "42646e84-b34a-54a5-af1f-f27984a6c93e",
+          "name": "Mason's Tools",
+          "type": "tool",
+          "sortOrder": 39,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/tool.svg",
+          "data": "{\"identifier\":\"masons-tools\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ability: Strength Weight: 8 lb.\\nUtilize: Chisel a symbol or hole in stone (DC 10)\\nCraft: Block and Tackle\",\"weight\":8,\"price\":{\"gp\":10,\"sp\":0,\"cp\":0},\"toolType\":\"artisan\",\"ability\":\"str\",\"bonus\":0}",
+          "folderId": "559adf10-fbf5-5a73-a1d2-f809978c466c"
+        },
+        {
+          "id": "43b08b95-3f82-5f66-af07-2ea353dcd380",
+          "name": "Smith's Tools",
+          "type": "tool",
+          "sortOrder": 54,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/tool.svg",
+          "data": "{\"identifier\":\"smiths-tools\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ability: Strength Weight: 8 lb.\\nUtilize: Pry open a door or container (DC 20)\\nCraft: Any Melee weapon (except Club, Greatclub, Quarterstaff, and Whip), Medium armor (except Hide), Heavy armor, Ball Bearings, Bucket, Caltrops, Chain, Crowbar, Firearm Bullets, Grappling Hook, Iron Pot, Iron Spikes, Sling Bullets\",\"weight\":8,\"price\":{\"gp\":20,\"sp\":0,\"cp\":0},\"toolType\":\"artisan\",\"ability\":\"str\",\"bonus\":0}",
+          "folderId": "559adf10-fbf5-5a73-a1d2-f809978c466c"
+        },
+        {
+          "id": "44520f27-c88a-5046-ad5c-ebda59bf275b",
+          "name": "Pistol",
+          "type": "weapon",
+          "sortOrder": 175,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/weapon.svg",
+          "data": "{\"identifier\":\"pistol\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Damage: 1d10 Piercing. Properties: Ammunition (Range 30/90; Bullet), Loading. Mastery: Vex.\",\"weight\":3,\"price\":{\"gp\":250,\"sp\":0,\"cp\":0},\"weaponType\":\"martialR\",\"rangeType\":\"ranged\",\"weaponGroup\":\"other\",\"handlingType\":\"oneHanded\",\"attackBonus\":0,\"damage\":{\"formula\":\"1d10\",\"type\":\"piercing\"},\"properties\":[\"Ammunition (Range 30/90; Bullet)\",\"Loading\"],\"mastery\":\"Vex\",\"equipped\":false}",
+          "folderId": "bf3e044a-2008-5fb5-aa55-27eea129e9ab"
+        },
+        {
+          "id": "45abe2fb-cfd3-5f80-af46-18281706c1d1",
+          "name": "Book",
+          "type": "item",
+          "sortOrder": 86,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"book\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Book contains fiction or nonfiction. If you consult an accurate nonfiction Book about its topic, you gain a +5 bonus to Intelligence (Arcana, History, Nature, or Religion) checks you make about that topic.\",\"weight\":5,\"price\":{\"gp\":25,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "460f53b8-fb81-523c-a0cd-18aeb961556a",
+          "name": "Shovel",
+          "type": "item",
+          "sortOrder": 140,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"shovel\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Working for 1 hour, you can use a Shovel to dig a hole that is 5 feet on each side in soil or similar material.\",\"weight\":5,\"price\":{\"gp\":2,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "461da691-3af4-506f-a793-8f95fcdca89c",
+          "name": "Chariot",
+          "type": "item",
+          "sortOrder": 2,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"chariot\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"\",\"weight\":100,\"price\":{\"gp\":250,\"sp\":0,\"cp\":0},\"category\":\"tack\",\"equipped\":false}",
+          "folderId": "0093cde6-0bbf-5aca-a07f-570e86f835c3"
+        },
+        {
+          "id": "465d4cc9-d3f0-52e3-aa15-72a412af5b69",
+          "name": "Musical Instrument: Shawm",
+          "type": "tool",
+          "sortOrder": 48,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/tool.svg",
+          "data": "{\"identifier\":\"musical-instrument-shawm\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ability: Charisma Weight: Varies\\nUtilize: Play a known tune (DC 10), or improvise a song (DC 15)\\nVariants: Bagpipes (30 GP, 6 lb.), drum (6 GP, 3 lb.), dulcimer (25 GP, 10 lb.), flute (2 GP, 1 lb.), horn (3 GP, 2 lb.), lute (35 GP, 2 lb.), lyre (30 GP, 2 lb.), pan flute (12 GP, 2 lb.), shawm (2 GP, 1 lb.), viol (30 GP, 1 lb.)\",\"weight\":1,\"price\":{\"gp\":2,\"sp\":0,\"cp\":0},\"toolType\":\"musical\",\"ability\":\"cha\",\"bonus\":0}",
+          "folderId": "559adf10-fbf5-5a73-a1d2-f809978c466c"
+        },
+        {
+          "id": "465d58da-fac4-5d5c-abbd-045444df2239",
+          "name": "Scholar's Pack",
+          "type": "container",
+          "sortOrder": 139,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/container.svg",
+          "data": "{\"identifier\":\"scholars-pack\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Scholar's Pack contains the following items: Backpack, Book, Ink, Ink Pen, Lamp, 10 flasks of Oil, 10 sheets of Parchment, and Tinderbox.\",\"weight\":22,\"price\":{\"gp\":40,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false,\"capacity\":{\"type\":\"weight\",\"value\":0},\"weightlessContents\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "46ff15bf-d791-519f-ad0f-98f5d1f698dd",
+          "name": "Oil",
+          "type": "item",
+          "sortOrder": 124,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"oil\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"You can douse a creature, object, or space with Oil or use it as fuel, as detailed below.\\n\\nDousing a Creature or an Object. When you take the Attack action, you can replace one of your attacks with throwing an Oil flask. Target one creature or object within 20 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or be covered in oil. If the target takes Fire damage before the oil dries (after 1 minute), the target takes an extra 5 Fire damage from burning oil.\\n\\nDousing a Space. You can take the Utilize action to pour an Oil flask on level ground to cover a 5-foot-square area within 5 feet of yourself. If lit, the oil burns until the end of the turn 2 rounds from when the oil was lit (or 12 seconds) and deals 5 Fire damage to any creature that enters the area or ends its turn there. A creature can take this damage only once per turn.\\n\\nFuel. Oil serves as fuel for Lamps and Lanterns. Once lit, a flask of Oil burns for 6 hours in a Lamp or Lantern. That duration doesn't need to be consecutive; you can extinguish the burning Oil (as a Utilize action) and rekindle it again until it has burned for a total of 6 hours.\",\"weight\":1,\"price\":{\"gp\":0,\"sp\":1,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "491b7931-94fb-596f-ac51-fdb4645d5708",
+          "name": "Ink Pen",
+          "type": "item",
+          "sortOrder": 112,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"ink-pen\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Using Ink, an Ink Pen is used to write or draw.\",\"weight\":0,\"price\":{\"gp\":0,\"sp\":0,\"cp\":2},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "49311faa-f743-5d1a-a852-7eaeca4017dc",
+          "name": "Robe",
+          "type": "item",
+          "sortOrder": 136,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"robe\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Robe has vocational or ceremonial significance. Some events and locations admit only people wearing a Robe bearing certain colors or symbols.\",\"weight\":4,\"price\":{\"gp\":1,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "499b70e8-05a9-5d64-a4ed-2e52afca3481",
+          "name": "Plate Armor",
+          "type": "armor",
+          "sortOrder": 16,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/equipment.svg",
+          "data": "{\"identifier\":\"plate-armor\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Armor Class: 18. Str 15. Disadvantage on Dexterity (Stealth) checks.\",\"weight\":65,\"price\":{\"gp\":1500,\"sp\":0,\"cp\":0},\"armorType\":\"heavy\",\"acValue\":18,\"dexMax\":2,\"strengthReq\":15,\"stealthDisadvantage\":true,\"isMetal\":false,\"equipped\":false,\"primarySlot\":\"torso\"}",
+          "folderId": "4aa86d8e-88a9-513f-af8e-be0486c3a2e5"
+        },
+        {
+          "id": "4df41608-a84b-5141-a41c-91da29153dba",
+          "name": "Climber's Kit",
+          "type": "item",
+          "sortOrder": 96,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"climbers-kit\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Climber's Kit includes boot tips, gloves, pitons, and a harness. As a Utilize action, you can use the Climber's Kit to anchor yourself; when you do, you can't fall more than 25 feet from the anchor point, and you can't move more than 25 feet from there without undoing the anchor as a Bonus Action.\",\"weight\":12,\"price\":{\"gp\":25,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "4f8c07e0-c427-58f1-ac3f-545793f3652d",
+          "name": "Manacles",
+          "type": "item",
+          "sortOrder": 120,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"manacles\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"As a Utilize action, you can use Manacles to bind an unwilling Small or Medium creature within 5 feet of yourself that has the Grappled, Incapacitated, or Restrained condition if you succeed on a DC 13 Dexterity (Sleight of Hand) check. While bound, a creature has Disadvantage on attack rolls, and the creature is Restrained if the Manacles are attached to a chain or hook that is fixed in place. Escaping the Manacles requires a successful DC 20 Dexterity (Sleight of Hand) check as an action. Bursting them requires a successful DC 25 Strength (Athletics) check as an action.\\n\\nEach set of Manacles comes with a key. Without the key, a creature can use Thieves' Tools to pick the Manacles' lock with a successful DC 15 Dexterity (Sleight of Hand) check.\",\"weight\":6,\"price\":{\"gp\":2,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "51217dcb-0ec3-514e-af55-be88f31aac3f",
+          "name": "Tinker's Tools",
+          "type": "tool",
+          "sortOrder": 56,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/tool.svg",
+          "data": "{\"identifier\":\"tinkers-tools\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ability: Dexterity Weight: 10 lb.\\nUtilize: Assemble a Tiny item composed of scrap, which falls apart in 1 minute (DC 20)\\nCraft: Musket, Pistol, Bell, Bullseye Lantern, Flask, Hooded Lantern, Hunting Trap, Lock, Manacles, Mirror, Shovel, Signal Whistle, Tinderbox\",\"weight\":10,\"price\":{\"gp\":50,\"sp\":0,\"cp\":0},\"toolType\":\"artisan\",\"ability\":\"dex\",\"bonus\":0}",
+          "folderId": "559adf10-fbf5-5a73-a1d2-f809978c466c"
+        },
+        {
+          "id": "51deefd3-e696-51f0-ae8b-f7bb07350d42",
+          "name": "Sling",
+          "type": "weapon",
+          "sortOrder": 182,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/weapon.svg",
+          "data": "{\"identifier\":\"sling\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Damage: 1d4 Bludgeoning. Properties: Ammunition (Range 30/120; Bullet). Mastery: Slow.\",\"weight\":0,\"price\":{\"gp\":0,\"sp\":1,\"cp\":0},\"weaponType\":\"simpleR\",\"rangeType\":\"ranged\",\"weaponGroup\":\"other\",\"handlingType\":\"oneHanded\",\"attackBonus\":0,\"damage\":{\"formula\":\"1d4\",\"type\":\"bludgeoning\"},\"properties\":[\"Ammunition (Range 30/120; Bullet)\"],\"mastery\":\"Slow\",\"equipped\":false}",
+          "folderId": "bf3e044a-2008-5fb5-aa55-27eea129e9ab"
+        },
+        {
+          "id": "566d305c-1866-5a0b-ab0e-a4260c5b31d5",
+          "name": "Bucket",
+          "type": "item",
+          "sortOrder": 88,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"bucket\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Bucket holds up to half a cubic foot of contents.\",\"weight\":2,\"price\":{\"gp\":0,\"sp\":0,\"cp\":5},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "58420baf-40f0-5164-a49b-c91d961cc91d",
+          "name": "Pouch",
+          "type": "item",
+          "sortOrder": 131,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"pouch\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Pouch holds up to 6 pounds within one-fifth of a cubic foot.\",\"weight\":1,\"price\":{\"gp\":0,\"sp\":5,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "58a412c5-f983-5d98-abb3-dad9fbfb5765",
+          "name": "Sack",
+          "type": "item",
+          "sortOrder": 138,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"sack\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Sack holds up to 30 pounds within 1 cubic foot.\",\"weight\":0.5,\"price\":{\"gp\":0,\"sp\":0,\"cp\":1},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "59bcf0c9-043a-52eb-a2f1-370997532b09",
+          "name": "Ale (mug)",
+          "type": "item",
+          "sortOrder": 188,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/consumable.svg",
+          "data": "{\"identifier\":\"ale-mug\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"\",\"weight\":0,\"price\":{\"gp\":0,\"sp\":0,\"cp\":4},\"category\":\"food\",\"equipped\":false}",
+          "folderId": "f9ad153b-6721-5ce1-af0b-351c5afce430"
+        },
+        {
+          "id": "5a909f7d-dfbb-5691-afa8-ce4a826a0581",
+          "name": "Gaming Set: Dragonchess",
+          "type": "tool",
+          "sortOrder": 32,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/tool.svg",
+          "data": "{\"identifier\":\"gaming-set-dragonchess\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ability: Wisdom Weight: —\\nUtilize: Discern whether someone is cheating (DC 10), or win the game (DC 20)\\nVariants: Dice (1 SP), dragonchess (1 GP), playing cards (5 SP), three-dragon ante (1 GP)\",\"weight\":0,\"price\":{\"gp\":1,\"sp\":0,\"cp\":0},\"toolType\":\"gaming\",\"ability\":\"wis\",\"bonus\":0}",
+          "folderId": "559adf10-fbf5-5a73-a1d2-f809978c466c"
+        },
+        {
+          "id": "5ad16d3a-2ac1-5fb9-a206-7f5923a68e88",
+          "name": "Gaming Set: Playing cards",
+          "type": "tool",
+          "sortOrder": 33,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/tool.svg",
+          "data": "{\"identifier\":\"gaming-set-playing-cards\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ability: Wisdom Weight: —\\nUtilize: Discern whether someone is cheating (DC 10), or win the game (DC 20)\\nVariants: Dice (1 SP), dragonchess (1 GP), playing cards (5 SP), three-dragon ante (1 GP)\",\"weight\":0,\"price\":{\"gp\":0,\"sp\":5,\"cp\":0},\"toolType\":\"gaming\",\"ability\":\"wis\",\"bonus\":0}",
+          "folderId": "559adf10-fbf5-5a73-a1d2-f809978c466c"
+        },
+        {
+          "id": "5b67a124-45d8-5572-a2ca-c9d150681504",
+          "name": "Priest's Pack",
+          "type": "container",
+          "sortOrder": 132,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/container.svg",
+          "data": "{\"identifier\":\"priests-pack\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Priest's Pack contains the following items: Backpack, Blanket, Holy Water, Lamp, 7 days of Rations, Robe, and Tinderbox.\",\"weight\":29,\"price\":{\"gp\":33,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false,\"capacity\":{\"type\":\"weight\",\"value\":0},\"weightlessContents\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "5d775aca-dfcd-52c0-aa95-8d78c6495621",
+          "name": "Gaming Set: Dice",
+          "type": "tool",
+          "sortOrder": 31,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/tool.svg",
+          "data": "{\"identifier\":\"gaming-set-dice\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ability: Wisdom Weight: —\\nUtilize: Discern whether someone is cheating (DC 10), or win the game (DC 20)\\nVariants: Dice (1 SP), dragonchess (1 GP), playing cards (5 SP), three-dragon ante (1 GP)\",\"weight\":0,\"price\":{\"gp\":0,\"sp\":1,\"cp\":0},\"toolType\":\"gaming\",\"ability\":\"wis\",\"bonus\":0}",
+          "folderId": "559adf10-fbf5-5a73-a1d2-f809978c466c"
+        },
+        {
+          "id": "5fc505ec-f3ee-5635-a99c-6bb656a2b299",
+          "name": "Backpack",
+          "type": "item",
+          "sortOrder": 78,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"backpack\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Backpack holds up to 30 pounds within 1 cubic foot. It can also serve as a saddlebag.\",\"weight\":5,\"price\":{\"gp\":2,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "62db7ad4-11dd-5f75-af6f-50a839e56e2f",
+          "name": "Cart",
+          "type": "item",
+          "sortOrder": 1,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"cart\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"\",\"weight\":200,\"price\":{\"gp\":15,\"sp\":0,\"cp\":0},\"category\":\"tack\",\"equipped\":false}",
+          "folderId": "0093cde6-0bbf-5aca-a07f-570e86f835c3"
+        },
+        {
+          "id": "656f5a59-4f57-5144-ab26-fdd3006f8f19",
+          "name": "Half Plate Armor",
+          "type": "armor",
+          "sortOrder": 12,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/equipment.svg",
+          "data": "{\"identifier\":\"half-plate-armor\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Armor Class: 15 + Dex modifier (max 2). Disadvantage on Dexterity (Stealth) checks.\",\"weight\":40,\"price\":{\"gp\":750,\"sp\":0,\"cp\":0},\"armorType\":\"medium\",\"acValue\":15,\"dexMax\":2,\"strengthReq\":0,\"stealthDisadvantage\":true,\"isMetal\":false,\"equipped\":false,\"primarySlot\":\"torso\"}",
+          "folderId": "4aa86d8e-88a9-513f-af8e-be0486c3a2e5"
+        },
+        {
+          "id": "672dd209-511e-5a6e-a9c2-633a4d450069",
+          "name": "Explorer's Pack",
+          "type": "container",
+          "sortOrder": 105,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/container.svg",
+          "data": "{\"identifier\":\"explorers-pack\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"An Explorer's Pack contains the following items: Backpack, Bedroll, 2 flasks of Oil, 10 days of Rations, Rope, Tinderbox, 10 Torches, and Waterskin.\",\"weight\":55,\"price\":{\"gp\":10,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false,\"capacity\":{\"type\":\"weight\",\"value\":0},\"weightlessContents\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "674672b6-3de3-5236-a7d4-194aca237849",
+          "name": "Quiver",
+          "type": "item",
+          "sortOrder": 133,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"quiver\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Quiver holds up to 20 Arrows.\",\"weight\":1,\"price\":{\"gp\":1,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "6757fb4d-a2c0-5643-a116-5c180d41d676",
+          "name": "Scimitar",
+          "type": "weapon",
+          "sortOrder": 178,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/weapon.svg",
+          "data": "{\"identifier\":\"scimitar\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Damage: 1d6 Slashing. Properties: Finesse, Light. Mastery: Nick.\",\"weight\":3,\"price\":{\"gp\":25,\"sp\":0,\"cp\":0},\"weaponType\":\"martialM\",\"rangeType\":\"melee\",\"weaponGroup\":\"swords\",\"handlingType\":\"oneHanded\",\"attackBonus\":0,\"damage\":{\"formula\":\"1d6\",\"type\":\"slashing\"},\"properties\":[\"Finesse\",\"Light\"],\"mastery\":\"Nick\",\"equipped\":false}",
+          "folderId": "bf3e044a-2008-5fb5-aa55-27eea129e9ab"
+        },
+        {
+          "id": "6833dc38-9a83-55d8-aafe-78dc3af498ad",
+          "name": "Cobbler's Tools",
+          "type": "tool",
+          "sortOrder": 27,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/tool.svg",
+          "data": "{\"identifier\":\"cobblers-tools\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ability: Dexterity Weight: 5 lb.\\nUtilize: Modify footwear to give Advantage on the wearer's next Dexterity (Acrobatics) check (DC 10)\\nCraft: Climber's Kit\",\"weight\":5,\"price\":{\"gp\":5,\"sp\":0,\"cp\":0},\"toolType\":\"artisan\",\"ability\":\"dex\",\"bonus\":0}",
+          "folderId": "559adf10-fbf5-5a73-a1d2-f809978c466c"
+        },
+        {
+          "id": "68a41472-6c94-5711-a7b7-2356e2d145f2",
+          "name": "Rapier",
+          "type": "weapon",
+          "sortOrder": 177,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/weapon.svg",
+          "data": "{\"identifier\":\"rapier\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Damage: 1d8 Piercing. Properties: Finesse. Mastery: Vex.\",\"weight\":2,\"price\":{\"gp\":25,\"sp\":0,\"cp\":0},\"weaponType\":\"martialM\",\"rangeType\":\"melee\",\"weaponGroup\":\"swords\",\"handlingType\":\"oneHanded\",\"attackBonus\":0,\"damage\":{\"formula\":\"1d8\",\"type\":\"piercing\"},\"properties\":[\"Finesse\"],\"mastery\":\"Vex\",\"equipped\":false}",
+          "folderId": "bf3e044a-2008-5fb5-aa55-27eea129e9ab"
+        },
+        {
+          "id": "6ac79f1c-7346-5c23-a6e4-b7b49d431c42",
+          "name": "Druidic Focus: Sprig of mistletoe",
+          "type": "item",
+          "sortOrder": 69,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"druidic-focus-sprig-of-mistletoe\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Druidic Focus takes one of the forms in the Druidic Focuses table and is carved, tied with ribbon, or painted to channel primal magic. A Druid or Ranger can use such an object as a Spellcasting Focus.\",\"weight\":0,\"price\":{\"gp\":1,\"sp\":0,\"cp\":0},\"category\":\"focus\",\"equipped\":false}",
+          "folderId": "8d4f696a-d333-5554-a188-5c4cd26fd9f2"
+        },
+        {
+          "id": "6d42b73d-a9a6-53d1-a9f5-2409ba317d2d",
+          "name": "Club",
+          "type": "weapon",
+          "sortOrder": 152,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/weapon.svg",
+          "data": "{\"identifier\":\"club\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Damage: 1d4 Bludgeoning. Properties: Light. Mastery: Slow.\",\"weight\":2,\"price\":{\"gp\":0,\"sp\":1,\"cp\":0},\"weaponType\":\"simpleM\",\"rangeType\":\"melee\",\"weaponGroup\":\"other\",\"handlingType\":\"oneHanded\",\"attackBonus\":0,\"damage\":{\"formula\":\"1d4\",\"type\":\"bludgeoning\"},\"properties\":[\"Light\"],\"mastery\":\"Slow\",\"equipped\":false}",
+          "folderId": "bf3e044a-2008-5fb5-aa55-27eea129e9ab"
+        },
+        {
+          "id": "6e000dfd-0705-5f40-a011-9b850956b618",
+          "name": "Dart",
+          "type": "weapon",
+          "sortOrder": 154,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/weapon.svg",
+          "data": "{\"identifier\":\"dart\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Damage: 1d4 Piercing. Properties: Finesse, Thrown (Range 20/60). Mastery: Vex.\",\"weight\":0.25,\"price\":{\"gp\":0,\"sp\":0,\"cp\":5},\"weaponType\":\"simpleR\",\"rangeType\":\"ranged\",\"weaponGroup\":\"other\",\"handlingType\":\"oneHanded\",\"attackBonus\":0,\"damage\":{\"formula\":\"1d4\",\"type\":\"piercing\"},\"properties\":[\"Finesse\",\"Thrown (Range 20/60)\"],\"mastery\":\"Vex\",\"equipped\":false}",
+          "folderId": "bf3e044a-2008-5fb5-aa55-27eea129e9ab"
+        },
+        {
+          "id": "6f9941d8-e76f-5e06-afc9-e6a2d527b710",
+          "name": "Ball Bearings",
+          "type": "item",
+          "sortOrder": 79,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"ball-bearings\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"As a Utilize action, you can spill Ball Bearings from their pouch. They spread to cover a level, 10-foot-square area within 10 feet of yourself. A creature that enters this area for the first time on a turn must succeed on a DC 10 Dexterity saving throw or have the Prone condition. It takes 10 minutes to recover the Ball Bearings.\",\"weight\":2,\"price\":{\"gp\":1,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "701c7d78-41f2-57db-a3f3-cc83a0733f06",
+          "name": "Poisoner's Kit",
+          "type": "tool",
+          "sortOrder": 52,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/tool.svg",
+          "data": "{\"identifier\":\"poisoners-kit\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ability: Intelligence Weight: 2 lb.\\nUtilize: Detect a poisoned object (DC 10)\\nCraft: Basic Poison\",\"weight\":2,\"price\":{\"gp\":50,\"sp\":0,\"cp\":0},\"toolType\":\"kit\",\"ability\":\"int\",\"bonus\":0}",
+          "folderId": "559adf10-fbf5-5a73-a1d2-f809978c466c"
+        },
+        {
+          "id": "70d9c9a6-b793-56d2-a459-94d9caa6cb2d",
+          "name": "Arcane Focus: Staff",
+          "type": "item",
+          "sortOrder": 67,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"arcane-focus-staff\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"An Arcane Focus takes one of the forms in the Arcane Focuses table and is bejeweled or carved to channel arcane magic. A Sorcerer, Warlock, or Wizard can use such an item as a Spellcasting Focus.\",\"weight\":4,\"price\":{\"gp\":5,\"sp\":0,\"cp\":0},\"category\":\"focus\",\"equipped\":false}",
+          "folderId": "8d4f696a-d333-5554-a188-5c4cd26fd9f2"
+        },
+        {
+          "id": "71cca035-bd36-5c8a-a60f-b053255c8453",
+          "name": "Lantern, Hooded",
+          "type": "item",
+          "sortOrder": 117,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"lantern-hooded\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Hooded Lantern burns Oil as fuel to cast Bright Light in a 30-foot radius and Dim Light for an additional 30 feet. As a Bonus Action, you can lower the hood, reducing the light to Dim Light in a 5-foot radius, or raise it again.\",\"weight\":2,\"price\":{\"gp\":5,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "7251c7c8-40a6-50e7-a053-96a2416eee55",
+          "name": "Parchment",
+          "type": "item",
+          "sortOrder": 126,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"parchment\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"One sheet of Parchment can hold about 250 handwritten words.\",\"weight\":0,\"price\":{\"gp\":0,\"sp\":1,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "736f71cc-2999-51de-ab93-7da8471386e6",
+          "name": "Carpenter's Tools",
+          "type": "tool",
+          "sortOrder": 25,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/tool.svg",
+          "data": "{\"identifier\":\"carpenters-tools\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ability: Strength Weight: 6 lb.\\nUtilize: Seal or pry open a door or container (DC 20)\\nCraft: Club, Greatclub, Quarterstaff, Barrel, Chest, Ladder, Pole, Portable Ram, Torch\",\"weight\":6,\"price\":{\"gp\":8,\"sp\":0,\"cp\":0},\"toolType\":\"artisan\",\"ability\":\"str\",\"bonus\":0}",
+          "folderId": "559adf10-fbf5-5a73-a1d2-f809978c466c"
+        },
+        {
+          "id": "7677f84a-0946-5ecd-a6d7-a3c1330b0335",
+          "name": "Case, Map or Scroll",
+          "type": "item",
+          "sortOrder": 93,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"case-map-or-scroll\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Map or Scroll Case holds up to 10 sheets of paper or 5 sheets of parchment.\",\"weight\":1,\"price\":{\"gp\":1,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "76ef1a75-dbe0-52e6-ad1c-26e0c01a35a3",
+          "name": "Paper",
+          "type": "item",
+          "sortOrder": 125,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"paper\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"One sheet of Paper can hold about 250 handwritten words.\",\"weight\":0,\"price\":{\"gp\":0,\"sp\":2,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "778fe864-a5eb-5774-a4c2-11c77dc1ef01",
+          "name": "Ink",
+          "type": "item",
+          "sortOrder": 111,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"ink\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ink comes in a 1-ounce bottle, which provides enough ink to write about 500 pages.\",\"weight\":0,\"price\":{\"gp\":10,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "77c69d75-2aae-523a-ae35-ccc9b444211b",
+          "name": "Woodcarver's Tools",
+          "type": "tool",
+          "sortOrder": 58,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/tool.svg",
+          "data": "{\"identifier\":\"woodcarvers-tools\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ability: Dexterity Weight: 5 lb.\\nUtilize: Carve a pattern in wood (DC 10)\\nCraft: Club, Greatclub, Quarterstaff, Ranged weapons (except Pistol, Musket, and Sling), Arcane Focus, Arrows, Bolts, Druidic Focus, Ink Pen, Needles\\n\\n#### Other Tools\",\"weight\":5,\"price\":{\"gp\":1,\"sp\":0,\"cp\":0},\"toolType\":\"artisan\",\"ability\":\"dex\",\"bonus\":0}",
+          "folderId": "559adf10-fbf5-5a73-a1d2-f809978c466c"
+        },
+        {
+          "id": "77f1c6e5-8044-5f24-affd-fcda4a794a39",
+          "name": "Lock",
+          "type": "item",
+          "sortOrder": 118,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"lock\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Lock comes with a key. Without the key, a creature can use Thieves' Tools to pick this Lock with a successful DC 15 Dexterity (Sleight of Hand) check.\",\"weight\":1,\"price\":{\"gp\":10,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "78aa871b-6e70-5e7a-a545-59324b9c3f5f",
+          "name": "Spikes, Iron",
+          "type": "item",
+          "sortOrder": 142,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"spikes-iron\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Iron Spikes come in bundles of ten. As a Utilize action, you can use a blunt object, such as a Light Hammer, to hammer a spike into wood, earth, or a similar material. You can do so to jam a door shut or to then tie a Rope or Chain to the Spike.\",\"weight\":5,\"price\":{\"gp\":1,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "7a1b2697-b72f-5a46-a609-5b09a4a18421",
+          "name": "Saddle, Military",
+          "type": "item",
+          "sortOrder": 5,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"saddle-military\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"\",\"weight\":30,\"price\":{\"gp\":20,\"sp\":0,\"cp\":0},\"category\":\"tack\",\"equipped\":false}",
+          "folderId": "0093cde6-0bbf-5aca-a07f-570e86f835c3"
+        },
+        {
+          "id": "7d595c6d-cacc-5939-a398-7941b36682b9",
+          "name": "Holy Water",
+          "type": "item",
+          "sortOrder": 109,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"holy-water\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"When you take the Attack action, you can replace one of your attacks with throwing a flask of Holy Water. Target one creature you can see within 20 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or take 2d8 Radiant damage if it is a Fiend or an Undead.\",\"weight\":1,\"price\":{\"gp\":25,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "7f465ed4-79e9-56af-ab0e-e66338bf0e2d",
+          "name": "Leatherworker's Tools",
+          "type": "tool",
+          "sortOrder": 38,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/tool.svg",
+          "data": "{\"identifier\":\"leatherworkers-tools\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ability: Dexterity Weight: 5 lb.\\nUtilize: Add a design to a leather item (DC 10)\\nCraft: Sling, Whip, Hide Armor, Leather Armor, Studded Leather Armor, Backpack, Crossbow Bolt Case, Map or Scroll Case, Parchment, Pouch, Quiver, Waterskin\",\"weight\":5,\"price\":{\"gp\":5,\"sp\":0,\"cp\":0},\"toolType\":\"artisan\",\"ability\":\"dex\",\"bonus\":0}",
+          "folderId": "559adf10-fbf5-5a73-a1d2-f809978c466c"
+        },
+        {
+          "id": "80df5278-1635-501b-a5d2-c8e7ac77a509",
+          "name": "Burglar's Pack",
+          "type": "container",
+          "sortOrder": 89,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/container.svg",
+          "data": "{\"identifier\":\"burglars-pack\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Burglar's Pack contains the following items: Backpack, Ball Bearings, Bell, 10 Candles, Crowbar, Hooded Lantern, 7 flasks of Oil, 5 days of Rations, Rope, Tinderbox, and Waterskin.\",\"weight\":42,\"price\":{\"gp\":16,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false,\"capacity\":{\"type\":\"weight\",\"value\":0},\"weightlessContents\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "8163422a-1cb8-5d33-a21b-68e2dd4b4c22",
+          "name": "Bolts",
+          "type": "item",
+          "sortOrder": 60,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"bolts\",\"quantity\":20,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ammunition is required by a weapon that has the Ammunition property. A weapon's description specifies the type of ammunition used by the weapon. The Ammunition table lists the different types and the amount you get when you buy them. The table also lists the item that is typically used to store each type; storage must be bought separately.\",\"weight\":0.075,\"price\":{\"gp\":0,\"sp\":0,\"cp\":5},\"category\":\"ammunition\",\"equipped\":false}",
+          "folderId": "7fec6eb6-fcd8-529e-a375-e31827ea3fcb"
+        },
+        {
+          "id": "816a890e-efc7-5864-ac10-3460ba5e25fb",
+          "name": "Sickle",
+          "type": "weapon",
+          "sortOrder": 181,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/weapon.svg",
+          "data": "{\"identifier\":\"sickle\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Damage: 1d4 Slashing. Properties: Light. Mastery: Nick.\",\"weight\":2,\"price\":{\"gp\":1,\"sp\":0,\"cp\":0},\"weaponType\":\"simpleM\",\"rangeType\":\"melee\",\"weaponGroup\":\"blades\",\"handlingType\":\"oneHanded\",\"attackBonus\":0,\"damage\":{\"formula\":\"1d4\",\"type\":\"slashing\"},\"properties\":[\"Light\"],\"mastery\":\"Nick\",\"equipped\":false}",
+          "folderId": "bf3e044a-2008-5fb5-aa55-27eea129e9ab"
+        },
+        {
+          "id": "81c22929-bfc7-553a-aa5e-906b450abd46",
+          "name": "Studded Leather Armor",
+          "type": "armor",
+          "sortOrder": 21,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/equipment.svg",
+          "data": "{\"identifier\":\"studded-leather-armor\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Armor Class: 12 + Dex modifier.\",\"weight\":13,\"price\":{\"gp\":45,\"sp\":0,\"cp\":0},\"armorType\":\"light\",\"acValue\":12,\"dexMax\":null,\"strengthReq\":0,\"stealthDisadvantage\":false,\"isMetal\":false,\"equipped\":false,\"primarySlot\":\"torso\"}",
+          "folderId": "4aa86d8e-88a9-513f-af8e-be0486c3a2e5"
+        },
+        {
+          "id": "8ba3f933-abb4-5c87-a342-517a6d065af0",
+          "name": "Padded Armor",
+          "type": "armor",
+          "sortOrder": 15,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/equipment.svg",
+          "data": "{\"identifier\":\"padded-armor\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Armor Class: 11 + Dex modifier. Disadvantage on Dexterity (Stealth) checks.\",\"weight\":8,\"price\":{\"gp\":5,\"sp\":0,\"cp\":0},\"armorType\":\"light\",\"acValue\":11,\"dexMax\":null,\"strengthReq\":0,\"stealthDisadvantage\":true,\"isMetal\":false,\"equipped\":false,\"primarySlot\":\"torso\"}",
+          "folderId": "4aa86d8e-88a9-513f-af8e-be0486c3a2e5"
+        },
+        {
+          "id": "8c467cc3-ff6b-59ca-aec2-53e6094751a1",
+          "name": "Light Hammer",
+          "type": "weapon",
+          "sortOrder": 167,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/weapon.svg",
+          "data": "{\"identifier\":\"light-hammer\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Damage: 1d4 Bludgeoning. Properties: Light, Thrown (Range 20/60). Mastery: Nick.\",\"weight\":2,\"price\":{\"gp\":2,\"sp\":0,\"cp\":0},\"weaponType\":\"simpleM\",\"rangeType\":\"melee\",\"weaponGroup\":\"other\",\"handlingType\":\"oneHanded\",\"attackBonus\":0,\"damage\":{\"formula\":\"1d4\",\"type\":\"bludgeoning\"},\"properties\":[\"Light\",\"Thrown (Range 20/60)\"],\"mastery\":\"Nick\",\"equipped\":false}",
+          "folderId": "bf3e044a-2008-5fb5-aa55-27eea129e9ab"
+        },
+        {
+          "id": "903f9e64-fda0-5aff-a4fb-9a32086a6dbe",
+          "name": "Basket",
+          "type": "item",
+          "sortOrder": 81,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"basket\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Basket holds up to 40 pounds within 2 cubic feet.\",\"weight\":2,\"price\":{\"gp\":0,\"sp\":4,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "906b9d56-88c2-5460-af16-dc784582ceec",
+          "name": "Greataxe",
+          "type": "weapon",
+          "sortOrder": 157,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/weapon.svg",
+          "data": "{\"identifier\":\"greataxe\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Damage: 1d12 Slashing. Properties: Heavy, Two-Handed. Mastery: Cleave.\",\"weight\":7,\"price\":{\"gp\":30,\"sp\":0,\"cp\":0},\"weaponType\":\"martialM\",\"rangeType\":\"melee\",\"weaponGroup\":\"axes\",\"handlingType\":\"twoHanded\",\"attackBonus\":0,\"damage\":{\"formula\":\"1d12\",\"type\":\"slashing\"},\"properties\":[\"Heavy\",\"Two-Handed\"],\"mastery\":\"Cleave\",\"equipped\":false}",
+          "folderId": "bf3e044a-2008-5fb5-aa55-27eea129e9ab"
+        },
+        {
+          "id": "90921e1e-8be3-5fcd-a5c2-df952f7fd285",
+          "name": "Arrows",
+          "type": "item",
+          "sortOrder": 59,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"arrows\",\"quantity\":20,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ammunition is required by a weapon that has the Ammunition property. A weapon's description specifies the type of ammunition used by the weapon. The Ammunition table lists the different types and the amount you get when you buy them. The table also lists the item that is typically used to store each type; storage must be bought separately.\",\"weight\":0.05,\"price\":{\"gp\":0,\"sp\":0,\"cp\":5},\"category\":\"ammunition\",\"equipped\":false}",
+          "folderId": "7fec6eb6-fcd8-529e-a375-e31827ea3fcb"
+        },
+        {
+          "id": "96962528-0141-591d-abb0-784a148bb727",
+          "name": "Glassblower's Tools",
+          "type": "tool",
+          "sortOrder": 35,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/tool.svg",
+          "data": "{\"identifier\":\"glassblowers-tools\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ability: Intelligence Weight: 5 lb.\\nUtilize: Discern what a glass object held in the past 24 hours (DC 15)\\nCraft: Glass Bottle, Magnifying Glass, Spyglass, Vial\",\"weight\":5,\"price\":{\"gp\":30,\"sp\":0,\"cp\":0},\"toolType\":\"artisan\",\"ability\":\"int\",\"bonus\":0}",
+          "folderId": "559adf10-fbf5-5a73-a1d2-f809978c466c"
+        },
+        {
+          "id": "9783a1f4-bf6e-533c-aed7-cc9bcc2513ad",
+          "name": "Shield",
+          "type": "armor",
+          "sortOrder": 19,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/equipment.svg",
+          "data": "{\"identifier\":\"shield\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Armor Class: +2.\",\"weight\":6,\"price\":{\"gp\":10,\"sp\":0,\"cp\":0},\"armorType\":\"shield\",\"acValue\":2,\"dexMax\":2,\"strengthReq\":0,\"stealthDisadvantage\":false,\"isMetal\":false,\"equipped\":false,\"primarySlot\":\"shield\"}",
+          "folderId": "4aa86d8e-88a9-513f-af8e-be0486c3a2e5"
+        },
+        {
+          "id": "97e36fee-a91f-56b1-a3e4-45b1ef40d388",
+          "name": "Crowbar",
+          "type": "item",
+          "sortOrder": 101,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"crowbar\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Using a Crowbar gives you Advantage on Strength checks where the Crowbar's leverage can be applied.\",\"weight\":5,\"price\":{\"gp\":2,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "98c8fc2b-34b7-57ac-ae64-58beadd8aa18",
+          "name": "Map",
+          "type": "item",
+          "sortOrder": 121,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"map\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"If you consult an accurate Map, you gain a +5 bonus to Wisdom (Survival) checks you make to find your way in the place represented on it.\",\"weight\":0,\"price\":{\"gp\":1,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "9a37dfe9-b070-5df3-a889-143eed500861",
+          "name": "Diplomat's Pack",
+          "type": "container",
+          "sortOrder": 102,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/container.svg",
+          "data": "{\"identifier\":\"diplomats-pack\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Diplomat's Pack contains the following items: Chest, Fine Clothes, Ink, 5 Ink Pens, Lamp, 2 Map or Scroll Cases, 4 flasks of Oil, 5 sheets of Paper, 5 sheets of Parchment, Perfume, and Tinderbox.\",\"weight\":39,\"price\":{\"gp\":39,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false,\"capacity\":{\"type\":\"weight\",\"value\":0},\"weightlessContents\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "9ad3b595-71ae-5c3b-a6ad-9a612819cc56",
+          "name": "Flask",
+          "type": "item",
+          "sortOrder": 106,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"flask\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Flask holds up to 1 pint.\",\"weight\":1,\"price\":{\"gp\":0,\"sp\":0,\"cp\":2},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "9c1d0911-ccd6-5298-a6e4-fbc7205b746b",
+          "name": "Sled",
+          "type": "item",
+          "sortOrder": 7,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"sled\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"\",\"weight\":300,\"price\":{\"gp\":20,\"sp\":0,\"cp\":0},\"category\":\"tack\",\"equipped\":false}",
+          "folderId": "0093cde6-0bbf-5aca-a07f-570e86f835c3"
+        },
+        {
+          "id": "9d7c7f3f-ed04-59f5-a069-a88669a8309b",
+          "name": "Lance",
+          "type": "weapon",
+          "sortOrder": 165,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/weapon.svg",
+          "data": "{\"identifier\":\"lance\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Damage: 1d10 Piercing. Properties: Heavy, Reach, Two-Handed (unless mounted). Mastery: Topple.\",\"weight\":6,\"price\":{\"gp\":10,\"sp\":0,\"cp\":0},\"weaponType\":\"martialM\",\"rangeType\":\"melee\",\"weaponGroup\":\"spears\",\"handlingType\":\"oneHanded\",\"attackBonus\":0,\"damage\":{\"formula\":\"1d10\",\"type\":\"piercing\"},\"properties\":[\"Heavy\",\"Reach\",\"Two-Handed (unless mounted)\"],\"mastery\":\"Topple\",\"equipped\":false}",
+          "folderId": "bf3e044a-2008-5fb5-aa55-27eea129e9ab"
+        },
+        {
+          "id": "9ebfd0af-3a9c-543b-ac26-e223905bfbca",
+          "name": "Warhammer",
+          "type": "weapon",
+          "sortOrder": 186,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/weapon.svg",
+          "data": "{\"identifier\":\"warhammer\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Damage: 1d8 Bludgeoning. Properties: Versatile (1d10). Mastery: Push.\",\"weight\":5,\"price\":{\"gp\":15,\"sp\":0,\"cp\":0},\"weaponType\":\"martialM\",\"rangeType\":\"melee\",\"weaponGroup\":\"other\",\"handlingType\":\"versatile\",\"attackBonus\":0,\"damage\":{\"formula\":\"1d8\",\"type\":\"bludgeoning\"},\"properties\":[\"Versatile (1d10)\"],\"mastery\":\"Push\",\"equipped\":false}",
+          "folderId": "bf3e044a-2008-5fb5-aa55-27eea129e9ab"
+        },
+        {
+          "id": "a0bbc3ea-2393-57d9-a75e-5c23d7346fab",
+          "name": "Acid",
+          "type": "item",
+          "sortOrder": 75,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"acid\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"When you take the Attack action, you can replace one of your attacks with throwing a vial of Acid. Target one creature or object you can see within 20 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or take 2d6 Acid damage.\",\"weight\":1,\"price\":{\"gp\":25,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "a15c27f9-f1c6-5c7b-a507-3cc8203caee1",
+          "name": "Pot, Iron",
+          "type": "item",
+          "sortOrder": 130,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"pot-iron\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"An Iron Pot holds up to 1 gallon.\",\"weight\":10,\"price\":{\"gp\":2,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "a1687850-7f2b-54e8-acab-c71bd1f113e0",
+          "name": "Clothes, Traveler's",
+          "type": "item",
+          "sortOrder": 98,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"clothes-travelers\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Traveler's Clothes are resilient garments designed for travel in various environments.\",\"weight\":4,\"price\":{\"gp\":2,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "a1a24061-2429-5104-a7fc-c5658b39c3ac",
+          "name": "Glaive",
+          "type": "weapon",
+          "sortOrder": 156,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/weapon.svg",
+          "data": "{\"identifier\":\"glaive\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Damage: 1d10 Slashing. Properties: Heavy, Reach, Two-Handed. Mastery: Graze.\",\"weight\":6,\"price\":{\"gp\":20,\"sp\":0,\"cp\":0},\"weaponType\":\"martialM\",\"rangeType\":\"melee\",\"weaponGroup\":\"spears\",\"handlingType\":\"twoHanded\",\"attackBonus\":0,\"damage\":{\"formula\":\"1d10\",\"type\":\"slashing\"},\"properties\":[\"Heavy\",\"Reach\",\"Two-Handed\"],\"mastery\":\"Graze\",\"equipped\":false}",
+          "folderId": "bf3e044a-2008-5fb5-aa55-27eea129e9ab"
+        },
+        {
+          "id": "a4b53025-f9e8-5c51-aa9a-f8e609266f6e",
+          "name": "Gaming Set: Three-dragon ante",
+          "type": "tool",
+          "sortOrder": 34,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/tool.svg",
+          "data": "{\"identifier\":\"gaming-set-three-dragon-ante\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ability: Wisdom Weight: —\\nUtilize: Discern whether someone is cheating (DC 10), or win the game (DC 20)\\nVariants: Dice (1 SP), dragonchess (1 GP), playing cards (5 SP), three-dragon ante (1 GP)\",\"weight\":0,\"price\":{\"gp\":1,\"sp\":0,\"cp\":0},\"toolType\":\"gaming\",\"ability\":\"wis\",\"bonus\":0}",
+          "folderId": "559adf10-fbf5-5a73-a1d2-f809978c466c"
+        },
+        {
+          "id": "a58ba220-3ba0-5b3b-a768-5789fc344566",
+          "name": "Holy Symbol: Amulet",
+          "type": "item",
+          "sortOrder": 72,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"holy-symbol-amulet\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Holy Symbol takes one of the forms in the Holy Symbol table and is bejeweled or painted to channel divine magic. A Cleric or Paladin can use a Holy Symbol as a Spellcasting Focus.\\n\\nThe table indicates whether a Holy Symbol needs to be held, worn, or borne on fabric (such as a tabard or banner) or a Shield.\",\"weight\":1,\"price\":{\"gp\":5,\"sp\":0,\"cp\":0},\"category\":\"focus\",\"equipped\":false}",
+          "folderId": "8d4f696a-d333-5554-a188-5c4cd26fd9f2"
+        },
+        {
+          "id": "a6113b28-8f57-5756-a068-152a636df57e",
+          "name": "Longsword",
+          "type": "weapon",
+          "sortOrder": 169,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/weapon.svg",
+          "data": "{\"identifier\":\"longsword\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Damage: 1d8 Slashing. Properties: Versatile (1d10). Mastery: Sap.\",\"weight\":3,\"price\":{\"gp\":15,\"sp\":0,\"cp\":0},\"weaponType\":\"martialM\",\"rangeType\":\"melee\",\"weaponGroup\":\"swords\",\"handlingType\":\"versatile\",\"attackBonus\":0,\"damage\":{\"formula\":\"1d8\",\"type\":\"slashing\"},\"properties\":[\"Versatile (1d10)\"],\"mastery\":\"Sap\",\"equipped\":false}",
+          "folderId": "bf3e044a-2008-5fb5-aa55-27eea129e9ab"
+        },
+        {
+          "id": "a74661fe-0e11-5f97-a89b-d856a23ff343",
+          "name": "Musical Instrument: Pan flute",
+          "type": "tool",
+          "sortOrder": 47,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/tool.svg",
+          "data": "{\"identifier\":\"musical-instrument-pan-flute\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ability: Charisma Weight: Varies\\nUtilize: Play a known tune (DC 10), or improvise a song (DC 15)\\nVariants: Bagpipes (30 GP, 6 lb.), drum (6 GP, 3 lb.), dulcimer (25 GP, 10 lb.), flute (2 GP, 1 lb.), horn (3 GP, 2 lb.), lute (35 GP, 2 lb.), lyre (30 GP, 2 lb.), pan flute (12 GP, 2 lb.), shawm (2 GP, 1 lb.), viol (30 GP, 1 lb.)\",\"weight\":2,\"price\":{\"gp\":12,\"sp\":0,\"cp\":0},\"toolType\":\"musical\",\"ability\":\"cha\",\"bonus\":0}",
+          "folderId": "559adf10-fbf5-5a73-a1d2-f809978c466c"
+        },
+        {
+          "id": "a76b1178-39be-5e29-a651-1dce7578d95e",
+          "name": "Greatclub",
+          "type": "weapon",
+          "sortOrder": 158,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/weapon.svg",
+          "data": "{\"identifier\":\"greatclub\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Damage: 1d8 Bludgeoning. Properties: Two-Handed. Mastery: Push.\",\"weight\":10,\"price\":{\"gp\":0,\"sp\":2,\"cp\":0},\"weaponType\":\"simpleM\",\"rangeType\":\"melee\",\"weaponGroup\":\"other\",\"handlingType\":\"twoHanded\",\"attackBonus\":0,\"damage\":{\"formula\":\"1d8\",\"type\":\"bludgeoning\"},\"properties\":[\"Two-Handed\"],\"mastery\":\"Push\",\"equipped\":false}",
+          "folderId": "bf3e044a-2008-5fb5-aa55-27eea129e9ab"
+        },
+        {
+          "id": "a77d3159-c893-5fd2-af72-0f06abde747d",
+          "name": "Feed per day",
+          "type": "item",
+          "sortOrder": 3,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"feed-per-day\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"\",\"weight\":10,\"price\":{\"gp\":0,\"sp\":0,\"cp\":5},\"category\":\"tack\",\"equipped\":false}",
+          "folderId": "0093cde6-0bbf-5aca-a07f-570e86f835c3"
+        },
+        {
+          "id": "a8f16a8d-b63c-5cb5-a554-e497371b67da",
+          "name": "Druidic Focus: Yew wand",
+          "type": "item",
+          "sortOrder": 71,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"druidic-focus-yew-wand\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Druidic Focus takes one of the forms in the Druidic Focuses table and is carved, tied with ribbon, or painted to channel primal magic. A Druid or Ranger can use such an object as a Spellcasting Focus.\",\"weight\":1,\"price\":{\"gp\":10,\"sp\":0,\"cp\":0},\"category\":\"focus\",\"equipped\":false}",
+          "folderId": "8d4f696a-d333-5554-a188-5c4cd26fd9f2"
+        },
+        {
+          "id": "a95b1aa7-ba22-5cb1-af41-2abe39ac9d03",
+          "name": "Magnifying Glass",
+          "type": "item",
+          "sortOrder": 119,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"magnifying-glass\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Magnifying Glass grants Advantage on any ability check made to appraise or inspect a highly detailed item. Lighting a fire with a Magnifying Glass requires light as bright as sunlight to focus, tinder to ignite, and about 5 minutes for the fire to ignite.\",\"weight\":0,\"price\":{\"gp\":100,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "ad1e72c2-a6cc-5e8c-aa16-87510090d5c6",
+          "name": "Hide Armor",
+          "type": "armor",
+          "sortOrder": 13,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/equipment.svg",
+          "data": "{\"identifier\":\"hide-armor\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Armor Class: 12 + Dex modifier (max 2).\",\"weight\":12,\"price\":{\"gp\":10,\"sp\":0,\"cp\":0},\"armorType\":\"medium\",\"acValue\":12,\"dexMax\":2,\"strengthReq\":0,\"stealthDisadvantage\":false,\"isMetal\":false,\"equipped\":false,\"primarySlot\":\"torso\"}",
+          "folderId": "4aa86d8e-88a9-513f-af8e-be0486c3a2e5"
+        },
+        {
+          "id": "ad9e4b79-0343-5707-aece-5226a4e89ac1",
+          "name": "Entertainer's Pack",
+          "type": "container",
+          "sortOrder": 104,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/container.svg",
+          "data": "{\"identifier\":\"entertainers-pack\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"An Entertainer's Pack contains the following items: Backpack, Bedroll, Bell, Bullseye Lantern, 3 Costumes, Mirror, 8 flasks of Oil, 9 days of Rations, Tinderbox, and Waterskin.\",\"weight\":58.5,\"price\":{\"gp\":40,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false,\"capacity\":{\"type\":\"weight\",\"value\":0},\"weightlessContents\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "ae205214-9efd-5b18-a951-73f0435878ad",
+          "name": "Torch",
+          "type": "item",
+          "sortOrder": 147,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"torch\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Torch burns for 1 hour, casting Bright Light in a 20-foot radius and Dim Light for an additional 20 feet. When you take the Attack action, you can attack with the Torch, using it as a Simple Melee weapon. On a hit, the target takes 1 Fire damage.\",\"weight\":1,\"price\":{\"gp\":0,\"sp\":0,\"cp\":1},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "ae78fa58-323d-5893-a37a-8ef2d2de914a",
+          "name": "Light Crossbow",
+          "type": "weapon",
+          "sortOrder": 166,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/weapon.svg",
+          "data": "{\"identifier\":\"light-crossbow\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Damage: 1d8 Piercing. Properties: Ammunition (Range 80/320; Bolt), Loading, Two-Handed. Mastery: Slow.\",\"weight\":5,\"price\":{\"gp\":25,\"sp\":0,\"cp\":0},\"weaponType\":\"simpleR\",\"rangeType\":\"ranged\",\"weaponGroup\":\"crossbows\",\"handlingType\":\"twoHanded\",\"attackBonus\":0,\"damage\":{\"formula\":\"1d8\",\"type\":\"piercing\"},\"properties\":[\"Ammunition (Range 80/320; Bolt)\",\"Loading\",\"Two-Handed\"],\"mastery\":\"Slow\",\"equipped\":false}",
+          "folderId": "bf3e044a-2008-5fb5-aa55-27eea129e9ab"
+        },
+        {
+          "id": "b3204a28-8198-5488-ac14-7ea1e434015e",
+          "name": "Cook's Utensils",
+          "type": "tool",
+          "sortOrder": 28,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/tool.svg",
+          "data": "{\"identifier\":\"cooks-utensils\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ability: Wisdom Weight: 8 lb.\\nUtilize: Improve food's flavor (DC 10), or detect spoiled or poisoned food (DC 15)\\nCraft: Rations\",\"weight\":8,\"price\":{\"gp\":1,\"sp\":0,\"cp\":0},\"toolType\":\"artisan\",\"ability\":\"wis\",\"bonus\":0}",
+          "folderId": "559adf10-fbf5-5a73-a1d2-f809978c466c"
+        },
+        {
+          "id": "b3e913a2-f194-5075-a1da-2128f43f22aa",
+          "name": "Tinderbox",
+          "type": "item",
+          "sortOrder": 146,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"tinderbox\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Tinderbox is a small container holding flint, fire steel, and tinder (usually dry cloth soaked in light oil) used to kindle a fire. Using it to light a Candle, Lamp, Lantern, or Torch—or anything else with exposed fuel—takes a Bonus Action. Lighting any other fire takes 1 minute.\",\"weight\":1,\"price\":{\"gp\":0,\"sp\":5,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "b5478c9a-8962-5f76-a1e4-50c7623ba9bd",
+          "name": "Forgery Kit",
+          "type": "tool",
+          "sortOrder": 30,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/tool.svg",
+          "data": "{\"identifier\":\"forgery-kit\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ability: Dexterity Weight: 5 lb.\\nUtilize: Mimic 10 or fewer words of someone else's handwriting (DC 15), or duplicate a wax seal (DC 20)\",\"weight\":5,\"price\":{\"gp\":15,\"sp\":0,\"cp\":0},\"toolType\":\"kit\",\"ability\":\"dex\",\"bonus\":0}",
+          "folderId": "559adf10-fbf5-5a73-a1d2-f809978c466c"
+        },
+        {
+          "id": "b606e2d1-a545-5909-a38b-ac911a0bfc4e",
+          "name": "Musical Instrument: Lute",
+          "type": "tool",
+          "sortOrder": 45,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/tool.svg",
+          "data": "{\"identifier\":\"musical-instrument-lute\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ability: Charisma Weight: Varies\\nUtilize: Play a known tune (DC 10), or improvise a song (DC 15)\\nVariants: Bagpipes (30 GP, 6 lb.), drum (6 GP, 3 lb.), dulcimer (25 GP, 10 lb.), flute (2 GP, 1 lb.), horn (3 GP, 2 lb.), lute (35 GP, 2 lb.), lyre (30 GP, 2 lb.), pan flute (12 GP, 2 lb.), shawm (2 GP, 1 lb.), viol (30 GP, 1 lb.)\",\"weight\":2,\"price\":{\"gp\":35,\"sp\":0,\"cp\":0},\"toolType\":\"musical\",\"ability\":\"cha\",\"bonus\":0}",
+          "folderId": "559adf10-fbf5-5a73-a1d2-f809978c466c"
+        },
+        {
+          "id": "b6ae0214-83ce-50e6-a090-0b1a150c2106",
+          "name": "Caltrops",
+          "type": "item",
+          "sortOrder": 90,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"caltrops\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"As a Utilize action, you can spread Caltrops from their bag to cover a 5-foot-square area within 5 feet of yourself. A creature that enters this area for the first time on a turn must succeed on a DC 15 Dexterity saving throw or take 1 Piercing damage and have its Speed reduced to 0 until the start of its next turn. It takes 10 minutes to recover the Caltrops.\",\"weight\":2,\"price\":{\"gp\":1,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "b7c0669d-8051-549f-affd-564642686444",
+          "name": "Splint Armor",
+          "type": "armor",
+          "sortOrder": 20,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/equipment.svg",
+          "data": "{\"identifier\":\"splint-armor\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Armor Class: 17. Str 15. Disadvantage on Dexterity (Stealth) checks.\",\"weight\":60,\"price\":{\"gp\":200,\"sp\":0,\"cp\":0},\"armorType\":\"heavy\",\"acValue\":17,\"dexMax\":2,\"strengthReq\":15,\"stealthDisadvantage\":true,\"isMetal\":false,\"equipped\":false,\"primarySlot\":\"torso\"}",
+          "folderId": "4aa86d8e-88a9-513f-af8e-be0486c3a2e5"
+        },
+        {
+          "id": "b8333ea6-0af3-51cb-a810-9acc9a901a5c",
+          "name": "Morningstar",
+          "type": "weapon",
+          "sortOrder": 172,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/weapon.svg",
+          "data": "{\"identifier\":\"morningstar\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Damage: 1d8 Piercing. Mastery: Sap.\",\"weight\":4,\"price\":{\"gp\":15,\"sp\":0,\"cp\":0},\"weaponType\":\"martialM\",\"rangeType\":\"melee\",\"weaponGroup\":\"other\",\"handlingType\":\"oneHanded\",\"attackBonus\":0,\"damage\":{\"formula\":\"1d8\",\"type\":\"piercing\"},\"properties\":[],\"mastery\":\"Sap\",\"equipped\":false}",
+          "folderId": "bf3e044a-2008-5fb5-aa55-27eea129e9ab"
+        },
+        {
+          "id": "b994d849-54fe-5180-a04d-30626e7109c6",
+          "name": "Healer's Kit",
+          "type": "item",
+          "sortOrder": 108,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"healers-kit\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Healer's Kit has ten uses. As a Utilize action, you can expend one of its uses to stabilize an Unconscious creature that has 0 Hit Points without needing to make a Wisdom (Medicine) check.\",\"weight\":3,\"price\":{\"gp\":5,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "b999a93a-9832-5db9-a7bf-afa88da7dd96",
+          "name": "Saddle, Riding",
+          "type": "item",
+          "sortOrder": 6,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"saddle-riding\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"\",\"weight\":25,\"price\":{\"gp\":10,\"sp\":0,\"cp\":0},\"category\":\"tack\",\"equipped\":false}",
+          "folderId": "0093cde6-0bbf-5aca-a07f-570e86f835c3"
+        },
+        {
+          "id": "bc1cd501-747e-5e24-a96b-16ef9adbf50b",
+          "name": "Spear",
+          "type": "weapon",
+          "sortOrder": 183,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/weapon.svg",
+          "data": "{\"identifier\":\"spear\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Damage: 1d6 Piercing. Properties: Thrown (Range 20/60), Versatile (1d8). Mastery: Sap.\",\"weight\":3,\"price\":{\"gp\":1,\"sp\":0,\"cp\":0},\"weaponType\":\"simpleM\",\"rangeType\":\"melee\",\"weaponGroup\":\"spears\",\"handlingType\":\"versatile\",\"attackBonus\":0,\"damage\":{\"formula\":\"1d6\",\"type\":\"piercing\"},\"properties\":[\"Thrown (Range 20/60)\",\"Versatile (1d8)\"],\"mastery\":\"Sap\",\"equipped\":false}",
+          "folderId": "bf3e044a-2008-5fb5-aa55-27eea129e9ab"
+        },
+        {
+          "id": "bd1bc052-b0c3-5eb4-ac47-a0164b1dd15c",
+          "name": "Spyglass",
+          "type": "item",
+          "sortOrder": 143,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"spyglass\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Objects viewed through a Spyglass are magnified to twice their size.\",\"weight\":1,\"price\":{\"gp\":1000,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "bd7c9267-1ff3-5127-a181-8de40d90db25",
+          "name": "Arcane Focus: Orb",
+          "type": "item",
+          "sortOrder": 65,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"arcane-focus-orb\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"An Arcane Focus takes one of the forms in the Arcane Focuses table and is bejeweled or carved to channel arcane magic. A Sorcerer, Warlock, or Wizard can use such an item as a Spellcasting Focus.\",\"weight\":3,\"price\":{\"gp\":20,\"sp\":0,\"cp\":0},\"category\":\"focus\",\"equipped\":false}",
+          "folderId": "8d4f696a-d333-5554-a188-5c4cd26fd9f2"
+        },
+        {
+          "id": "bde65f3d-ff21-5284-a1ff-cf41c89631d4",
+          "name": "Cheese (wedge)",
+          "type": "item",
+          "sortOrder": 190,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/consumable.svg",
+          "data": "{\"identifier\":\"cheese-wedge\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"\",\"weight\":0,\"price\":{\"gp\":0,\"sp\":1,\"cp\":0},\"category\":\"food\",\"equipped\":false}",
+          "folderId": "f9ad153b-6721-5ce1-af0b-351c5afce430"
+        },
+        {
+          "id": "bfce7964-eec6-550a-a04e-8676a24f0fe4",
+          "name": "Flail",
+          "type": "weapon",
+          "sortOrder": 155,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/weapon.svg",
+          "data": "{\"identifier\":\"flail\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Damage: 1d8 Bludgeoning. Mastery: Sap.\",\"weight\":2,\"price\":{\"gp\":10,\"sp\":0,\"cp\":0},\"weaponType\":\"martialM\",\"rangeType\":\"melee\",\"weaponGroup\":\"other\",\"handlingType\":\"oneHanded\",\"attackBonus\":0,\"damage\":{\"formula\":\"1d8\",\"type\":\"bludgeoning\"},\"properties\":[],\"mastery\":\"Sap\",\"equipped\":false}",
+          "folderId": "bf3e044a-2008-5fb5-aa55-27eea129e9ab"
+        },
+        {
+          "id": "c12f1557-09ae-5c6e-a976-3e7063dbfc04",
+          "name": "Bedroll",
+          "type": "item",
+          "sortOrder": 82,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"bedroll\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Bedroll sleeps one Small or Medium creature. While in a Bedroll, you automatically succeed on saving throws against extreme cold (see \\\"Gameplay Toolbox\\\").\",\"weight\":7,\"price\":{\"gp\":1,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "c18919fc-2f05-5c25-acfc-3f93aab1a1e9",
+          "name": "Arcane Focus: Rod",
+          "type": "item",
+          "sortOrder": 66,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"arcane-focus-rod\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"An Arcane Focus takes one of the forms in the Arcane Focuses table and is bejeweled or carved to channel arcane magic. A Sorcerer, Warlock, or Wizard can use such an item as a Spellcasting Focus.\",\"weight\":2,\"price\":{\"gp\":10,\"sp\":0,\"cp\":0},\"category\":\"focus\",\"equipped\":false}",
+          "folderId": "8d4f696a-d333-5554-a188-5c4cd26fd9f2"
+        },
+        {
+          "id": "c19f3a7d-cdb9-52a8-a3c5-03b302a1131d",
+          "name": "Navigator's Tools",
+          "type": "tool",
+          "sortOrder": 50,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/tool.svg",
+          "data": "{\"identifier\":\"navigators-tools\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ability: Wisdom Weight: 2 lb.\\nUtilize: Plot a course (DC 10), or determine position by stargazing (DC 15)\",\"weight\":2,\"price\":{\"gp\":25,\"sp\":0,\"cp\":0},\"toolType\":\"other\",\"ability\":\"wis\",\"bonus\":0}",
+          "folderId": "559adf10-fbf5-5a73-a1d2-f809978c466c"
+        },
+        {
+          "id": "c2e2dd23-efac-56ba-ac6c-6361ff09dd6f",
+          "name": "Ladder",
+          "type": "item",
+          "sortOrder": 114,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"ladder\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Ladder is 10 feet tall. You must climb to move up or down it.\",\"weight\":25,\"price\":{\"gp\":0,\"sp\":1,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "c3f8c779-7237-52d0-aef4-91b47d242e68",
+          "name": "Signal Whistle",
+          "type": "item",
+          "sortOrder": 141,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"signal-whistle\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"When blown as a Utilize action, a Signal Whistle produces a sound that can be heard up to 600 feet away.\",\"weight\":0,\"price\":{\"gp\":0,\"sp\":0,\"cp\":5},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "c501c22c-128a-5afc-a01d-81cdbfb9bb76",
+          "name": "Rations",
+          "type": "item",
+          "sortOrder": 135,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"rations\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Rations consist of travel-ready food, including jerky, dried fruit, hardtack, and nuts. See \\\"Malnutrition\\\" in \\\"Rules Glossary\\\" for the risks of not eating.\",\"weight\":2,\"price\":{\"gp\":0,\"sp\":5,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "c5959336-ea0b-5173-a32d-030419d25a42",
+          "name": "Saddle, Exotic",
+          "type": "item",
+          "sortOrder": 4,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"saddle-exotic\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"\",\"weight\":40,\"price\":{\"gp\":60,\"sp\":0,\"cp\":0},\"category\":\"tack\",\"equipped\":false}",
+          "folderId": "0093cde6-0bbf-5aca-a07f-570e86f835c3"
+        },
+        {
+          "id": "c8dd2219-c9a8-5cdd-ac1b-f93585f7d701",
+          "name": "Jug",
+          "type": "item",
+          "sortOrder": 113,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"jug\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Jug holds up to 1 gallon.\",\"weight\":4,\"price\":{\"gp\":0,\"sp\":0,\"cp\":2},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "c9a13cac-0567-5180-ab45-0379132af8ea",
+          "name": "Alchemist's Supplies",
+          "type": "tool",
+          "sortOrder": 22,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/tool.svg",
+          "data": "{\"identifier\":\"alchemists-supplies\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ability: Intelligence Weight: 8 lb.\\nUtilize: Identify a substance (DC 15), or start a fire (DC 15)\\nCraft: Acid, Alchemist's Fire, Component Pouch, Oil, Paper, Perfume\",\"weight\":8,\"price\":{\"gp\":50,\"sp\":0,\"cp\":0},\"toolType\":\"artisan\",\"ability\":\"int\",\"bonus\":0}",
+          "folderId": "559adf10-fbf5-5a73-a1d2-f809978c466c"
+        },
+        {
+          "id": "ca5320a0-cc70-5d59-a3e1-8a468e3dc2a2",
+          "name": "Brewer's Supplies",
+          "type": "tool",
+          "sortOrder": 23,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/tool.svg",
+          "data": "{\"identifier\":\"brewers-supplies\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ability: Intelligence Weight: 9 lb.\\nUtilize: Detect poisoned drink (DC 15), or identify alcohol (DC 10)\\nCraft: Antitoxin\",\"weight\":9,\"price\":{\"gp\":20,\"sp\":0,\"cp\":0},\"toolType\":\"artisan\",\"ability\":\"int\",\"bonus\":0}",
+          "folderId": "559adf10-fbf5-5a73-a1d2-f809978c466c"
+        },
+        {
+          "id": "cc09de92-c950-506f-a8a6-0675affa212c",
+          "name": "Needles",
+          "type": "item",
+          "sortOrder": 63,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"needles\",\"quantity\":50,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ammunition is required by a weapon that has the Ammunition property. A weapon's description specifies the type of ammunition used by the weapon. The Ammunition table lists the different types and the amount you get when you buy them. The table also lists the item that is typically used to store each type; storage must be bought separately.\",\"weight\":0.02,\"price\":{\"gp\":0,\"sp\":0,\"cp\":2},\"category\":\"ammunition\",\"equipped\":false}",
+          "folderId": "7fec6eb6-fcd8-529e-a375-e31827ea3fcb"
+        },
+        {
+          "id": "d3852ba2-0d0c-5308-a328-d94f433f3a69",
+          "name": "Calligrapher's Supplies",
+          "type": "tool",
+          "sortOrder": 24,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/tool.svg",
+          "data": "{\"identifier\":\"calligraphers-supplies\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ability: Dexterity Weight: 5 lb.\\nUtilize: Write text with impressive flourishes that guard against forgery (DC 15)\\nCraft: Ink, Spell Scroll\",\"weight\":5,\"price\":{\"gp\":10,\"sp\":0,\"cp\":0},\"toolType\":\"artisan\",\"ability\":\"dex\",\"bonus\":0}",
+          "folderId": "559adf10-fbf5-5a73-a1d2-f809978c466c"
+        },
+        {
+          "id": "d463e070-e1c5-509a-a6a4-c5531ed91e67",
+          "name": "Leather Armor",
+          "type": "armor",
+          "sortOrder": 14,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/equipment.svg",
+          "data": "{\"identifier\":\"leather-armor\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Armor Class: 11 + Dex modifier.\",\"weight\":10,\"price\":{\"gp\":10,\"sp\":0,\"cp\":0},\"armorType\":\"light\",\"acValue\":11,\"dexMax\":null,\"strengthReq\":0,\"stealthDisadvantage\":false,\"isMetal\":false,\"equipped\":false,\"primarySlot\":\"torso\"}",
+          "folderId": "4aa86d8e-88a9-513f-af8e-be0486c3a2e5"
+        },
+        {
+          "id": "d4e432ce-bc5e-5bed-ab7c-75f5289b921a",
+          "name": "Dagger",
+          "type": "weapon",
+          "sortOrder": 153,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/weapon.svg",
+          "data": "{\"identifier\":\"dagger\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Damage: 1d4 Piercing. Properties: Finesse, Light, Thrown (Range 20/60). Mastery: Nick.\",\"weight\":1,\"price\":{\"gp\":2,\"sp\":0,\"cp\":0},\"weaponType\":\"simpleM\",\"rangeType\":\"melee\",\"weaponGroup\":\"blades\",\"handlingType\":\"oneHanded\",\"attackBonus\":0,\"damage\":{\"formula\":\"1d4\",\"type\":\"piercing\"},\"properties\":[\"Finesse\",\"Light\",\"Thrown (Range 20/60)\"],\"mastery\":\"Nick\",\"equipped\":false}",
+          "folderId": "bf3e044a-2008-5fb5-aa55-27eea129e9ab"
+        },
+        {
+          "id": "d5ede907-e3f7-5cf7-aed4-68cf1737bade",
+          "name": "Bell",
+          "type": "item",
+          "sortOrder": 83,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"bell\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"When rung as a Utilize action, a Bell produces a sound that can be heard up to 60 feet away.\",\"weight\":0,\"price\":{\"gp\":1,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "d7ea9f35-47b0-5d34-a81f-0cf846dcfed2",
+          "name": "Mirror",
+          "type": "item",
+          "sortOrder": 122,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"mirror\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A handheld steel Mirror is useful for personal cosmetics but also for peeking around corners and reflecting light as a signal.\",\"weight\":0.5,\"price\":{\"gp\":5,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "d83ce328-2758-550f-a0c5-f62e11de24ed",
+          "name": "Tent",
+          "type": "item",
+          "sortOrder": 145,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"tent\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Tent sleeps up to two Small or Medium creatures.\",\"weight\":20,\"price\":{\"gp\":2,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "dbd98112-a908-58a1-a8cb-1d726fa41932",
+          "name": "String",
+          "type": "item",
+          "sortOrder": 144,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"string\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"String is 10 feet long. You can tie a knot in it as a Utilize action.\",\"weight\":0,\"price\":{\"gp\":0,\"sp\":1,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "dd9daf19-3005-58c0-a4da-db23a650e23f",
+          "name": "Ram, Portable",
+          "type": "item",
+          "sortOrder": 134,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"ram-portable\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"You can use a Portable Ram to break down doors. When doing so, you gain a +4 bonus to the Strength check. One other character can help you use the ram, giving you Advantage on this check.\",\"weight\":35,\"price\":{\"gp\":4,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "e1b7c77d-efae-502c-a473-10bd60ef416e",
+          "name": "Herbalism Kit",
+          "type": "tool",
+          "sortOrder": 36,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/tool.svg",
+          "data": "{\"identifier\":\"herbalism-kit\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ability: Intelligence Weight: 3 lb.\\nUtilize: Identify a plant (DC 10)\\nCraft: Antitoxin, Candle, Healer's Kit, Potion of Healing\",\"weight\":3,\"price\":{\"gp\":5,\"sp\":0,\"cp\":0},\"toolType\":\"kit\",\"ability\":\"int\",\"bonus\":0}",
+          "folderId": "559adf10-fbf5-5a73-a1d2-f809978c466c"
+        },
+        {
+          "id": "e265cc90-a5fc-544f-a585-534bfce17c8a",
+          "name": "Wine (bottle), Fine",
+          "type": "item",
+          "sortOrder": 192,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/consumable.svg",
+          "data": "{\"identifier\":\"wine-bottle-fine\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"\",\"weight\":0,\"price\":{\"gp\":10,\"sp\":0,\"cp\":0},\"category\":\"food\",\"equipped\":false}",
+          "folderId": "f9ad153b-6721-5ce1-af0b-351c5afce430"
+        },
+        {
+          "id": "e308fcb8-6617-54f0-a0ea-3a0f26cf9a72",
+          "name": "Hunting Trap",
+          "type": "item",
+          "sortOrder": 110,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"hunting-trap\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"As a Utilize action, you can set a Hunting Trap, which is a sawtooth steel ring that snaps shut when a creature steps on a pressure plate in the center.\\n\\nThe trap is affixed by a heavy chain to an immobile object, such as a tree or a spike driven into the ground. A creature that steps on the plate must succeed on a DC 13 Dexterity saving throw or take 1d4 Piercing damage and have its Speed reduced to 0 until the start of its next turn. Thereafter, until the creature breaks free of the trap, its movement is limited by the length of the chain (typically 3 feet). A creature can use its action to make a DC 13 Strength (Athletics) check, freeing itself or another creature within its reach on a success. Each failed check deals 1 Piercing damage to the trapped creature.\",\"weight\":25,\"price\":{\"gp\":5,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "e3b812bc-8554-5ef6-a981-9221d0104ed9",
+          "name": "Lamp",
+          "type": "item",
+          "sortOrder": 115,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"lamp\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Lamp burns Oil as fuel to cast Bright Light in a 15-foot radius and Dim Light for an additional 30 feet.\",\"weight\":1,\"price\":{\"gp\":0,\"sp\":5,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "e3e0cb6e-060f-50ff-a500-33b9323bfd8c",
+          "name": "Chain Mail",
+          "type": "armor",
+          "sortOrder": 10,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/equipment.svg",
+          "data": "{\"identifier\":\"chain-mail\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Armor Class: 16. Str 13. Disadvantage on Dexterity (Stealth) checks.\",\"weight\":55,\"price\":{\"gp\":75,\"sp\":0,\"cp\":0},\"armorType\":\"heavy\",\"acValue\":16,\"dexMax\":2,\"strengthReq\":13,\"stealthDisadvantage\":true,\"isMetal\":false,\"equipped\":false,\"primarySlot\":\"torso\"}",
+          "folderId": "4aa86d8e-88a9-513f-af8e-be0486c3a2e5"
+        },
+        {
+          "id": "e5b79b83-2e59-5fb8-ac8f-74d382099d5a",
+          "name": "Shortsword",
+          "type": "weapon",
+          "sortOrder": 180,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/weapon.svg",
+          "data": "{\"identifier\":\"shortsword\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Damage: 1d6 Piercing. Properties: Finesse, Light. Mastery: Vex.\",\"weight\":2,\"price\":{\"gp\":10,\"sp\":0,\"cp\":0},\"weaponType\":\"martialM\",\"rangeType\":\"melee\",\"weaponGroup\":\"swords\",\"handlingType\":\"oneHanded\",\"attackBonus\":0,\"damage\":{\"formula\":\"1d6\",\"type\":\"piercing\"},\"properties\":[\"Finesse\",\"Light\"],\"mastery\":\"Vex\",\"equipped\":false}",
+          "folderId": "bf3e044a-2008-5fb5-aa55-27eea129e9ab"
+        },
+        {
+          "id": "e62cb269-2338-52fd-a395-327adb9eca0e",
+          "name": "Musical Instrument: Flute",
+          "type": "tool",
+          "sortOrder": 43,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/tool.svg",
+          "data": "{\"identifier\":\"musical-instrument-flute\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Ability: Charisma Weight: Varies\\nUtilize: Play a known tune (DC 10), or improvise a song (DC 15)\\nVariants: Bagpipes (30 GP, 6 lb.), drum (6 GP, 3 lb.), dulcimer (25 GP, 10 lb.), flute (2 GP, 1 lb.), horn (3 GP, 2 lb.), lute (35 GP, 2 lb.), lyre (30 GP, 2 lb.), pan flute (12 GP, 2 lb.), shawm (2 GP, 1 lb.), viol (30 GP, 1 lb.)\",\"weight\":1,\"price\":{\"gp\":2,\"sp\":0,\"cp\":0},\"toolType\":\"musical\",\"ability\":\"cha\",\"bonus\":0}",
+          "folderId": "559adf10-fbf5-5a73-a1d2-f809978c466c"
+        },
+        {
+          "id": "e6c577ff-804e-5394-a810-ee003c2e521b",
+          "name": "Javelin",
+          "type": "weapon",
+          "sortOrder": 164,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/weapon.svg",
+          "data": "{\"identifier\":\"javelin\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Damage: 1d6 Piercing. Properties: Thrown (Range 30/120). Mastery: Slow.\",\"weight\":2,\"price\":{\"gp\":0,\"sp\":5,\"cp\":0},\"weaponType\":\"simpleM\",\"rangeType\":\"melee\",\"weaponGroup\":\"spears\",\"handlingType\":\"oneHanded\",\"attackBonus\":0,\"damage\":{\"formula\":\"1d6\",\"type\":\"piercing\"},\"properties\":[\"Thrown (Range 30/120)\"],\"mastery\":\"Slow\",\"equipped\":false}",
+          "folderId": "bf3e044a-2008-5fb5-aa55-27eea129e9ab"
+        },
+        {
+          "id": "e97459ea-d239-5936-a22e-0a14121eef47",
+          "name": "Pole",
+          "type": "item",
+          "sortOrder": 129,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"pole\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Pole is 10 feet long. You can use it to touch something up to 10 feet away. If you must make a Strength (Athletics) check as part of a High or Long Jump, you can use the Pole to vault, giving yourself Advantage on the check.\",\"weight\":7,\"price\":{\"gp\":0,\"sp\":0,\"cp\":5},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "e9d3872d-12a5-5500-a546-c7de9bda2c6d",
+          "name": "Alchemist's Fire",
+          "type": "item",
+          "sortOrder": 76,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"alchemists-fire\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"When you take the Attack action, you can replace one of your attacks with throwing a flask of Alchemist's Fire. Target one creature or object you can see within 20 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or take 1d4 Fire damage and start burning (see \\\"Rules Glossary\\\").\",\"weight\":1,\"price\":{\"gp\":50,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "ebc4bd22-af95-52bd-aaba-8283024b2851",
+          "name": "Blanket",
+          "type": "item",
+          "sortOrder": 84,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"blanket\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"While wrapped in a blanket, you have Advantage on saving throws against extreme cold (see \\\"Gameplay Toolbox\\\").\",\"weight\":3,\"price\":{\"gp\":0,\"sp\":5,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "ebfbc26a-aa84-5989-abc3-a7d5f3492b97",
+          "name": "Grappling Hook",
+          "type": "item",
+          "sortOrder": 107,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"grappling-hook\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"As a Utilize action, you can throw the Grappling Hook at a railing, a ledge, or another catch within 50 feet of yourself, and the hook catches on if you succeed on a DC 13 Dexterity (Acrobatics) check. If you tied a Rope to the hook, you can then climb it.\",\"weight\":4,\"price\":{\"gp\":2,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "ec6cb78a-1bd8-599c-a00f-588b840f5ca2",
+          "name": "Arcane Focus: Wand",
+          "type": "item",
+          "sortOrder": 68,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"arcane-focus-wand\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"An Arcane Focus takes one of the forms in the Arcane Focuses table and is bejeweled or carved to channel arcane magic. A Sorcerer, Warlock, or Wizard can use such an item as a Spellcasting Focus.\",\"weight\":1,\"price\":{\"gp\":10,\"sp\":0,\"cp\":0},\"category\":\"focus\",\"equipped\":false}",
+          "folderId": "8d4f696a-d333-5554-a188-5c4cd26fd9f2"
+        },
+        {
+          "id": "ed524145-0582-5e74-afbf-3467b08cf842",
+          "name": "Scale Mail",
+          "type": "armor",
+          "sortOrder": 18,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/equipment.svg",
+          "data": "{\"identifier\":\"scale-mail\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Armor Class: 14 + Dex modifier (max 2). Disadvantage on Dexterity (Stealth) checks.\",\"weight\":45,\"price\":{\"gp\":50,\"sp\":0,\"cp\":0},\"armorType\":\"medium\",\"acValue\":14,\"dexMax\":2,\"strengthReq\":0,\"stealthDisadvantage\":true,\"isMetal\":false,\"equipped\":false,\"primarySlot\":\"torso\"}",
+          "folderId": "4aa86d8e-88a9-513f-af8e-be0486c3a2e5"
+        },
+        {
+          "id": "edc44552-ff96-56cf-a002-2f3bb8e3a06c",
+          "name": "Perfume",
+          "type": "item",
+          "sortOrder": 127,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"perfume\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Perfume comes in a 4-ounce vial. For 1 hour after applying Perfume to yourself, you have Advantage on Charisma (Persuasion) checks made to influence an Indifferent Humanoid within 5 feet of yourself.\",\"weight\":0,\"price\":{\"gp\":5,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "f2fe76b5-f0e0-5c70-ae28-68b31e467c7b",
+          "name": "Costume",
+          "type": "item",
+          "sortOrder": 100,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"costume\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"While wearing a Costume, you have Advantage on any ability check you make to impersonate the person or type of person it represents.\",\"weight\":4,\"price\":{\"gp\":5,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "f340447a-2930-5b88-af4b-09a09a1047df",
+          "name": "Net",
+          "type": "item",
+          "sortOrder": 123,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"net\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"When you take the Attack action, you can replace one of your attacks with throwing a Net. Target a creature you can see within 15 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or have the Restrained condition until it escapes. The target succeeds automatically if it is Huge or larger.\\n\\nTo escape, the target or a creature within 5 feet of it must take an action to make a DC 10 Strength (Athletics) check, freeing the Restrained creature on a success. Destroying the Net (AC 10; 5 HP; Immunity to Bludgeoning, Poison, and Psychic damage) also frees the target, ending the effect.\",\"weight\":3,\"price\":{\"gp\":1,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "f3437733-372b-5ced-a4ed-1b7a6b8a88ba",
+          "name": "Chest",
+          "type": "item",
+          "sortOrder": 95,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"chest\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Chest holds up to 12 cubic feet of contents.\",\"weight\":25,\"price\":{\"gp\":5,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "f580e83f-b570-543c-ab42-d2e0e71978b9",
+          "name": "Vial",
+          "type": "item",
+          "sortOrder": 148,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"vial\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Vial holds up to 4 ounces.\",\"weight\":0,\"price\":{\"gp\":1,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "f65b7966-9fb2-5d16-a1b6-0b33a9e4a82a",
+          "name": "Maul",
+          "type": "weapon",
+          "sortOrder": 171,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/weapon.svg",
+          "data": "{\"identifier\":\"maul\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Damage: 2d6 Bludgeoning. Properties: Heavy, Two-Handed. Mastery: Topple.\",\"weight\":10,\"price\":{\"gp\":10,\"sp\":0,\"cp\":0},\"weaponType\":\"martialM\",\"rangeType\":\"melee\",\"weaponGroup\":\"other\",\"handlingType\":\"twoHanded\",\"attackBonus\":0,\"damage\":{\"formula\":\"2d6\",\"type\":\"bludgeoning\"},\"properties\":[\"Heavy\",\"Two-Handed\"],\"mastery\":\"Topple\",\"equipped\":false}",
+          "folderId": "bf3e044a-2008-5fb5-aa55-27eea129e9ab"
+        },
+        {
+          "id": "f924e916-6df9-5f40-a58c-db06408b4a97",
+          "name": "Longbow",
+          "type": "weapon",
+          "sortOrder": 168,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/weapon.svg",
+          "data": "{\"identifier\":\"longbow\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"Damage: 1d8 Piercing. Properties: Ammunition (Range 150/600; Arrow), Heavy, Two-Handed. Mastery: Slow.\",\"weight\":2,\"price\":{\"gp\":50,\"sp\":0,\"cp\":0},\"weaponType\":\"martialR\",\"rangeType\":\"ranged\",\"weaponGroup\":\"bows\",\"handlingType\":\"twoHanded\",\"attackBonus\":0,\"damage\":{\"formula\":\"1d8\",\"type\":\"piercing\"},\"properties\":[\"Ammunition (Range 150/600; Arrow)\",\"Heavy\",\"Two-Handed\"],\"mastery\":\"Slow\",\"equipped\":false}",
+          "folderId": "bf3e044a-2008-5fb5-aa55-27eea129e9ab"
+        },
+        {
+          "id": "fa0ce955-e2e9-562c-a438-3ab1df2427c6",
+          "name": "Barrel",
+          "type": "item",
+          "sortOrder": 80,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"barrel\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"A Barrel holds up to 40 gallons of liquid or up to 4 cubic feet of dry goods.\",\"weight\":70,\"price\":{\"gp\":2,\"sp\":0,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
+        },
+        {
+          "id": "fe6b987b-d317-551d-a9e3-75a3796dfd1e",
+          "name": "Carriage",
+          "type": "item",
+          "sortOrder": 0,
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/svg/items/loot.svg",
+          "data": "{\"identifier\":\"carriage\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"\",\"weight\":600,\"price\":{\"gp\":100,\"sp\":0,\"cp\":0},\"category\":\"tack\",\"equipped\":false}",
+          "folderId": "0093cde6-0bbf-5aca-a07f-570e86f835c3"
+        }
+      ]
+    },
+    {
+      "name": "folders",
+      "schema": "CREATE TABLE `folders` (`id` varchar(255), `name` varchar(255) not null, `parent` varchar(255) not null default '', `color` varchar(255) not null default '', `sorting` varchar(255) not null default 'm', `hubLogoUrl` varchar(255) not null default '', `hubBackground` varchar(255) not null default '', primary key (`id`))",
+      "columns": [
+        "id",
+        "name",
+        "parent",
+        "color",
+        "sorting",
+        "hubLogoUrl",
+        "hubBackground"
+      ],
+      "rows": [
+        {
+          "id": "0093cde6-0bbf-5aca-a07f-570e86f835c3",
+          "name": "Tack and Vehicles",
+          "parent": "",
+          "color": "",
+          "sorting": "a",
+          "hubLogoUrl": "",
+          "hubBackground": ""
+        },
+        {
+          "id": "4aa86d8e-88a9-513f-af8e-be0486c3a2e5",
+          "name": "Armor",
+          "parent": "",
+          "color": "",
+          "sorting": "a",
+          "hubLogoUrl": "",
+          "hubBackground": ""
+        },
+        {
+          "id": "559adf10-fbf5-5a73-a1d2-f809978c466c",
+          "name": "Tools",
+          "parent": "",
+          "color": "",
+          "sorting": "a",
+          "hubLogoUrl": "",
+          "hubBackground": ""
+        },
+        {
+          "id": "7fec6eb6-fcd8-529e-a375-e31827ea3fcb",
+          "name": "Ammunition",
+          "parent": "",
+          "color": "",
+          "sorting": "a",
+          "hubLogoUrl": "",
+          "hubBackground": ""
+        },
+        {
+          "id": "8d4f696a-d333-5554-a188-5c4cd26fd9f2",
+          "name": "Spellcasting Focuses",
+          "parent": "",
+          "color": "",
+          "sorting": "a",
+          "hubLogoUrl": "",
+          "hubBackground": ""
+        },
+        {
+          "id": "a12c53db-de96-59bc-af8d-cdae38905aa5",
+          "name": "Adventuring Gear",
+          "parent": "",
+          "color": "",
+          "sorting": "a",
+          "hubLogoUrl": "",
+          "hubBackground": ""
+        },
+        {
+          "id": "bf3e044a-2008-5fb5-aa55-27eea129e9ab",
+          "name": "Weapons",
+          "parent": "",
+          "color": "",
+          "sorting": "a",
+          "hubLogoUrl": "",
+          "hubBackground": ""
+        },
+        {
+          "id": "f9ad153b-6721-5ce1-af0b-351c5afce430",
+          "name": "Food and Drink",
+          "parent": "",
+          "color": "",
+          "sorting": "a",
+          "hubLogoUrl": "",
+          "hubBackground": ""
+        }
+      ]
+    },
+    {
+      "name": "pack_meta",
+      "schema": "CREATE TABLE `pack_meta` (`name` varchar(255) not null, `type` varchar(255) not null, `locked` boolean not null default '1')",
+      "columns": [
+        "name",
+        "type",
+        "locked"
+      ],
+      "rows": [
+        {
+          "name": "Equipamento (SRD 5.2)",
+          "type": "Item",
+          "locked": 1
+        }
+      ]
+    }
+  ]
+}

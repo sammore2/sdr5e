@@ -19,6 +19,7 @@
     "styles/srd5e.css",
     "styles/dark-tactical-sheets.css"
   ],
+  "limitedFields": ["merchant"],
   "actorTypes": [
     "character",
     "npc",
@@ -64,6 +65,7 @@
     "packs/feats.sqlite",
     "packs/features.sqlite",
     "packs/magic-items.sqlite",
+    "packs/equipment.sqlite",
     "packs/monsters.sqlite",
     "packs/vehicles.sqlite",
     "packs/journal.sqlite"

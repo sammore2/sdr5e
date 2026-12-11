@@ -22499,3 +22499,181 @@ html .sdrn-npc-root.sdrn-npc-root .sdrn-npc-main-content {
   overflow-wrap: normal;
   word-break: normal;
 }
+.sdrn-shop-root {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  color: #e8e0d0;
+}
+.sdrn-shop-root .sdrn-shop-error,
+.sdrn-shop-root .sdrn-shop-loading,
+.sdrn-shop-root .sdrn-shop-empty {
+  margin: 12px 0;
+  text-align: center;
+  color: #a89a80;
+}
+.sdrn-shop-root .sdrn-shop-error {
+  color: #e7a39a;
+}
+.sdrn-shop-root .sdrn-shop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.sdrn-shop-root .sdrn-shop-buyer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #a89a80;
+}
+.sdrn-shop-root .sdrn-shop-wallet {
+  font-size: 12px;
+  color: #a89a80;
+}
+.sdrn-shop-root .sdrn-shop-wallet strong {
+  color: #f0d59e;
+  font-size: 14px;
+}
+.sdrn-shop-root .sdrn-shop-tabs {
+  display: flex;
+  gap: 6px;
+  border-bottom: 1px solid rgba(201, 161, 90, 0.25);
+}
+.sdrn-shop-root .sdrn-shop-tab {
+  padding: 6px 14px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  color: #a89a80;
+  cursor: pointer;
+}
+.sdrn-shop-root .sdrn-shop-tab.active {
+  color: #f0d59e;
+  background: rgba(212, 175, 55, 0.12);
+  border-color: rgba(212, 175, 55, 0.45);
+}
+.sdrn-shop-root .sdrn-shop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+}
+.sdrn-shop-root .sdrn-shop-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto 56px auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+}
+.sdrn-shop-root .sdrn-shop-row.is-out {
+  opacity: 0.5;
+}
+.sdrn-shop-root .sdrn-shop-icon {
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(201, 161, 90, 0.3);
+  border-radius: 4px;
+  object-fit: cover;
+}
+.sdrn-shop-root i.sdrn-shop-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #b8923a;
+}
+.sdrn-shop-root .sdrn-shop-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.sdrn-shop-root .sdrn-shop-name small,
+.sdrn-shop-root .sdrn-shop-price small {
+  color: #a89a80;
+  font-size: 11px;
+}
+.sdrn-shop-root .sdrn-shop-price {
+  color: #f0d59e;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.sdrn-shop-root .sdrn-shop-qty {
+  width: 56px;
+}
+.sdrn-shop-root .sdrn-shop-btn {
+  padding: 5px 12px;
+  background: rgba(212, 175, 55, 0.15);
+  border: 1px solid rgba(212, 175, 55, 0.6);
+  border-radius: 6px;
+  color: #f0d59e;
+  cursor: pointer;
+}
+.sdrn-shop-root .sdrn-shop-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.sdrn-merchant-block .sdrn-box-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sdrn-merchant-block .sdrn-merchant-open {
+  margin-left: auto;
+}
+.sdrn-merchant-block .sdrn-merchant-cash {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+.sdrn-merchant-block .sdrn-merchant-cash label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.sdrn-merchant-block .sdrn-merchant-cash input {
+  width: 64px;
+}
+.sdrn-merchant-block .sdrn-merchant-stock-head,
+.sdrn-merchant-block .sdrn-merchant-stock-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 64px 120px;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+}
+.sdrn-merchant-block .sdrn-merchant-stock-head {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.7;
+}
+.sdrn-merchant-block .sdrn-merchant-stock-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.sdrn-merchant-block .sdrn-merchant-stock-name img {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+.sdrn-merchant-block .sdrn-merchant-stock-row input {
+  width: 64px;
+}
+.sdrn-merchant-block .sdrn-merchant-hint {
+  margin: 6px 0 0;
+  font-size: 11px;
+  opacity: 0.7;
+}

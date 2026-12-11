@@ -479,6 +479,35 @@
 
         <!-- ABA 3: INVENTORY (EQUIPAMENTO) -->
         <div data-tab-content="inventory" class="sdrn-tab-panel" style="display:none;">
+          {{#if _merchant.enabled}}
+          <div class="sdrn-card-block sdrn-merchant-block">
+            <div class="sdrn-box-title"><i class="fas fa-store"></i> {{_shopL.title}}
+              <button type="button" class="sdrn-quick-add-btn sdrn-merchant-open" data-action="open-shop"><i class="fas fa-store"></i> {{_shopL.open}}</button>
+            </div>
+            <div class="sdrn-merchant-cash">
+              <span>{{_shopL.cash}}</span>
+              <label>{{_shopL.pp}} <input type="number" min="0" name="sd:currency.pp" value="{{_currency.pp}}" /></label>
+              <label>{{_shopL.gp}} <input type="number" min="0" name="sd:currency.gp" value="{{_currency.gp}}" /></label>
+              <label>{{_shopL.ep}} <input type="number" min="0" name="sd:currency.ep" value="{{_currency.ep}}" /></label>
+              <label>{{_shopL.sp}} <input type="number" min="0" name="sd:currency.sp" value="{{_currency.sp}}" /></label>
+              <label>{{_shopL.cp}} <input type="number" min="0" name="sd:currency.cp" value="{{_currency.cp}}" /></label>
+            </div>
+            <div class="sdrn-merchant-stock-head"><span>{{_shopL.stock}}</span><span>{{_shopL.quantity}}</span><span>{{_shopL.price}}</span></div>
+            {{#each _merchantStock}}
+            <div class="sdrn-merchant-stock-row">
+              <span class="sdrn-merchant-stock-name">
+                {{#if imgUrl}}<img src="{{imgUrl}}" alt="" />{{/if}}
+                <button type="button" class="sdrn-feature-title-btn" data-action="open-item" data-id="{{id}}">{{name}}</button>
+              </span>
+              <input type="number" min="0" data-merchant-qty="{{id}}" value="{{quantity}}" />
+              <span class="sdrn-merchant-stock-price">{{price}}</span>
+            </div>
+            {{else}}
+            <div class="sdrn-empty-row">{{_shopL.empty}}</div>
+            {{/each}}
+            <p class="sdrn-merchant-hint">{{_shopL.dropHint}}</p>
+          </div>
+          {{/if}}
           <div class="sdrn-features-table">
             <div class="sdrn-features-header">
               <span class="col-name">Inventory</span>
@@ -657,6 +686,20 @@
                 <span>Legendary Resistances</span>
                 <input type="number" name="sd:details.legendaryResistances" value="{{_legendaryResistances}}" min="0" max="10" />
               </label>
+              <label class="sdrn-cfg-row sdrn-cfg-checkbox-row" title="{{_shopL.enabledHint}}">
+                <input type="checkbox" name="sd:merchant.enabled" {{#if _merchant.enabled}}checked{{/if}} />
+                <span>{{_shopL.enabled}}<small>{{_shopL.enabledHint}}</small></span>
+              </label>
+              {{#if _merchant.enabled}}
+              <label class="sdrn-cfg-row">
+                <span>{{_shopL.buyRate}}</span>
+                <input type="number" name="sd:merchant.buyRate" value="{{_merchant.buyRate}}" min="0" max="1000" />
+              </label>
+              <label class="sdrn-cfg-row" title="{{_shopL.sellRateHint}}">
+                <span>{{_shopL.sellRate}}</span>
+                <input type="number" name="sd:merchant.sellRate" value="{{_merchant.sellRate}}" min="0" max="1000" />
+              </label>
+              {{/if}}
             </div>
           </div>
         </div>

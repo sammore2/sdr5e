@@ -212,6 +212,8 @@ export function getDefaultData(type) {
           traits: { di: [], dr: [], dv: [], ci: [] },
           languages: { value: [], custom: '' },
         },
+        currency: { pp: 0, gp: 0, ep: 0, sp: 0, cp: 0 },
+        merchant: { enabled: false, buyRate: 100, sellRate: 50 },
       };
 
     case 'group':
