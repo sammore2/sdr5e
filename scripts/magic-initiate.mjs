@@ -42,6 +42,10 @@ export function resolveMagicInitiateChoices(featName, selection = {}, spellEntri
 
 /** Use feat-specific casting ability for that spell without changing class casting stats. */
 export function spellcastingStats(systemData = {}, spellData = {}, classItems = []) {
+  // A spell cast from a magic item carries the stats resolved for that item (item-spellcasting.mjs).
+  if (spellData.itemCast) {
+    return { ability: spellData.itemCast.ability || '', dc: Number(spellData.itemCast.dc) || 0, attackBonus: Number(spellData.itemCast.attackBonus) || 0 };
+  }
   const classAbility = spellcastingAbilityForClass(spellData.sourceClassIdentifier, classItems);
   const ability = MAGIC_INITIATE_ABILITIES.includes(spellData.spellcastingAbility)
     ? spellData.spellcastingAbility : classAbility || systemData.attributes?.spellcasting?.ability || 'int';

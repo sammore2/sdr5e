@@ -11,7 +11,7 @@ import { SystemRegistry, defineSystem, sheets, statusEffects, api, LoomHooks } f
 import { prepareActorRow } from './scripts/prepare-data.mjs';
 import { getSheetSchema, getItemSheetSchema } from './scripts/sheet-schemas.mjs';
 import { getDefaultData } from './scripts/schema.mjs';
-import { applyDamageToTargets, applyHealToTargets, rollSpellHealing, rollSpellSave, applyWeaponSap, applyWeaponSlow, applyWeaponVex, consumeCombatEffectsAfterRoll, processCombatEffectsTurn, clearCombatEffectsOnEnd, rollWeaponAttack, rollWeaponNick, rollWeaponDamage, rollWeaponGraze, rollWeaponPush, rollWeaponTopple, rollWeaponCleave, resolveConcentrationSaveMessage, rollSpellAttack, rollSpellDamage, rollSpellTriggeredDamage, rollWishStress, splitSpellDamageComponents, rollUnarmedDamage, castSpell, activateFeature, postItemToChat, useConsumable, rollToolCheck, endRageForHeavyArmor, endRageForIncapacitatedCast, endConcentrationForIncapacitatedCast, processRageCombatTurn, clearRageCombatTrackingOnEnd } from './scripts/roll-engine.mjs';
+import { applyDamageToTargets, applyHealToTargets, rollSpellHealing, rollSpellSave, applyWeaponSap, applyWeaponSlow, applyWeaponVex, consumeCombatEffectsAfterRoll, processCombatEffectsTurn, clearCombatEffectsOnEnd, rollWeaponAttack, rollWeaponNick, rollWeaponDamage, rollWeaponGraze, rollWeaponPush, rollWeaponTopple, rollWeaponCleave, resolveConcentrationSaveMessage, rollSpellAttack, rollSpellDamage, rollSpellTriggeredDamage, rollWishStress, splitSpellDamageComponents, loadItemCastSpell, rollUnarmedDamage, castSpell, activateFeature, postItemToChat, useConsumable, rollToolCheck, endRageForHeavyArmor, endRageForIncapacitatedCast, endConcentrationForIncapacitatedCast, processRageCombatTurn, clearRageCombatTrackingOnEnd } from './scripts/roll-engine.mjs';
 import { syncEquippedEffect, syncPermanentBonusEffect, removeItemEffects } from './scripts/effects.mjs';
 import { Sdr5eCharacterSheet } from './scripts/character-sheet.mjs';
 import { Sdr5eNpcSheet } from './scripts/npc-sheet.mjs';
@@ -325,6 +325,11 @@ document.addEventListener('click', async (event) => {
 // Handout 40 — botões Attack/Damage embutidos no card de ativação
 // (Passo 3). Busca actor/item frescos via API porque quem clica pode ser
 // QUALQUER cliente vendo a mensagem no chat, não só quem tem a ficha aberta.
+/** Card button attribute for a spell cast from a magic item (see loadItemCastSpell). */
+function itemSpellAttr(itemSpell) {
+  return itemSpell ? ` data-item-spell="${encodeURIComponent(JSON.stringify(itemSpell))}"` : '';
+}
+
 document.addEventListener('click', async (event) => {
   const target = event.target instanceof Element ? event.target : null;
   const btn = target?.closest('[data-srd5e-action="resolve-concentration-save"], [data-srd5e-action="card-attack"], [data-srd5e-action="card-damage"], [data-srd5e-action="card-cleave-damage"], [data-srd5e-action="card-spell-attack"], [data-srd5e-action="card-spell-damage"], [data-srd5e-action="card-spell-heal"], [data-srd5e-action="card-spell-save"], [data-srd5e-action="card-unarmed-damage"], [data-srd5e-action="card-weapon-topple"], [data-srd5e-action="card-weapon-graze"], [data-srd5e-action="card-weapon-push"], [data-srd5e-action="card-weapon-cleave"], [data-srd5e-action="card-weapon-nick"], [data-srd5e-action="card-weapon-sap"], [data-srd5e-action="card-weapon-vex"], [data-srd5e-action="card-weapon-slow"], [data-srd5e-action="card-wish-stress"]');
@@ -422,7 +427,9 @@ document.addEventListener('click', async (event) => {
       return;
     }
     if (!itemId) return;
-    const item = await window.Loom.api.get(`/items/${itemId}`);
+    // A spell cast from a magic item is not on the actor: the card carries its name and stats.
+    const itemSpell = btn.dataset.itemSpell ? JSON.parse(decodeURIComponent(btn.dataset.itemSpell)) : null;
+    const item = itemSpell ? await loadItemCastSpell(itemSpell) : await window.Loom.api.get(`/items/${itemId}`);
     if (!item) return;
     if (action === 'card-attack') await rollWeaponAttack(actor, item, { attackAction: true });
     else if (action === 'card-cleave-damage') await rollWeaponDamage(actor, item, {
@@ -710,8 +717,8 @@ async function settleHeroicInspirationReroll(requestId, snapshot, resolution) {
     const canRollAttackDamage = attackBinding.canRollDamage;
     const damageButton = canRollAttackDamage && snapshot.meta.itemId
       ? snapshot.meta.srd5eCleaveAttack
-        ? `<div class="activation-card-buttons"><button type="button" class="sdr5e-apply-dmg-btn" data-srd5e-action="card-cleave-damage" data-actor-id="${escapeHtml(snapshot.actorId)}" data-item-id="${escapeHtml(snapshot.meta.itemId)}" data-critical="${critical}" data-cleave-attack="true"${boundAttackAttributes}>${escapeHtml(localizeCard('SDR5E.WeaponMastery.CleaveDamageButton'))}</button></div>`
-        : `<div class="activation-card-buttons"><button type="button" class="sdr5e-apply-dmg-btn" data-srd5e-action="${snapshot.meta.isSpell ? 'card-spell-damage' : 'card-damage'}" data-actor-id="${escapeHtml(snapshot.actorId)}" data-item-id="${escapeHtml(snapshot.meta.itemId)}" data-critical="${critical}"${boundAttackAttributes}${rageContext}${vexContext}${slowContext}${cleaveContext}>${escapeHtml(localizeCard('SDR5E.HeroicInspiration.RollDamage'))}${critical ? ` (${escapeHtml(localizeCard('SDR5E.HeroicInspiration.Critical'))})` : ''}</button></div>`
+        ? `<div class="activation-card-buttons"><button type="button" class="sdr5e-apply-dmg-btn" data-srd5e-action="card-cleave-damage" data-actor-id="${escapeHtml(snapshot.actorId)}" data-item-id="${escapeHtml(snapshot.meta.itemId)}"${itemSpellAttr(snapshot.meta.itemSpell)} data-critical="${critical}" data-cleave-attack="true"${boundAttackAttributes}>${escapeHtml(localizeCard('SDR5E.WeaponMastery.CleaveDamageButton'))}</button></div>`
+        : `<div class="activation-card-buttons"><button type="button" class="sdr5e-apply-dmg-btn" data-srd5e-action="${snapshot.meta.isSpell ? 'card-spell-damage' : 'card-damage'}" data-actor-id="${escapeHtml(snapshot.actorId)}" data-item-id="${escapeHtml(snapshot.meta.itemId)}"${itemSpellAttr(snapshot.meta.itemSpell)} data-critical="${critical}"${boundAttackAttributes}${rageContext}${vexContext}${slowContext}${cleaveContext}>${escapeHtml(localizeCard('SDR5E.HeroicInspiration.RollDamage'))}${critical ? ` (${escapeHtml(localizeCard('SDR5E.HeroicInspiration.Critical'))})` : ''}</button></div>`
       : canRollAttackDamage && snapshot.meta.isUnarmed
         ? `<div class="activation-card-buttons"><button type="button" class="sdr5e-apply-dmg-btn" data-srd5e-action="card-unarmed-damage" data-actor-id="${escapeHtml(snapshot.actorId)}" data-critical="${critical}"${boundAttackAttributes}${rageContext}>${escapeHtml(localizeCard('SDR5E.HeroicInspiration.RollDamage'))}${critical ? ` (${escapeHtml(localizeCard('SDR5E.HeroicInspiration.Critical'))})` : ''}</button></div>`
         : '';
@@ -910,8 +917,8 @@ window.Loom.wraps.renderRollCard.addWrapper((wrapped, roll, esc) => {
     const rageContext = targetsList.length === 1 && anyHit && displayRoll.meta.srd5eAttackAbility === 'str'
       ? ` data-rage-eligible="true" data-attack-ability="str" data-target-count="1"` : '';
     inlineDamageBtn = displayRoll.meta?.srd5eCleaveAttack
-      ? `<div class="activation-card-buttons"><button type="button" class="sdr5e-apply-dmg-btn" data-srd5e-action="card-cleave-damage" data-actor-id="${esc(displayRoll.meta.actorId)}" data-item-id="${esc(displayRoll.meta.itemId)}" data-critical="${criticalAttack}" data-cleave-attack="true"${boundAttackAttributes}><i class="fas fa-burst"></i> ${esc(localizeCard('SDR5E.WeaponMastery.CleaveDamageButton'))}</button></div>`
-      : `<div class="activation-card-buttons"><button type="button" class="sdr5e-apply-dmg-btn" data-srd5e-action="${isSpell ? 'card-spell-damage' : 'card-damage'}" data-actor-id="${esc(displayRoll.meta.actorId)}" data-item-id="${esc(displayRoll.meta.itemId)}" data-critical="${criticalAttack}"${boundAttackAttributes}${rageContext}${vexContext}${slowContext}${cleaveContext}${displayRoll.meta.castSlotLevel != null ? ` data-cast-at-level="${esc(String(displayRoll.meta.castSlotLevel))}"` : ''}><i class="fas fa-burst"></i> Roll Damage${criticalAttack ? ' (Critical)' : ''}</button></div>`;
+      ? `<div class="activation-card-buttons"><button type="button" class="sdr5e-apply-dmg-btn" data-srd5e-action="card-cleave-damage" data-actor-id="${esc(displayRoll.meta.actorId)}" data-item-id="${esc(displayRoll.meta.itemId)}"${itemSpellAttr(displayRoll.meta.itemSpell)} data-critical="${criticalAttack}" data-cleave-attack="true"${boundAttackAttributes}><i class="fas fa-burst"></i> ${esc(localizeCard('SDR5E.WeaponMastery.CleaveDamageButton'))}</button></div>`
+      : `<div class="activation-card-buttons"><button type="button" class="sdr5e-apply-dmg-btn" data-srd5e-action="${isSpell ? 'card-spell-damage' : 'card-damage'}" data-actor-id="${esc(displayRoll.meta.actorId)}" data-item-id="${esc(displayRoll.meta.itemId)}"${itemSpellAttr(displayRoll.meta.itemSpell)} data-critical="${criticalAttack}"${boundAttackAttributes}${rageContext}${vexContext}${slowContext}${cleaveContext}${displayRoll.meta.castSlotLevel != null ? ` data-cast-at-level="${esc(String(displayRoll.meta.castSlotLevel))}"` : ''}><i class="fas fa-burst"></i> Roll Damage${criticalAttack ? ' (Critical)' : ''}</button></div>`;
   } else if (!inspirationRequest && canRollAttackDamage && displayRoll.meta?.isUnarmed && displayRoll.meta?.actorId) {
     const rageContext = targetsList.length === 1 && anyHit && displayRoll.meta.srd5eAttackAbility === 'str'
       ? ` data-rage-eligible="true" data-attack-ability="str" data-target-count="1"` : '';
@@ -1022,31 +1029,31 @@ window.Loom.wraps.renderMessage.addWrapper((wrapped, msg, ctx) => {
       <div class="card-header"><span><i class="fas fa-sword"></i> ${esc(flags.name || '')}</span></div>
       ${flags.description ? `<div class="damage-section">${flags.description}</div>` : ''}
       <div class="activation-card-buttons">
-        <button type="button" class="sdr5e-apply-dmg-btn" data-srd5e-action="card-attack" data-actor-id="${esc(flags.actorId)}" data-item-id="${esc(flags.itemId)}">Attack</button>
-        <button type="button" class="sdr5e-apply-dmg-btn" data-srd5e-action="card-damage" data-actor-id="${esc(flags.actorId)}" data-item-id="${esc(flags.itemId)}">Damage</button>
+        <button type="button" class="sdr5e-apply-dmg-btn" data-srd5e-action="card-attack" data-actor-id="${esc(flags.actorId)}" data-item-id="${esc(flags.itemId)}"${itemSpellAttr(flags.itemSpell)}>Attack</button>
+        <button type="button" class="sdr5e-apply-dmg-btn" data-srd5e-action="card-damage" data-actor-id="${esc(flags.actorId)}" data-item-id="${esc(flags.itemId)}"${itemSpellAttr(flags.itemSpell)}>Damage</button>
       </div>
     </div>`;
   } else if (flags.isSpellCast) {
     const buttons = [];
     if (flags.hasAttack !== false) {
-      buttons.push(`<button type="button" class="sdr5e-apply-dmg-btn" data-srd5e-action="card-spell-attack" data-actor-id="${esc(flags.actorId)}" data-item-id="${esc(flags.itemId)}"${flags.castSlotLevel != null ? ` data-cast-at-level="${esc(String(flags.castSlotLevel))}"` : ''}><i class="fas fa-sword"></i> Attack</button>`);
+      buttons.push(`<button type="button" class="sdr5e-apply-dmg-btn" data-srd5e-action="card-spell-attack" data-actor-id="${esc(flags.actorId)}" data-item-id="${esc(flags.itemId)}"${itemSpellAttr(flags.itemSpell)}${flags.castSlotLevel != null ? ` data-cast-at-level="${esc(String(flags.castSlotLevel))}"` : ''}><i class="fas fa-sword"></i> Attack</button>`);
     }
     if (flags.saveAbility) {
       const abl = flags.saveAbility.toUpperCase();
       buttons.push(`<button type="button" class="sdr5e-apply-dmg-btn" data-srd5e-action="card-spell-save" data-ability="${esc(flags.saveAbility)}" data-dc="${esc(String(flags.saveDC))}"><i class="fas fa-shield"></i> Save (${abl} DC ${flags.saveDC})</button>`);
     }
     if (flags.hasDamage !== false) {
-      buttons.push(`<button type="button" class="sdr5e-apply-dmg-btn" data-srd5e-action="card-spell-damage" data-from-card="true" data-actor-id="${esc(flags.actorId)}" data-item-id="${esc(flags.itemId)}"${flags.castSlotLevel != null && Number.isFinite(Number(flags.castSlotLevel)) ? ` data-cast-at-level="${esc(String(Number(flags.castSlotLevel)))}"` : ''}${flags.isHalfOnSave ? ' data-half-on-save="true"' : ''}><i class="fas fa-burst"></i> Damage</button>`);
+      buttons.push(`<button type="button" class="sdr5e-apply-dmg-btn" data-srd5e-action="card-spell-damage" data-from-card="true" data-actor-id="${esc(flags.actorId)}" data-item-id="${esc(flags.itemId)}"${itemSpellAttr(flags.itemSpell)}${flags.castSlotLevel != null && Number.isFinite(Number(flags.castSlotLevel)) ? ` data-cast-at-level="${esc(String(Number(flags.castSlotLevel)))}"` : ''}${flags.isHalfOnSave ? ' data-half-on-save="true"' : ''}><i class="fas fa-burst"></i> Damage</button>`);
     }
     if (flags.hasHealing) {
-      buttons.push(`<button type="button" class="sdr5e-apply-dmg-btn" data-srd5e-action="card-spell-heal" data-from-card="true" data-actor-id="${esc(flags.actorId)}" data-item-id="${esc(flags.itemId)}"${flags.castSlotLevel != null && Number.isFinite(Number(flags.castSlotLevel)) ? ` data-cast-at-level="${esc(String(Number(flags.castSlotLevel)))}"` : ''}><i class="fas fa-heart"></i> Heal</button>`);
+      buttons.push(`<button type="button" class="sdr5e-apply-dmg-btn" data-srd5e-action="card-spell-heal" data-from-card="true" data-actor-id="${esc(flags.actorId)}" data-item-id="${esc(flags.itemId)}"${itemSpellAttr(flags.itemSpell)}${flags.castSlotLevel != null && Number.isFinite(Number(flags.castSlotLevel)) ? ` data-cast-at-level="${esc(String(Number(flags.castSlotLevel)))}"` : ''}><i class="fas fa-heart"></i> Heal</button>`);
     }
     if (flags.hasWishStress === true) {
-      buttons.push(`<button type="button" class="sdr5e-apply-dmg-btn" data-srd5e-action="card-wish-stress" data-from-card="true" data-actor-id="${esc(flags.actorId)}" data-item-id="${esc(flags.itemId)}"${flags.castSlotLevel != null && Number.isFinite(Number(flags.castSlotLevel)) ? ` data-cast-at-level="${esc(String(Number(flags.castSlotLevel)))}"` : ''}><i class="fas fa-skull"></i> ${esc(localizeCardOr('SDR5E.Spell.WishStressButton', 'Roll stress (1d10 Necrotic per spell level)'))}</button>`);
+      buttons.push(`<button type="button" class="sdr5e-apply-dmg-btn" data-srd5e-action="card-wish-stress" data-from-card="true" data-actor-id="${esc(flags.actorId)}" data-item-id="${esc(flags.itemId)}"${itemSpellAttr(flags.itemSpell)}${flags.castSlotLevel != null && Number.isFinite(Number(flags.castSlotLevel)) ? ` data-cast-at-level="${esc(String(Number(flags.castSlotLevel)))}"` : ''}><i class="fas fa-skull"></i> ${esc(localizeCardOr('SDR5E.Spell.WishStressButton', 'Roll stress (1d10 Necrotic per spell level)'))}</button>`);
     }
     for (let index = 0; index < (Array.isArray(flags.triggeredDamage) ? flags.triggeredDamage.length : 0); index++) {
       const label = flags.triggeredDamage[index];
-      buttons.push(`<button type="button" class="sdr5e-apply-dmg-btn" data-srd5e-action="card-spell-triggered" data-from-card="true" data-trigger-index="${index}" data-actor-id="${esc(flags.actorId)}" data-item-id="${esc(flags.itemId)}"${flags.castSlotLevel != null && Number.isFinite(Number(flags.castSlotLevel)) ? ` data-cast-at-level="${esc(String(Number(flags.castSlotLevel)))}"` : ''}><i class="fas fa-burst"></i> ${esc(localizeCardOr('SDR5E.Spell.TriggeredDamageButton', 'Roll {label}').replace('{label}', String(label)))}</button>`);
+      buttons.push(`<button type="button" class="sdr5e-apply-dmg-btn" data-srd5e-action="card-spell-triggered" data-from-card="true" data-trigger-index="${index}" data-actor-id="${esc(flags.actorId)}" data-item-id="${esc(flags.itemId)}"${itemSpellAttr(flags.itemSpell)}${flags.castSlotLevel != null && Number.isFinite(Number(flags.castSlotLevel)) ? ` data-cast-at-level="${esc(String(Number(flags.castSlotLevel)))}"` : ''}><i class="fas fa-burst"></i> ${esc(localizeCardOr('SDR5E.Spell.TriggeredDamageButton', 'Roll {label}').replace('{label}', String(label)))}</button>`);
     }
     cardHtml = `<div class="codex-roll-card-v13 codex-info-card-v13">
       <div class="card-header"><span><i class="fas fa-wand-sparkles"></i> ${esc(flags.name || '')}</span></div>

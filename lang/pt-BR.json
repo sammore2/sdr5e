@@ -234,6 +234,28 @@
       "Confirm": "Continuar",
       "TotalBlocksTarget": "A cobertura total impede alvo direto. Nenhum ataque foi rolado."
     },
+    "ItemSpell": {
+      "Cast": "Conjurar",
+      "Cancel": "Cancelar",
+      "Save": "Salvar",
+      "Level": "nível",
+      "Charges": "cargas",
+      "CastFromItem": "Conjurada de",
+      "ExtraCharges": "Cargas extras (nível maior)",
+      "NoCharges": "Cargas insuficientes.",
+      "CannotCast": "Esta magia não pode ser conjurada do item agora.",
+      "SpellNotFound": "Magia não encontrada no compêndio: {spell}",
+      "Inert": "Este item perdeu sua magia.",
+      "ScrollChooseSpell": "Qual magia está neste pergaminho?",
+      "ScrollUnintelligible": "Esta magia não está na sua lista de magias: o pergaminho é ininteligível.",
+      "ScrollCheckFailed": "Teste falhou: a magia some do pergaminho.",
+      "ItemCheckFailed": "Teste falhou: a magia não é conjurada (veja a descrição do item).",
+      "LastChargeRoll": "última carga",
+      "Destroyed": "A última carga acabou: o item é destruído.",
+      "BecameInert": "O item perde sua magia.",
+      "Regained": "O item recupera {n} cargas.",
+      "DawnRecharge": "Cargas recuperadas ao amanhecer"
+    },
     "ItemUse": {
       "ActionCostField": "Custo de ação",
       "ActionCostUnknown": "Não classificado (consulte o Mestre)",

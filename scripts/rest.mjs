@@ -1,5 +1,6 @@
 import { api, LoomDialog } from '/_loom/sdk/index.js';
-import { spendHitDie } from './roll-engine.mjs';
+import { spendHitDie, evaluateDamageFormula } from './roll-engine.mjs';
+import { rechargeItemAtDawn } from './item-spellcasting.mjs';
 import { fetchPreparedActor } from './prepare-data.mjs';
 import { restoredFeatureUses } from './rage-mechanics.mjs';
 import { fighterClassLevel, syncedFighterFeatureUses } from './class-feature-mechanics.mjs';
@@ -189,7 +190,9 @@ export async function takeRest(actor, kind, opts = {}) {
   let featureDataChanged = false;
   const fighterLevel = fighterClassLevel(items);
   for (const it of items) {
-    const idata = it.system || it.data || {};
+    // Magic item charges and once-per-dawn spells: a Long Rest stands in for "daily at dawn".
+    const dawnData = kind === 'long' ? rechargeItemAtDawn(it.system || it.data || {}, (formula) => evaluateDamageFormula(formula)) : null;
+    const idata = dawnData || it.system || it.data || {};
     const signatureSpellUses = kind === 'short' || kind === 'long'
       ? (idata.identifier === 'signature-spells' && idata.classIdentifier === 'wizard'
         ? resetWizardSignatureSpellUses(idata, kind) : null)
@@ -203,17 +206,17 @@ export async function takeRest(actor, kind, opts = {}) {
       && (Number(fighterUses.max) || 0) > 0;
     const uses = fighterUses || idata.uses;
     const max = Number(uses?.max) || 0;
-    if ((!uses || max <= 0) && !signatureUsesChanged) continue;
+    if ((!uses || max <= 0) && !signatureUsesChanged && !dawnData) continue;
     const value = Number(uses?.value) || 0;
     const nextValue = uses && max > 0 ? restoredFeatureUses(uses, kind) : value;
     const usesChanged = uses && max > 0 && nextValue !== value;
-    if (!usesChanged && !signatureUsesChanged && !fighterScaleChanged) continue;
+    if (!usesChanged && !signatureUsesChanged && !fighterScaleChanged && !dawnData) continue;
     await api.put(`/items/${it.id}`, { data: { ...idata,
       ...(uses && max > 0 ? { uses: { ...uses, value: nextValue } } : {}),
       ...(signatureUsesChanged ? { signatureSpellUses } : {}),
     } });
     featureDataChanged = true;
-    if (usesChanged || signatureUsesChanged) restored.push(it.name);
+    if (usesChanged || signatureUsesChanged || dawnData) restored.push(it.name);
   }
   if (featureDataChanged) {
     try {

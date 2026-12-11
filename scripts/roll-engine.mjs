@@ -14,7 +14,9 @@
 // comes with an "apply" button on the sheet).
 // ══════════════════════════════════════════════════════════════════════════
 
-import { currentAdvantageMode, isCriticalHeld } from './utils.mjs';
+import { currentAdvantageMode, isCriticalHeld, searchCompendiumEntries } from './utils.mjs';
+import { itemSpellOptions, spendItemSpell, lastChargeOutcome, rollInitialItemCounts, itemSpellStats, spellScrollMode, spellScrollCheckDC, hasItemSpellcasting } from './item-spellcasting.mjs';
+import { SPELLCASTING_ABILITY_BY_CLASS } from './class-spellcasting.mjs';
 import { exhaustionD20Penalty } from './progression.mjs';
 import { getSetting } from './settings.mjs';
 import { bonusesToChanges, applyTemporaryEffect, removeItemEffects, applySpellOrItemEffects } from './effects.mjs';
@@ -34,7 +36,7 @@ import { LoomDialog } from '/_loom/sdk/index.js';
 import { resolveSuperiorInspirationRecovery } from './bardic-inspiration.mjs';
 import { ITEM_ACTION_COST_LABEL_KEYS, normalizeItemActionCost, itemActionCostNoticeKey, itemActionReminderKey } from './item-action-costs.mjs';
 import { resolveHealersKitUse, HEALERS_KIT_USES } from './healers-kit-mechanics.mjs';
-import { rollPotionOfHealing, cappedHealingResult } from './potion-mechanics.mjs';
+import { rollPotionOfHealing, cappedHealingResult, consumableAfterUse } from './potion-mechanics.mjs';
 import { charmerTargetBlocked, isSingleAttackTargetCount, resolveAttackAgainstTarget } from './attack-target-mechanics.mjs';
 import { reconcileUnconsciousMarkers } from './unconscious-condition-mechanics.mjs';
 import { resolveMonsterZeroHp } from './monster-death-mechanics.mjs';
@@ -2991,6 +2993,7 @@ export async function rollSpellAttack(actor, item, options = {}) {
   const spellRange = parseCastRange(idata);
   return sdr5eRoll({ label: `Spell Attack: ${item.name}`, parts, actor, advantage, extraMeta: {
     isAttack: true, ...(targets.length ? { targets } : {}), actorId: actor.id, itemId: item.id, isSpell: true,
+    ...(idata.itemCast ? { itemSpell: idata.itemCast } : {}),
     ...(spellRange ? { range: spellRange } : {}),
     ...(castSlotLevel != null ? { castSlotLevel: Number(castSlotLevel) } : {}),
     ...combatEffectConsumptionMeta(effectState.source, effectState.effects),
@@ -3182,7 +3185,8 @@ function resolveComponentDamageOutcome(components, traits, threshold, halfOnSave
 export async function rollSpellDamage(actor, item, options = {}) {
   if (!actor || !item) return null;
   const idata = item.system || item.data || {};
-  const characterLevel = Number(actor.systemData?.details?.level) || 1;
+  // SRD "Spells Cast from Items": lowest caster level, so an item's cantrip does not scale.
+  const characterLevel = idata.itemCast ? 1 : Number(actor.systemData?.details?.level) || 1;
   const slotLevel = resolveSpellSlotLevel(actor, item, options);
   const formula = resolveSpellDamageFormula(idata, { characterLevel, slotLevel });
   if (!formula) {
@@ -3575,20 +3579,23 @@ export async function castSpell(actor, item, options = {}) {
   }
 
   const castKey = `${actor.id}:${item.id}`;
-  if (selectedSlot) lastSpellCastSlotLevel.set(castKey, Number(selectedSlot.level));
+  // Spells cast from a magic item use the level the item gives (options.itemCastLevel), never a slot.
+  const castLevel = selectedSlot ? Number(selectedSlot.level) : Number(options.itemCastLevel ?? level) || 0;
+  if (selectedSlot || options.itemCastLevel != null) lastSpellCastSlotLevel.set(castKey, castLevel);
   else lastSpellCastSlotLevel.delete(castKey);
 
   const dc = spellStats.dc;
   const attack = spellStats.attackBonus;
   const saveInfo = getSpellSaveInfo(idata, spellStats);
-  const parts = [`Level ${level === 0 ? 'Cantrip' : level}`];
+  const parts = [`Level ${castLevel === 0 ? 'Cantrip' : castLevel}`];
   if (selectedSlot) parts.push(`${selectedSlot.pool === 'pact' ? localizeSpell('PactMagic') : localizeSpell('Spellcasting')} slot level ${selectedSlot.level}`);
   if (idata.concentration) parts.push('Concentration');
   if (isFreeRitual) parts.push(localizeSpell('RitualCastNotice'));
+  if (idata.itemCast) parts.push(`${localizeItemSpell('CastFromItem', 'Cast from')} ${idata.itemCast.source || ''}`.trim());
   parts.push(`Save DC ${dc}`, `Attack ${attack >= 0 ? '+' : ''}${attack}`);
 
   const castRange = parseCastRange(idata);
-  window.Loom?.itemUsed?.(actor.id, item.id, castRange ? { range: castRange } : undefined);
+  window.Loom?.itemUsed?.(actor.id, idata.itemCast?.sourceItemId || item.id, castRange ? { range: castRange } : undefined);
 
   return window.Loom.ChatMessage.create({
     speaker: window.Loom.ChatMessage.getSpeaker({ actor }),
@@ -3601,7 +3608,8 @@ export async function castSpell(actor, item, options = {}) {
         itemId: item.id,
         // Slot level spent by this cast, persisted on the card so the damage roll survives a reload
         // or a roll from another client. Free casts store the spell's own level (no upcast).
-        castSlotLevel: selectedSlot ? Number(selectedSlot.level) : Number(level) || 0,
+        castSlotLevel: castLevel,
+        ...(idata.itemCast ? { itemSpell: idata.itemCast } : {}),
 
         saveDC: saveInfo?.dc ?? dc,
 
@@ -3863,6 +3871,7 @@ export async function activateFeature(actor, item) {
 export async function useConsumable(actor, item) {
   if (!actor || !item) return null;
   const idata = item.system || item.data || {};
+  if (hasItemSpellcasting(idata)) return useSpellItem(actor, item);
   const actionCost = normalizeItemActionCost(idata.actionCost);
   const localizeItemUse = (key) => window.Loom?.i18n?.localize?.(`SDR5E.ItemUse.${key}`) || key;
   const dialogContent = document.createElement('p');
@@ -3922,26 +3931,238 @@ export async function useConsumable(actor, item) {
   await postItemToChat(actor, item);
   const itemRange = parseCastRange(idata);
   window.Loom?.itemUsed?.(actor.id, item.id, itemRange ? { range: itemRange } : undefined);
-  // Determine if empty: uses reached 0 or no uses at all (always consumes quantity)
-  const wasMax = Number(idata.uses?.max) || 0;
-  const wasValue = Number(idata.uses?.value) || 0;
-  const nowValue = wasMax > 0 ? wasValue - 1 : 0;
-  const isEmpty = wasMax > 0 ? nowValue <= 0 : true;
-  if (isEmpty) {
-    const qty = Number(idata.quantity) || 1;
-    const destroyOnEmpty = !!idata.destroyOnEmpty;
-    if (qty > 1) {
-      const newQty = qty - 1;
-      const resetUses = wasMax > 0 ? { ...idata.uses, value: wasMax } : idata.uses;
-      const newData = { ...idata, quantity: newQty, ...(wasMax > 0 ? { uses: resetUses } : {}) };
-      await window.Loom.api.put(`/items/${item.id}`, { data: newData });
-    } else if (destroyOnEmpty) {
-      await window.Loom.api.delete(`/items/${item.id}`);
-    } else if (wasMax > 0) {
-      // refill uses without destroying (e.g. wand with destroyOnEmpty false)
-      const newData = { ...idata, uses: { ...idata.uses, value: wasMax } };
-      await window.Loom.api.put(`/items/${item.id}`, { data: newData });
+  const after = consumableAfterUse(idata);
+  if (after?.delete) await window.Loom.api.delete(`/items/${item.id}`);
+  else if (after?.data) await window.Loom.api.put(`/items/${item.id}`, { data: after.data });
+  return true;
+}
+
+function localizeItemSpell(key, fallback) {
+  const text = window.Loom?.i18n?.localize?.(`SDR5E.ItemSpell.${key}`);
+  return text && text !== `SDR5E.ItemSpell.${key}` ? text : fallback;
+}
+
+/** Spell entry from the compendium by exact name (the item casts it, not the actor's spell list). */
+async function findCompendiumSpell(name) {
+  const wanted = String(name || '').trim().toLocaleLowerCase();
+  const entries = await searchCompendiumEntries('spell', name, true);
+  return entries.find((entry) => String(entry.name || '').trim().toLocaleLowerCase() === wanted) || null;
+}
+
+/** Spell-like item the cast card and its buttons work with, carrying the item's resolved stats. */
+function itemCastSpell(entry, itemCast) {
+  const data = { ...(entry.data || {}), prepared: true, uses: { value: 0, max: 0 }, itemCast };
+  return { id: entry.id, name: entry.name, type: 'spell', system: data, data };
+}
+
+/** Rebuilds a cast-from-item spell for a chat card button (the spell is not on the actor). */
+export async function loadItemCastSpell(itemCast) {
+  const entry = itemCast?.name ? await findCompendiumSpell(itemCast.name) : null;
+  return entry ? itemCastSpell(entry, itemCast) : null;
+}
+
+function wielderSpellcasting(actor) {
+  const sd = actor.systemData || {};
+  const items = actor.items || [];
+  const classes = items.filter((i) => i.type === 'class').map((i) => (i.system || i.data || {}).classIdentifier).filter(Boolean);
+  const casterClass = classes.some((c) => Object.hasOwn(SPELLCASTING_ABILITY_BY_CLASS, c));
+  const ability = casterClass ? spellcastingStats(sd, {}, items).ability : '';
+  const abilityData = sd.abilities?.[ability] || {};
+  const abilityMod = Number.isFinite(Number(abilityData.modifier)) ? Number(abilityData.modifier)
+    : Math.floor(((Number(abilityData.value) || 10) - 10) / 2);
+  const slotLevels = Object.entries(sd.resources?.spellSlots || {}).filter(([, slot]) => (Number(slot?.max) || 0) > 0).map(([lvl]) => Number(lvl));
+  const pactLevel = Number(sd.resources?.pactMagic?.max) > 0 ? Number(sd.resources.pactMagic.spellLevel) || 0 : 0;
+  return { classes, ability, abilityMod, prof: Number(sd.attributes?.prof?.value) || 0, maxCastableLevel: Math.max(0, pactLevel, ...slotLevels) };
+}
+
+/** Local d20 + modifier, shown in chat; returns the total. */
+function rollItemCheck(actor, modifier, label) {
+  const d20 = evaluateDamageFormula('1d20');
+  const total = d20 + modifier;
+  window.Loom?.dispatchRoll?.({ formula: String(total), actorId: actor.id, mode: 'public', meta: { label: `${label}: ${d20} ${modifier >= 0 ? '+' : '-'} ${Math.abs(modifier)} = ${total}` } });
+  return total;
+}
+
+async function chooseItemSpell(item, idata) {
+  const options = itemSpellOptions(idata);
+  const content = document.createElement('div');
+  const select = document.createElement('select');
+  select.className = 'sdrn-spell-slot-select';
+  for (const { index, spell, reason } of options) {
+    const option = document.createElement('option');
+    option.value = String(index);
+    const cost = Number(spell.cost) || 0;
+    const usesText = spell.uses && spell.uses.max !== undefined ? ` · ${spell.uses.value ?? 0}/${spell.uses.max}` : '';
+    option.textContent = `${spell.name || '?'} (${localizeItemSpell('Level', 'level')} ${spell.level}${cost ? ` · ${cost} ${localizeItemSpell('Charges', 'charges')}` : ''}${usesText})${spell.note ? ` — ${spell.note}` : ''}`;
+    option.disabled = !!reason;
+    select.append(option);
+  }
+  const firstUsable = options.find((o) => !o.reason);
+  if (firstUsable) select.value = String(firstUsable.index);
+  const extraLabel = document.createElement('label');
+  extraLabel.textContent = `${localizeItemSpell('ExtraCharges', 'Extra charges (higher level)')} `;
+  const extra = document.createElement('input');
+  extra.type = 'number';
+  extra.min = '0';
+  extra.value = '0';
+  extraLabel.append(extra);
+  const syncExtra = () => {
+    const max = options[Number(select.value)]?.maxExtra || 0;
+    extra.max = String(max);
+    extra.value = '0';
+    extraLabel.hidden = max <= 0;
+  };
+  select.addEventListener('change', syncExtra);
+  syncExtra();
+  content.append(select, extraLabel);
+  const charges = idata.charges;
+  const chargesText = Number(charges?.max) > 0 ? ` (${charges.value ?? 0}/${charges.max} ${localizeItemSpell('Charges', 'charges')})` : '';
+  return LoomDialog.wait({
+    window: { title: `${item.name}${chargesText}` },
+    content,
+    buttons: [
+      { action: 'cancel', label: localizeItemSpell('Cancel', 'Cancel'), variant: 'ghost', callback: () => null },
+      { action: 'cast', label: localizeItemSpell('Cast', 'Cast'), variant: 'primary', callback: () => (firstUsable
+        ? { index: Number(select.value), extra: Math.trunc(Number(extra.value) || 0) } : null) },
+    ],
+  });
+}
+
+/** Blank Spell Scroll: the player writes which spell of the scroll's level it holds. */
+async function chooseScrollSpell(level) {
+  const entries = (await searchCompendiumEntries('spell', '', true))
+    .filter((entry) => Number(entry.data?.spellLevel) === Number(level))
+    .sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  if (!entries.length) return null;
+  const select = document.createElement('select');
+  select.className = 'sdrn-spell-slot-select';
+  for (const entry of entries) {
+    const option = document.createElement('option');
+    option.value = entry.name;
+    option.textContent = entry.name;
+    select.append(option);
+  }
+  return LoomDialog.wait({
+    window: { title: localizeItemSpell('ScrollChooseSpell', 'Which spell is on this scroll?') },
+    content: select,
+    buttons: [
+      { action: 'cancel', label: localizeItemSpell('Cancel', 'Cancel'), variant: 'ghost', callback: () => null },
+      { action: 'save', label: localizeItemSpell('Save', 'Save'), variant: 'primary', callback: () => select.value },
+    ],
+  });
+}
+
+async function postItemSpellNotice(actor, item, text) {
+  return window.Loom.ChatMessage.create({
+    speaker: window.Loom.ChatMessage.getSpeaker({ actor }),
+    content: item.name,
+    flags: { srd5e: { name: item.name, description: `<div>${text}</div>` } },
+  });
+}
+
+/** Scrolls and potions: one is used up (stack decrements, last one is deleted). */
+async function consumeOneItem(item, idata) {
+  const qty = Number(idata.quantity) || 1;
+  if (qty > 1) await window.Loom.api.put(`/items/${item.id}`, { data: { ...idata, quantity: qty - 1 } });
+  else await window.Loom.api.delete(`/items/${item.id}`);
+}
+
+/**
+ * SRD 5.2 "Spells Cast from Items": cast a spell an item holds (wand, staff, ring, scroll...).
+ * The spell comes from the compendium, at the item's level, with the item's fixed DC/attack when
+ * it has one; charges are spent only after the cast goes through and are never refilled here.
+ */
+export async function useSpellItem(actor, item) {
+  if (!actor || !item) return null;
+  let idata = item.system || item.data || {};
+  const save = async (data) => {
+    await window.Loom.api.put(`/items/${item.id}`, { data });
+    idata = data;
+  };
+  const initial = rollInitialItemCounts(idata, (formula) => evaluateDamageFormula(formula));
+  if (initial) await save(initial);
+  let sc = idata.spellcasting;
+  if (sc.inert) {
+    window.Loom?.showToast?.(localizeItemSpell('Inert', 'This item has lost its magic.'), 'warning');
+    return null;
+  }
+  if (sc.scroll && !sc.spells[0].name) {
+    // A spell typed in the sheet's "Spell Name (for scrolls)" field counts as the scroll's spell.
+    const name = String(idata.spell?.name || '').trim() || await chooseScrollSpell(sc.spells[0].level);
+    if (!name) return null;
+    await save({ ...idata, spellcasting: { ...sc, spells: [{ ...sc.spells[0], name }] } });
+    sc = idata.spellcasting;
+  }
+  const choice = await chooseItemSpell(item, idata);
+  if (!choice) return null;
+  const spent = spendItemSpell(idata, choice.index, choice.extra);
+  if (spent.error) {
+    window.Loom?.showToast?.(localizeItemSpell(spent.error === 'no-charges' ? 'NoCharges' : 'CannotCast', 'Not enough charges.'), 'warning');
+    return null;
+  }
+  const spell = sc.spells[choice.index];
+  const entry = await findCompendiumSpell(spell.name);
+  if (!entry) {
+    window.Loom?.showToast?.(localizeItemSpell('SpellNotFound', 'Spell not found in the compendium: {spell}').replace('{spell}', spell.name), 'warning');
+    return null;
+  }
+  const wielder = wielderSpellcasting(actor);
+
+  if (sc.scroll) {
+    const mode = spellScrollMode({ spellClasses: entry.data?.classes || [], actorClasses: wielder.classes,
+      spellLevel: spell.level, maxCastableLevel: wielder.maxCastableLevel });
+    if (mode === 'unintelligible') {
+      window.Loom?.showToast?.(localizeItemSpell('ScrollUnintelligible', 'This spell is not on your spell list: the scroll is unintelligible.'), 'warning');
+      return null;
     }
+    if (mode === 'check') {
+      const dc = spellScrollCheckDC(spell.level);
+      const total = rollItemCheck(actor, wielder.abilityMod, `${item.name} (DC ${dc})`);
+      if (total < dc) {
+        await postItemSpellNotice(actor, item, localizeItemSpell('ScrollCheckFailed', 'Check failed: the spell disappears from the scroll.'));
+        await consumeOneItem(item, idata);
+        return null;
+      }
+    }
+  }
+  if (spell.check) {
+    const sd = actor.systemData || {};
+    const modifier = spell.check.skill ? Number(sd.skills?.[spell.check.skill]?.total) || 0
+      : Number(sd.abilities?.[spell.check.ability]?.modifier) || 0;
+    const total = rollItemCheck(actor, modifier, `${item.name} (DC ${spell.check.dc})`);
+    if (total < Number(spell.check.dc)) {
+      await postItemSpellNotice(actor, item, localizeItemSpell('ItemCheckFailed', 'Check failed: the spell is not cast (see the item description).'));
+      return null;
+    }
+  }
+
+  const stats = itemSpellStats(idata, spell, wielder);
+  const itemCast = { name: entry.name, source: item.name, sourceItemId: item.id, ...stats };
+  const cast = await castSpell(actor, itemCastSpell(entry, itemCast), { free: true, itemCastLevel: spent.castLevel });
+  if (!cast) return null;
+
+  if (sc.consumable) {
+    await consumeOneItem(item, idata);
+    return true;
+  }
+  await save(spent.data);
+  if (!spent.emptied) return true;
+  const charges = spent.data.charges || {};
+  const d20 = charges.lastCharge ? evaluateDamageFormula('1d20') : null;
+  if (d20 !== null) {
+    window.Loom?.dispatchRoll?.({ formula: String(d20), actorId: actor.id, mode: 'public', meta: { label: `${item.name}: ${localizeItemSpell('LastChargeRoll', 'last charge')} (d20)` } });
+  }
+  const outcome = lastChargeOutcome(charges, d20);
+  if (outcome === 'destroyed') {
+    await postItemSpellNotice(actor, item, localizeItemSpell('Destroyed', 'The last charge is gone: the item is destroyed.'));
+    await window.Loom.api.delete(`/items/${item.id}`);
+  } else if (outcome === 'inert') {
+    await postItemSpellNotice(actor, item, localizeItemSpell('BecameInert', 'The item loses its magic.'));
+    await save({ ...spent.data, spellcasting: { ...spent.data.spellcasting, inert: true } });
+  } else if (outcome === 'regain') {
+    const value = Math.min(Number(charges.max) || 0, evaluateDamageFormula(charges.lastCharge.regain));
+    await postItemSpellNotice(actor, item, localizeItemSpell('Regained', 'The item regains {n} charges.').replace('{n}', String(value)));
+    await save({ ...spent.data, charges: { ...charges, value } });
   }
   return true;
 }

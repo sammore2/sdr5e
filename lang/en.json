@@ -234,6 +234,28 @@
       "Confirm": "Continue",
       "TotalBlocksTarget": "Total Cover blocks direct targeting. No attack roll was made."
     },
+    "ItemSpell": {
+      "Cast": "Cast",
+      "Cancel": "Cancel",
+      "Save": "Save",
+      "Level": "level",
+      "Charges": "charges",
+      "CastFromItem": "Cast from",
+      "ExtraCharges": "Extra charges (higher level)",
+      "NoCharges": "Not enough charges.",
+      "CannotCast": "This spell cannot be cast from the item right now.",
+      "SpellNotFound": "Spell not found in the compendium: {spell}",
+      "Inert": "This item has lost its magic.",
+      "ScrollChooseSpell": "Which spell is on this scroll?",
+      "ScrollUnintelligible": "This spell is not on your spell list: the scroll is unintelligible.",
+      "ScrollCheckFailed": "Check failed: the spell disappears from the scroll.",
+      "ItemCheckFailed": "Check failed: the spell is not cast (see the item description).",
+      "LastChargeRoll": "last charge",
+      "Destroyed": "The last charge is gone: the item is destroyed.",
+      "BecameInert": "The item loses its magic.",
+      "Regained": "The item regains {n} charges.",
+      "DawnRecharge": "Charges regained at dawn"
+    },
     "ItemUse": {
       "ActionCostField": "Action Cost",
       "ActionCostUnknown": "Unclassified (ask the GM)",
