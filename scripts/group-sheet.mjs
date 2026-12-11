@@ -118,6 +118,11 @@ export class Sdr5eGroupSheet extends LoomHandlebarsMixin(LoomActorSheet) {
   }
 
   onAction(action, id, target) {
+    // Character/NPC art always goes through the engine's portrait & token editor, never the plain file picker.
+    if (action === 'pick-portrait' && window.Loom?.openPortraitEditor && this.document?.id) {
+      window.Loom.openPortraitEditor(this.document.id);
+      return;
+    }
     if (action === 'remove-member') { void this._removeMember(id); return; }
     if (action === 'open-member') {
       api.get(`/actors/${id}`).then((a)=>{
