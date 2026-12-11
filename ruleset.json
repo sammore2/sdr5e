@@ -19,7 +19,9 @@
     "styles/srd5e.css",
     "styles/dark-tactical-sheets.css"
   ],
-  "limitedFields": ["merchant"],
+  "limitedFields": [
+    "merchant"
+  ],
   "actorTypes": [
     "character",
     "npc",
