@@ -233,6 +233,16 @@
     {{/if}}
     {{#unless _warlockInvocationChoiceValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.ChooseWarlockInvocation"}}</p>{{/unless}}
     {{/if}}
+    {{#each _classChoiceViews}}
+    <section class="sdrn-class-choice {{#unless valid}}is-incomplete{{/unless}}">
+      <h3>{{title}}{{#if multi}} — {{chosen}} / {{count}}{{/if}}</h3>
+      <div class="sdrn-wizard-choices">
+        {{#each options}}<label class="sdrn-wizard-choice {{#if disabled}}is-disabled{{/if}}"><input type="{{#if ../multi}}checkbox{{else}}radio{{/if}}" name="w:classChoices.{{../id}}" value="{{value}}" {{#if checked}}checked{{/if}} {{#if disabled}}disabled{{/if}} />{{#if imgUrl}}<img class="sdrn-wizard-icon" src="{{imgUrl}}" alt="" />{{/if}}<span><strong>{{label}}</strong>{{#if hint}}<br><small>{{hint}}</small>{{/if}}{{#if blocked}}<br><small class="sdrn-wizard-prereq">{{localize "SDR5E.CharacterWizard.ClassChoice.Requires"}}: {{requires}}</small>{{/if}}</span></label>{{/each}}
+      </div>
+      {{#each cantrips}}<div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.ClassChoice.ExtraCantrip"}}</label><select name="w:classChoicesCantrip.{{../id}}.{{index}}"><option value="">—</option>{{#each options}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>{{/each}}
+    </section>
+    {{/each}}
+    {{#unless _classChoicesValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.CompleteClassChoices"}}</p>{{/unless}}
     {{#if _multiclassProficiencyChoiceRequired}}
     <h3>{{localize "SDR5E.Wizard.LevelUp.MulticlassProficiencyHeading"}}</h3>
     {{#if _multiclassSkillChoiceCount}}

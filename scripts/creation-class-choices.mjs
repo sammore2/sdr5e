@@ -307,3 +307,69 @@ export function classChoiceCantrips(slot, value, spellEntries = [], excludeIds =
   return { count, options: spellEntries.filter((entry) => cantripOf(listClass)(entry) && !excludeIds.includes(entry.id)
     && (slot.kind !== 'divine-order' || entry.data?.source === SRD)) };
 }
+
+const MULTI_KINDS = ['expertise', 'skills', 'languages', 'metamagic', 'invocations'];
+
+/** Template rows for every slot (both wizards render the same markup). */
+export function buildClassChoiceViews(slots, selection, ctx, result, { title = (id) => id, skillLabel = (key) => key } = {}) {
+  return slots.map((slot) => {
+    const current = selection[slot.id] || { values: [], cantrips: [] };
+    const values = current.values || [];
+    const multi = MULTI_KINDS.includes(slot.kind);
+    const cantripPicker = classChoiceCantrips(slot, values[0], ctx.spellEntries || [],
+      slot.kind === 'divine-order' || slot.kind === 'primal-order' ? ctx.baseCantripIds || [] : []);
+    return {
+      id: slot.id, multi, count: slot.count, chosen: values.length, title: title(slot.id),
+      valid: !result.errors.some((error) => error.slot === slot.id),
+      options: classChoiceOptions(slot, ctx, selection).map((option) => ({
+        ...option,
+        label: option.skill ? skillLabel(option.value) : option.label,
+        checked: values.includes(option.value),
+        disabled: !!option.disabled || (multi && !values.includes(option.value) && values.length >= slot.count),
+      })),
+      cantrips: Array.from({ length: cantripPicker.count }, (_, index) => ({ index,
+        options: cantripPicker.options.map((entry) => ({ id: entry.id, name: entry.name, selected: (current.cantrips || [])[index] === entry.id })) })),
+    };
+  });
+}
+
+/** Apply a form change to a slot selection; returns true when the change was a class choice. */
+export function applyClassChoiceInput(selection, path, target) {
+  const cantrip = /^classChoicesCantrip\.([\w-]+)\.(\d+)$/.exec(path);
+  if (cantrip) {
+    const entry = (selection[cantrip[1]] ||= { values: [], cantrips: [] });
+    entry.cantrips[Number(cantrip[2])] = target.value;
+    return true;
+  }
+  if (!path.startsWith('classChoices.')) return false;
+  const entry = (selection[path.slice('classChoices.'.length)] ||= { values: [], cantrips: [] });
+  if (target.type === 'checkbox') {
+    const values = new Set(entry.values);
+    if (target.checked) values.add(target.value); else values.delete(target.value);
+    entry.values = [...values];
+  } else {
+    entry.values = [target.value];
+    entry.cantrips = [];
+  }
+  return true;
+}
+
+/** What an existing actor already has, for slot options and validation during Level Up. */
+export function actorClassChoiceContext(systemData = {}, items = []) {
+  const data = (item) => item?.system || item?.data || {};
+  const stored = systemData.classChoices || {};
+  const feature = (identifier) => items.find((item) => item.type === 'feature' && data(item).identifier === identifier);
+  const asArray = (value) => (Array.isArray(value) ? value : value ? [value] : []);
+  return {
+    proficientSkills: Object.keys(systemData.skills || {}).filter((key) => systemData.skills[key]?.proficient),
+    expertiseSkills: Object.keys(systemData.skills || {}).filter((key) => Number(systemData.skills[key]?.multiplier) > 1),
+    knownLanguages: [...(systemData.details?.languages?.value || []), ...items.filter((item) => item.type === 'language').map((item) => item.name)],
+    ownedFightingStyles: items.filter((item) => item.type === 'feat' && isFightingStyleFeat({ data: data(item) })).map((item) => data(item).identifier),
+    ownedInvocations: [...new Set([...asArray(stored['warlock-invocations']),
+      ...asArray(data(feature('eldritch-invocations')).selectedInvocationIdentifiers),
+      ...asArray(data(feature('eldritch-invocations')).selectedInvocationIdentifier)])],
+    ownedMetamagic: [...new Set([...asArray(stored['sorcerer-metamagic']), ...asArray(data(feature('metamagic')).selectedMetamagic)])],
+    warlockCantrips: items.filter((item) => item.type === 'spell' && Number(data(item).spellLevel) === 0
+      && (data(item).sourceClassIdentifier === 'warlock' || data(item).classes?.includes('warlock'))).map((item) => ({ ...item, data: data(item) })),
+  };
+}

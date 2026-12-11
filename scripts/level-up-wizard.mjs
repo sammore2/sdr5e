@@ -41,6 +41,7 @@ import { resolveRogueAdditionalLanguage, ROGUE_SPECIAL_LANGUAGE } from './langua
 import { resolveDruidPrimalOrderChoice } from './druid-primal-order.mjs';
 import { resolveWarlockLevelOneInvocation, WARLOCK_LEVEL_ONE_INVOCATIONS } from './warlock-invocations.mjs';
 import { CURRENT_CLASS_FEATURE_IDENTITIES } from './class-feature-source-contract.mjs';
+import { actorClassChoiceContext, applyClassChoiceInput, buildClassChoiceViews, classChoiceSlots, isFightingStyleFeat, resolveClassChoices } from './creation-class-choices.mjs';
 
 const STEPS = ['class', 'hp', 'asi', 'subclass', 'choices', 'spells', 'review'];
 
@@ -78,6 +79,9 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
   _featChoices = [];
   _featAbilityPicks = { first: '', second: '' };
   _subclassName = '';
+  _classChoices = {};
+  _choiceSpellEntries = [];
+  _choiceStyleEntries = [];
   _subclassPick = null;
   _spellPicks = { leveled: [], cantrips: [] };
   _arcanumPick = '';
@@ -275,6 +279,13 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
       ? resolveWarlockLevelOneInvocation(this._warlockInvocationPick)
       : { valid: true, invocation: null };
 
+    const classChoiceSetup = this._classChoiceSetup(sd, items, classIdentifier, currentClassLevel, nextClassLevel,
+      idata?.subclassName || this._subclassPick?.name || '', isMulticlassEntry);
+    const localizeSlot = (key) => window.Loom?.i18n?.localize?.(`SDR5E.CharacterWizard.${key}`) || key;
+    const classChoiceViews = buildClassChoiceViews(classChoiceSetup.slots, this._classChoices, classChoiceSetup.ctx, classChoiceSetup.result, {
+      title: (id) => localizeSlot(`ClassChoice.Slot.${id}`), skillLabel: (key) => SKILL_LABELS[key] || key,
+    });
+
     // Step de magias: aparece sempre que a classe tem alguma conjuração E
     // este nível concede slot/cantrip novo de verdade.
     const isBardSpellProgression = !isMulticlassEntry && ['bard', 'sorcerer', 'warlock'].includes(classIdentifier);
@@ -374,7 +385,7 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
       if (s === 'asi') return showAsi;
       if (s === 'subclass') return showSubclass;
       if (s === 'choices') return wizardScholarRequired || wizardSpellMasteryRequired || wizardSignatureSpellsRequired || weaponMasteryRequired || fighterStyleRequired
-        || divineOrderRequired || primalOrderRequired || warlockInvocationRequired || multiclassProficiencyChoiceRequired || bardExpertiseRequired || rogueChoicesRequired;
+        || divineOrderRequired || primalOrderRequired || warlockInvocationRequired || classChoiceViews.length > 0 || multiclassProficiencyChoiceRequired || bardExpertiseRequired || rogueChoicesRequired;
       if (s === 'spells') return showSpells;
       return true;
     });
@@ -635,6 +646,8 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
       _isFirst: activeSteps.indexOf(step) === 0,
       _isLast: activeSteps.indexOf(step) === activeSteps.length - 1,
       _activeSteps: activeSteps,
+      _classChoiceViews: classChoiceViews,
+      _classChoicesValid: classChoiceSetup.result.valid,
       _className: isMulticlassEntry ? this._multiclassClassPick.name : classItem?.name || '(no class selected)',
       _unlockedFeatures: unlockedFeatures,
       _unlockedFeaturesSummary: unlockedFeaturesSummary,
@@ -724,6 +737,7 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
       _canFinish: (!!classItem || (isMulticlassEntry && multiclassPrerequisites.valid))
         && nextTotalLevel <= 20
         && (!isMulticlassEntry || multiclassProficiencyChoices.valid)
+        && classChoiceSetup.result.valid
         && (!entitlement.subclass || !!this._subclassPick)
         && (!(entitlement.abilityImprovement || entitlement.epicBoon)
           || (this._asiMode === 'feat' ? !!this._featPick && (!featAbilityEffect || !!this._featAbilityPicks.first) : !!this._asiPicks.first))
@@ -754,6 +768,8 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
 
   _onChangeForm(event) {
     const target = event.target;
+    const choicePath = target?.name?.startsWith('w:') ? target.name.slice(2) : '';
+    if (choicePath && applyClassChoiceInput(this._classChoices, choicePath, target)) { void this.render(); return; }
     const searchKind = target?.dataset?.wizardSearch;
     if (searchKind && this._search[searchKind]) {
       const bucket = this._search[searchKind];
@@ -788,6 +804,7 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
       this._weaponMasteryPicks = [];
       this._bardExpertisePicks = [];
       this._rogueExpertisePicks = [];
+      this._classChoices = {};
       this._rogueLanguagePick = '';
       this._search.spell.query = '';
       this._search.spell.results = [];
@@ -1167,7 +1184,8 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
   async _commitClassAdvancementRecoverably({ worldId, actorId, classItem, currentClassLevel,
     currentSystemData, currentItems, classData, actorPatch, featToGrant, subclassSpellWrites, resolvedSubclassSpells,
     nextAbilityScores, bardExpertiseChoice, replacementOut, replacementEntry, replacementCircle,
-    newArcanumEntry, arcanumCircle, bardProgression, bardReplacementItems, bardReplacementEntries, weaponMasteryProgression }) {
+    newArcanumEntry, arcanumCircle, bardProgression, bardReplacementItems, bardReplacementEntries, weaponMasteryProgression,
+    resolvedClassChoices = null }) {
     const priorJournal = readMulticlassAdvancementJournal(worldId, actorId);
     if (priorJournal && priorJournal.status !== 'complete') throw new Error(localizeWizard('MulticlassRecoveryResumeFirst'));
 
@@ -1300,6 +1318,34 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
       });
     }
 
+    if (resolvedClassChoices) {
+      const classId = classData.classIdentifier || (liveClassItem.system || liveClassItem.data || {}).classIdentifier;
+      const mergePatch = (prior, patchData) => Object.fromEntries(Object.entries(patchData).map(([key, value]) =>
+        [key, Array.isArray(value) && Array.isArray(prior?.[key]) ? [...new Set([...prior[key], ...value])] : value]));
+      for (const [identifier, patchData] of Object.entries(resolvedClassChoices.featurePatches)) {
+        const created = creates.find((entry) => entry.type === 'feature' && entry.data?.identifier === identifier);
+        if (created) { Object.assign(created.data, mergePatch(created.data, patchData)); continue; }
+        const owned = items.find((item) => item.type === 'feature' && (item.system || item.data || {}).identifier === identifier
+          && [undefined, '', classId].includes((item.system || item.data || {}).classIdentifier));
+        if (owned) addUpdate(`class-choice-${identifier}`, owned, { ...(owned.system || owned.data || {}),
+          ...mergePatch(owned.system || owned.data || {}, patchData) });
+      }
+      if (Object.keys(resolvedClassChoices.subclassPatches).length) {
+        const createdSubclass = creates.find((entry) => entry.type === 'subclass');
+        const ownedSubclass = items.find((item) => item.type === 'subclass'
+          && (item.system || item.data || {}).classIdentifier === classId);
+        const target = createdSubclass?.data || (ownedSubclass ? (ownedSubclass.system || ownedSubclass.data || {}) : null);
+        const subclassChoices = { ...(target?.subclassChoices || {}), ...resolvedClassChoices.subclassPatches };
+        if (createdSubclass) createdSubclass.data.subclassChoices = subclassChoices;
+        else if (ownedSubclass) addUpdate('class-choice-subclass', ownedSubclass, { ...target, subclassChoices });
+      }
+      for (const item of resolvedClassChoices.items) {
+        if (items.some((owned) => owned.type === item.type
+          && String(owned.name).localeCompare(item.name, undefined, { sensitivity: 'base' }) === 0)) continue;
+        addCreate(`class-choice-${item.type}-${keyPart(item.name)}`, item.name, item.type, item.data);
+      }
+    }
+
     const transactionId = globalThis.crypto?.randomUUID?.()
       || `class-level-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
     const journal = createClassLevelUpJournal({
@@ -1408,8 +1454,28 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
    * é aberto (ou o modo ASI vira "feat") — mesmo comportamento do grid de
    * Raça/Classe em character-wizard.mjs: navegável por padrão, a busca só
    * filtra o que já está carregado. */
+  /** Class/subclass choices gained at this level (level-1 entry choices and Scholar have their own UI). */
+  _classChoiceSetup(sd, items, classIdentifier, fromLevel, toLevel, subclassName, isMulticlassEntry) {
+    const slots = classChoiceSlots(classIdentifier, fromLevel, toLevel, subclassName)
+      .filter((slot) => slot.id !== 'wizard-scholar' && !(isMulticlassEntry && toLevel === 1));
+    const ctx = {
+      ...actorClassChoiceContext(sd, items), classLevel: toLevel, spellEntries: this._choiceSpellEntries,
+      fightingStyleEntries: this._choiceStyleEntries, baseCantripIds: [],
+    };
+    return { slots, ctx, result: resolveClassChoices(slots, this._classChoices, ctx) };
+  }
+
+  async _loadClassChoiceEntries() {
+    if (this._choiceSpellEntries.length && this._choiceStyleEntries.length) return;
+    const [spells, feats] = await Promise.all([searchCompendiumEntries('spell', '', true), searchCompendiumEntries('feat', '', true)]);
+    this._choiceSpellEntries = spells;
+    this._choiceStyleEntries = feats.filter(isFightingStyleFeat);
+    this.render();
+  }
+
   async _preloadStepData() {
     const stepId = this._lastActiveStepId;
+    if (stepId === 'choices') void this._loadClassChoiceEntries();
     if (stepId === 'choices' && this._multiclassClassPick?.data?.classIdentifier === 'fighter'
       && !this._fighterStylePick && !this._search.feat.results.length && !this._search.feat.query) {
       void this._runSearch('feat');
@@ -1533,6 +1599,7 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
       this._wizardScholarSkill = '';
       this._bardExpertisePicks = [];
       this._rogueExpertisePicks = [];
+      this._classChoices = {};
       this._rogueLanguagePick = '';
       this._weaponMasteryPicks = [];
       this._fighterStylePick = null;
@@ -1861,6 +1928,12 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
       showToast?.(localizeWizard('CompleteSpellChoices'), 'warning');
       return;
     }
+    const resolvedClassChoices = this._classChoiceSetup(sd, items, idata.classIdentifier, currentClassLevel, nextClassLevel,
+      idata.subclassName || this._subclassPick?.name || '', false).result;
+    if (!resolvedClassChoices.valid) {
+      showToast?.(window.Loom.i18n.localize('SDR5E.CharacterWizard.CompleteClassChoices'), 'warning');
+      return;
+    }
     const entitlement = buildProgressionPlan(idata.classIdentifier, currentClassLevel, nextClassLevel, {
       hasSubclass: !!idata.subclassName,
     }).levels.at(-1) || progressionAtLevel(idata.classIdentifier, nextClassLevel, { hasSubclass: !!idata.subclassName });
@@ -2008,6 +2081,13 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
       for (const key of ['str', 'con']) patch[`system.abilities.${key}.value`] = nextAbilityScores[key];
     }
 
+    for (const skill of resolvedClassChoices.grantedSkills) patch[`system.skills.${skill}.proficient`] = true;
+    for (const skill of resolvedClassChoices.expertise) patch[`system.skills.${skill}.multiplier`] = 2;
+    for (const [slotId, value] of Object.entries(resolvedClassChoices.stored)) patch[`system.classChoices.${slotId}`] = value;
+    if (resolvedClassChoices.languages.length) {
+      patch['system.details.languages.value'] = [...new Set([...(sd.details?.languages?.value || []), ...resolvedClassChoices.languages])];
+    }
+
     if (wizardProgression) {
       try {
         await this._commitWizardAdvancementRecoverably({
@@ -2040,7 +2120,7 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
         actorPatch: patch, featToGrant, subclassSpellWrites, resolvedSubclassSpells,
         nextAbilityScores, bardExpertiseChoice, replacementOut, replacementEntry,
         replacementCircle, newArcanumEntry, arcanumCircle, bardProgression,
-        bardReplacementItems, bardReplacementEntries, weaponMasteryProgression,
+        bardReplacementItems, bardReplacementEntries, weaponMasteryProgression, resolvedClassChoices,
       });
     } catch (error) {
       console.error('[srd5e] Recoverable class level-up failed:', error);

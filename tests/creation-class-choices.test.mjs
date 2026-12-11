@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  classChoiceOptions, classChoiceSlots, INVOCATIONS_BY_LEVEL, resolveClassChoices,
+  actorClassChoiceContext, applyClassChoiceInput, classChoiceOptions, classChoiceSlots, INVOCATIONS_BY_LEVEL, resolveClassChoices,
 } from '../scripts/creation-class-choices.mjs';
 
 const SRD = 'SRD 5.2 (CC-BY-4.0)';
@@ -129,4 +129,19 @@ test('fixed options and Metamagic', () => {
   assert.equal(meta.valid, true);
   const repeat = resolveClassChoices(sorc, { 'sorcerer-metamagic': pick('careful-spell', 'subtle-spell') }, { ownedMetamagic: ['careful-spell'] });
   assert.equal(repeat.valid, false);
+});
+
+test('Level Up reads owned picks from the actor and applies form input', () => {
+  const ctx = actorClassChoiceContext(
+    { skills: { stealth: { proficient: true, multiplier: 2 }, insight: { proficient: true } }, classChoices: { 'sorcerer-metamagic': ['careful-spell'] } },
+    [{ type: 'feature', system: { identifier: 'eldritch-invocations', selectedInvocationIdentifier: 'pact-of-the-blade' } }],
+  );
+  assert.deepEqual([ctx.proficientSkills, ctx.expertiseSkills, ctx.ownedInvocations, ctx.ownedMetamagic],
+    [['stealth', 'insight'], ['stealth'], ['pact-of-the-blade'], ['careful-spell']]);
+  const selection = {};
+  applyClassChoiceInput(selection, 'classChoices.rogue-expertise-6', { type: 'checkbox', checked: true, value: 'insight' });
+  applyClassChoiceInput(selection, 'classChoicesCantrip.paladin-fighting-style.1', { value: 'light' });
+  assert.deepEqual(selection['rogue-expertise-6'].values, ['insight']);
+  assert.equal(selection['paladin-fighting-style'].cantrips[1], 'light');
+  assert.equal(applyClassChoiceInput(selection, 'hpMode', { value: 'x' }), false);
 });

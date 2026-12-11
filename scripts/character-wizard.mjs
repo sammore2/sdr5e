@@ -27,7 +27,7 @@ import { searchCompendiumEntries } from './utils.mjs';
 import { getDefaultData } from './schema.mjs';
 import { grantClassFeatures } from './class-features.mjs';
 import { resolveExpertiseChoices, resolveBardExpertiseProgression } from './expertise-mechanics.mjs';
-import { classChoiceCantrips, classChoiceOptions, classChoiceSlots, isFightingStyleFeat, resolveClassChoices } from './creation-class-choices.mjs';
+import { applyClassChoiceInput, buildClassChoiceViews, classChoiceSlots, isFightingStyleFeat, resolveClassChoices } from './creation-class-choices.mjs';
 import { getSetting } from './settings.mjs';
 import { backgroundMechanicsFor, resolveBackgroundChoices } from './background-mechanics.mjs';
 import { backgroundEquipmentPackageOptions, resolveBackgroundEquipment } from './background-equipment.mjs';
@@ -377,27 +377,9 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
       proficientSkills: bardProficientSkills, expertiseSkills: Object.values(resolvedBardExpertise.selections).flat(),
       knownLanguages: resolvedLanguages.languages || [], baseCantripIds: this._data.classSpellChoices.cantrips,
     });
-    const multiChoiceKinds = ['expertise', 'skills', 'languages', 'metamagic', 'invocations'];
-    const classChoiceViews = classSlots.map((slot) => {
-      const selection = this._data.classChoices[slot.id] || { values: [], cantrips: [] };
-      const values = selection.values || [];
-      const multi = multiChoiceKinds.includes(slot.kind);
-      const cantripPicker = classChoiceCantrips(slot, values[0], classChoiceCtx.spellEntries,
-        slot.kind === 'divine-order' || slot.kind === 'primal-order' ? classChoiceCtx.baseCantripIds : []);
-      return {
-        id: slot.id, multi, count: slot.count, chosen: values.length,
-        title: localizeCharacterWizard(`ClassChoice.Slot.${slot.id}`),
-        valid: !classChoiceState.errors.some((error) => error.slot === slot.id),
-        options: classChoiceOptions(slot, classChoiceCtx, this._data.classChoices).map((option) => ({
-          ...option,
-          label: option.skill ? localizeCharacterWizard(`ClassSkills.${option.value}`) : option.label,
-          checked: values.includes(option.value),
-          disabled: !!option.disabled || (multi && !values.includes(option.value) && values.length >= slot.count),
-        })),
-        cantrips: Array.from({ length: cantripPicker.count }, (_, index) => ({ index,
-          options: cantripPicker.options.map((entry) => ({ id: entry.id, name: entry.name,
-            selected: (selection.cantrips || [])[index] === entry.id })) })),
-      };
+    const classChoiceViews = buildClassChoiceViews(classSlots, this._data.classChoices, classChoiceCtx, classChoiceState, {
+      title: (id) => localizeCharacterWizard(`ClassChoice.Slot.${id}`),
+      skillLabel: (key) => localizeCharacterWizard(`ClassSkills.${key}`),
     });
     const classChoiceContext = {
       _stepClassChoices: step === 'class-choices',
@@ -775,24 +757,7 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
       void this.render();
       return;
     }
-    const cantripMatch = /^classChoicesCantrip\.([\w-]+)\.(\d+)$/.exec(path);
-    if (cantripMatch) {
-      const selection = (this._data.classChoices[cantripMatch[1]] ||= { values: [], cantrips: [] });
-      selection.cantrips[Number(cantripMatch[2])] = target.value;
-      void this.render();
-      return;
-    }
-    if (path.startsWith('classChoices.')) {
-      const slotId = path.slice('classChoices.'.length);
-      const selection = (this._data.classChoices[slotId] ||= { values: [], cantrips: [] });
-      if (target.type === 'checkbox') {
-        const values = new Set(selection.values);
-        if (target.checked) values.add(target.value); else values.delete(target.value);
-        selection.values = [...values];
-      } else {
-        selection.values = [target.value];
-        selection.cantrips = [];
-      }
+    if (applyClassChoiceInput(this._data.classChoices, path, target)) {
       void this.render();
       return;
     }
