@@ -3,13 +3,16 @@
 All notable changes to this project are documented here.
 Each release tag `vX.Y.Z` publishes the section headed `## [X.Y.Z]` as its release notes.
 
-## [Unreleased]
+## [0.8.0] - 2026-12-11
 
 ### Added
 - Merchants: tick Merchant on an NPC, drag items from the compendium onto it and set stock and cash. Players click the purse over its token (2D or 3D), or the shop card the GM posts with Announce, to buy and sell; the GM client runs each trade, with change in coins and a chat card. Selling pays half for equipment and full value for valuables, as in SRD 5.2.
 - The NPC Config tab stays editable while the sheet is locked; dropping an item a merchant already stocks adds to its quantity.
 - Equipment compendium: every SRD 5.2 weapon, armor, tool, adventuring gear, ammunition, focus, tack and food item with its price, weight and its own icon.
 - Magic items carry their SRD 5.2 value by rarity (consumables half, Spell Scrolls twice the scribing cost).
+
+### Fixed
+- Shop window: the Buy and Sell item lists now scroll inside their tab instead of overflowing without a scrollbar.
 
 ## [0.7.0] - 2026-12-11
 
