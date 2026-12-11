@@ -1,10 +1,15 @@
 {
   "SDR5E": {
     "Shop": {
+      "AnnounceText": "{name} está com a loja aberta. Clique para ver o que está à venda.",
+      "AnnounceTitle": "Loja aberta",
+      "Remove": "Tirar do estoque",
+      "AnnounceHint": "Publica no chat um cartão com o botão Abrir loja para os jogadores.",
+      "Announce": "Anunciar",
       "Title": "Loja",
       "MerchantTitle": "Loja do mercador",
       "MerchantEnabled": "Mercador",
-      "MerchantEnabledHint": "Os jogadores compram e vendem com este NPC dando duplo clique no token. O mestre precisa estar online.",
+      "MerchantEnabledHint": "Um 💰 aparece sobre o token: os jogadores clicam nele para comprar e vender. O mestre precisa estar online.",
       "BuyRate": "Preço de venda (%)",
       "SellRate": "Paga na compra (%)",
       "SellRateHint": "Quanto do preço o mercador paga quando o jogador vende. O SRD 5.2 diz metade (50%); gemas, arte e mercadorias valem o preço cheio.",
@@ -13,7 +18,7 @@
       "Quantity": "Qtd.",
       "Price": "Preço",
       "OpenShop": "Abrir loja",
-      "DropHint": "Arraste itens do compêndio para esta ficha para pôr à venda; o preço vem do compêndio.",
+      "DropHint": "Arraste itens do compêndio para cá. Arrastar de novo um item que já está no estoque soma 1 na quantidade.",
       "EmptyStock": "Nada à venda.",
       "NothingToSell": "Nenhum item para vender.",
       "NoValue": "Sem valor",

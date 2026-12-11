@@ -36,6 +36,7 @@ import { npcDeathSaveView } from './monster-death-mechanics.mjs';
 import { rageStrengthAdvantage } from './rage-mechanics.mjs';
 import { attachSideTabs, detachSideTabs } from './side-tabs.mjs';
 import { MERCHANT_ITEM_TYPES, merchantConfig, priceToCp, formatCp, userOwnsActor } from './merchant.mjs';
+import { setMerchantListed, announceShop, openShop } from './merchant-service.mjs';
 import { getEffectsSheetData, toggleActorCondition, clearAllActorConditions, applyBuffPresetToActor, deleteActiveEffect, toggleEffectDisabled, promptCreateCustomEffect } from './active-effects-helper.mjs';
 
 const localizeSheet = (key) => window.Loom?.i18n?.localize?.(key) || key;
@@ -229,6 +230,18 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
 
       const itemType = getItemType(source);
       const itemData = { ...(source.system || source.data || getDefaultData(itemType)), type: itemType };
+      // A merchant's stock: dropping an item it already has adds to that stack instead of a second row.
+      if (merchantConfig(this.document.systemData).enabled && MERCHANT_ITEM_TYPES.includes(itemType)) {
+        const name = String(source.name).trim().toLowerCase();
+        const stack = (this.document.items || []).find((entry) => getItemType(entry) === itemType && String(entry.name).trim().toLowerCase() === name);
+        if (stack) {
+          const stackData = stack.system || stack.data || {};
+          const added = Math.max(1, Math.floor(Number(itemData.quantity) || 1));
+          await api.put(`/items/${stack.id}`, { data: { ...stackData, quantity: Math.max(0, Math.floor(Number(stackData.quantity) || 0)) + added } });
+          await this._reloadDocument();
+          return;
+        }
+      }
       await api.post('/items', {
         worldId: window.Loom?.world?.id || this.document.worldId,
         name: source.name,
@@ -311,6 +324,13 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     if (name !== undefined) submitData.name = name;
 
     await api.put(`${this.apiRoute}/${this.document.id}`, submitData);
+    const merchantFlag = pending.get('sd:merchant.enabled');
+    const merchantNow = merchantConfig(this.document.systemData).enabled;
+    if (this.apiRoute === '/actors' && (merchantFlag !== undefined || (name !== undefined && merchantNow))) {
+      // Players find merchants through this list (they cannot read NPCs).
+      await setMerchantListed({ id: this.document.id, name: name ?? this.document.name }, merchantFlag ?? merchantNow)
+        .catch((error) => console.warn('[srd5e] Merchant list not saved:', error));
+    }
     await this._reloadDocument();
   }
 
@@ -666,7 +686,8 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
             sellRate: localizeSheet('SDR5E.Shop.SellRate'), sellRateHint: localizeSheet('SDR5E.Shop.SellRateHint'),
             cash: localizeSheet('SDR5E.Shop.Cash'), stock: localizeSheet('SDR5E.Shop.Stock'), quantity: localizeSheet('SDR5E.Shop.Quantity'),
             price: localizeSheet('SDR5E.Shop.Price'), open: localizeSheet('SDR5E.Shop.OpenShop'), dropHint: localizeSheet('SDR5E.Shop.DropHint'),
-            empty: localizeSheet('SDR5E.Shop.EmptyStock'),
+            empty: localizeSheet('SDR5E.Shop.EmptyStock'), announce: localizeSheet('SDR5E.Shop.Announce'),
+            announceHint: localizeSheet('SDR5E.Shop.AnnounceHint'), remove: localizeSheet('SDR5E.Shop.Remove'),
             pp: localizeSheet('SDR5E.Shop.CoinPp'), gp: labels.gp, ep: localizeSheet('SDR5E.Shop.CoinEp'), sp: labels.sp, cp: labels.cp,
           },
         };
@@ -778,7 +799,8 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     if (this._editMode === undefined) this._editMode = false;
     root.querySelector('.sdrn-npc-root')?.classList.toggle('is-editing', this._editMode);
     root.querySelectorAll('input, select, textarea').forEach((el) => {
-      if (el.hasAttribute('data-always-on')) return;
+      // The Config tab is settings, not stat block: it stays editable while locked.
+      if (el.hasAttribute('data-always-on') || el.closest('[data-tab-content="config"]')) return;
       el.disabled = !this._editMode;
     });
     const btn = root.querySelector('[data-action="toggle-edit-mode"]');
@@ -854,9 +876,11 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
   }
 
   async onAction(action, id, target) {
-    if (action === 'open-shop') {
-      const { Sdr5eShopWindow } = await import('./shop-window.mjs');
-      void windowManager.open(`sdr5e-shop-${this.document.id}`, Sdr5eShopWindow, { merchantId: this.document.id, merchantName: this.document.name });
+    if (action === 'open-shop') { await openShop(this.document.id, this.document.name); return; }
+    if (action === 'announce-shop') {
+      await announceShop(this.document);
+      // Lists it too, for a merchant ticked before the list existed.
+      await setMerchantListed(this.document, true).catch(() => {});
       return;
     }
     if (action === 'short-rest') {

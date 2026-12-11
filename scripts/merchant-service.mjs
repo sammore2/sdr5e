@@ -172,6 +172,60 @@ function onResponse(data) {
   entry.resolve(response);
 }
 
+// Which actors are merchants, kept in a world setting: players cannot read the NPCs, but every client loads settings.
+const MERCHANTS_SETTING = 'merchants';
+const MARKER_KEY = 'srd5e.shop';
+let markedIds = [];
+
+const merchantList = () => {
+  const value = window.Loom?.settings?.get?.('srd5e', MERCHANTS_SETTING);
+  return Array.isArray(value) ? value.filter((entry) => entry?.id) : [];
+};
+
+/** Opens the shop window of a merchant. */
+export async function openShop(merchantId, merchantName = '') {
+  if (!merchantId) return;
+  const { Sdr5eShopWindow } = await import('./shop-window.mjs');
+  const { windowManager } = await import('/_loom/sdk/index.js');
+  void windowManager.open(`sdr5e-shop-${merchantId}`, Sdr5eShopWindow, { merchantId, merchantName });
+}
+
+/** Floats a clickable purse over every merchant's token, in 2D and 3D, for everyone. */
+function syncMerchantMarkers() {
+  const markers = window.Loom?.markers;
+  if (!markers?.set) return;
+  const list = merchantList();
+  for (const id of markedIds) if (!list.some((entry) => entry.id === id)) markers.set(MARKER_KEY, id, null);
+  for (const entry of list) {
+    markers.set(MARKER_KEY, entry.id, {
+      glyph: '💰', color: '#f0d59e', title: `${localize('SDR5E.Shop.Title')}: ${entry.name || ''}`,
+      onClick: () => void openShop(entry.id, entry.name),
+    });
+  }
+  markedIds = list.map((entry) => entry.id);
+}
+
+/** GM only (the server refuses others): adds or removes a merchant from the shared list. */
+export async function setMerchantListed(actor, enabled) {
+  if (window.Loom?.user?.isGM !== true || !actor?.id) return;
+  const rest = merchantList().filter((entry) => entry.id !== actor.id);
+  const next = enabled ? [...rest, { id: actor.id, name: actor.name }] : rest;
+  await window.Loom.settings.set('srd5e', MERCHANTS_SETTING, next);
+  syncMerchantMarkers();
+}
+
+/** GM: posts a card with an "Open shop" button every player can click. */
+export async function announceShop(merchant) {
+  const name = String(merchant?.name || '').replace(/[<>&"]/g, '');
+  const button = `<div class="activation-card-buttons"><button type="button" class="sdr5e-apply-dmg-btn" data-srd5e-action="open-shop" data-merchant-id="${merchant.id}" data-merchant-name="${name}"><i class="fas fa-store"></i> ${localize('SDR5E.Shop.OpenShop')}</button></div>`;
+  await window.Loom?.ChatMessage?.create?.({
+    speaker: window.Loom.ChatMessage.getSpeaker?.({ actor: merchant }) || { alias: name },
+    content: '',
+    flags: { srd5e: { name: localize('SDR5E.Shop.AnnounceTitle'), isItemCard: true,
+      description: `<p>${localize('SDR5E.Shop.AnnounceText').replace('{name}', name)}</p>${button}` } },
+  });
+}
+
 let registered = false;
 export function registerMerchantService() {
   if (registered) return;
@@ -179,6 +233,17 @@ export function registerMerchantService() {
   LoomHooks.on('updateActor', (data) => {
     onResponse(data);
     onActorUpdated(data);
+  });
+  try {
+    window.Loom?.settings?.register?.('srd5e', MERCHANTS_SETTING, { scope: 'world', config: false, type: Array, default: [] });
+  } catch { /* already registered */ }
+  // shortcut: settings do not sync live, so a player sees a new merchant's purse after reloading; the GM's chat card covers that moment.
+  void Promise.resolve(window.Loom?.settings?.whenReady?.('srd5e')).then(syncMerchantMarkers);
+  document.addEventListener('click', (event) => {
+    const btn = event.target instanceof Element ? event.target.closest('[data-srd5e-action="open-shop"]') : null;
+    if (!btn) return;
+    event.preventDefault();
+    void openShop(btn.dataset.merchantId, btn.dataset.merchantName || '');
   });
 }
 

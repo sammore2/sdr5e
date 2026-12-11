@@ -481,33 +481,38 @@
         <div data-tab-content="inventory" class="sdrn-tab-panel" style="display:none;">
           {{#if _merchant.enabled}}
           <div class="sdrn-card-block sdrn-merchant-block">
-            <div class="sdrn-box-title"><i class="fas fa-store"></i> {{_shopL.title}}
-              <button type="button" class="sdrn-quick-add-btn sdrn-merchant-open" data-action="open-shop"><i class="fas fa-store"></i> {{_shopL.open}}</button>
+            <div class="sdrn-merchant-head">
+              <div class="sdrn-box-title"><i class="fas fa-store"></i> {{_shopL.title}}</div>
+              <div class="sdrn-merchant-actions">
+                <button type="button" class="sdrn-quick-add-btn" data-action="open-shop"><i class="fas fa-store"></i> {{_shopL.open}}</button>
+                <button type="button" class="sdrn-quick-add-btn" data-action="announce-shop" title="{{_shopL.announceHint}}"><i class="fas fa-bullhorn"></i> {{_shopL.announce}}</button>
+              </div>
             </div>
             <div class="sdrn-merchant-cash">
-              <span>{{_shopL.cash}}</span>
-              <label>{{_shopL.pp}} <input type="number" min="0" name="sd:currency.pp" value="{{_currency.pp}}" /></label>
-              <label>{{_shopL.gp}} <input type="number" min="0" name="sd:currency.gp" value="{{_currency.gp}}" /></label>
-              <label>{{_shopL.ep}} <input type="number" min="0" name="sd:currency.ep" value="{{_currency.ep}}" /></label>
-              <label>{{_shopL.sp}} <input type="number" min="0" name="sd:currency.sp" value="{{_currency.sp}}" /></label>
-              <label>{{_shopL.cp}} <input type="number" min="0" name="sd:currency.cp" value="{{_currency.cp}}" /></label>
+              <span class="sdrn-merchant-label">{{_shopL.cash}}</span>
+              <label><span>{{_shopL.pp}}</span><input type="number" min="0" data-always-on name="sd:currency.pp" value="{{_currency.pp}}" /></label>
+              <label><span>{{_shopL.gp}}</span><input type="number" min="0" data-always-on name="sd:currency.gp" value="{{_currency.gp}}" /></label>
+              <label><span>{{_shopL.ep}}</span><input type="number" min="0" data-always-on name="sd:currency.ep" value="{{_currency.ep}}" /></label>
+              <label><span>{{_shopL.sp}}</span><input type="number" min="0" data-always-on name="sd:currency.sp" value="{{_currency.sp}}" /></label>
+              <label><span>{{_shopL.cp}}</span><input type="number" min="0" data-always-on name="sd:currency.cp" value="{{_currency.cp}}" /></label>
             </div>
-            <div class="sdrn-merchant-stock-head"><span>{{_shopL.stock}}</span><span>{{_shopL.quantity}}</span><span>{{_shopL.price}}</span></div>
+            <div class="sdrn-merchant-stock-head"><span>{{_shopL.stock}}</span><span>{{_shopL.quantity}}</span><span>{{_shopL.price}}</span><span></span></div>
             {{#each _merchantStock}}
-            <div class="sdrn-merchant-stock-row">
+            <div class="sdrn-merchant-stock-row {{#unless quantity}}is-out{{/unless}}">
               <span class="sdrn-merchant-stock-name">
-                {{#if imgUrl}}<img src="{{imgUrl}}" alt="" />{{/if}}
+                {{#if imgUrl}}<img src="{{imgUrl}}" alt="" />{{else}}<i class="fas fa-box"></i>{{/if}}
                 <button type="button" class="sdrn-feature-title-btn" data-action="open-item" data-id="{{id}}">{{name}}</button>
               </span>
-              <input type="number" min="0" data-merchant-qty="{{id}}" value="{{quantity}}" />
+              <input type="number" min="0" data-always-on data-merchant-qty="{{id}}" value="{{quantity}}" />
               <span class="sdrn-merchant-stock-price">{{price}}</span>
+              <button type="button" class="sdrn-icon-ctrl-btn del" data-action="delete-item" data-id="{{id}}" title="{{../_shopL.remove}}"><i class="fas fa-trash-alt"></i></button>
             </div>
             {{else}}
             <div class="sdrn-empty-row">{{_shopL.empty}}</div>
             {{/each}}
-            <p class="sdrn-merchant-hint">{{_shopL.dropHint}}</p>
+            <p class="sdrn-merchant-hint"><i class="fas fa-circle-info"></i> {{_shopL.dropHint}}</p>
           </div>
-          {{/if}}
+          {{else}}
           <div class="sdrn-features-table">
             <div class="sdrn-features-header">
               <span class="col-name">Inventory</span>
@@ -540,6 +545,7 @@
               {{/each}}
             </div>
           </div>
+          {{/if}}
           <div class="sdrn-add-actions-footer">
             <button type="button" class="sdrn-quick-add-btn" data-action="create-item" data-item-type="item"><i class="fas fa-plus"></i> Add Item</button>
           </div>

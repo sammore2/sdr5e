@@ -22620,60 +22620,104 @@ html .sdrn-npc-root.sdrn-npc-root .sdrn-npc-main-content {
   opacity: 0.45;
   cursor: default;
 }
-.sdrn-merchant-block .sdrn-box-title {
+.sdrn-merchant-block {
+  color: #e8e0d0;
+}
+.sdrn-merchant-block .sdrn-merchant-head {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(201, 161, 90, 0.35);
 }
-.sdrn-merchant-block .sdrn-merchant-open {
-  margin-left: auto;
+.sdrn-merchant-block .sdrn-merchant-head .sdrn-box-title {
+  margin: 0;
+  border: none;
+  padding: 0;
+}
+.sdrn-merchant-block .sdrn-merchant-actions {
+  display: flex;
+  gap: 6px;
+}
+.sdrn-merchant-block .sdrn-merchant-label {
+  color: #c9a15a;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 }
 .sdrn-merchant-block .sdrn-merchant-cash {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  display: grid;
+  grid-template-columns: auto repeat(5, minmax(0, 1fr));
+  align-items: end;
   gap: 8px;
-  margin: 8px 0;
+  margin: 10px 0;
 }
 .sdrn-merchant-block .sdrn-merchant-cash label {
   display: flex;
-  align-items: center;
-  gap: 4px;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.sdrn-merchant-block .sdrn-merchant-cash label span {
+  color: #d4c4a8;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
 }
 .sdrn-merchant-block .sdrn-merchant-cash input {
-  width: 64px;
+  width: 100%;
+  min-width: 0;
+  text-align: center;
 }
 .sdrn-merchant-block .sdrn-merchant-stock-head,
 .sdrn-merchant-block .sdrn-merchant-stock-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 64px 120px;
+  grid-template-columns: minmax(0, 1fr) 64px 110px 28px;
   align-items: center;
   gap: 8px;
-  padding: 3px 0;
+  padding: 4px 0;
 }
 .sdrn-merchant-block .sdrn-merchant-stock-head {
+  color: #c9a15a;
   font-size: 11px;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  opacity: 0.7;
+  border-bottom: 1px solid rgba(201, 161, 90, 0.2);
+}
+.sdrn-merchant-block .sdrn-merchant-stock-row + .sdrn-merchant-stock-row {
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+.sdrn-merchant-block .sdrn-merchant-stock-row.is-out .sdrn-merchant-stock-name {
+  opacity: 0.5;
 }
 .sdrn-merchant-block .sdrn-merchant-stock-name {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
 }
 .sdrn-merchant-block .sdrn-merchant-stock-name img {
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgba(201, 161, 90, 0.3);
   border-radius: 4px;
   object-fit: cover;
 }
 .sdrn-merchant-block .sdrn-merchant-stock-row input {
   width: 64px;
+  text-align: center;
+}
+.sdrn-merchant-block .sdrn-merchant-stock-price {
+  color: #f0d59e;
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
 }
 .sdrn-merchant-block .sdrn-merchant-hint {
-  margin: 6px 0 0;
+  margin: 10px 0 0;
+  color: #a89a80;
   font-size: 11px;
-  opacity: 0.7;
 }

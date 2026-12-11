@@ -1,10 +1,15 @@
 {
   "SDR5E": {
     "Shop": {
+      "AnnounceText": "{name} has the shop open. Click to see what is for sale.",
+      "AnnounceTitle": "Shop open",
+      "Remove": "Remove from stock",
+      "AnnounceHint": "Posts a chat card with an Open shop button for the players.",
+      "Announce": "Announce",
       "Title": "Shop",
       "MerchantTitle": "Merchant shop",
       "MerchantEnabled": "Merchant",
-      "MerchantEnabledHint": "Players buy and sell with this NPC by double-clicking its token. The GM must be online.",
+      "MerchantEnabledHint": "A 💰 shows over the token: players click it to buy and sell. The GM must be online.",
       "BuyRate": "Selling price (%)",
       "SellRate": "Pays when buying (%)",
       "SellRateHint": "How much of the price the merchant pays when a player sells. SRD 5.2 says half (50%); gems, art and trade goods keep full value.",
@@ -13,7 +18,7 @@
       "Quantity": "Qty",
       "Price": "Price",
       "OpenShop": "Open shop",
-      "DropHint": "Drag items from the compendium onto this sheet to sell them; the price comes from the compendium.",
+      "DropHint": "Drag items from the compendium here. Dropping an item already in stock adds 1 to its quantity.",
       "EmptyStock": "Nothing for sale.",
       "NothingToSell": "No items to sell.",
       "NoValue": "No value",

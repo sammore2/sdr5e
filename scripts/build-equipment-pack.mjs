@@ -2,7 +2,7 @@
 // (.dev/srd5.2_markdown/equipment.md, gitignored). Run `node scripts/build-equipment-pack.mjs`, then
 // `node scripts/pack-sources.mjs build <dir>` and copy equipment.sqlite into packs/ with the server stopped.
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -87,7 +87,10 @@ export function buildEquipment(md) {
     return id;
   };
   const add = (folderId, name, type, icon, data) => {
-    entries.push({ id: stableId(`${type}:${name}`), name, type, sortOrder: 0, imgUrl: ICON(icon), folderId,
+    const iconName = slug(name);
+    const iconPath = `assets/icons/equipment/${iconName}.webp`;
+    const imgUrl = existsSync(path.join(root, iconPath)) ? `/marketplace/rulesets/srd5e/${iconPath}` : ICON(icon);
+    entries.push({ id: stableId(`${type}:${name}`), name, type, sortOrder: 0, imgUrl, folderId,
       data: { identifier: slug(name), quantity: 1, source: SOURCE, description: '', ...data } });
   };
   const descriptions = gearDescriptions(md);
