@@ -649,6 +649,15 @@
         "range": "Os valores devem ficar entre 1 e 20."
       },
       "CompleteClassChoices": "Complete as escolhas de recursos da classe antes de criar o personagem.",
+      "EnterCharacterName": "Dê um nome ao personagem.",
+      "CompleteAbilityScores": "Termine de distribuir os valores de atributo.",
+      "ChooseLanguages": "Escolha os idiomas que o personagem conhece.",
+      "CreationBlockersTitle": "Ainda falta:",
+      "SpellGroupCantrips": "Truques",
+      "SpellGroupLevel": "Magias de {level}º círculo",
+      "SpellCircleShort": "Círculo",
+      "CantripShort": "Truque",
+      "ProficiencyAlreadyGranted": "já concedida por outra origem, escolha outra",
       "ClassChoice": {
         "Kind": {
           "fighting-style": "Estilo de Luta",

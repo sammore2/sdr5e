@@ -23,7 +23,7 @@ import { LoomHandlebarsMixin, BaseWindow, api, windowManager, showToast } from '
 import { ABILITY_KEYS, ABILITY_LABELS, SKILL_LABELS, subclassLevelFor, pactMagicAtLevel } from './config.mjs';
 import { buildProgressionPlan, isFeatEligibleForProgression, resolveProgressionChoices, startingHitPoints } from './progression.mjs';
 import { featMechanicsSupport, getFeatMechanics, resolveFeatMechanicChoices, withFeatMechanics } from './feat-mechanics.mjs';
-import { searchCompendiumEntries } from './utils.mjs';
+import { searchCompendiumEntries, withCompendiumIcon } from './utils.mjs';
 import { getDefaultData } from './schema.mjs';
 import { grantClassFeatures } from './class-features.mjs';
 import { resolveExpertiseChoices, resolveBardExpertiseProgression } from './expertise-mechanics.mjs';
@@ -221,8 +221,9 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
       : ['bard', 'cleric', 'druid', 'sorcerer', 'warlock', 'paladin', 'ranger'].includes(classIdentifier) ? ['spells'] : [];
     // SRD 5.2 creation order: class, then origin (background, species, languages), then
     // ability scores; level-up choices (subclass, ASI/feat, Expertise) need all three.
-    return ['identity', 'class', ...classProficiencySteps, ...weaponMasteryStep, ...classEquipmentSteps,
-      'background', 'race', 'languages', 'abilities',
+    // Class skill picks come after the origin so skills it already grants are left out of the list.
+    return ['identity', 'class', 'background', 'race', 'languages',
+      ...classProficiencySteps, ...weaponMasteryStep, ...classEquipmentSteps, 'abilities',
       ...(classChoiceSlots(classIdentifier, 0, level, this._data.subclass?.name).length ? ['class-choices'] : []), ...choiceSteps, ...bardExpertiseSteps, ...wizardSpellSteps, 'review'];
   }
 
@@ -330,8 +331,7 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
     const humanChoicesValid = this._data.race.compendiumData?.identifier !== 'human'
       || (isHumanSpeciesChoiceValid(this._data.raceChoices, this._humanFeatEntry, resolvedBackground.skills)
         && isFeatEligibleForProgression(this._humanFeatEntry, 1, { existingNames: [normalizeFeatChoiceName(backgroundMechanics?.feat)] })
-        && humanFeatGrants.valid
-        && normalizeFeatChoiceName(this._humanFeatEntry?.name) !== normalizeFeatChoiceName(backgroundMechanics?.feat));
+        && humanFeatGrants.valid);
     const backgroundHasMagicInitiate = isMagicInitiate(backgroundMechanics?.feat);
     const humanHasMagicInitiate = this._data.race.compendiumData?.identifier === 'human'
       && isMagicInitiate(this._humanFeatEntry?.name);
@@ -451,6 +451,30 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
       name: feat.name,
       description: this._progressionFeatEntries[feat.level]?.data?.description || '',
     }));
+    // Each unmet requirement names itself, so a disabled create button never looks broken.
+    const creationBlockers = [
+      [!this._data.name.trim(), 'EnterCharacterName'],
+      [!this._data.klass.entryId, 'ChooseClass'],
+      [!this._data.background.entryId || !resolvedBackground.valid, 'CompleteBackgroundChoices'],
+      [!!this._data.background.entryId && !this._backgroundFeatEntry?.data, 'BackgroundFeatUnavailable'],
+      [!validateAbilityScores(this._data.abilityMethod, this._data.abilities, { rolled: this._data.abilityRolls.map((roll) => roll.total) }).valid, 'CompleteAbilityScores'],
+      [ABILITY_KEYS.some((key) => progressionBaseAbilities[key] > 20), 'AbilityScoreCap'],
+      [!isSpeciesChoiceValid(this._data.race.compendiumData?.identifier, this._data.raceChoices), 'CompleteSpeciesChoice'],
+      [!humanChoicesValid, 'CompleteHumanChoices'],
+      [!backgroundMagicInitiate.valid || !humanMagicInitiate.valid, 'CompleteMagicInitiateChoices'],
+      [!resolvedLanguages.valid, 'ChooseLanguages'],
+      [!classProficiencyState.valid, 'CompleteClassProficiencyChoices'],
+      [!classChoiceState.valid, 'CompleteClassChoices'],
+      [!resolved.valid, 'CompleteProgressionChoices'],
+      [!weaponMasteryChoice.valid, 'CompleteWeaponMasteryChoices'],
+      [!resolvedBardExpertise.valid, 'CompleteBardExpertiseChoices'],
+      [!resolvedEquipment.valid, 'CompleteEquipmentChoices'],
+      [!resolvedClassEquipment.valid, 'CompleteClassEquipmentChoices'],
+      [!resolvedClassSpells.valid, 'CompleteClassSpellChoices'],
+      [!resolvedWizardSpells.valid, 'CompleteWizardSpellChoices'],
+      [isWizardCreation && !resolveWizardCreationMastery(this._data.level, resolvedWizardSpells.spellbook, this._data.wizardMastery).valid, 'CompleteWizardMastery'],
+      [!!creationJournal, 'CreationRecoveryRequired'],
+    ].filter(([failed]) => failed).map(([, key]) => key);
     return {
       ...context,
       _steps: activeSteps.map((s, i) => ({ id: s, label: wizardStepLabel(s), active: i === this._step, done: i < this._step })),
@@ -473,6 +497,7 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
       _weaponMasteryRequired: masteryRequired,
       _weaponMasteryValid: weaponMasteryChoice.valid,
       _weaponMasteryCount: this._data.weaponMasterySelections.length,
+      _weaponMasteryFull: this._data.weaponMasterySelections.length >= masteryRequired,
       _weaponMasteryOptions: weaponMasteryChoice.options.map((weapon) => ({ ...weapon,
         selected: this._data.weaponMasterySelections.includes(weapon.identifier),
       })),
@@ -481,6 +506,7 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
       _stepBardExpertise: !!bardExpertiseLevel,
       _bardExpertiseLevel: bardExpertiseLevel,
       _bardExpertiseCount: (this._data.bardExpertiseChoices?.[bardExpertiseLevel] || []).length,
+      _bardExpertiseFull: (this._data.bardExpertiseChoices?.[bardExpertiseLevel] || []).length >= 2,
       _bardExpertiseOptions: bardExpertiseChoice.options.map((key) => ({ key,
         label: localizeCharacterWizard(`ClassSkills.${key}`),
         selected: (this._data.bardExpertiseChoices?.[bardExpertiseLevel] || []).includes(key),
@@ -658,8 +684,13 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
         return {
           label: localizeCharacterWizard(`ProficiencyChoice${index + 1}`),
           name: `w:classProficiencies.skills.${index}`,
-          options: classProficiencyState.skillOptions.filter((key) => key === selected || !otherSelections.has(key))
-            .map((key) => ({ value: key, label: localizeCharacterWizard(`ClassSkills.${key}`), selected: selected === key })),
+          // A pick later granted by background/species stays visible and flagged instead of silently vanishing.
+          options: [
+            ...(selected && !classProficiencyState.skillOptions.includes(selected) ? [{ value: selected, selected: true,
+              label: `${localizeCharacterWizard(`ClassSkills.${selected}`)} — ${localizeCharacterWizard('ProficiencyAlreadyGranted')}` }] : []),
+            ...classProficiencyState.skillOptions.filter((key) => key === selected || !otherSelections.has(key))
+              .map((key) => ({ value: key, label: localizeCharacterWizard(`ClassSkills.${key}`), selected: selected === key })),
+          ],
         };
       }),
       _classProficiencyToolChoices: Array.from({ length: classProficiencyState.toolChoiceCount }, (_, index) => {
@@ -668,8 +699,12 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
         return {
           label: localizeCharacterWizard(`ClassToolChoice${index + 1}`),
           name: `w:classProficiencies.tools.${index}`,
-          options: classProficiencyState.toolOptions.filter(({ value }) => value === selected || !otherSelections.has(value))
-            .map(({ value, label }) => ({ value, label: localizeCharacterWizard(label), selected: selected === value })),
+          options: [
+            ...(selected && !classProficiencyState.toolOptions.some(({ value }) => value === selected) ? [{ value: selected, selected: true,
+              label: `${selected} — ${localizeCharacterWizard('ProficiencyAlreadyGranted')}` }] : []),
+            ...classProficiencyState.toolOptions.filter(({ value }) => value === selected || !otherSelections.has(value))
+              .map(({ value, label }) => ({ value, label: localizeCharacterWizard(label), selected: selected === value })),
+          ],
         };
       }),
       _classProficienciesValid: classProficiencyState.valid,
@@ -720,6 +755,12 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
       _rangerCreation: this._data.klass.compendiumData?.classIdentifier === 'ranger',
       _classSpellQuery: this._search.classSpell.query,
       _classSpellResults: classSpellRows,
+      // Grouped by spell level so cantrips and leveled spells are never mixed in one list.
+      _classSpellGroups: [...new Set(classSpellRows.map((entry) => Number(entry.data?.spellLevel) || 0))].sort((a, b) => a - b)
+        .map((level) => ({
+          label: level ? localizeCharacterWizard('SpellGroupLevel').replace('{level}', level) : localizeCharacterWizard('SpellGroupCantrips'),
+          rows: classSpellRows.filter((entry) => (Number(entry.data?.spellLevel) || 0) === level),
+        })),
       _classSpellCantrips: resolvedClassSpells.cantrips,
       _classSpellPrepared: resolvedClassSpells.prepared,
       _classSpellChoicesValid: resolvedClassSpells.valid,
@@ -734,14 +775,13 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
       _progressionChoicesValid: resolved.valid,
       _manualFeatBenefits: manualFeatBenefits,
       ...classChoiceContext,
-      _canCreate: validateAbilityScores(this._data.abilityMethod, this._data.abilities,
-        { rolled: this._data.abilityRolls.map((roll) => roll.total) }).valid && classChoiceState.valid && resolved.valid && resolvedBackground.valid && resolvedEquipment.valid && resolvedClassEquipment.valid && classProficiencyState.valid && weaponMasteryChoice.valid && resolvedBardExpertise.valid && resolvedLanguages.valid && ABILITY_KEYS.every((key) => progressionBaseAbilities[key] <= 20)
-        && !!this._data.name.trim()
-        && isSpeciesChoiceValid(this._data.race.compendiumData?.identifier, this._data.raceChoices)
-        && !!this._data.klass.entryId && !!this._data.background.entryId && !!this._backgroundFeatEntry?.data
-        && humanChoicesValid && backgroundMagicInitiate.valid && humanMagicInitiate.valid && resolvedClassSpells.valid && resolvedWizardSpells.valid
-        && (!isWizardCreation || resolveWizardCreationMastery(this._data.level, resolvedWizardSpells.spellbook, this._data.wizardMastery).valid)
-        && !this._creating && !this._creationBlocked && !creationJournal,
+      _canCreate: !creationBlockers.length && !this._creating && !this._creationBlocked && !creationJournal,
+      _creationBlockers: (this._creationBlockerLabels = creationBlockers.map((key) => {
+        const label = localizeCharacterWizard(key);
+        if (key !== 'CompleteClassChoices') return label;
+        const missing = classChoiceViews.filter((view) => !view.valid).map((view) => view.title);
+        return `${label} (${missing.length ? missing.join(', ') : classChoiceState.errors.map((error) => `${error.slot}: ${error.code}`).join(', ')})`;
+      })),
       _creationRecovery: creationJournal ? {
         actorName: creationJournal.actorName,
         actorId: creationJournal.actor?.id || '',
@@ -799,6 +839,8 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
     const path = target.name.slice(2);
     if (path === 'weaponMasterySelections') {
       const selected = new Set(this._data.weaponMasterySelections);
+      // Past the limit the click is refused, so the count can never exceed what the class grants.
+      if (target.checked && selected.size >= weaponMasteryCountAtLevel(this._data.klass?.compendiumData?.classIdentifier || '', Number(this._data.level))) { target.checked = false; return; }
       if (target.checked) selected.add(target.value); else selected.delete(target.value);
       this._data.weaponMasterySelections = [...selected];
       void this.render();
@@ -841,6 +883,7 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
     if (expertiseMatch) {
       const level = expertiseMatch[1];
       const selected = new Set(this._data.bardExpertiseChoices[level] || []);
+      if (target.checked && selected.size >= 2) { target.checked = false; return; }
       if (target.checked) selected.add(target.value); else selected.delete(target.value);
       this._data.bardExpertiseChoices[level] = [...selected];
       void this.render();
@@ -863,6 +906,8 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
     if (keys[0] === 'magicInitiate' && keys.at(-1) === 'list') {
       this._data.magicInitiate[keys[1]].cantrips = ['', ''];
       this._data.magicInitiate[keys[1]].spell = '';
+      // The cantrip and spell selects are built from the list, so they need a fresh render.
+      void this.render();
     }
     if (keys[0] === 'progressionSelections' && keys.at(-1) === 'mode' && value === 'feat') {
       const choice = this._progressionPlan().choices.find((entry) => entry.id === keys[1]);
@@ -1267,6 +1312,11 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
 
   async _create() {
     if (this._creating) return;
+    // The button is always clickable, so say what is missing instead of doing nothing.
+    if (this._creationBlockerLabels?.length) {
+      showToast?.(`${localizeCharacterWizard("CreationBlockersTitle")} ${this._creationBlockerLabels.join(" ")}`, "warning");
+      return;
+    }
     if (this._creationBlocked) {
       const message = this._createdActorId
         ? `${localizeCharacterWizard('CreationPartialFailure')} (${this._createdActorId})`
@@ -1277,7 +1327,7 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
     this._creating = true;
     try {
     const worldId = window.Loom?.world?.id;
-    if (!worldId) return;
+    if (!worldId) { console.warn("[srd5e] wizard apply: no world id"); return; }
     const pendingJournal = readCreationJournal(worldId);
     if (pendingJournal) {
       showToast?.(localizeCharacterWizard('CreationRecoveryRequired'), 'warning');
@@ -1399,8 +1449,7 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
     if (this._data.race.compendiumData?.identifier === 'human'
       && (!isHumanSpeciesChoiceValid(this._data.raceChoices, this._humanFeatEntry, resolvedBackground.skills)
         || !isFeatEligibleForProgression(this._humanFeatEntry, 1, { existingNames: [normalizeFeatChoiceName(backgroundMechanics?.feat)] })
-        || !humanFeatResolution.valid
-        || normalizeFeatChoiceName(this._humanFeatEntry?.name) === normalizeFeatChoiceName(backgroundMechanics?.feat))) {
+        || !humanFeatResolution.valid)) {
       showToast?.(localizeCharacterWizard('CompleteHumanChoices'), 'warning');
       return;
     }
@@ -1686,7 +1735,7 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
       await runCreationJournal(journal, {
         storage: globalThis.localStorage,
         createActor: (payload) => api.post('/actors', payload),
-        createItem: (payload) => api.post('/items', payload),
+        createItem: async (payload) => api.post('/items', await withCompendiumIcon(payload)),
         updateActor: (actorId, payload) => api.put(`/actors/${encodeURIComponent(actorId)}`, payload),
         createClassFeatures: async (actorId, payload) => {
           const existing = await api.get(`/actors/${actorId}/items`);
@@ -1712,7 +1761,9 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
     clearCreationJournal(worldId);
 
     const { Sdr5eCharacterSheet } = await import('./character-sheet.mjs');
-    windowManager.open(`actor-sheet-${actorId}`, Sdr5eCharacterSheet, { actorId });
+    // Close first: open() on an already-open sheet only focuses it, keeping the old data on screen.
+    windowManager.close(`actor-sheet-${actorId}`, true);
+    await windowManager.open(`actor-sheet-${actorId}`, Sdr5eCharacterSheet, { actorId, worldId });
     // `windowManager.close(id)`, not `this.close()` — BaseWindow instances
     // don't expose their own close(); the manager owns lifecycle.
     windowManager.close(this.options.id);
@@ -1747,7 +1798,7 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
       await runCreationJournal(journal, {
         storage: globalThis.localStorage,
         createActor: (payload) => api.post('/actors', payload),
-        createItem: (payload) => api.post('/items', payload),
+        createItem: async (payload) => api.post('/items', await withCompendiumIcon(payload)),
         updateActor: (actorId, payload) => api.put(`/actors/${encodeURIComponent(actorId)}`, payload),
         createClassFeatures: async (actorId, payload) => {
           const existing = await api.get(`/actors/${actorId}/items`);
@@ -1764,7 +1815,9 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
       const actorId = journal.actor.id;
       clearCreationJournal(worldId);
       const { Sdr5eCharacterSheet } = await import('./character-sheet.mjs');
-      windowManager.open(`actor-sheet-${actorId}`, Sdr5eCharacterSheet, { actorId });
+      // Close first: open() on an already-open sheet only focuses it, keeping the old data on screen.
+      windowManager.close(`actor-sheet-${actorId}`, true);
+      await windowManager.open(`actor-sheet-${actorId}`, Sdr5eCharacterSheet, { actorId, worldId });
       windowManager.close(this.options.id);
     } catch (error) {
       console.error('[srd5e] Character creation recovery stopped:', error);

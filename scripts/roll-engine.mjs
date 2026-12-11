@@ -18,7 +18,7 @@ import { currentAdvantageMode, isCriticalHeld } from './utils.mjs';
 import { exhaustionD20Penalty } from './progression.mjs';
 import { getSetting } from './settings.mjs';
 import { bonusesToChanges, applyTemporaryEffect, removeItemEffects, applySpellOrItemEffects } from './effects.mjs';
-import { ITEM_TYPE_SINGULAR } from './config.mjs';
+import { ABILITY_LABELS, ITEM_TYPE_SINGULAR } from './config.mjs';
 import { spellcastingStats } from './magic-initiate.mjs';
 import { canUseWizardSignatureSpell } from './wizard-spell-mechanics.mjs';
 import { addConcentrationSaveAttempt, concentrationSaveDc, pendingConcentrationSaveAttempts, resolveConcentrationAfterConditionUpdate, resolveConcentrationAfterDamage, resolveConcentrationEnd, resolveConcentrationSaveRoll } from './concentration-mechanics.mjs';
@@ -2476,12 +2476,12 @@ export async function rollWeaponTopple(messageId) {
     ['success', weaponMasteryText('SaveSucceeded')], ['failure', weaponMasteryText('SaveFailed')],
   ], weaponMasteryText('ApplyOutcome'), 'WeaponMastery');
   if (!outcome) return null;
-  if (outcome !== 'failure') return { outcome, applied: false, targetCastId: String(targetCastId) };
+  if (outcome !== 'failure') return { outcome, applied: false, targetCastId: String(action.targetCastId) };
 
   const latestCast = await window.Loom.api.get(`/cast/${action.targetCastId}`);
   if (!latestCast) return null;
   const statusMarkers = addProneMarker(latestCast.statusMarkers, { valid: true, applyProne: true });
-  await window.Loom.api.put(`/cast/${targetCastId}`, { statusMarkers });
+  await window.Loom.api.put(`/cast/${action.targetCastId}`, { statusMarkers });
   window.Loom?.showToast?.(weaponMasteryText('ProneApplied'), 'success');
   return { outcome, applied: true, targetCastId: action.targetCastId };
 }
@@ -3580,6 +3580,7 @@ export async function castSpell(actor, item, options = {}) {
 
   const dc = spellStats.dc;
   const attack = spellStats.attackBonus;
+  const saveInfo = getSpellSaveInfo(idata, spellStats);
   const parts = [`Level ${level === 0 ? 'Cantrip' : level}`];
   if (selectedSlot) parts.push(`${selectedSlot.pool === 'pact' ? localizeSpell('PactMagic') : localizeSpell('Spellcasting')} slot level ${selectedSlot.level}`);
   if (idata.concentration) parts.push('Concentration');

@@ -1,4 +1,4 @@
-import { api } from '/_loom/sdk/index.js';
+import { api, LoomDialog } from '/_loom/sdk/index.js';
 import { spendHitDie } from './roll-engine.mjs';
 import { fetchPreparedActor } from './prepare-data.mjs';
 import { restoredFeatureUses } from './rage-mechanics.mjs';

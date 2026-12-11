@@ -110,7 +110,7 @@ export async function grantClassFeatures(worldId, actorId, classIdentifier, from
       // A failed attempt can be retried after some features were already
       // created. Their class/level/name tuple is stable in the content pack,
       // so skip those rows rather than minting duplicates.
-      const created = await api.post('/items', { worldId, name: entry.name, type: 'feature', data: entryData, actorId });
+      const created = await api.post('/items', { worldId, name: entry.name, type: 'feature', imgUrl: entry.imgUrl || '', data: entryData, actorId });
       const createdId = created?.data?.id || created?.id;
       if (!createdId) throw new Error(`Could not add class feature: ${entry.name}.`);
       existingItems.push({ id: createdId, name: entry.name, data: entryData });
@@ -118,7 +118,7 @@ export async function grantClassFeatures(worldId, actorId, classIdentifier, from
   }
 
   for (const grant of subclassFeatureGrants(classIdentifier, subclassName, toLevel, existingItems, entries)) {
-    const created = await api.post('/items', { worldId, name: grant.name, type: 'feature', data: grant.data, actorId });
+    const created = await api.post('/items', { worldId, name: grant.name, type: 'feature', imgUrl: grant.imgUrl || '', data: grant.data, actorId });
     const createdId = created?.data?.id || created?.id;
     if (!createdId) throw new Error(`Could not add subclass feature: ${grant.name}.`);
     existingItems.push({ id: createdId, name: grant.name, data: grant.data });

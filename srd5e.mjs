@@ -554,8 +554,11 @@ document.addEventListener('click', async (event) => {
   if (!btn) return;
   btn.disabled = true;
   let requestId = '';
+  // Declared outside try: the catch block restores the same snapshot.
+  let snapshot = null;
+  let replacement = null;
   try {
-    let snapshot = JSON.parse(btn.dataset.rollSnapshot || 'null');
+    snapshot = JSON.parse(btn.dataset.rollSnapshot || 'null');
     if (!snapshot || snapshot.actorId !== btn.dataset.actorId) throw new Error('Unsupported Heroic Inspiration roll context.');
     const actor = await api.get(`/actors/${snapshot.actorId}`);
     if (actor?.type !== 'character' || !actor.systemData?.resources?.inspiration) {
@@ -573,7 +576,7 @@ document.addEventListener('click', async (event) => {
       const nextAttemptId = crypto.randomUUID();
       const previousAttemptId = String(snapshot.meta.srd5eConcentrationSaveAttemptId);
       const previousLatestAttemptId = String(resources.concentrationSaveAttemptId || '');
-      const replacement = replaceConcentrationSaveAttempt(resources, previousAttemptId, nextAttemptId);
+      replacement = replaceConcentrationSaveAttempt(resources, previousAttemptId, nextAttemptId);
       if (!replacement) throw new Error('This Concentration save is no longer pending.');
       snapshot = { ...snapshot, meta: {
         ...snapshot.meta,

@@ -159,6 +159,22 @@ export async function searchCompendiumEntries(entryType, query, includeData = fa
   }
 }
 
+// Item icons live on the compendium entry; payloads built from entry data alone lose them.
+const compendiumIconsByType = new Map();
+/** Adds the compendium entry's icon (same type and name) to an item payload that has none. */
+export async function withCompendiumIcon(payload) {
+  if (!payload?.name || !payload.type || payload.imgUrl) return payload;
+  if (!compendiumIconsByType.has(payload.type)) {
+    compendiumIconsByType.set(payload.type, searchCompendiumEntries(payload.type, '', false)
+      .then((entries) => new Map(entries.filter((entry) => entry.imgUrl)
+        .map((entry) => [String(entry.name).trim().toLowerCase(), entry.imgUrl])))
+      // No icon is better than a failed write; drop the cache so the next item retries.
+      .catch(() => { compendiumIconsByType.delete(payload.type); return new Map(); }));
+  }
+  const imgUrl = (await compendiumIconsByType.get(payload.type)).get(String(payload.name).trim().toLowerCase());
+  return imgUrl ? { ...payload, imgUrl } : payload;
+}
+
 // ── Shared form saver for group/vehicle/encounter sheets (A1) ──
 function setPathValueArrayAware(obj, path, value) {
   const parts = path.split('.');

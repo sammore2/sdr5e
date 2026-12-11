@@ -4,6 +4,7 @@ import { takeRest } from './rest.mjs';
 import { attachFormSaver, readDropPayload } from './utils.mjs';
 import { fetchPreparedActor } from './prepare-data.mjs';
 import { Sdr5eCharacterSheet } from './character-sheet.mjs';
+import { Sdr5eNpcSheet } from './npc-sheet.mjs';
 import { groupXpAwardPreview, resolveGroupXpRecipients } from './group-xp.mjs';
 
 function groupXpText(key, values = {}) {

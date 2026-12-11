@@ -649,6 +649,15 @@
         "range": "Scores must be between 1 and 20."
       },
       "CompleteClassChoices": "Complete the class feature choices before creating the character.",
+      "EnterCharacterName": "Enter a name for the character.",
+      "CompleteAbilityScores": "Finish assigning the ability scores.",
+      "ChooseLanguages": "Choose the languages the character knows.",
+      "CreationBlockersTitle": "Still missing:",
+      "SpellGroupCantrips": "Cantrips",
+      "SpellGroupLevel": "Level {level} spells",
+      "SpellCircleShort": "Level",
+      "CantripShort": "Cantrip",
+      "ProficiencyAlreadyGranted": "already granted by another origin, choose another",
       "ClassChoice": {
         "Kind": {
           "fighting-style": "Fighting Style",

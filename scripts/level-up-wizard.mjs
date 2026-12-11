@@ -603,6 +603,7 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
       _weaponMasteryValid: weaponMasteryChoice.valid && masteryProgressionValid,
       _weaponMasteryOptions: weaponMasteryOptions,
       _weaponMasteryCount: this._weaponMasteryPicks.length,
+      _weaponMasteryFull: this._weaponMasteryPicks.length >= weaponMasteryChoice.required,
       _weaponMasteryNeeded: weaponMasteryChoice.required,
       _fighterStyleRequired: fighterStyleRequired,
       _fighterStylePicked: this._fighterStylePick,
@@ -631,11 +632,15 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
       })),
       _warlockInvocationChoiceValid: warlockInvocationChoice.valid,
       _multiclassProficiencyChoiceRequired: multiclassProficiencyChoiceRequired,
+      _pickLimits: (this._pickLimits = { weaponMastery: weaponMasteryChoice.required,
+        multiclassSkill: multiclassProficiencyChoices.skillCount, multiclassTool: multiclassProficiencyChoices.toolChoiceCount }),
       _multiclassSkillChoiceCount: multiclassProficiencyChoices.skillCount,
       _multiclassToolChoiceCount: multiclassProficiencyChoices.toolChoiceCount,
       _multiclassSkillChoicesValid: multiclassProficiencyChoices.valid,
       _multiclassSkillCount: this._multiclassSkillPicks.length,
+      _multiclassSkillFull: this._multiclassSkillPicks.length >= multiclassProficiencyChoices.skillCount,
       _multiclassToolCount: this._multiclassToolPicks.length,
+      _multiclassToolFull: this._multiclassToolPicks.length >= multiclassProficiencyChoices.toolChoiceCount,
       _multiclassSkillOptions: multiclassProficiencyChoices.skillOptions.map((key) => ({
         key, label: SKILL_LABELS[key] || key, selected: this._multiclassSkillPicks.includes(key),
       })),
@@ -847,6 +852,8 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
     if (target.name === 'w:warlockInvocation') { this._warlockInvocationPick = target.value; void this.render(); return; }
     if (target.name === 'w:weaponMastery') {
       const selected = new Set(this._weaponMasteryPicks);
+      // Past the limit the click is refused, so the count can never exceed what the class grants.
+      if (target.checked && selected.size >= (this._pickLimits?.weaponMastery ?? Infinity)) { target.checked = false; return; }
       if (target.checked) selected.add(target.value); else selected.delete(target.value);
       this._weaponMasteryPicks = [...selected];
       void this.render();
@@ -854,6 +861,7 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
     }
     if (target.name === 'w:multiclassSkillChoice') {
       const selected = new Set(this._multiclassSkillPicks);
+      if (target.checked && selected.size >= (this._pickLimits?.multiclassSkill ?? Infinity)) { target.checked = false; return; }
       if (target.checked) selected.add(target.value); else selected.delete(target.value);
       this._multiclassSkillPicks = [...selected];
       void this.render();
@@ -861,6 +869,7 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
     }
     if (target.name === 'w:multiclassToolChoice') {
       const selected = new Set(this._multiclassToolPicks);
+      if (target.checked && selected.size >= (this._pickLimits?.multiclassTool ?? Infinity)) { target.checked = false; return; }
       if (target.checked) selected.add(target.value); else selected.delete(target.value);
       this._multiclassToolPicks = [...selected];
       void this.render();

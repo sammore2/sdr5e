@@ -169,7 +169,7 @@
     <h3>{{localize "SDR5E.Wizard.LevelUp.WeaponMasteryHeading"}}</h3>
     <p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.WeaponMasteryHelp"}} {{_weaponMasteryCount}} / {{_weaponMasteryRequired}}</p>
     {{#each _weaponMasteryOptions}}
-    <label class="sdrn-wizard-picked"><input type="checkbox" name="w:weaponMasterySelections" value="{{identifier}}" {{#if selected}}checked{{/if}}><span>{{name}} — {{mastery}}</span></label>
+    <label class="sdrn-wizard-picked"><input type="checkbox" name="w:weaponMasterySelections" value="{{identifier}}" {{#if selected}}checked{{/if}} {{#unless selected}}{{#if ../_weaponMasteryFull}}disabled{{/if}}{{/unless}}><span>{{name}} — {{mastery}}</span></label>
     {{/each}}
     {{#unless _weaponMasteryValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.CompleteWeaponMasteryChoices"}}</p>{{/unless}}
     {{/if}}
@@ -272,7 +272,7 @@
     {{#if _stepBardExpertise}}
     <h3>{{localize "SDR5E.CharacterWizard.BardExpertiseHeading"}} — {{localize "SDR5E.CharacterWizard.Level"}} {{_bardExpertiseLevel}}</h3>
     <p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.BardExpertiseHelp"}} {{_bardExpertiseCount}} / 2</p>
-    {{#each _bardExpertiseOptions}}<label class="sdrn-wizard-picked"><input type="checkbox" name="w:bardExpertiseChoices.{{../_bardExpertiseLevel}}" value="{{key}}" {{#if selected}}checked{{/if}}><span>{{label}}</span></label>{{/each}}
+    {{#each _bardExpertiseOptions}}<label class="sdrn-wizard-picked"><input type="checkbox" name="w:bardExpertiseChoices.{{../_bardExpertiseLevel}}" value="{{key}}" {{#if selected}}checked{{/if}} {{#unless selected}}{{#if ../_bardExpertiseFull}}disabled{{/if}}{{/unless}}><span>{{label}}</span></label>{{/each}}
     {{#unless _bardExpertiseChoiceValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.CompleteBardExpertiseChoices"}}</p>{{/unless}}
     {{/if}}
 
@@ -345,9 +345,9 @@
     {{#each _classSpellCantrips}}<div class="sdrn-wizard-picked">{{#if imgUrl}}<img class="sdrn-wizard-icon" src="{{imgUrl}}" alt="" />{{/if}}<strong>{{name}}</strong><button type="button" class="sdrn-wizard-btn" data-action="wizard-toggle-class-spell" data-id="{{id}}">{{localize "SDR5E.CharacterWizard.Remove"}}</button></div>{{/each}}
     {{#each _classSpellPrepared}}<div class="sdrn-wizard-picked">{{#if imgUrl}}<img class="sdrn-wizard-icon" src="{{imgUrl}}" alt="" />{{/if}}<strong>{{name}}</strong><button type="button" class="sdrn-wizard-btn" data-action="wizard-toggle-class-spell" data-id="{{id}}">{{localize "SDR5E.CharacterWizard.Remove"}}</button></div>{{/each}}
     <div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.Filter"}}</label><input type="text" id="sdrn-wizard-search-classSpell" data-wizard-search="classSpell" value="{{_classSpellQuery}}" placeholder="{{localize 'SDR5E.CharacterWizard.FilterHint'}}" /></div>
-    {{#if _classSpellResults}}<div class="sdrn-wizard-results">{{#each _classSpellResults}}
-      <button type="button" class="sdrn-wizard-result {{#if selected}}selected{{/if}}" data-action="wizard-toggle-class-spell" data-id="{{id}}">{{#if imgUrl}}<img class="sdrn-wizard-icon" src="{{imgUrl}}" alt="" />{{/if}}<span>{{name}}</span> <small>Level {{data.spellLevel}}</small> {{#if selected}}✓{{else}}+{{/if}}</button>
-    {{/each}}</div>{{else}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.NoClassSpells"}}</p>{{/if}}
+    {{#if _classSpellResults}}{{#each _classSpellGroups}}<h4>{{label}}</h4><div class="sdrn-wizard-results">{{#each rows}}
+      <button type="button" class="sdrn-wizard-result {{#if selected}}selected{{/if}}" data-action="wizard-toggle-class-spell" data-id="{{id}}">{{#if imgUrl}}<img class="sdrn-wizard-icon" src="{{imgUrl}}" alt="" />{{/if}}<span>{{name}}</span> {{#if selected}}✓{{else}}+{{/if}}</button>
+    {{/each}}</div>{{/each}}{{else}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.NoClassSpells"}}</p>{{/if}}
     {{#unless _classSpellChoicesValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.CompleteClassSpellChoices"}}</p>{{/unless}}
     {{/if}}
     {{/if}}
@@ -378,9 +378,10 @@
     {{/if}}
   </div>
 
+  {{#if _isLast}}{{#if _creationBlockers.length}}<div class="sdrn-wizard-hint sdrn-wizard-blockers"><strong>{{localize "SDR5E.CharacterWizard.CreationBlockersTitle"}}</strong><ul>{{#each _creationBlockers}}<li>{{this}}</li>{{/each}}</ul></div>{{/if}}{{/if}}
   <div class="sdrn-wizard-nav">
     {{#unless _isFirst}}<button type="button" class="sdrn-wizard-btn" data-action="wizard-back">Back</button>{{/unless}}
     {{#unless _isLast}}<button type="button" class="sdrn-wizard-btn sdrn-wizard-btn-primary" data-action="wizard-next">Next</button>{{/unless}}
-    {{#if _isLast}}<button type="button" class="sdrn-wizard-btn sdrn-wizard-btn-primary" data-action="wizard-create" {{#unless _canCreate}}disabled{{/unless}}>{{localize _createLabelKey}}</button>{{/if}}
+    {{#if _isLast}}<button type="button" class="sdrn-wizard-btn sdrn-wizard-btn-primary" data-action="wizard-create">{{localize _createLabelKey}}</button>{{/if}}
   </div>
 </div>

@@ -24,6 +24,7 @@ export function subclassFeatureGrants(classIdentifier, subclassName, toLevel, ex
         && entry.data?.classIdentifier === classIdentifier && Number(entry.data?.levelGained) === row.levelGained);
       return {
         name: row.name,
+        imgUrl: pack?.imgUrl || '',
         data: {
           ...(pack?.data || { identifier: row.identifier, description: row.description, source: SRD,
             weight: 0, quantity: 1, rarity: 'common', attunement: 'none' }),

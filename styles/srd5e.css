@@ -20031,8 +20031,12 @@ input.sdrn-status-pill-input:focus-visible {
   white-space: normal !important;
   overflow: visible !important;
   text-overflow: clip !important;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: normal;
   min-width: 0;
+}
+.sdrn-root .sdrn-item-row.sdrn-feature-row {
+  display: flex;
 }
 .sdrn-root .sdrn-feature-row .sdrn-item-name-btn,
 .sdrn-root .sdrn-item-row .sdrn-item-name-btn {

@@ -1,4 +1,5 @@
-// Titles are shown in full: they wrap onto more lines instead of being cut with an ellipsis.
+// Titles are shown in full: they wrap onto more lines instead of being cut with an ellipsis,
+// but only between words — a word is never split in the middle.
 .sdrn-root {
   .sdrn-item-name,
   .sdrn-item-name-btn,
@@ -13,8 +14,14 @@
     white-space: normal !important;
     overflow: visible !important;
     text-overflow: clip !important;
-    overflow-wrap: anywhere;
+    overflow-wrap: normal;
+    word-break: normal;
     min-width: 0;
+  }
+
+  // The NPC sheet's .sdrn-feature-row is a grid; the character sheet's feature rows are list rows.
+  .sdrn-item-row.sdrn-feature-row {
+    display: flex;
   }
 
   .sdrn-feature-row .sdrn-item-name-btn,

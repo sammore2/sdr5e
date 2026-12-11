@@ -165,7 +165,7 @@
     <h3>{{localize "SDR5E.Wizard.LevelUp.WeaponMasteryHeading"}}</h3>
     <p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.WeaponMasteryHelp"}} {{_weaponMasteryCount}} / {{_weaponMasteryNeeded}}</p>
     {{#each _weaponMasteryOptions}}
-    <label class="sdrn-wizard-picked"><input type="checkbox" name="w:weaponMastery" value="{{identifier}}" {{#if selected}}checked{{/if}}><span>{{name}} — {{mastery}}</span></label>
+    <label class="sdrn-wizard-picked"><input type="checkbox" name="w:weaponMastery" value="{{identifier}}" {{#if selected}}checked{{/if}} {{#unless selected}}{{#if ../_weaponMasteryFull}}disabled{{/if}}{{/unless}}><span>{{name}} — {{mastery}}</span></label>
     {{/each}}
     {{#unless _weaponMasteryValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.ChooseWeaponMastery"}}</p>{{/unless}}
     {{/if}}
@@ -247,11 +247,11 @@
     <h3>{{localize "SDR5E.Wizard.LevelUp.MulticlassProficiencyHeading"}}</h3>
     {{#if _multiclassSkillChoiceCount}}
     <p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.MulticlassSkills"}} {{_multiclassSkillCount}} / {{_multiclassSkillChoiceCount}}</p>
-    {{#each _multiclassSkillOptions}}<label class="sdrn-wizard-picked"><input type="checkbox" name="w:multiclassSkillChoice" value="{{key}}" {{#if selected}}checked{{/if}}><span>{{label}}</span></label>{{/each}}
+    {{#each _multiclassSkillOptions}}<label class="sdrn-wizard-picked"><input type="checkbox" name="w:multiclassSkillChoice" value="{{key}}" {{#if selected}}checked{{/if}} {{#unless selected}}{{#if ../_multiclassSkillFull}}disabled{{/if}}{{/unless}}><span>{{label}}</span></label>{{/each}}
     {{/if}}
     {{#if _multiclassToolChoiceCount}}
     <p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.MulticlassTools"}} {{_multiclassToolCount}} / {{_multiclassToolChoiceCount}}</p>
-    {{#each _multiclassToolOptions}}<label class="sdrn-wizard-picked"><input type="checkbox" name="w:multiclassToolChoice" value="{{value}}" {{#if selected}}checked{{/if}}><span>{{label}}</span></label>{{/each}}
+    {{#each _multiclassToolOptions}}<label class="sdrn-wizard-picked"><input type="checkbox" name="w:multiclassToolChoice" value="{{value}}" {{#if selected}}checked{{/if}} {{#unless selected}}{{#if ../_multiclassToolFull}}disabled{{/if}}{{/unless}}><span>{{label}}</span></label>{{/each}}
     {{/if}}
     {{#unless _multiclassSkillChoicesValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.ChooseMulticlassProficiencies"}}</p>{{/unless}}
     {{/if}}
@@ -282,7 +282,7 @@
     {{#if _newCantripsRequired}}<p>{{localize "SDR5E.Wizard.LevelUp.NewCantrips"}}: {{_spellCantripCount}} / {{_newCantripsRequired}}</p>{{/if}}
     {{#each _spellPicksLeveled}}<div class="sdrn-wizard-picked"><strong>{{name}}</strong><button type="button" class="sdrn-wizard-btn" data-action="wizard-toggle-spell" data-id="{{id}}">{{localize "SDR5E.Wizard.LevelUp.Remove"}}</button></div>{{/each}}
     {{#each _spellPicksCantrips}}<div class="sdrn-wizard-picked"><strong>{{name}}</strong><button type="button" class="sdrn-wizard-btn" data-action="wizard-toggle-spell" data-id="{{id}}">{{localize "SDR5E.Wizard.LevelUp.Remove"}}</button></div>{{/each}}
-    {{#if _spellResults}}<div class="sdrn-wizard-results">{{#each _spellResults}}<button type="button" class="sdrn-wizard-result" data-action="wizard-toggle-spell" data-id="{{id}}">{{name}} <small>{{#if data.spellLevel}}Level {{data.spellLevel}}{{else}}Cantrip{{/if}}</small></button>{{/each}}</div>{{/if}}
+    {{#if _spellResults}}<div class="sdrn-wizard-results">{{#each _spellResults}}<button type="button" class="sdrn-wizard-result" data-action="wizard-toggle-spell" data-id="{{id}}">{{name}} <small>{{#if data.spellLevel}}{{localize "SDR5E.CharacterWizard.SpellCircleShort"}} {{data.spellLevel}}{{else}}{{localize "SDR5E.CharacterWizard.CantripShort"}}{{/if}}</small></button>{{/each}}</div>{{/if}}
     {{/unless}}
     {{else if _isWizardSpellProgression}}
     {{#unless _wizardMetadataValid}}
@@ -303,7 +303,7 @@
           {{#each spells}}
             {{#if data.spellLevel}}
             <button type="button" class="sdrn-wizard-result" data-action="wizard-toggle-wizard-book" data-id="{{id}}">
-              <span>+ {{name}}</span> <small>Level {{data.spellLevel}}</small>
+              <span>+ {{name}}</span> <small>{{#if data.spellLevel}}{{localize "SDR5E.CharacterWizard.SpellCircleShort"}} {{data.spellLevel}}{{else}}{{localize "SDR5E.CharacterWizard.CantripShort"}}{{/if}}</small>
             </button>
             {{else if ../../_newCantripsRequired}}
             <button type="button" class="sdrn-wizard-result" data-action="wizard-toggle-wizard-cantrip" data-id="{{id}}">
@@ -335,7 +335,7 @@
     <div class="sdrn-wizard-results">
       {{#each _spellPicksLeveled}}
       <button type="button" class="sdrn-wizard-result sdrn-wizard-result-picked" data-action="wizard-toggle-spell" data-id="{{id}}">
-        <span>✓ {{name}}</span> <small>Level {{data.spellLevel}}</small>
+        <span>✓ {{name}}</span> <small>{{#if data.spellLevel}}{{localize "SDR5E.CharacterWizard.SpellCircleShort"}} {{data.spellLevel}}{{else}}{{localize "SDR5E.CharacterWizard.CantripShort"}}{{/if}}</small>
       </button>
       {{/each}}
     </div>
@@ -359,7 +359,7 @@
         <div class="sdrn-wizard-results">
           {{#each spells}}
           <button type="button" class="sdrn-wizard-result" data-action="wizard-toggle-spell" data-id="{{id}}">
-            <span>{{name}}</span> <small>{{#if data.spellLevel}}Level {{data.spellLevel}}{{else}}Truque{{/if}}</small>
+            <span>{{name}}</span> <small>{{#if data.spellLevel}}{{localize "SDR5E.CharacterWizard.SpellCircleShort"}} {{data.spellLevel}}{{else}}{{localize "SDR5E.CharacterWizard.CantripShort"}}{{/if}}</small>
           </button>
           {{/each}}
         </div>

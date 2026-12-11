@@ -1,3 +1,4 @@
+import { withCompendiumIcon } from './utils.mjs';
 export const MULTICLASS_ADVANCEMENT_JOURNAL_VERSION = 1;
 
 const ITEM_OPERATION_KINDS = new Set(['create-item', 'update-item', 'delete-item']);
@@ -46,7 +47,7 @@ export function multiclassAdvancementApiAdapter({ api, worldId, actorId }) {
     },
     applyOperation: async (operation) => {
       if (operation.kind === 'create-item') {
-        return api.post(`/actors/${actorId}/items`, { worldId, ...operation.payload });
+        return api.post(`/actors/${actorId}/items`, { worldId, ...(await withCompendiumIcon(operation.payload)) });
       }
       if (operation.kind === 'update-item') {
         return api.put(`/actors/${actorId}/items/${operation.payload.id}`, operation.payload);
