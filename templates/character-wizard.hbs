@@ -93,8 +93,10 @@
     <div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.MagicInitiateLevel1Spell"}}</label><select name="w:magicInitiate.background.spell"><option value="">—</option>{{#each _backgroundMagicInitiate.spells}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
     {{#unless _magicInitiateBackgroundValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.CompleteMagicInitiateChoices"}}</p>{{/unless}}
     {{/if}}
-    <p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.EquipmentPackage"}}</p>
-    {{#each _backgroundEquipmentOptions}}<label><input type="radio" name="w:backgroundEquipment.package" value="{{value}}" {{#if selected}}checked{{/if}} />{{label}}</label>{{/each}}
+    <h4>{{localize "SDR5E.CharacterWizard.EquipmentPackage"}}</h4>
+    <div class="sdrn-wizard-choices" role="radiogroup">
+      {{#each _backgroundEquipmentOptions}}<label class="sdrn-wizard-choice"><input type="radio" name="w:backgroundEquipment.package" value="{{value}}" {{#if selected}}checked{{/if}} /><span>{{label}}</span></label>{{/each}}
+    </div>
     {{#if _backgroundEquipmentNeedsHolySymbol}}<div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.HolySymbolForm"}}</label><select name="w:backgroundEquipment.holySymbol"><option value="">—</option>{{#each _holySymbolOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>{{/if}}
     {{#unless _backgroundEquipmentValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.CompleteEquipmentChoices"}}</p>{{/unless}}
     <p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.BackgroundAbilityChoice"}}</p>
@@ -175,9 +177,11 @@
     {{#if _stepClassEquipment}}
     <h3>{{localize "SDR5E.CharacterWizard.ClassStartingEquipment"}}</h3>
     <p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.ClassStartingEquipmentHint"}}</p>
-    {{#each _classEquipmentOptions}}
-    <label class="sdrn-wizard-choice"><input type="radio" name="w:classEquipment.package" value="{{value}}" {{#if selected}}checked{{/if}} /> {{label}}</label>
-    {{/each}}
+    <div class="sdrn-wizard-choices" role="radiogroup">
+      {{#each _classEquipmentOptions}}
+      <label class="sdrn-wizard-choice"><input type="radio" name="w:classEquipment.package" value="{{value}}" {{#if selected}}checked{{/if}} /><span>{{label}}</span></label>
+      {{/each}}
+    </div>
     {{#each _classEquipmentChoices}}
     <div class="sdrn-bio-field"><label>{{label}}</label>
       <select name="{{name}}"><option value="">—</option>{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>

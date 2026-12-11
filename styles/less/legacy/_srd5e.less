@@ -15869,6 +15869,38 @@ input.sdrn-npc-sub-input:focus {
   font-weight: 600;
 }
 
+.sdrn-wizard-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 2px 0 8px;
+}
+.sdrn-wizard-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(201, 161, 90, 0.25);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 13px;
+  line-height: 1.45;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.sdrn-wizard-choice:hover {
+  border-color: rgba(201, 161, 90, 0.5);
+}
+.sdrn-wizard-choice:has(input:checked) {
+  border-color: var(--sdr-gold);
+  background: rgba(201, 161, 90, 0.12);
+}
+.sdrn-wizard-choice input {
+  flex-shrink: 0;
+  margin: 3px 0 0;
+  accent-color: var(--sdr-gold);
+}
+
 .sdrn-wizard-body {
   flex: 1;
   overflow-y: auto;
