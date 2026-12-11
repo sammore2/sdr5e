@@ -204,6 +204,7 @@
                 <span>{{label}}</span>
                 <b>{{total}}</b>
               </button>
+              <button type="button" class="sdrn-skill-exp-btn{{#if expertise}} is-on{{/if}}" data-action="toggle-skill-expertise" data-key="{{key}}" data-edit-only aria-pressed="{{#if expertise}}true{{else}}false{{/if}}" title="Especialização (dobra a proficiência)">&times;2</button>
               <button type="button" class="sdrn-tag-del-btn" data-action="remove-skill-prof" data-key="{{key}}" data-edit-only title="Remover {{label}}">&times;</button>
             </span>
             {{/if}}

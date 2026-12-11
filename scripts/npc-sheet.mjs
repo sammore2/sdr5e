@@ -322,7 +322,7 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       .map((k) => ({ key: k, label: ABILITY_LABELS[k] }));
 
     const _skills = Object.keys(SKILL_LABELS)
-      .map((k) => ({ key: k, label: SKILL_LABELS[k], total: fmtMod(skills[k]?.total ?? 0), proficient: !!skills[k]?.proficient }))
+      .map((k) => ({ key: k, label: SKILL_LABELS[k], total: fmtMod(skills[k]?.total ?? 0), proficient: !!skills[k]?.proficient, expertise: Number(skills[k]?.multiplier) > 1 }))
       .filter((s) => s.proficient)
       .sort((a, b) => a.label.localeCompare(b.label));
 
@@ -972,6 +972,16 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       return;
     }
 
+    // Expertise doubles the Proficiency Bonus on the skill (prepSkills reads multiplier 2).
+    if (action === 'toggle-skill-expertise') {
+      const key = target?.dataset?.key;
+      const skill = this.document?.systemData?.skills?.[key];
+      if (key && skill) {
+        void api.put(`${this.apiRoute}/${this.document.id}`, { systemData: { skills: { [key]: { multiplier: Number(skill.multiplier) > 1 ? 1 : 2 } } } })
+          .then(() => this._reloadDocument());
+      }
+      return;
+    }
     if (action === 'remove-skill-prof') {
       const key = target?.dataset?.key;
       if (key && this.document) {

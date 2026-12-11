@@ -22246,3 +22246,20 @@ html .sdrn-npc-root.sdrn-npc-root .sdrn-npc-main-content {
 .sdrn-npc-root .sdrn-quadrant-4 > * {
   flex-shrink: 0;
 }
+.sdrn-npc-root .sdrn-skill-exp-btn {
+  background: transparent;
+  border: 1px solid rgba(184, 146, 58, 0.35);
+  border-radius: 2px;
+  color: rgba(212, 196, 168, 0.5);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 1px 3px;
+  margin-left: 3px;
+  cursor: pointer;
+}
+.sdrn-npc-root .sdrn-skill-exp-btn.is-on {
+  background: rgba(240, 201, 104, 0.2);
+  border-color: #f0c968;
+  color: #f0c968;
+}
