@@ -366,6 +366,16 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     const statBlockPending = !hasStatBlockItems && !sd.statBlockImported && (sd.statBlock?.entries?.length || 0) > 0;
     // A world NPC gets its stat block as real items once (GM only); a compendium entry shows it read-only.
     if (statBlockPending && this.apiRoute === '/actors' && window.Loom?.user?.isGM) void this._importStatBlock();
+    // Stat block items imported by 0.6.0/0.6.1 stored HTML; rewrite them once as plain text (GM only).
+    if (this.apiRoute === '/actors' && window.Loom?.user?.isGM && !this._statBlockTextFixed) {
+      const stale = realItems.filter((i) => { const d = i.system || i.data || {}; return String(d.identifier || '').startsWith('statblock-') && /<\/?(p|em|strong)>/.test(d.description || ''); });
+      if (stale.length) {
+        this._statBlockTextFixed = true;
+        const toText = (html) => html.replace(/<\/p>\s*<p>/g, '\n\n').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').trim();
+        void Promise.all(stale.map((i) => api.put(`/items/${i.id}`, { data: { ...(i.system || i.data || {}), description: toText((i.system || i.data).description) } })))
+          .then(() => this._reloadDocument()).catch((err) => console.warn('[srd5e] stat block text cleanup failed:', err));
+      }
+    }
     this._virtualItems = statBlockPending
       ? statBlockItems(sd.statBlock, getDefaultData('feature')).map((it, index) => ({ ...it, id: `statblock-${index}`, virtual: true }))
       : [];

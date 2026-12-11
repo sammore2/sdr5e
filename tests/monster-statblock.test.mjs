@@ -94,5 +94,6 @@ test('stat block entries become tagged feature items', () => {
   assert.equal(items[4].data.uses.recharge, 5);
   assert.equal(items[4].data.actionCost, 'bonus_action');
   assert.match(items[5].data.description, /Legendary Action Uses/);
-  assert.doesNotMatch(items[0].data.description, /<script/);
+  assert.doesNotMatch(items[1].data.description, /<\/?(p|em)>/);
+  assert.match(items[1].data.description, /^Melee Attack Roll: \+9, reach 5 ft\. Hit: 8 \(1d8 \+ 4\)/);
 });

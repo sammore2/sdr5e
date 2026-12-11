@@ -17,11 +17,6 @@ export const SECTION_LABEL = { trait: 'Traço', action: 'Ação', bonus: 'Ação
 const ABILITY_KEYS = { strength: 'str', dexterity: 'dex', constitution: 'con', intelligence: 'int', wisdom: 'wis', charisma: 'cha' };
 
 const clean = (s) => s.replace(/&emsp;/g, '').replace(/<br\s*\/?>/gi, '').trim();
-const escapeHtml = (s) => s.replace(/&(?!emsp;)/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-// Markdown emphasis of the SRD text to HTML, after escaping.
-const inlineHtml = (s) => escapeHtml(clean(s))
-  .replace(/\*\*_?([^*]+?)_?\*\*/g, '<strong>$1</strong>')
-  .replace(/_([^_]+)_/g, '<em>$1</em>');
 const plain = (s) => clean(s).replace(/\*\*/g, '').replace(/_/g, '');
 
 function parseUses(name) {
@@ -57,7 +52,8 @@ export function parseEntry(section, rawName, rawBody) {
   const name = plain(rawName).replace(/\.$/, '').trim();
   const body = rawBody.join('\n');
   const text = plain(body);
-  const entry = { section, name, html: rawBody.map((p) => `<p>${inlineHtml(p)}</p>`).join('') };
+  // Plain text, one paragraph per line pair, like every other item description (the item sheet edits it as text).
+  const entry = { section, name, text: rawBody.map((p) => plain(p)).filter(Boolean).join('\n\n') };
   const uses = parseUses(name);
   if (uses) entry.uses = uses;
   const attack = text.match(/(Melee or Ranged|Melee|Ranged) Attack Roll:\s*([+−-]\d+)/);
@@ -139,7 +135,7 @@ export function statBlockItems(statBlock, baseFeatureData = {}) {
   return entries.map((e, index) => {
     const damage = Array.isArray(e.damage) ? e.damage : [];
     const intro = e.section === 'legendary' && statBlock.legendaryIntro && index === entries.findIndex((x) => x.section === 'legendary')
-      ? `<p><em>${escapeHtml(statBlock.legendaryIntro)}</em></p>` : '';
+      ? `${statBlock.legendaryIntro}\n\n` : '';
     return {
       name: e.name,
       type: 'feature',
@@ -149,7 +145,7 @@ export function statBlockItems(statBlock, baseFeatureData = {}) {
         source: 'SRD 5.2 (CC-BY-4.0)',
         featureType: 'monster',
         actionCost: SECTION_COST[e.section] || 'unknown',
-        description: intro + (e.html || ''),
+        description: intro + (e.text || ''),
         uses: { ...(baseFeatureData.uses || {}), value: e.uses?.max || 0, max: String(e.uses?.max || 0), recovery: e.uses?.recovery || 'none', recharge: e.uses?.recharge || 0 },
         damage: { ...(baseFeatureData.damage || {}), formula: damage.map((d) => d.formula).join('+'), type: damage.map((d) => d.type).join(' + ') },
         monster: {
