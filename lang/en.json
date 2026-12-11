@@ -623,6 +623,26 @@
       "MagicInitiateListTaken": "The {list} list is already used by the background's Magic Initiate. This feat is repeatable, but each time with a different spell list (SRD 5.2).",
       "ClassChoicesHeading": "Class Features",
       "ClassChoicesHint": "Choices your class requires at this level (SRD 5.2).",
+      "AbilityMethod": {
+        "standard": "Standard Array",
+        "standardHint": "Assign 15, 14, 13, 12, 10 and 8, once each.",
+        "pointBuy": "Point Cost",
+        "pointBuyHint": "27 points; scores 8 to 15 (14 costs 7, 15 costs 9).",
+        "random": "Random Generation",
+        "randomHint": "Roll 4d6 and drop the lowest, six times; assign the results.",
+        "manual": "Free",
+        "manualHint": "Free scores from 1 to 20, for the GM or existing sheets."
+      },
+      "AbilityRoll": "Roll 4d6 (drop lowest) ×6",
+      "AbilityPoints": "Points spent",
+      "AbilityError": {
+        "incomplete": "Fill in all six abilities.",
+        "standard-array": "Use each Standard Array value once.",
+        "roll-first": "Roll the scores first.",
+        "rolled-scores": "Use each rolled result once.",
+        "point-buy": "More than 27 points spent.",
+        "range": "Scores must be between 1 and 20."
+      },
       "CompleteClassChoices": "Complete the class feature choices before creating the character.",
       "ClassChoice": {
         "Kind": {

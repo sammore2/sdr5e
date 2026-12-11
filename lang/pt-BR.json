@@ -623,6 +623,26 @@
       "MagicInitiateListTaken": "A lista {list} já foi usada pelo Iniciado em Magia do antecedente. Este talento pode ser repetido, mas cada vez com uma lista de magias diferente (SRD 5.2).",
       "ClassChoicesHeading": "Recursos de classe",
       "ClassChoicesHint": "Escolhas que a sua classe exige neste nível (SRD 5.2).",
+      "AbilityMethod": {
+        "standard": "Array Padrão",
+        "standardHint": "Distribua 15, 14, 13, 12, 10 e 8, uma vez cada.",
+        "pointBuy": "Compra de Pontos",
+        "pointBuyHint": "27 pontos; valores de 8 a 15 (14 custa 7, 15 custa 9).",
+        "random": "Rolagem",
+        "randomHint": "Role 4d6 e descarte o menor, seis vezes; distribua os resultados.",
+        "manual": "Livre",
+        "manualHint": "Valores livres de 1 a 20, para o mestre ou fichas já existentes."
+      },
+      "AbilityRoll": "Rolar 4d6 (descarta o menor) ×6",
+      "AbilityPoints": "Pontos gastos",
+      "AbilityError": {
+        "incomplete": "Preencha os seis atributos.",
+        "standard-array": "Use cada valor do Array Padrão uma vez.",
+        "roll-first": "Role os atributos primeiro.",
+        "rolled-scores": "Use cada resultado rolado uma vez.",
+        "point-buy": "Mais de 27 pontos gastos.",
+        "range": "Os valores devem ficar entre 1 e 20."
+      },
       "CompleteClassChoices": "Complete as escolhas de recursos da classe antes de criar o personagem.",
       "ClassChoice": {
         "Kind": {

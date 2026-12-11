@@ -277,13 +277,23 @@
     {{/if}}
 
     {{#if _stepAbilities}}
-    <h3>Ability Scores</h3>
-    <button type="button" class="sdrn-wizard-btn" data-action="wizard-standard-array">Use Standard Array (15/14/13/12/10/8)</button>
+    <h3>{{localize "SDR5E.CharacterWizard.Steps.abilities"}}</h3>
+    <div class="sdrn-wizard-choices" role="radiogroup">
+      {{#each _abilityMethods}}<label class="sdrn-wizard-choice"><input type="radio" name="w:abilityMethod" value="{{value}}" {{#if checked}}checked{{/if}} /><span><strong>{{localize (concat "SDR5E.CharacterWizard.AbilityMethod." value)}}</strong><br><small>{{localize (concat "SDR5E.CharacterWizard.AbilityMethod." value "Hint")}}</small></span></label>{{/each}}
+    </div>
+    {{#if _abilityRandom}}<p><button type="button" class="sdrn-wizard-btn" data-action="wizard-roll-abilities">{{localize "SDR5E.CharacterWizard.AbilityRoll"}}</button>
+      {{#each _abilityRolls}}<span class="sdrn-wizard-roll" title="4d6: {{dice}}">{{total}}</span> {{/each}}</p>{{/if}}
+    {{#if _abilityPointBuy}}<p>{{localize "SDR5E.CharacterWizard.AbilityPoints"}}: {{_abilityPointsSpent}} / {{_abilityPointBudget}}</p>{{/if}}
     <div class="sdrn-wizard-abilities">
       {{#each _abilities}}
-      <div class="sdrn-bio-field"><label>{{label}}</label><input type="number" name="w:abilities.{{key}}" value="{{value}}" min="1" max="30" /></div>
+      <div class="sdrn-bio-field"><label>{{label}}</label>
+        {{#if ../_abilityUsesPool}}<select name="w:abilities.{{key}}">{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}}</option>{{/each}}</select>
+        {{else if ../_abilityPointBuy}}<select name="w:abilities.{{key}}">{{#each costs}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}} ({{cost}})</option>{{/each}}</select>
+        {{else}}<input type="number" name="w:abilities.{{key}}" value="{{value}}" min="1" max="20" />{{/if}}
+      </div>
       {{/each}}
     </div>
+    {{#unless _abilitiesValid}}<p class="sdrn-wizard-hint">{{localize (concat "SDR5E.CharacterWizard.AbilityError." _abilityError)}}</p>{{/unless}}
     {{/if}}
 
     {{#if _stepSpells}}

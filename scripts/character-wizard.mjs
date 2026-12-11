@@ -27,6 +27,7 @@ import { searchCompendiumEntries } from './utils.mjs';
 import { getDefaultData } from './schema.mjs';
 import { grantClassFeatures } from './class-features.mjs';
 import { resolveExpertiseChoices, resolveBardExpertiseProgression } from './expertise-mechanics.mjs';
+import { POINT_BUY_BUDGET, POINT_BUY_COST, rollAbilityScores, STANDARD_ARRAY, validateAbilityScores } from './ability-generation.mjs';
 import { applyClassChoiceInput, buildClassChoiceViews, classChoiceSlots, isFightingStyleFeat, resolveClassChoices } from './creation-class-choices.mjs';
 import { getSetting } from './settings.mjs';
 import { backgroundMechanicsFor, resolveBackgroundChoices } from './background-mechanics.mjs';
@@ -44,7 +45,6 @@ import { classSpellcastingAtLevel, resolvePreparedClassSpellChoices, resolveWiza
 import { resolveSubclassAlwaysPreparedSpells, subclassSpellGrantItemData } from './subclass-spell-grants.mjs';
 import { applyCharacterLanguages, resolveCharacterLanguages } from './language-mechanics.mjs';
 
-const STANDARD_ARRAY = [15, 14, 13, 12, 10, 8];
 const BASE_STEPS = ['identity', 'race', 'background', 'class', 'abilities', 'spells', 'review'];
 
 function localizeCharacterWizard(key) {
@@ -67,6 +67,31 @@ function mergeGeneratedData(existing, generated) {
       : structuredClone(value);
   }
   return result;
+}
+
+/** Template data for the ability score step (SRD 5.2 generation methods). */
+function _abilityContext(data) {
+  const method = data.abilityMethod;
+  const rolled = data.abilityRolls.map((roll) => roll.total);
+  const pool = method === 'standard' ? [...STANDARD_ARRAY] : method === 'random' ? rolled : [];
+  const check = validateAbilityScores(method, data.abilities, { rolled });
+  return {
+    _abilityMethods: ['standard', 'pointBuy', 'random', 'manual'].map((value) => ({ value, checked: value === method })),
+    _abilityUsesPool: pool.length > 0,
+    _abilityPointBuy: method === 'pointBuy',
+    _abilityRandom: method === 'random',
+    _abilityRolls: data.abilityRolls.map((roll) => ({ total: roll.total, dice: roll.dice.join(', ') })),
+    _abilityPointsSpent: method === 'pointBuy' ? Object.values(data.abilities).reduce((sum, score) => sum + (POINT_BUY_COST[score] ?? 0), 0) : 0,
+    _abilityPointBudget: POINT_BUY_BUDGET,
+    _abilitiesValid: check.valid,
+    _abilityError: check.valid ? '' : check.reason,
+    _abilities: ABILITY_KEYS.map((key) => ({
+      key, label: ABILITY_LABELS[key], value: data.abilities[key],
+      // Every pool value is listed; choosing one held elsewhere swaps the two.
+      options: [...new Set(pool)].sort((a, b) => b - a).map((value) => ({ value, selected: Number(data.abilities[key]) === value })),
+      costs: Object.keys(POINT_BUY_COST).map(Number).map((value) => ({ value, cost: POINT_BUY_COST[value], selected: Number(data.abilities[key]) === value })),
+    })),
+  };
 }
 
 export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
@@ -92,6 +117,7 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
         const score = Number(abilities[key]?.value);
         if (Number.isFinite(score)) this._data.abilities[key] = score;
       }
+      this._data.abilityMethod = 'manual';
     }
   }
 
@@ -119,7 +145,9 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
     },
     klass: { sourceId: '', entryId: '', name: '', hitDie: 'd8', compendiumData: null },
     subclass: { sourceId: '', entryId: '', name: '', compendiumData: null },
-    abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
+    abilities: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 },
+    abilityMethod: 'standard',
+    abilityRolls: [],
     progressionSelections: {},
     bardExpertiseChoices: {},
     classChoices: {},
@@ -519,7 +547,7 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
       _createLabelKey: this._existingActor ? 'SDR5E.CharacterWizard.ApplyToSheet' : 'SDR5E.CharacterWizard.CreateCharacter',
       _activeSteps: activeSteps,
       _data: this._data,
-      _abilities: ABILITY_KEYS.map((k) => ({ key: k, label: ABILITY_LABELS[k], value: this._data.abilities[k] })),
+      ..._abilityContext(this._data),
       _reviewAbilities: ABILITY_KEYS.map((k) => `${ABILITY_LABELS[k].slice(0, 3)} ${resolved.abilities[k]}`).join(' · '),
       _racePicked: !!this._data.race.entryId,
       _raceQuery: this._search.race.query,
@@ -689,7 +717,8 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
       _progressionChoicesValid: resolved.valid,
       _manualFeatBenefits: manualFeatBenefits,
       ...classChoiceContext,
-      _canCreate: classChoiceState.valid && resolved.valid && resolvedBackground.valid && resolvedEquipment.valid && resolvedClassEquipment.valid && classProficiencyState.valid && weaponMasteryChoice.valid && resolvedBardExpertise.valid && resolvedLanguages.valid && ABILITY_KEYS.every((key) => progressionBaseAbilities[key] <= 20)
+      _canCreate: validateAbilityScores(this._data.abilityMethod, this._data.abilities,
+        { rolled: this._data.abilityRolls.map((roll) => roll.total) }).valid && classChoiceState.valid && resolved.valid && resolvedBackground.valid && resolvedEquipment.valid && resolvedClassEquipment.valid && classProficiencyState.valid && weaponMasteryChoice.valid && resolvedBardExpertise.valid && resolvedLanguages.valid && ABILITY_KEYS.every((key) => progressionBaseAbilities[key] <= 20)
         && !!this._data.name.trim()
         && isSpeciesChoiceValid(this._data.race.compendiumData?.identifier, this._data.raceChoices)
         && !!this._data.klass.entryId && !!this._data.background.entryId && !!this._backgroundFeatEntry?.data
@@ -754,6 +783,27 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
       const selected = new Set(this._data.weaponMasterySelections);
       if (target.checked) selected.add(target.value); else selected.delete(target.value);
       this._data.weaponMasterySelections = [...selected];
+      void this.render();
+      return;
+    }
+    if (path === 'abilityMethod') {
+      this._data.abilityMethod = target.value;
+      const preset = { standard: STANDARD_ARRAY, pointBuy: [8, 8, 8, 8, 8, 8],
+        random: this._data.abilityRolls.map((roll) => roll.total) }[target.value];
+      if (preset?.length === 6) ABILITY_KEYS.forEach((key, index) => { this._data.abilities[key] = preset[index]; });
+      void this.render();
+      return;
+    }
+    if (path.startsWith('abilities.') && this._data.abilityMethod !== 'manual') {
+      const key = path.slice('abilities.'.length);
+      const next = Number(target.value);
+      const pool = this._data.abilityMethod === 'standard' ? STANDARD_ARRAY : this._data.abilityRolls.map((roll) => roll.total);
+      // Fixed pools swap: picking a value another ability holds gives that ability the old value.
+      if (this._data.abilityMethod !== 'pointBuy' && pool.length) {
+        const holder = ABILITY_KEYS.find((other) => other !== key && Number(this._data.abilities[other]) === next);
+        if (holder) this._data.abilities[holder] = this._data.abilities[key];
+      }
+      this._data.abilities[key] = next;
       void this.render();
       return;
     }
@@ -1074,7 +1124,13 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
   onAction(action, id, target) {
     if (action === 'wizard-next') { this._goStep(this._step + 1); return; }
     if (action === 'wizard-back') { this._goStep(this._step - 1); return; }
-    if (action === 'wizard-standard-array') { void this._fillStandardArray(); return; }
+    if (action === 'wizard-roll-abilities') {
+      this._data.abilityRolls = rollAbilityScores();
+      const totals = this._data.abilityRolls.map((roll) => roll.total);
+      ABILITY_KEYS.forEach((key, index) => { this._data.abilities[key] = totals[index]; });
+      void this.render();
+      return;
+    }
     if (action === 'wizard-create') { void this._create(); return; }
     if (action === 'wizard-resume-creation') { void this._resumeCreation(); return; }
     if (action === 'wizard-acknowledge-creation-review') { this._acknowledgeCreationReview(); return; }
@@ -1177,11 +1233,6 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
     }
   }
 
-  async _fillStandardArray() {
-    ABILITY_KEYS.forEach((k, i) => { this._data.abilities[k] = STANDARD_ARRAY[i] ?? 10; });
-    await this.render();
-  }
-
   async _create() {
     if (this._creating) return;
     if (this._creationBlocked) {
@@ -1219,8 +1270,8 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
       showToast?.(localizeCharacterWizard('InvalidLevel'), 'warning');
       return;
     }
-    if (ABILITY_KEYS.some((key) => !Number.isInteger(Number(this._data.abilities[key]))
-      || Number(this._data.abilities[key]) < 1 || Number(this._data.abilities[key]) > 20)) {
+    if (!validateAbilityScores(this._data.abilityMethod, this._data.abilities,
+      { rolled: this._data.abilityRolls.map((roll) => roll.total) }).valid) {
       showToast?.(localizeCharacterWizard('InvalidAbilityScore'), 'warning');
       return;
     }
