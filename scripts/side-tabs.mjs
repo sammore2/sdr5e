@@ -32,6 +32,11 @@ export function attachSideTabs(sheet, onClick) {
   const nav = win?.querySelector('.sdrn-side-tabs');
   // A second render pass finds no fresh nav inside the window: the one from the first pass is already floating.
   if (!nav) return;
+  // Re-render: the buttons are static, so keep the dock on screen and drop the fresh copy; swapping it made it flicker.
+  if (sheet._sideTabsEl?.isConnected && sheet._sideTabsWin === win) {
+    nav.remove();
+    return;
+  }
   removeDock(sheet);
   const container = win.parentElement;
   if (!container) return;
@@ -40,6 +45,7 @@ export function attachSideTabs(sheet, onClick) {
   nav.style.visibility = 'hidden';
   if (onClick) nav.addEventListener('click', onClick);
   sheet._sideTabsEl = nav;
+  sheet._sideTabsWin = win;
 
   const follow = () => {
     const el = sheet._sideTabsEl;
