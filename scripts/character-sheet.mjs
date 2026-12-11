@@ -18,7 +18,7 @@ import { initiativeBaseSources } from './initiative-mechanics.mjs';
 import { getSetting } from './settings.mjs';
 import { resolveLevelUpEligibility, resolveXpProgress } from './xp-progression.mjs';
 import { computeCarriedWeight } from './prepare-data.mjs';
-import { sdr5eRoll, rollDeathSave, toggleInspiration, setExhaustion, rollWeaponAttack, rollWeaponDamage, rollUnarmedStrike, rollUnarmedDamage, rollUnarmedGrapple, rollUnarmedShove, castSpell, rollSpellAttack, rollSpellDamage, rollSpellHealing, spendHitDie, postItemToChat, getActorConditions, applyAbilityCheckConditionModifiers, getSaveConditionOutcome, getSaveCoverBonus, getSkillConditionOutcome, activateFeature, toggleRage, extendRage, useConsumable, useHealersKit, isToolProficient, rollToolCheck } from './roll-engine.mjs';
+import { sdr5eRoll, rollDeathSave, toggleInspiration, setExhaustion, rollWeaponAttack, rollWeaponDamage, rollUnarmedStrike, rollUnarmedDamage, rollUnarmedGrapple, rollUnarmedShove, castSpell, rollSpellAttack, rollSpellDamage, rollSpellHealing, spendHitDie, postItemToChat, getActorConditions, applyAbilityCheckConditionModifiers, getSaveConditionOutcome, getSaveCoverBonus, getSkillConditionOutcome, activateFeature, toggleRage, extendRage, useConsumable, useSpellItem, useHealersKit, isToolProficient, rollToolCheck } from './roll-engine.mjs';
 import { takeRest } from './rest.mjs';
 import { rageStrengthAdvantage } from './rage-mechanics.mjs';
 import { resolveArcaneRecovery } from './arcane-recovery.mjs';
@@ -34,6 +34,7 @@ import { spellCountsTowardPreparedLimit } from './magic-initiate.mjs';
 import { KNOWN_SPELLS_TABLE, KNOWN_CANTRIPS_TABLE, classSpellcastingAtLevel, inspectWizardSpellbookState, preparedSpellCapacityForClass, spellEligibleForClassPreparation } from './class-spellcasting.mjs';
 import { circleLandAlwaysPreparedSpellNames, planSubclassSpellGrantReconciliation, resolveCircleLandAlwaysPreparedSpells } from './subclass-spell-grants.mjs';
 import { searchCompendiumEntries } from './utils.mjs';
+import { hasItemSpellcasting } from './item-spellcasting.mjs';
 import { coreActionActivityView, coreActionContextMetadata, normalizeCoreActionContext, resolveCoreActionSkillCheck } from './core-action-checks.mjs';
 import { appendHelpRecord, createHelpRecord, helpActionView, normalizeHelpRecords, removeHelpRecord } from './help-action-mechanics.mjs';
 import { appendReadyRecord, createReadyRecord, normalizeReadyRecords, readyActionView, removeReadyRecord } from './ready-action-mechanics.mjs';
@@ -674,6 +675,8 @@ export class Sdr5eCharacterSheet extends LoomHandlebarsMixin(LoomActorSheet) {
         isWeapon: type === 'weapon',
         isHealersKit: type === 'item' && idata.identifier === 'healers-kit',
         isConsumable: type === 'consumable',
+        isSpellItem: type !== 'consumable' && hasItemSpellcasting(idata),
+        chargesLabel: Number(idata.charges?.max) > 0 ? `${idata.charges.value ?? 0}/${idata.charges.max}` : '',
         isTool: type === 'tool',
         isContainer: isContainer,
         isMovable: ['weapon','armor','item','consumable','tool','loot','container'].includes(type),
@@ -1310,6 +1313,12 @@ export class Sdr5eCharacterSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     if (action === 'use-consumable') {
       const item = (this.document.items || []).find((i) => i.id === id);
       if (item) void useConsumable(this.document, item).then(() => this._reloadDocument());
+      return;
+    }
+
+    if (action === 'use-spell-item') {
+      const item = (this.document.items || []).find((i) => i.id === id);
+      if (item) void useSpellItem(this.document, item).then(() => this._reloadDocument());
       return;
     }
 

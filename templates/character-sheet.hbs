@@ -491,6 +491,10 @@
           <button type="button" class="sdrn-item-roll-btn" data-action="use-consumable" data-id="{{id}}" title="Use">Use</button>
           {{#if usesLabel}}<span class="sdrn-empty">{{usesLabel}}</span>{{/if}}
           {{/if}}
+          {{#if isSpellItem}}
+          <button type="button" class="sdrn-item-roll-btn" data-action="use-spell-item" data-id="{{id}}" title="{{localize "SDR5E.ItemSpell.Cast"}}"><i class="fas fa-wand-sparkles"></i> {{localize "SDR5E.ItemSpell.Cast"}}</button>
+          {{#if chargesLabel}}<span class="sdrn-empty">{{chargesLabel}}</span>{{/if}}
+          {{/if}}
           {{#if isHealersKit}}
           <button type="button" class="sdrn-item-roll-btn" data-action="use-healers-kit" data-id="{{id}}" title="Use Healer's Kit">Use</button>
           {{#if usesLabel}}<span class="sdrn-empty">{{usesLabel}}</span>{{/if}}

@@ -159,6 +159,9 @@ export const ITEM_SHEET_SCHEMAS = {
       { value: 'none', label: 'None' }, { value: 'sr', label: 'Short Rest' }, { value: 'lr', label: 'Long Rest' },
     ] },
     { key: 'uses.recharge', label: 'Recharge (0 = none, e.g. 5 = "Recharge 5-6")', type: 'number' },
+    { key: 'charges.value', label: 'Charges (current)', type: 'number' },
+    { key: 'charges.max', label: 'Charges (max)', type: 'number' },
+    { key: 'charges.recharge', label: 'Charges regained at dawn (e.g. 1d6+1, "all", blank = none)', type: 'text' },
   ] }] },
   language: { tabs: [{ id: 'main', label: 'Language', fields: [
     { key: 'description', label: 'Description', type: 'textarea' },
