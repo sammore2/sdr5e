@@ -1114,7 +1114,7 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     }
     if (action === 'create-item') {
       const type = target?.dataset?.itemType || target?.closest?.('[data-item-type]')?.dataset?.itemType || 'feature';
-      void this._createItem(type);
+      void this._createItem(type, target?.dataset?.section || '');
       return;
     }
     if (typeof super.onAction === 'function') super.onAction(action, id, target);
@@ -1466,15 +1466,18 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     await postItemToChat(this.document, item);
   }
 
-  async _createItem(type = 'feature') {
+  async _createItem(type = 'feature', section = '') {
     if (!this.document) return;
     const itemType = type || 'feature';
     const singular = ITEM_TYPE_SINGULAR[itemType] || itemType;
+    const data = getDefaultData(itemType);
+    // A creature action: a feature placed in the Actions table, edited on the item sheet (attack bonus, damage, save).
+    if (section) Object.assign(data, { actionCost: 'action', featureType: 'monster', monster: { section, attackBonus: null, saveDC: null, saveAbility: '' } });
     await api.post('/items', {
       worldId: window.Loom?.world?.id || this.document.worldId,
-      name: `New ${singular}`,
+      name: section ? 'New Action' : `New ${singular}`,
       type: itemType,
-      data: getDefaultData(itemType),
+      data,
       actorId: this.document.id,
     });
     await this._reloadDocument();
