@@ -307,6 +307,19 @@
     <div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.Filter"}}</label><input type="text" id="sdrn-wizard-search-classSpell" data-wizard-search="classSpell" value="{{_wizardSpellQuery}}" placeholder="{{localize 'SDR5E.CharacterWizard.FilterHint'}}" /></div>
     {{#each _wizardPreparedRows}}<div class="sdrn-wizard-picked">{{#if imgUrl}}<img class="sdrn-wizard-icon" src="{{imgUrl}}" alt="" />{{/if}}<span>{{name}} <small>{{localize "SDR5E.CharacterWizard.WizardSpellbook"}}</small></span><button type="button" class="sdrn-wizard-btn" data-action="wizard-toggle-wizard-prepared" data-id="{{id}}">{{#if selected}}{{localize "SDR5E.CharacterWizard.RemovePrepared"}}{{else}}{{localize "SDR5E.CharacterWizard.PrepareSpell"}}{{/if}}</button></div>{{/each}}
     {{#unless _wizardSpellsValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.CompleteWizardSpellChoices"}}</p>{{/unless}}
+    {{#if _wizardMasteryRequired}}
+    <h4>{{localize "SDR5E.CharacterWizard.WizardSpellMastery"}}</h4>
+    <p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.WizardSpellMasteryHint"}}</p>
+    <div class="sdrn-bio-field"><label>1</label><select name="w:wizardMastery.levelOne"><option value="">—</option>{{#each _wizardMasteryLevelOne}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
+    <div class="sdrn-bio-field"><label>2</label><select name="w:wizardMastery.levelTwo"><option value="">—</option>{{#each _wizardMasteryLevelTwo}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
+    {{/if}}
+    {{#if _wizardSignatureRequired}}
+    <h4>{{localize "SDR5E.CharacterWizard.WizardSignatureSpells"}}</h4>
+    <p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.WizardSignatureSpellsHint"}}</p>
+    <div class="sdrn-bio-field"><label>3</label><select name="w:wizardMastery.signature0"><option value="">—</option>{{#each _wizardSignatureFirst}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
+    <div class="sdrn-bio-field"><label>3</label><select name="w:wizardMastery.signature1"><option value="">—</option>{{#each _wizardSignatureSecond}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
+    {{/if}}
+    {{#unless _wizardMasteryValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.CompleteWizardMastery"}}</p>{{/unless}}
     {{else}}
     <p class="sdrn-wizard-hint">{{#if _wizardInitialSpellLevel}}{{localize "SDR5E.CharacterWizard.WizardSpellFoundation"}}{{else}}{{localize "SDR5E.CharacterWizard.WizardSpellAcquisitionHint"}}{{/if}}</p>
     <div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.Filter"}}</label><input type="text" id="sdrn-wizard-search-classSpell" data-wizard-search="classSpell" value="{{_classSpellQuery}}" placeholder="{{localize 'SDR5E.CharacterWizard.FilterHint'}}" /></div>

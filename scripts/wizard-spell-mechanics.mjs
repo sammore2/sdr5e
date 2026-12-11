@@ -105,3 +105,50 @@ function classSpellMaximum(level) {
 }
 import { classSpellcastingAtLevel, PREPARED_CLASS_SPELLCASTING } from './class-spellcasting.mjs';
 
+
+const asSpellbookItem = (entry) => ({ id: entry.id, name: entry.name, type: 'spell',
+  data: { ...entry.data, sourceClassIdentifier: 'wizard', wizardSpellbook: true } });
+
+/**
+ * Spell Mastery (18) and Signature Spells (20) for a Wizard created at that level,
+ * chosen from the spellbook being built (compendium entries, before items exist).
+ */
+export function resolveWizardCreationMastery(wizardLevel, spellbookEntries = [], choice = {}) {
+  const level = Number(wizardLevel);
+  const items = spellbookEntries.map(asSpellbookItem);
+  const mastery = level >= 18 ? resolveWizardSpellMasteryChoices(level, items, choice.levelOne, choice.levelTwo) : { valid: true };
+  const signature = level >= 20 ? resolveWizardSignatureSpellChoices(level, items, (choice.signature || []).filter(Boolean)) : { valid: true };
+  const nameOf = (id) => spellbookEntries.find((entry) => entry.id === id)?.name || '';
+  return {
+    valid: mastery.valid && signature.valid,
+    masteryRequired: level >= 18,
+    signatureRequired: level >= 20,
+    names: {
+      ...(level >= 18 ? { levelOne: nameOf(choice.levelOne), levelTwo: nameOf(choice.levelTwo) } : {}),
+      ...(level >= 20 ? { signature: (choice.signature || []).map(nameOf) } : {}),
+    },
+    options: {
+      levelOne: items.filter((item) => Number(item.data.spellLevel) === 1 && /^1 action$/i.test(String(item.data.castingTime || '').trim())),
+      levelTwo: items.filter((item) => Number(item.data.spellLevel) === 2 && /^1 action$/i.test(String(item.data.castingTime || '').trim())),
+      signature: items.filter((item) => Number(item.data.spellLevel) === 3),
+    },
+  };
+}
+
+/** Feature patches once the spellbook items exist on the actor (matched by name). */
+export function wizardMasteryFeaturePatches(names = {}, actorItems = []) {
+  const idOf = (name) => actorItems.find((item) => item.type === 'spell' && item.name === name
+    && (item.system || item.data || {}).wizardSpellbook === true)?.id;
+  const patches = {};
+  if (names.levelOne && names.levelTwo) {
+    patches['spell-mastery'] = { levelOneSpellId: idOf(names.levelOne), levelTwoSpellId: idOf(names.levelTwo) };
+  }
+  if (names.signature?.length === 2) {
+    const ids = names.signature.map(idOf);
+    patches['signature-spells'] = { signatureSpellIds: ids, signatureSpellUses: Object.fromEntries(ids.map((id) => [id, 0])) };
+  }
+  if (Object.values(patches).some((patch) => Object.values(patch).flat().some((value) => value === undefined))) {
+    throw new Error('Spell Mastery / Signature Spells could not find their spellbook spells.');
+  }
+  return patches;
+}

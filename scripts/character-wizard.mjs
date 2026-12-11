@@ -27,6 +27,7 @@ import { searchCompendiumEntries } from './utils.mjs';
 import { getDefaultData } from './schema.mjs';
 import { grantClassFeatures } from './class-features.mjs';
 import { resolveExpertiseChoices, resolveBardExpertiseProgression } from './expertise-mechanics.mjs';
+import { resolveWizardCreationMastery, wizardMasteryFeaturePatches } from './wizard-spell-mechanics.mjs';
 import { POINT_BUY_BUDGET, POINT_BUY_COST, rollAbilityScores, STANDARD_ARRAY, validateAbilityScores } from './ability-generation.mjs';
 import { applyClassChoiceInput, buildClassChoiceViews, classChoiceSlots, isFightingStyleFeat, resolveClassChoices } from './creation-class-choices.mjs';
 import { getSetting } from './settings.mjs';
@@ -153,6 +154,7 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
     classChoices: {},
     classSpellChoices: { cantrips: [], prepared: [] },
     wizardSpellChoices: { cantripsByLevel: {}, spellbookByLevel: {}, prepared: [] },
+    wizardMastery: { levelOne: '', levelTwo: '', signature: ['', ''] },
   };
 
   // Transient search UI state — not part of `_data`, never persisted to the
@@ -519,6 +521,19 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
       _wizardCreationStepLevel: wizardSpellLevel || '',
       _wizardInitialSpellLevel: Number(wizardSpellLevel) === 1,
       _wizardPreparedStep: wizardPreparedStep,
+      ...(() => {
+        const mastery = isWizardCreation ? resolveWizardCreationMastery(this._data.level, resolvedWizardSpells.spellbook, this._data.wizardMastery)
+          : { valid: true, masteryRequired: false, signatureRequired: false, options: {} };
+        const rows = (list, selected) => (list || []).map((item) => ({ id: item.id, name: item.name, selected: item.id === selected }));
+        return {
+          _wizardMasteryRequired: mastery.masteryRequired, _wizardSignatureRequired: mastery.signatureRequired,
+          _wizardMasteryValid: mastery.valid,
+          _wizardMasteryLevelOne: rows(mastery.options.levelOne, this._data.wizardMastery.levelOne),
+          _wizardMasteryLevelTwo: rows(mastery.options.levelTwo, this._data.wizardMastery.levelTwo),
+          _wizardSignatureFirst: rows(mastery.options.signature, this._data.wizardMastery.signature[0]),
+          _wizardSignatureSecond: rows(mastery.options.signature, this._data.wizardMastery.signature[1]),
+        };
+      })(),
       _wizardStepCounts: wizardStepCounts,
       _wizardCurrentSpellbookPicks: wizardSpellLevel
         ? (this._data.wizardSpellChoices.spellbookByLevel[wizardSpellLevel] || []).map((id) => this._classSpellEntries.find((entry) => entry.id === id)).filter(Boolean)
@@ -725,6 +740,7 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
         && isSpeciesChoiceValid(this._data.race.compendiumData?.identifier, this._data.raceChoices)
         && !!this._data.klass.entryId && !!this._data.background.entryId && !!this._backgroundFeatEntry?.data
         && humanChoicesValid && backgroundMagicInitiate.valid && humanMagicInitiate.valid && resolvedClassSpells.valid && resolvedWizardSpells.valid
+        && (!isWizardCreation || resolveWizardCreationMastery(this._data.level, resolvedWizardSpells.spellbook, this._data.wizardMastery).valid)
         && !this._creating && !this._creationBlocked && !creationJournal,
       _creationRecovery: creationJournal ? {
         actorName: creationJournal.actorName,
@@ -785,6 +801,14 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
       const selected = new Set(this._data.weaponMasterySelections);
       if (target.checked) selected.add(target.value); else selected.delete(target.value);
       this._data.weaponMasterySelections = [...selected];
+      void this.render();
+      return;
+    }
+    const masteryMatch = /^wizardMastery\.(levelOne|levelTwo|signature0|signature1)$/.exec(path);
+    if (masteryMatch) {
+      const key = masteryMatch[1];
+      if (key.startsWith('signature')) this._data.wizardMastery.signature[Number(key.slice(-1))] = target.value;
+      else this._data.wizardMastery[key] = target.value;
       void this.render();
       return;
     }
@@ -1320,6 +1344,12 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
       showToast?.(localizeCharacterWizard('CompleteWizardSpellChoices'), 'warning');
       return;
     }
+    const resolvedWizardMastery = isWizardCreation
+      ? resolveWizardCreationMastery(targetLevel, resolvedWizardSpells.spellbook, this._data.wizardMastery) : { valid: true, names: {} };
+    if (!resolvedWizardMastery.valid) {
+      showToast?.(localizeCharacterWizard('CompleteWizardMastery'), 'warning');
+      return;
+    }
     if (!resolvedClassSpells.valid) {
       showToast?.(localizeCharacterWizard('CompleteClassSpellChoices'), 'warning');
       return;
@@ -1583,6 +1613,7 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
       operations.push({ kind: 'class-features', label: `${this._data.klass.name} class features`, payload: {
         classIdentifier: classData.classIdentifier, toLevel: targetLevel,
         ...(subclassName ? { subclassName } : {}),
+        ...(Object.keys(resolvedWizardMastery.names).length ? { wizardMasteryNames: resolvedWizardMastery.names } : {}),
         ...(classData.classIdentifier === 'bard' ? { charismaScore: startingAbilityScores.cha } : {}),
         ...(classData.classIdentifier === 'bard' ? { bardExpertiseSelections: resolvedBardExpertise.selections } : {}),
         ...(weaponMasteryRequired ? { weaponMasterySelections: resolvedWeaponMastery.choices,
@@ -1663,7 +1694,9 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
             charismaScore: payload.charismaScore, bardExpertiseSelections: payload.bardExpertiseSelections,
             weaponMasterySelections: payload.weaponMasterySelections,
             weaponMasteryProficiencies: payload.weaponMasteryProficiencies,
-            featurePatches: payload.featurePatches || {}, subclassName: payload.subclassName || '',
+            featurePatches: { ...(payload.featurePatches || {}),
+              ...wizardMasteryFeaturePatches(payload.wizardMasteryNames, Array.isArray(existing) ? existing : existing?.items || []) },
+            subclassName: payload.subclassName || '',
           });
         },
       });
@@ -1722,7 +1755,9 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
             charismaScore: payload.charismaScore, bardExpertiseSelections: payload.bardExpertiseSelections,
             weaponMasterySelections: payload.weaponMasterySelections,
             weaponMasteryProficiencies: payload.weaponMasteryProficiencies,
-            featurePatches: payload.featurePatches || {}, subclassName: payload.subclassName || '',
+            featurePatches: { ...(payload.featurePatches || {}),
+              ...wizardMasteryFeaturePatches(payload.wizardMasteryNames, Array.isArray(existing) ? existing : existing?.items || []) },
+            subclassName: payload.subclassName || '',
           });
         },
       });

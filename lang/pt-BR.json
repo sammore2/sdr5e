@@ -623,6 +623,11 @@
       "MagicInitiateListTaken": "A lista {list} já foi usada pelo Iniciado em Magia do antecedente. Este talento pode ser repetido, mas cada vez com uma lista de magias diferente (SRD 5.2).",
       "ClassChoicesHeading": "Recursos de classe",
       "ClassChoicesHint": "Escolhas que a sua classe exige neste nível (SRD 5.2).",
+      "WizardSpellMastery": "Maestria em Magia (Mago 18)",
+      "WizardSpellMasteryHint": "Escolha uma magia de nível 1 e uma de nível 2 do grimório, com tempo de conjuração de uma ação. Você as conjura no nível mínimo sem gastar espaço.",
+      "WizardSignatureSpells": "Magias Assinatura (Mago 20)",
+      "WizardSignatureSpellsHint": "Escolha duas magias de nível 3 do grimório. Ficam sempre preparadas e podem ser conjuradas uma vez cada, no nível 3, sem gastar espaço (recupera em descanso curto ou longo).",
+      "CompleteWizardMastery": "Escolha as magias de Maestria em Magia / Magias Assinatura.",
       "AbilityMethod": {
         "standard": "Array Padrão",
         "standardHint": "Distribua 15, 14, 13, 12, 10 e 8, uma vez cada.",

@@ -623,6 +623,11 @@
       "MagicInitiateListTaken": "The {list} list is already used by the background's Magic Initiate. This feat is repeatable, but each time with a different spell list (SRD 5.2).",
       "ClassChoicesHeading": "Class Features",
       "ClassChoicesHint": "Choices your class requires at this level (SRD 5.2).",
+      "WizardSpellMastery": "Spell Mastery (Wizard 18)",
+      "WizardSpellMasteryHint": "Choose a level 1 and a level 2 spellbook spell with a casting time of an action. You can cast them at their lowest level without a spell slot.",
+      "WizardSignatureSpells": "Signature Spells (Wizard 20)",
+      "WizardSignatureSpellsHint": "Choose two level 3 spellbook spells. They are always prepared and can each be cast once at level 3 without a spell slot (regained on a Short or Long Rest).",
+      "CompleteWizardMastery": "Choose the Spell Mastery / Signature Spells spells.",
       "AbilityMethod": {
         "standard": "Standard Array",
         "standardHint": "Assign 15, 14, 13, 12, 10 and 8, once each.",
