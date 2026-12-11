@@ -617,7 +617,9 @@
       "ResumeConfirmedSteps": "Resume confirmed pending steps",
       "AcknowledgeManualReview": "I checked the world; clear this checkpoint",
       "CreationRecoveryAcknowledged": "Checkpoint cleared after manual review. Confirm whether the character or item was created before retrying.",
-      "CreateCharacter": "Create Character"
+      "CreateCharacter": "Create Character",
+      "ApplyToSheet": "Apply to Sheet",
+      "MagicInitiateListTaken": "The {list} list is already used by the background's Magic Initiate. This feat is repeatable, but each time with a different spell list (SRD 5.2)."
     },
     "Spell": {
       "DamageTypeChoose": "Choose the damage type",

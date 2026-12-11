@@ -617,7 +617,9 @@
       "ResumeConfirmedSteps": "Retomar etapas pendentes confirmadas",
       "AcknowledgeManualReview": "Conferi o mundo; limpar este registro",
       "CreationRecoveryAcknowledged": "Registro limpo após revisão manual. Confirme se o personagem ou item foi criado antes de tentar novamente.",
-      "CreateCharacter": "Criar personagem"
+      "CreateCharacter": "Criar personagem",
+      "ApplyToSheet": "Aplicar à ficha",
+      "MagicInitiateListTaken": "A lista {list} já foi usada pelo Iniciado em Magia do antecedente. Este talento pode ser repetido, mas cada vez com uma lista de magias diferente (SRD 5.2)."
     },
     "Spell": {
       "DamageTypeChoose": "Escolha o tipo de dano",

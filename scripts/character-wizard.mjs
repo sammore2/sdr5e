@@ -313,8 +313,13 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
         .map((entry) => ({ id: entry.id, name: entry.name, selected: false }));
       const cantripOptions = byLevel(0);
       const spellOptions = byLevel(1);
+      const takenLists = magicInitiateAllowedLists(featName).filter((value) => disallowedLists.includes(value));
       return {
         owner, list,
+        // SRD 5.2: Magic Initiate is repeatable only with a different spell list each time.
+        listTakenNote: takenLists.length
+          ? localizeCharacterWizard('MagicInitiateListTaken').replace('{list}', takenLists.map((value) => localizeCharacterWizard(`MagicInitiateLists.${value}`)).join(', '))
+          : '',
         lists: allowedLists.map((value) => ({ value, label: localizeCharacterWizard(`MagicInitiateLists.${value}`), selected: current.list === value })),
         abilities: ['int', 'wis', 'cha'].map((value) => ({ value, label: localizeCharacterWizard(`MagicInitiateAbilities.${value}`), selected: current.ability === value })),
         cantrip1: cantripOptions.map((option) => ({ ...option, selected: current.cantrips?.[0] === option.id })),
@@ -488,6 +493,7 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
       _stepReview: step === 'review',
       _isFirst: this._step === 0,
       _isLast: this._step === activeSteps.length - 1,
+      _createLabelKey: this._existingActor ? 'SDR5E.CharacterWizard.ApplyToSheet' : 'SDR5E.CharacterWizard.CreateCharacter',
       _activeSteps: activeSteps,
       _data: this._data,
       _abilities: ABILITY_KEYS.map((k) => ({ key: k, label: ABILITY_LABELS[k], value: this._data.abilities[k] })),
@@ -1102,7 +1108,7 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
     const featMode = featChoice && (featChoice.kind === 'epic-boon'
       || this._data.progressionSelections[featChoice.id]?.mode === 'feat');
     void this.render();
-    if (stepId === 'spells') void this._loadClassSpellEntries().then(() => this.render());
+    if (stepId === 'spells' || /^wizard-(spells-\d+|prepared)$/.test(stepId)) void this._loadClassSpellEntries().then(() => this.render());
     const kind = stepId === 'race' ? 'race' : stepId === 'background' ? 'background' : stepId === 'class' ? 'klass'
       : levelChoices.some((choice) => choice.kind === 'subclass') && !this._data.subclass.entryId ? 'subclass'
         : featMode ? 'feat' : null;
