@@ -8,6 +8,7 @@ import { resolveWizardScholarChoice, WIZARD_SCHOLAR_SKILLS } from './wizard-scho
 import { CLASS_PROFICIENCIES } from './class-proficiencies.mjs';
 import { SRD_RARE_LANGUAGES, SRD_STANDARD_LANGUAGES } from './language-mechanics.mjs';
 import { SKILL_LABELS } from './config.mjs';
+import { classSpellcastingAtLevel, mysticArcanumUseState } from './class-spellcasting.mjs';
 
 const SRD = 'SRD 5.2 (CC-BY-4.0)';
 const ALL_SKILLS = Object.keys(SKILL_LABELS);
@@ -59,6 +60,16 @@ export const METAMAGIC_OPTIONS = Object.freeze([
   { identifier: 'twinned-spell', name: 'Twinned Spell', summary: '1 SP: increase the spell\'s effective level by 1 to target one more creature.' },
 ]);
 
+/** Beast Shapes table (Druid 2/4/8): known forms, maximum CR, Fly Speed allowed. */
+export function wildShapeLimits(level) {
+  if (level >= 8) return { known: 8, maxCr: 1, fly: true };
+  if (level >= 4) return { known: 6, maxCr: 0.5, fly: false };
+  if (level >= 2) return { known: 4, maxCr: 0.25, fly: false };
+  return { known: 0, maxCr: 0, fly: false };
+}
+const crValue = (cr) => { const [a, b] = String(cr ?? '').split('/').map(Number); return b ? a / b : Number(a); };
+const beastName = (name) => String(name || '').replace(/\s*\(Creature\)$/i, '');
+
 const metamagicKnown = (level) => (level >= 17 ? 6 : level >= 10 ? 4 : level >= 2 ? 2 : 0);
 
 /** Fixed-option choices: value → [label, hint]. */
@@ -96,6 +107,11 @@ const SLOT_DEFINITIONS = Object.freeze([
   { id: 'cleric-blessed-strikes', classId: 'cleric', level: 7, kind: 'option', option: 'blessed-strikes', feature: 'blessed-strikes' },
   { id: 'druid-elemental-fury', classId: 'druid', level: 7, kind: 'option', option: 'elemental-fury', feature: 'elemental-fury' },
   { id: 'sorcerer-metamagic', classId: 'sorcerer', level: 2, kind: 'metamagic', feature: 'metamagic' },
+  { id: 'druid-wild-shape-forms', classId: 'druid', level: 2, kind: 'beast-forms', feature: 'wild-shape' },
+  { id: 'lore-magical-discoveries', classId: 'bard', subclass: 'college of lore', level: 6, kind: 'spells', count: 2,
+    lists: ['cleric', 'druid', 'wizard'], spellLevel: 'castable', flag: 'magicalDiscovery', alwaysPrepared: true },
+  ...[[11, 6], [13, 7], [15, 8], [17, 9]].map(([level, circle]) => ({ id: `warlock-mystic-arcanum-${circle}`, classId: 'warlock',
+    level, kind: 'spells', count: 1, lists: ['warlock'], spellLevel: circle, arcanum: circle })),
   { id: 'champion-additional-fighting-style', classId: 'fighter', subclass: 'champion', level: 7, kind: 'fighting-style' },
   { id: 'hunter-hunters-prey', classId: 'ranger', subclass: 'hunter', level: 3, kind: 'option', option: 'hunters-prey' },
   { id: 'hunter-defensive-tactics', classId: 'ranger', subclass: 'hunter', level: 7, kind: 'option', option: 'defensive-tactics' },
@@ -119,6 +135,9 @@ export function classChoiceSlots(classIdentifier, fromLevel, toLevel, subclassNa
     if (def.kind === 'invocations') {
       const count = INVOCATIONS_BY_LEVEL[Math.min(20, to)] - INVOCATIONS_BY_LEVEL[Math.min(20, from)];
       if (count > 0) slots.push({ ...def, count });
+    } else if (def.kind === 'beast-forms') {
+      const count = wildShapeLimits(to).known - wildShapeLimits(from).known;
+      if (count > 0) slots.push({ ...def, count });
     } else if (def.kind === 'metamagic') {
       const count = metamagicKnown(to) - metamagicKnown(from);
       if (count > 0) slots.push({ ...def, count });
@@ -127,6 +146,18 @@ export function classChoiceSlots(classIdentifier, fromLevel, toLevel, subclassNa
     }
   }
   return slots;
+}
+
+/** Slots opened by other picks: Pact of the Tome (3 cantrips + 2 level-1 rituals) and Lessons of the First Ones. */
+export function expandClassChoiceSlots(slots, selection = {}) {
+  const invocationPicks = slots.filter((slot) => slot.kind === 'invocations').flatMap((slot) => selection[slot.id]?.values || []);
+  const extra = [];
+  if (invocationPicks.includes('pact-of-the-tome')) {
+    extra.push({ id: 'warlock-tome-cantrips', classId: 'warlock', kind: 'spells', count: 3, lists: null, spellLevel: 0, flag: 'bookOfShadows', alwaysPrepared: true },
+      { id: 'warlock-tome-rituals', classId: 'warlock', kind: 'spells', count: 2, lists: null, spellLevel: 1, ritual: true, flag: 'bookOfShadows', alwaysPrepared: true });
+  }
+  if (invocationPicks.includes('lessons-of-the-first-ones')) extra.push({ id: 'warlock-lessons-origin-feat', classId: 'warlock', kind: 'origin-feat', count: 1 });
+  return [...slots.filter((slot) => !extra.some((added) => added.id === slot.id)), ...extra];
 }
 
 export function isFightingStyleFeat(entry) {
@@ -183,6 +214,36 @@ export function classChoiceOptions(slot, ctx, selection = {}) {
     return [...SRD_STANDARD_LANGUAGES, ...SRD_RARE_LANGUAGES]
       .filter((name) => !(ctx.knownLanguages || []).includes(name)).map((value) => ({ value, label: value }));
   }
+  if (slot.kind === 'beast-forms') {
+    const limits = wildShapeLimits(Number(ctx.classLevel) || 0);
+    const owned = ctx.ownedBeastForms || [];
+    return (ctx.beastEntries || []).filter((entry) => String(entry.data?.details?.creatureType || '').toLowerCase() === 'beast'
+      && crValue(entry.data?.details?.cr) <= limits.maxCr
+      && (limits.fly || !(Number(entry.data?.attributes?.movement?.fly) > 0))
+      && !owned.includes(beastName(entry.name)))
+      .map((entry) => ({ value: beastName(entry.name), label: beastName(entry.name), imgUrl: entry.imgUrl,
+        hint: `CR ${entry.data?.details?.cr}` }));
+  }
+  if (slot.kind === 'spells') {
+    const maxLevel = slot.spellLevel === 'castable'
+      ? classSpellcastingAtLevel(slot.classId, Number(ctx.classLevel) || 1)?.maximumSpellLevel || 0 : slot.spellLevel;
+    const owned = (ctx.ownedSpellNames || []).map((name) => name.toLowerCase());
+    const takenElsewhere = Object.entries(selection).filter(([id]) => id !== slot.id).flatMap(([, value]) => valuesOf(value));
+    return (ctx.spellEntries || []).filter((entry) => {
+      const level = Number(entry.data?.spellLevel);
+      return (slot.spellLevel === 'castable' ? level >= 0 && level <= maxLevel : level === maxLevel)
+        && (!slot.lists || slot.lists.some((list) => entry.data?.classes?.includes(list)))
+        && (!slot.ritual || entry.data?.ritual === true || entry.data?.ritual === 1)
+        && !owned.includes(String(entry.name).toLowerCase()) && !takenElsewhere.includes(entry.id);
+    }).map((entry) => ({ value: entry.id, label: entry.name, imgUrl: entry.imgUrl,
+      hint: Number(entry.data?.spellLevel) ? `${entry.data.spellLevel}` : '0' }));
+  }
+  if (slot.kind === 'origin-feat') {
+    const owned = ctx.ownedFeatIdentifiers || [];
+    return (ctx.originFeatEntries || []).filter((entry) => /Category:\s*Origin Feat/i.test(String(entry.data?.description || ''))
+      && (/Repeatable:\s*Yes/i.test(String(entry.data?.description || '')) || !owned.includes(entry.data?.identifier)))
+      .map((entry) => ({ value: entry.data.identifier, label: entry.name, imgUrl: entry.imgUrl }));
+  }
   if (slot.kind === 'option') return Object.entries(OPTION_CHOICES[slot.option] || {}).map(([value, [label, hint]]) => ({ value, label, hint }));
   if (slot.kind === 'metamagic') {
     return METAMAGIC_OPTIONS.filter((entry) => !(ctx.ownedMetamagic || []).includes(entry.identifier))
@@ -213,7 +274,8 @@ const picks = (selection, slot) => valuesOf(selection[slot.id]);
  * proficientSkills, expertiseSkills, knownLanguages, spellEntries, baseCantripIds,
  * fightingStyleEntries, ownedFightingStyles, ownedInvocations, ownedMetamagic, warlockCantrips }.
  */
-export function resolveClassChoices(slots, selection = {}, ctx = {}) {
+export function resolveClassChoices(baseSlots, selection = {}, ctx = {}) {
+  const slots = expandClassChoiceSlots(baseSlots, selection);
   const context = { proficientSkills: [], expertiseSkills: [], knownLanguages: [], spellEntries: [], baseCantripIds: [], ...ctx,
     slotKinds: Object.fromEntries(slots.map((slot) => [slot.id, slot.kind])) };
   const result = { valid: true, errors: [], featurePatches: {}, subclassPatches: {}, stored: {}, expertise: [], grantedSkills: [],
@@ -236,7 +298,7 @@ export function resolveClassChoices(slots, selection = {}, ctx = {}) {
     const allowed = classChoiceOptions(slot, context, selection).filter((option) => !option.blocked && !option.disabled).map((option) => option.value);
     const label = (values) => result.summary.push({ slot: slot.id, kind: slot.kind, values });
 
-    if (['expertise', 'skills', 'languages', 'metamagic', 'invocations'].includes(slot.kind)) {
+    if (['expertise', 'skills', 'languages', 'metamagic', 'invocations', 'beast-forms', 'spells', 'origin-feat'].includes(slot.kind)) {
       if (chosen.length !== slot.count || new Set(chosen).size !== chosen.length || !chosen.every((value) => allowed.includes(value))) {
         fail(slot, `${slot.kind}-choice-required`); continue;
       }
@@ -244,7 +306,27 @@ export function resolveClassChoices(slots, selection = {}, ctx = {}) {
       if (slot.kind === 'skills') { result.grantedSkills.push(...chosen); patch(slot, slot.subclass ? { skills: chosen } : { selectedSkills: chosen }); }
       if (slot.kind === 'languages') { result.languages.push(...chosen); patch(slot, { selectedLanguages: chosen }); }
       if (slot.kind === 'metamagic') patch(slot, { selectedMetamagic: chosen });
+      if (slot.kind === 'beast-forms') patch(slot, { knownForms: chosen });
+      if (slot.kind === 'spells') {
+        for (const id of chosen) {
+          const entry = context.spellEntries.find((candidate) => candidate.id === id);
+          result.items.push({ name: entry.name, type: 'spell', data: slot.arcanum
+            ? { ...entry.data, prepared: false, sourceClassIdentifier: slot.classId, mysticArcanumCircle: slot.arcanum, uses: mysticArcanumUseState() }
+            : { ...entry.data, prepared: true, alwaysPrepared: !!slot.alwaysPrepared, sourceClassIdentifier: slot.classId, [slot.flag]: true } });
+        }
+        if (slot.subclass) patch(slot, { spells: chosen.map((id) => context.spellEntries.find((entry) => entry.id === id).name) });
+      }
+      if (slot.kind === 'origin-feat') {
+        const entry = context.originFeatEntries.find((candidate) => candidate.data?.identifier === chosen[0]);
+        result.items.push({ name: entry.name, type: 'feat', data: { ...entry.data, sourceClassIdentifier: 'warlock',
+          sourceInvocation: 'lessons-of-the-first-ones', effectAutomation: 'manual' } });
+      }
       if (slot.kind === 'invocations') {
+        const familiar = context.spellEntries.find((entry) => entry.name === 'Find Familiar');
+        if (chosen.includes('pact-of-the-chain') && familiar && !(context.ownedSpellNames || []).includes('Find Familiar')) {
+          result.items.push({ name: familiar.name, type: 'spell', data: { ...familiar.data, prepared: true, alwaysPrepared: true,
+            sourceClassIdentifier: 'warlock', pactOfTheChain: true } });
+        }
         patch(slot, { selectedInvocationIdentifiers: chosen });
         if (!result.featurePatches[slot.feature].selectedInvocationIdentifier) result.featurePatches[slot.feature].selectedInvocationIdentifier = chosen[0];
       }
@@ -308,11 +390,11 @@ export function classChoiceCantrips(slot, value, spellEntries = [], excludeIds =
     && (slot.kind !== 'divine-order' || entry.data?.source === SRD)) };
 }
 
-const MULTI_KINDS = ['expertise', 'skills', 'languages', 'metamagic', 'invocations'];
+const MULTI_KINDS = ['expertise', 'skills', 'languages', 'metamagic', 'invocations', 'beast-forms', 'spells', 'origin-feat'];
 
 /** Template rows for every slot (both wizards render the same markup). */
-export function buildClassChoiceViews(slots, selection, ctx, result, { title = (id) => id, skillLabel = (key) => key } = {}) {
-  return slots.map((slot) => {
+export function buildClassChoiceViews(baseSlots, selection, ctx, result, { title = (id) => id, skillLabel = (key) => key } = {}) {
+  return expandClassChoiceSlots(baseSlots, selection).map((slot) => {
     const current = selection[slot.id] || { values: [], cantrips: [] };
     const values = current.values || [];
     const multi = MULTI_KINDS.includes(slot.kind);
@@ -369,6 +451,9 @@ export function actorClassChoiceContext(systemData = {}, items = []) {
       ...asArray(data(feature('eldritch-invocations')).selectedInvocationIdentifiers),
       ...asArray(data(feature('eldritch-invocations')).selectedInvocationIdentifier)])],
     ownedMetamagic: [...new Set([...asArray(stored['sorcerer-metamagic']), ...asArray(data(feature('metamagic')).selectedMetamagic)])],
+    ownedBeastForms: asArray(data(feature('wild-shape')).knownForms),
+    ownedSpellNames: items.filter((item) => item.type === 'spell').map((item) => item.name),
+    ownedFeatIdentifiers: items.filter((item) => item.type === 'feat').map((item) => data(item).identifier),
     warlockCantrips: items.filter((item) => item.type === 'spell' && Number(data(item).spellLevel) === 0
       && (data(item).sourceClassIdentifier === 'warlock' || data(item).classes?.includes('warlock'))).map((item) => ({ ...item, data: data(item) })),
   };

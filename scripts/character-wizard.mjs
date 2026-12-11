@@ -41,7 +41,7 @@ import { startingExperiencePoints } from './xp-progression.mjs';
 import { isHumanSpeciesChoiceValid, isSpeciesChoiceValid, normalizeFeatChoiceName, recordSpeciesChoice, speciesChoiceRule, speciesVariantEntries } from './species-mechanics.mjs';
 import { clearCreationJournal, creationJournalCanResume, createCreationJournal, readCreationJournal, runCreationJournal, writeCreationJournal } from './creation-journal.mjs';
 import { buildMagicInitiateSpellData, isMagicInitiate, magicInitiateAllowedLists, resolveMagicInitiateChoices } from './magic-initiate.mjs';
-import { classSpellcastingAtLevel, resolvePreparedClassSpellChoices, resolveWizardCreationChoices, wizardCreationChoicesAtLevel } from './class-spellcasting.mjs';
+import { classSpellcastingAtLevel, resolvePreparedClassSpellChoices, resolveWizardCreationChoices, wizardCreationChoicesAtLevel, isOnClassSpellList } from './class-spellcasting.mjs';
 import { resolveSubclassAlwaysPreparedSpells, subclassSpellGrantItemData } from './subclass-spell-grants.mjs';
 import { applyCharacterLanguages, resolveCharacterLanguages } from './language-mechanics.mjs';
 
@@ -180,6 +180,8 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
   _existingActor = null;
   _fightingStyleEntries = [];
   _allSpellEntries = [];
+  _beastEntries = [];
+  _originFeatEntries = [];
 
   _progressionPlan() {
     const classId = this._data.klass?.compendiumData?.classIdentifier || '';
@@ -999,9 +1001,12 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
     const classIdentifier = this._data.klass?.compendiumData?.classIdentifier || '';
     const needsStyles = classChoiceSlots(classIdentifier, 0, Number(this._data.level) || 1, this._data.subclass?.name)
       .some((slot) => slot.kind === 'fighting-style');
-    if (needsStyles && !this._fightingStyleEntries.length) {
-      this._fightingStyleEntries = (await searchCompendiumEntries('feat', '', true)).filter(isFightingStyleFeat);
+    if ((needsStyles && !this._fightingStyleEntries.length) || (classIdentifier === 'warlock' && !this._originFeatEntries.length)) {
+      const feats = await searchCompendiumEntries('feat', '', true);
+      this._fightingStyleEntries = feats.filter(isFightingStyleFeat);
+      this._originFeatEntries = feats.filter((entry) => /Category:\s*Origin Feat/i.test(String(entry.data?.description || '')));
     }
+    if (classIdentifier === 'druid' && !this._beastEntries.length) this._beastEntries = await searchCompendiumEntries('npc', '', true);
   }
 
   /** Class/subclass choice slots for the starting level, their context and resolution. */
@@ -1012,7 +1017,9 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
     const spells = this._allSpellEntries;
     const ctx = {
       classLevel: level, proficientSkills, expertiseSkills, knownLanguages, spellEntries: spells, baseCantripIds,
-      fightingStyleEntries: this._fightingStyleEntries,
+      fightingStyleEntries: this._fightingStyleEntries, beastEntries: this._beastEntries, originFeatEntries: this._originFeatEntries,
+      ownedSpellNames: spells.filter((entry) => [...this._data.classSpellChoices.cantrips, ...this._data.classSpellChoices.prepared]
+        .includes(entry.id)).map((entry) => entry.name),
       warlockCantrips: spells.filter((entry) => this._data.classSpellChoices.cantrips.includes(entry.id)),
       slotKinds: Object.fromEntries(slots.map((slot) => [slot.id, slot.kind])),
     };
@@ -1024,7 +1031,8 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
     const classIdentifier = this._data.klass?.compendiumData?.classIdentifier || '';
     if (!['bard', 'cleric', 'druid', 'sorcerer', 'warlock', 'paladin', 'ranger', 'wizard'].includes(classIdentifier)) return;
     const entries = await searchCompendiumEntries('spell', '', true);
-    this._classSpellEntries = entries.filter((entry) => entry.data?.classes?.includes(classIdentifier));
+    const level = Number(this._data.level) || 1;
+    this._classSpellEntries = entries.filter((entry) => isOnClassSpellList(entry.data, classIdentifier, level));
   }
 
   _toggleClassSpell(id) {

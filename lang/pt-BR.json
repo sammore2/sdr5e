@@ -693,7 +693,16 @@
           "hunter-defensive-tactics": "Táticas Defensivas (Caçador 7)",
           "draconic-elemental-affinity": "Afinidade Elemental (Feitiçaria Dracônica 6)",
           "lore-bonus-proficiencies": "Proficiências Bônus (Colégio do Saber 3)",
-          "land-circle-type": "Tipo de Terreno (Círculo da Terra 3)"
+          "land-circle-type": "Tipo de Terreno (Círculo da Terra 3)",
+          "druid-wild-shape-forms": "Formas Conhecidas da Forma Selvagem",
+          "lore-magical-discoveries": "Descobertas Mágicas (Colégio do Saber 6)",
+          "warlock-mystic-arcanum-6": "Arcano Místico (círculo 6)",
+          "warlock-mystic-arcanum-7": "Arcano Místico (círculo 7)",
+          "warlock-mystic-arcanum-8": "Arcano Místico (círculo 8)",
+          "warlock-mystic-arcanum-9": "Arcano Místico (círculo 9)",
+          "warlock-tome-cantrips": "Livro das Sombras: 3 truques (qualquer lista)",
+          "warlock-tome-rituals": "Livro das Sombras: 2 rituais de nível 1",
+          "warlock-lessons-origin-feat": "Lições dos Primeiros: talento de origem"
         },
         "Requires": "Requer"
       }

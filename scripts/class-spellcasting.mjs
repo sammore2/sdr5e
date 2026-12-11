@@ -216,17 +216,30 @@ export function inspectBardSpellState(classLevel, preparedItems, cantripItems) {
   return inspectPreparedSpellState('bard', classLevel, preparedItems, cantripItems, true);
 }
 
-export function inspectPreparedSpellState(classIdentifier, classLevel, preparedItems, cantripItems, exactPreparedCount = false) {
+/**
+ * Magical Secrets (Bard 10+): new prepared Bard spells may come from the Bard,
+ * Cleric, Druid and Wizard lists. Cantrips always use the class's own list.
+ */
+export function isOnClassSpellList(data, classIdentifier, classLevel) {
+  const lists = classIdentifier === 'bard' && Number(classLevel) >= 10 && Number(data?.spellLevel) >= 1
+    ? ['bard', 'cleric', 'druid', 'wizard'] : [classIdentifier];
+  return lists.some((list) => data?.classes?.includes(list));
+}
+
+export function inspectPreparedSpellState(classIdentifier, classLevel, allPreparedItems, allCantripItems, exactPreparedCount = false) {
   const progression = classSpellcastingAtLevel(classIdentifier, classLevel);
-  if (!progression || !Array.isArray(preparedItems) || !Array.isArray(cantripItems)) {
+  if (!progression || !Array.isArray(allPreparedItems) || !Array.isArray(allCantripItems)) {
     return { valid: false, errors: ['prepared-spell-data-unavailable'] };
   }
   const dataOf = (item) => item?.system || item?.data || {};
+  // Always-prepared grants (subclass spells, Book of Shadows, Magical Discoveries) don't count against the class limits.
+  const preparedItems = allPreparedItems.filter((item) => !dataOf(item).alwaysPrepared);
+  const cantripItems = allCantripItems.filter((item) => !dataOf(item).alwaysPrepared);
   const errors = [];
   if (exactPreparedCount ? preparedItems.length !== progression.prepared : preparedItems.length > progression.prepared) errors.push('prepared-spell-count-mismatch');
   if (cantripItems.length !== progression.cantrips) errors.push('cantrip-count-mismatch');
   if (preparedItems.some((item) => dataOf(item).sourceClassIdentifier !== classIdentifier
-    || !dataOf(item).classes?.includes(classIdentifier) || Number(dataOf(item).spellLevel) < 1
+    || !isOnClassSpellList(dataOf(item), classIdentifier, classLevel) || Number(dataOf(item).spellLevel) < 1
     || Number(dataOf(item).spellLevel) > progression.maximumSpellLevel)) errors.push('bard-prepared-provenance-invalid');
   if (cantripItems.some((item) => dataOf(item).sourceClassIdentifier !== classIdentifier
     || !dataOf(item).classes?.includes(classIdentifier) || Number(dataOf(item).spellLevel) !== 0)) errors.push('cantrip-provenance-invalid');
@@ -364,7 +377,7 @@ export function resolvePreparedClassSpellChoices(classIdentifier, classLevel, sp
     const unique = new Set(ids);
     if (unique.size !== ids.length) errors.push('duplicate-spell-choice');
     return ids.map((id) => spellEntries.find((entry) => entry?.id === id
-      && entry.data?.classes?.includes(classIdentifier)
+      && isOnClassSpellList(entry.data, classIdentifier, classLevel)
       && Number(entry.data?.spellLevel) >= levelMin
       && Number(entry.data?.spellLevel) <= levelMax)).filter(Boolean);
   };

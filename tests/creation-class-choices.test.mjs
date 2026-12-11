@@ -145,3 +145,50 @@ test('Level Up reads owned picks from the actor and applies form input', () => {
   assert.equal(selection['paladin-fighting-style'].cantrips[1], 'light');
   assert.equal(applyClassChoiceInput(selection, 'hpMode', { value: 'x' }), false);
 });
+
+test('Wild Shape known forms follow the Beast Shapes table', () => {
+  assert.deepEqual(ids(classChoiceSlots('druid', 0, 2)).filter((id) => id.startsWith('druid-wild')), ['druid-wild-shape-forms:4']);
+  assert.deepEqual(ids(classChoiceSlots('druid', 3, 4)), ['druid-wild-shape-forms:2']);
+  assert.deepEqual(ids(classChoiceSlots('druid', 7, 8)), ['druid-wild-shape-forms:2']);
+  const beast = (name, cr, fly = 0) => ({ name: `${name} (Creature)`, data: { details: { creatureType: 'beast', cr }, attributes: { movement: { fly } } } });
+  const beasts = [beast('Rat', '0'), beast('Wolf', '1/4'), beast('Owl', '0', 60), beast('Ape', '1/2'), beast('Brown Bear', '1')];
+  const [slot] = classChoiceSlots('druid', 1, 2);
+  assert.deepEqual(classChoiceOptions(slot, { classLevel: 2, beastEntries: beasts }).map((option) => option.value), ['Rat', 'Wolf']);
+  assert.deepEqual(classChoiceOptions(slot, { classLevel: 8, beastEntries: beasts, ownedBeastForms: ['Rat'] }).map((option) => option.value),
+    ['Wolf', 'Owl', 'Ape', 'Brown Bear']);
+});
+
+test('Pact of the Tome opens cantrip/ritual picks; Pact of the Chain grants Find Familiar; Lessons grants an Origin feat', () => {
+  const [slot] = classChoiceSlots('warlock', 0, 2);
+  const spells = [eldritchBlast, light, guidance, sacredFlame,
+    spell('detect-magic', ['wizard'], { spellLevel: 1, ritual: true }), spell('alarm', ['wizard'], { spellLevel: 1, ritual: true }),
+    spell('shield', ['wizard'], { spellLevel: 1 }), { ...spell('ff', ['wizard'], { spellLevel: 1, ritual: true }), name: 'Find Familiar' }];
+  const alert = { id: 'alert', name: 'Alert', data: { identifier: 'alert', description: 'Category: Origin Feat\n\nx' } };
+  const base = { classLevel: 2, spellEntries: spells, warlockCantrips: [eldritchBlast], originFeatEntries: [alert] };
+  const selection = { [slot.id]: pick('pact-of-the-tome', 'lessons-of-the-first-ones', 'eldritch-mind') };
+  const missing = resolveClassChoices([slot], selection, base);
+  assert.deepEqual(missing.errors.map((error) => error.slot).sort(), ['warlock-lessons-origin-feat', 'warlock-tome-cantrips', 'warlock-tome-rituals']);
+  const ritualOptions = classChoiceOptions({ id: 'warlock-tome-rituals', kind: 'spells', spellLevel: 1, ritual: true, lists: null }, base, selection);
+  assert.deepEqual(ritualOptions.map((option) => option.value), ['detect-magic', 'alarm', 'ff']);
+  const ok = resolveClassChoices([slot], { ...selection, 'warlock-tome-cantrips': pick('light', 'guidance', 'sacred-flame'),
+    'warlock-tome-rituals': pick('detect-magic', 'alarm'), 'warlock-lessons-origin-feat': pick('alert') }, base);
+  assert.equal(ok.valid, true);
+  assert.equal(ok.items.filter((item) => item.data.bookOfShadows && item.data.alwaysPrepared).length, 5);
+  assert.equal(ok.items.find((item) => item.type === 'feat').name, 'Alert');
+  const chain = resolveClassChoices([slot], { [slot.id]: pick('pact-of-the-chain', 'eldritch-mind', 'devils-sight') }, base);
+  assert.equal(chain.items.some((item) => item.name === 'Find Familiar' && item.data.alwaysPrepared), true);
+});
+
+test('Mystic Arcanum at creation and Magical Discoveries', () => {
+  assert.deepEqual(ids(classChoiceSlots('warlock', 0, 13)).filter((id) => id.includes('arcanum')),
+    ['warlock-mystic-arcanum-6:1', 'warlock-mystic-arcanum-7:1']);
+  const sixth = spell('eyebite', ['warlock'], { spellLevel: 6 });
+  const arcanum = classChoiceSlots('warlock', 10, 11).find((slot) => slot.id === 'warlock-mystic-arcanum-6');
+  const result = resolveClassChoices([arcanum], { [arcanum.id]: pick('eyebite') }, { spellEntries: [sixth] });
+  assert.equal(result.items[0].data.mysticArcanumCircle, 6);
+  assert.equal(result.items[0].data.prepared, false);
+  const [discoveries] = classChoiceSlots('bard', 5, 6, 'College of Lore');
+  const options = classChoiceOptions(discoveries, { classLevel: 6, spellEntries: [light, spell('fireball', ['wizard'], { spellLevel: 3 }),
+    spell('heal', ['cleric'], { spellLevel: 6 }), spell('vicious-mockery', ['bard'])] });
+  assert.deepEqual(options.map((option) => option.value), ['light', 'fireball']);
+});

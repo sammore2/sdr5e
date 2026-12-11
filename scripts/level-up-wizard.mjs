@@ -23,7 +23,7 @@ import { featMechanicsSupport, getFeatMechanics, resolveFeatMechanicChoices, wit
 import { getSetting } from './settings.mjs';
 import { resolveLevelUpEligibility } from './xp-progression.mjs';
 import { searchCompendiumEntries } from './utils.mjs';
-import { KNOWN_SPELLS_TABLE, KNOWN_CANTRIPS_TABLE, classSpellcastingAtLevel, classSpellcastingLevelUpAtLevel, inspectBardSpellState, inspectPreparedSpellState, inspectWizardSpellbookState, wizardSpellcastingLevelUpAtLevel, isValidMysticArcanumSpell, mysticArcanumCircleAtLevel, mysticArcanumUseState } from './class-spellcasting.mjs';
+import { KNOWN_SPELLS_TABLE, KNOWN_CANTRIPS_TABLE, classSpellcastingAtLevel, classSpellcastingLevelUpAtLevel, inspectBardSpellState, inspectPreparedSpellState, inspectWizardSpellbookState, wizardSpellcastingLevelUpAtLevel, isValidMysticArcanumSpell, mysticArcanumCircleAtLevel, mysticArcanumUseState, isOnClassSpellList } from './class-spellcasting.mjs';
 import { applyPrimalChampion } from './class-feature-mechanics.mjs';
 import { planSubclassSpellGrantWrites, resolveSubclassAlwaysPreparedSpells, subclassAlwaysPreparedSpellNames, subclassSpellGrantItemData } from './subclass-spell-grants.mjs';
 import { createMulticlassLevelUpJournal, MULTICLASS_ENTRY_CLASS_IDS } from './multiclass-levelup.mjs';
@@ -83,6 +83,8 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
   _classChoices = {};
   _choiceSpellEntries = [];
   _choiceStyleEntries = [];
+  _choiceBeastEntries = [];
+  _choiceOriginFeats = [];
   _subclassPick = null;
   _spellPicks = { leveled: [], cantrips: [] };
   _arcanumPick = '';
@@ -709,7 +711,7 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
       _bardPreparedOptions: bardPreparedItems.map((item) => ({ id: item.id, name: item.name, selected: item.id === this._bardReplacement.spellOut })),
       _bardCantripOptions: bardCantripItems.map((item) => ({ id: item.id, name: item.name, selected: item.id === this._bardReplacement.cantripOut })),
       _bardSpellReplacementOptions: this._search.spell.results.filter((entry) => Number(entry.data?.spellLevel) >= 1
-        && Number(entry.data?.spellLevel) <= maxSpellLevel && entry.data?.classes?.includes(classIdentifier))
+        && Number(entry.data?.spellLevel) <= maxSpellLevel && isOnClassSpellList(entry.data, classIdentifier, nextClassLevel))
         .map((entry) => ({ id: entry.id, name: entry.name, selected: entry.id === this._bardReplacement.spellIn })),
       _bardCantripReplacementOptions: this._search.spell.results.filter((entry) => Number(entry.data?.spellLevel) === 0
         && entry.data?.classes?.includes(classIdentifier))
@@ -1465,19 +1467,23 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
   /** Class/subclass choices gained at this level (level-1 entry choices and Scholar have their own UI). */
   _classChoiceSetup(sd, items, classIdentifier, fromLevel, toLevel, subclassName, isMulticlassEntry) {
     const slots = classChoiceSlots(classIdentifier, fromLevel, toLevel, subclassName)
-      .filter((slot) => slot.id !== 'wizard-scholar' && !(isMulticlassEntry && toLevel === 1));
+      .filter((slot) => slot.id !== 'wizard-scholar' && !slot.arcanum && !(isMulticlassEntry && toLevel === 1));
     const ctx = {
       ...actorClassChoiceContext(sd, items), classLevel: toLevel, spellEntries: this._choiceSpellEntries,
-      fightingStyleEntries: this._choiceStyleEntries, baseCantripIds: [],
+      fightingStyleEntries: this._choiceStyleEntries, beastEntries: this._choiceBeastEntries,
+      originFeatEntries: this._choiceOriginFeats, baseCantripIds: [],
     };
     return { slots, ctx, result: resolveClassChoices(slots, this._classChoices, ctx) };
   }
 
   async _loadClassChoiceEntries() {
     if (this._choiceSpellEntries.length && this._choiceStyleEntries.length) return;
-    const [spells, feats] = await Promise.all([searchCompendiumEntries('spell', '', true), searchCompendiumEntries('feat', '', true)]);
+    const [spells, feats, beasts] = await Promise.all([searchCompendiumEntries('spell', '', true),
+      searchCompendiumEntries('feat', '', true), searchCompendiumEntries('npc', '', true)]);
     this._choiceSpellEntries = spells;
     this._choiceStyleEntries = feats.filter(isFightingStyleFeat);
+    this._choiceOriginFeats = feats.filter((entry) => /Category:\s*Origin Feat/i.test(String(entry.data?.description || '')));
+    this._choiceBeastEntries = beasts;
     this.render();
   }
 
@@ -1529,7 +1535,9 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
     } else if (kind === 'subclass' && classIdentifier) {
       results = results.filter((e) => (e.data?.classIdentifier || '') === classIdentifier);
     } else if (kind === 'spell' && classIdentifier) {
-      results = results.filter((e) => Array.isArray(e.data?.classes) && e.data.classes.includes(classIdentifier));
+      const listItem = this._currentClassItem();
+      const listLevel = (Number((listItem?.system || listItem?.data || {}).levels) || 0) + 1;
+      results = results.filter((e) => isOnClassSpellList(e.data, classIdentifier, listLevel));
       if (classIdentifier === 'ranger') results = results.filter((entry) => String(entry.name).toLocaleLowerCase() !== "hunter's mark");
       if (['bard', 'sorcerer', 'warlock'].includes(classIdentifier)) {
         const classItem = this._currentClassItem();
@@ -1861,14 +1869,14 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
       const collides = (entry, exceptId) => items.some((item) => item.type === 'spell' && item.id !== exceptId
         && String(item.name).localeCompare(entry?.name || '', undefined, { sensitivity: 'base' }) === 0);
       const replacementsValid = !!replaceSpell && !!replaceCantrip
-        && newSpell?.data?.classes?.includes(spellClass)
+        && isOnClassSpellList(newSpell?.data, spellClass, nextClassLevel)
         && Number(newSpell.data?.spellLevel) >= 1 && Number(newSpell.data?.spellLevel) <= bardProgression.maximumSpellLevel
         && newCantrip?.data?.classes?.includes(spellClass) && Number(newCantrip.data?.spellLevel) === 0
         && !collides(newSpell, replaceSpell.id) && !collides(newCantrip, replaceCantrip.id);
       const additions = [...this._spellPicks.leveled, ...this._spellPicks.cantrips];
       const additionsValid = this._spellPicks.leveled.length === bardProgression.newPreparedSpells
         && this._spellPicks.cantrips.length === bardProgression.newCantrips
-        && additions.every((entry) => entry.data?.classes?.includes(spellClass)
+        && additions.every((entry) => isOnClassSpellList(entry.data, spellClass, nextClassLevel)
           && !items.some((item) => item.type === 'spell' && String(item.name).localeCompare(entry.name, undefined, { sensitivity: 'base' }) === 0))
         && new Set([...additions, newSpell, newCantrip].map((entry) => entry?.id).filter(Boolean)).size === additions.length + 2;
       if (!bardState.valid || !replacementsValid || !additionsValid) {

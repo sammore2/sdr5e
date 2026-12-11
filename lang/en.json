@@ -693,7 +693,16 @@
           "hunter-defensive-tactics": "Defensive Tactics (Hunter 7)",
           "draconic-elemental-affinity": "Elemental Affinity (Draconic Sorcery 6)",
           "lore-bonus-proficiencies": "Bonus Proficiencies (College of Lore 3)",
-          "land-circle-type": "Land Type (Circle of the Land 3)"
+          "land-circle-type": "Land Type (Circle of the Land 3)",
+          "druid-wild-shape-forms": "Wild Shape Known Forms",
+          "lore-magical-discoveries": "Magical Discoveries (College of Lore 6)",
+          "warlock-mystic-arcanum-6": "Mystic Arcanum (level 6)",
+          "warlock-mystic-arcanum-7": "Mystic Arcanum (level 7)",
+          "warlock-mystic-arcanum-8": "Mystic Arcanum (level 8)",
+          "warlock-mystic-arcanum-9": "Mystic Arcanum (level 9)",
+          "warlock-tome-cantrips": "Book of Shadows: 3 cantrips (any list)",
+          "warlock-tome-rituals": "Book of Shadows: 2 level 1 rituals",
+          "warlock-lessons-origin-feat": "Lessons of the First Ones: Origin feat"
         },
         "Requires": "Requires"
       }
