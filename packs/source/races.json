@@ -47,8 +47,8 @@
           "name": "Elf (Drow)",
           "type": "race",
           "sortOrder": 3,
-          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/species/human.webp",
-          "data": "{\"identifier\":\"elf-drow\",\"description\":\"Elven Lineage: Drow\\n\\nLevel 1: The range of your Darkvision increases to 120 feet. You also know the Dancing Lights cantrip.\\nLevel 3: Faerie Fire\\nLevel 5: Darkness\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"creatureType\":\"humanoid\",\"size\":\"med\",\"movement\":{\"walk\":9,\"fly\":0,\"swim\":0,\"climb\":0,\"burrow\":0,\"hover\":false},\"senses\":{\"darkvision\":36,\"blindsight\":0,\"tremorsense\":0,\"truesight\":0},\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/species/human.webp\",\"type\":\"race\",\"itemType\":\"race\"}",
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/races/elf-drow.webp",
+          "data": "{\"identifier\":\"elf-drow\",\"description\":\"Elven Lineage: Drow\\n\\nLevel 1: The range of your Darkvision increases to 120 feet. You also know the Dancing Lights cantrip.\\nLevel 3: Faerie Fire\\nLevel 5: Darkness\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"creatureType\":\"humanoid\",\"size\":\"med\",\"movement\":{\"walk\":9,\"fly\":0,\"swim\":0,\"climb\":0,\"burrow\":0,\"hover\":false},\"senses\":{\"darkvision\":36,\"blindsight\":0,\"tremorsense\":0,\"truesight\":0},\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/races/elf-drow.webp\",\"type\":\"race\",\"itemType\":\"race\"}",
           "folderId": ""
         },
         {
@@ -56,8 +56,8 @@
           "name": "Elf (High Elf)",
           "type": "race",
           "sortOrder": 4,
-          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/species/human.webp",
-          "data": "{\"identifier\":\"elf-high\",\"description\":\"Elven Lineage: High Elf\\n\\nLevel 1: You know the Prestidigitation cantrip. Whenever you finish a Long Rest, you can replace that cantrip with a different cantrip from the Wizard spell list.\\nLevel 3: Detect Magic\\nLevel 5: Misty Step\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"creatureType\":\"humanoid\",\"size\":\"med\",\"movement\":{\"walk\":9,\"fly\":0,\"swim\":0,\"climb\":0,\"burrow\":0,\"hover\":false},\"senses\":{\"darkvision\":18,\"blindsight\":0,\"tremorsense\":0,\"truesight\":0},\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/species/human.webp\",\"type\":\"race\",\"itemType\":\"race\"}",
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/races/elf-high-elf.webp",
+          "data": "{\"identifier\":\"elf-high\",\"description\":\"Elven Lineage: High Elf\\n\\nLevel 1: You know the Prestidigitation cantrip. Whenever you finish a Long Rest, you can replace that cantrip with a different cantrip from the Wizard spell list.\\nLevel 3: Detect Magic\\nLevel 5: Misty Step\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"creatureType\":\"humanoid\",\"size\":\"med\",\"movement\":{\"walk\":9,\"fly\":0,\"swim\":0,\"climb\":0,\"burrow\":0,\"hover\":false},\"senses\":{\"darkvision\":18,\"blindsight\":0,\"tremorsense\":0,\"truesight\":0},\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/races/elf-high-elf.webp\",\"type\":\"race\",\"itemType\":\"race\"}",
           "folderId": ""
         },
         {
@@ -65,8 +65,8 @@
           "name": "Elf (Wood Elf)",
           "type": "race",
           "sortOrder": 5,
-          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/species/human.webp",
-          "data": "{\"identifier\":\"elf-wood\",\"description\":\"Elven Lineage: Wood Elf\\n\\nLevel 1: Your Speed increases to 35 feet. You also know the Druidcraft cantrip.\\nLevel 3: Longstrider\\nLevel 5: Pass without Trace\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"creatureType\":\"humanoid\",\"size\":\"med\",\"movement\":{\"walk\":11,\"fly\":0,\"swim\":0,\"climb\":0,\"burrow\":0,\"hover\":false},\"senses\":{\"darkvision\":18,\"blindsight\":0,\"tremorsense\":0,\"truesight\":0},\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/species/human.webp\",\"type\":\"race\",\"itemType\":\"race\"}",
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/races/elf-wood-elf.webp",
+          "data": "{\"identifier\":\"elf-wood\",\"description\":\"Elven Lineage: Wood Elf\\n\\nLevel 1: Your Speed increases to 35 feet. You also know the Druidcraft cantrip.\\nLevel 3: Longstrider\\nLevel 5: Pass without Trace\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"creatureType\":\"humanoid\",\"size\":\"med\",\"movement\":{\"walk\":11,\"fly\":0,\"swim\":0,\"climb\":0,\"burrow\":0,\"hover\":false},\"senses\":{\"darkvision\":18,\"blindsight\":0,\"tremorsense\":0,\"truesight\":0},\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/races/elf-wood-elf.webp\",\"type\":\"race\",\"itemType\":\"race\"}",
           "folderId": ""
         },
         {
@@ -83,8 +83,8 @@
           "name": "Gnome (Forest Gnome)",
           "type": "race",
           "sortOrder": 7,
-          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/species/human.webp",
-          "data": "{\"identifier\":\"gnome-forest\",\"description\":\"Forest Gnome. You know the Minor Illusion cantrip. You also always have the Speak with Animals spell prepared. You can cast it without a spell slot a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest. You can also use any spell slots you have to cast the spell.\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"creatureType\":\"humanoid\",\"size\":\"sm\",\"movement\":{\"walk\":9,\"fly\":0,\"swim\":0,\"climb\":0,\"burrow\":0,\"hover\":false},\"senses\":{\"darkvision\":18,\"blindsight\":0,\"tremorsense\":0,\"truesight\":0},\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/species/human.webp\",\"type\":\"race\",\"itemType\":\"race\"}",
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/races/gnome-forest-gnome.webp",
+          "data": "{\"identifier\":\"gnome-forest\",\"description\":\"Forest Gnome. You know the Minor Illusion cantrip. You also always have the Speak with Animals spell prepared. You can cast it without a spell slot a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest. You can also use any spell slots you have to cast the spell.\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"creatureType\":\"humanoid\",\"size\":\"sm\",\"movement\":{\"walk\":9,\"fly\":0,\"swim\":0,\"climb\":0,\"burrow\":0,\"hover\":false},\"senses\":{\"darkvision\":18,\"blindsight\":0,\"tremorsense\":0,\"truesight\":0},\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/races/gnome-forest-gnome.webp\",\"type\":\"race\",\"itemType\":\"race\"}",
           "folderId": ""
         },
         {
@@ -92,8 +92,8 @@
           "name": "Gnome (Rock Gnome)",
           "type": "race",
           "sortOrder": 8,
-          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/species/human.webp",
-          "data": "{\"identifier\":\"gnome-rock\",\"description\":\"Rock Gnome. You know the Mending and Prestidigitation cantrips. In addition, you can spend 10 minutes casting Prestidigitation to create a Tiny clockwork device (AC 5, 1 HP), such as a toy, fire starter, or music box. When you create the device, you determine its function by choosing one effect from Prestidigitation; the device produces that effect whenever you or another creature takes a Bonus Action to activate it with a touch. If the chosen effect has options within it, you choose one of those options for the device when you create it. For example, if you choose the spell's ignite-extinguish effect, you determine whether the device ignites or extinguishes fire; the device doesn't do both. You can have three such devices in existence at a time, and each falls apart 8 hours after its creation or when you dismantle it with a touch as a Utilize action.\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"creatureType\":\"humanoid\",\"size\":\"sm\",\"movement\":{\"walk\":9,\"fly\":0,\"swim\":0,\"climb\":0,\"burrow\":0,\"hover\":false},\"senses\":{\"darkvision\":18,\"blindsight\":0,\"tremorsense\":0,\"truesight\":0},\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/species/human.webp\",\"type\":\"race\",\"itemType\":\"race\"}",
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/races/gnome-rock-gnome.webp",
+          "data": "{\"identifier\":\"gnome-rock\",\"description\":\"Rock Gnome. You know the Mending and Prestidigitation cantrips. In addition, you can spend 10 minutes casting Prestidigitation to create a Tiny clockwork device (AC 5, 1 HP), such as a toy, fire starter, or music box. When you create the device, you determine its function by choosing one effect from Prestidigitation; the device produces that effect whenever you or another creature takes a Bonus Action to activate it with a touch. If the chosen effect has options within it, you choose one of those options for the device when you create it. For example, if you choose the spell's ignite-extinguish effect, you determine whether the device ignites or extinguishes fire; the device doesn't do both. You can have three such devices in existence at a time, and each falls apart 8 hours after its creation or when you dismantle it with a touch as a Utilize action.\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"creatureType\":\"humanoid\",\"size\":\"sm\",\"movement\":{\"walk\":9,\"fly\":0,\"swim\":0,\"climb\":0,\"burrow\":0,\"hover\":false},\"senses\":{\"darkvision\":18,\"blindsight\":0,\"tremorsense\":0,\"truesight\":0},\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/races/gnome-rock-gnome.webp\",\"type\":\"race\",\"itemType\":\"race\"}",
           "folderId": ""
         },
         {
@@ -119,8 +119,8 @@
           "name": "Human",
           "type": "race",
           "sortOrder": 11,
-          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/species/human.webp",
-          "data": "{\"identifier\":\"human\",\"description\":\"Creature Type: Humanoid\\nSize: Medium (about 4–7 feet tall) or Small (about 2–4 feet tall), chosen when you select this species\\nSpeed: 30 feet\\n\\nAs a Human, you have these special traits.\\n\\nResourceful. You gain Heroic Inspiration whenever you finish a Long Rest.\\n\\nSkillful. You gain proficiency in one skill of your choice.\\n\\nVersatile. You gain an Origin feat of your choice (see \\\"Feats\\\"). Skilled is recommended.\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"creatureType\":\"humanoid\",\"size\":\"med\",\"movement\":{\"walk\":9,\"fly\":0,\"swim\":0,\"climb\":0,\"burrow\":0,\"hover\":false},\"senses\":{\"darkvision\":0,\"blindsight\":0,\"tremorsense\":0,\"truesight\":0},\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/species/human.webp\",\"type\":\"race\",\"itemType\":\"race\"}",
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/races/human.webp",
+          "data": "{\"identifier\":\"human\",\"description\":\"Creature Type: Humanoid\\nSize: Medium (about 4–7 feet tall) or Small (about 2–4 feet tall), chosen when you select this species\\nSpeed: 30 feet\\n\\nAs a Human, you have these special traits.\\n\\nResourceful. You gain Heroic Inspiration whenever you finish a Long Rest.\\n\\nSkillful. You gain proficiency in one skill of your choice.\\n\\nVersatile. You gain an Origin feat of your choice (see \\\"Feats\\\"). Skilled is recommended.\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"creatureType\":\"humanoid\",\"size\":\"med\",\"movement\":{\"walk\":9,\"fly\":0,\"swim\":0,\"climb\":0,\"burrow\":0,\"hover\":false},\"senses\":{\"darkvision\":0,\"blindsight\":0,\"tremorsense\":0,\"truesight\":0},\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/races/human.webp\",\"type\":\"race\",\"itemType\":\"race\"}",
           "folderId": ""
         },
         {
@@ -146,8 +146,8 @@
           "name": "Tiefling (Abyssal)",
           "type": "race",
           "sortOrder": 14,
-          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/species/human.webp",
-          "data": "{\"identifier\":\"tiefling-abyssal\",\"description\":\"Fiendish Legacy: Abyssal\\n\\nLevel 1: You have Resistance to Poison damage. You also know the Poison Spray cantrip.\\nLevel 3: Ray of Sickness\\nLevel 5: Hold Person\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"creatureType\":\"humanoid\",\"size\":\"med\",\"movement\":{\"walk\":9,\"fly\":0,\"swim\":0,\"climb\":0,\"burrow\":0,\"hover\":false},\"senses\":{\"darkvision\":18,\"blindsight\":0,\"tremorsense\":0,\"truesight\":0},\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/species/human.webp\",\"type\":\"race\",\"itemType\":\"race\"}",
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/races/tiefling-abyssal.webp",
+          "data": "{\"identifier\":\"tiefling-abyssal\",\"description\":\"Fiendish Legacy: Abyssal\\n\\nLevel 1: You have Resistance to Poison damage. You also know the Poison Spray cantrip.\\nLevel 3: Ray of Sickness\\nLevel 5: Hold Person\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"creatureType\":\"humanoid\",\"size\":\"med\",\"movement\":{\"walk\":9,\"fly\":0,\"swim\":0,\"climb\":0,\"burrow\":0,\"hover\":false},\"senses\":{\"darkvision\":18,\"blindsight\":0,\"tremorsense\":0,\"truesight\":0},\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/races/tiefling-abyssal.webp\",\"type\":\"race\",\"itemType\":\"race\"}",
           "folderId": ""
         },
         {
@@ -155,8 +155,8 @@
           "name": "Tiefling (Chthonic)",
           "type": "race",
           "sortOrder": 15,
-          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/species/human.webp",
-          "data": "{\"identifier\":\"tiefling-chthonic\",\"description\":\"Fiendish Legacy: Chthonic\\n\\nLevel 1: You have Resistance to Necrotic damage. You also know the Chill Touch cantrip.\\nLevel 3: False Life\\nLevel 5: Ray of Enfeeblement\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"creatureType\":\"humanoid\",\"size\":\"med\",\"movement\":{\"walk\":9,\"fly\":0,\"swim\":0,\"climb\":0,\"burrow\":0,\"hover\":false},\"senses\":{\"darkvision\":18,\"blindsight\":0,\"tremorsense\":0,\"truesight\":0},\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/species/human.webp\",\"type\":\"race\",\"itemType\":\"race\"}",
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/races/tiefling-chthonic.webp",
+          "data": "{\"identifier\":\"tiefling-chthonic\",\"description\":\"Fiendish Legacy: Chthonic\\n\\nLevel 1: You have Resistance to Necrotic damage. You also know the Chill Touch cantrip.\\nLevel 3: False Life\\nLevel 5: Ray of Enfeeblement\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"creatureType\":\"humanoid\",\"size\":\"med\",\"movement\":{\"walk\":9,\"fly\":0,\"swim\":0,\"climb\":0,\"burrow\":0,\"hover\":false},\"senses\":{\"darkvision\":18,\"blindsight\":0,\"tremorsense\":0,\"truesight\":0},\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/races/tiefling-chthonic.webp\",\"type\":\"race\",\"itemType\":\"race\"}",
           "folderId": ""
         },
         {
@@ -164,8 +164,8 @@
           "name": "Tiefling (Infernal)",
           "type": "race",
           "sortOrder": 16,
-          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/species/human.webp",
-          "data": "{\"identifier\":\"tiefling-infernal\",\"description\":\"Fiendish Legacy: Infernal\\n\\nLevel 1: You have Resistance to Fire damage. You also know the Fire Bolt cantrip.\\nLevel 3: Hellish Rebuke\\nLevel 5: Darkness\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"creatureType\":\"humanoid\",\"size\":\"med\",\"movement\":{\"walk\":9,\"fly\":0,\"swim\":0,\"climb\":0,\"burrow\":0,\"hover\":false},\"senses\":{\"darkvision\":18,\"blindsight\":0,\"tremorsense\":0,\"truesight\":0},\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/species/human.webp\",\"type\":\"race\",\"itemType\":\"race\"}",
+          "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/races/tiefling-infernal.webp",
+          "data": "{\"identifier\":\"tiefling-infernal\",\"description\":\"Fiendish Legacy: Infernal\\n\\nLevel 1: You have Resistance to Fire damage. You also know the Fire Bolt cantrip.\\nLevel 3: Hellish Rebuke\\nLevel 5: Darkness\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"creatureType\":\"humanoid\",\"size\":\"med\",\"movement\":{\"walk\":9,\"fly\":0,\"swim\":0,\"climb\":0,\"burrow\":0,\"hover\":false},\"senses\":{\"darkvision\":18,\"blindsight\":0,\"tremorsense\":0,\"truesight\":0},\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/races/tiefling-infernal.webp\",\"type\":\"race\",\"itemType\":\"race\"}",
           "folderId": ""
         }
       ]
