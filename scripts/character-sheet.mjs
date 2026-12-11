@@ -397,12 +397,27 @@ export class Sdr5eCharacterSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       e.preventDefault();
       if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
     });
-    this.element.addEventListener('drop', (e) => void this._onDropItem(e));
+    // Capture phase, and the event stops here: the engine's own sheet drop handler would create the item a second time.
+    this.element.addEventListener('drop', (e) => void this._onDropItem(e), true);
   }
 
   async _onDropItem(event) {
     event.preventDefault();
+    event.stopImmediatePropagation();
+    event.stopPropagation();
     if (!this.document) return;
+    // One drop at a time: a second drop event for the same payload while the first is saving is ignored.
+    const dropKey = event.dataTransfer?.getData('text/plain') || event.dataTransfer?.getData('application/json') || '';
+    if (this._dropInFlight === dropKey) return;
+    this._dropInFlight = dropKey;
+    try {
+      await this._createDroppedItem(event);
+    } finally {
+      this._dropInFlight = null;
+    }
+  }
+
+  async _createDroppedItem(event) {
     let data;
     try {
       const raw = event.dataTransfer?.getData('application/json') || event.dataTransfer?.getData('text/plain');
