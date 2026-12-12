@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import {
   priceToCp, spendFromWallet, addToWallet, walletCp, unitBuyCp, unitSellCp, planPurchase, planSale, userOwnsActor, formatCp,
+  shopCategoryOf, buildShopCategories, filterShopEntries,
 } from '../scripts/merchant.mjs';
 import { magicItemValueGp } from '../scripts/price-magic-items.mjs';
 import { costToCp, weightLb } from '../scripts/build-equipment-pack.mjs';
@@ -95,4 +96,21 @@ test('equipment compendium holds every SRD weapon and armor with its price', () 
   assert.deepEqual([plate.data.price.gp, plate.data.acValue, plate.data.strengthReq, plate.data.stealthDisadvantage], [1500, 18, 15, true]);
   const longsword = rows.find((row) => row.name === 'Longsword');
   assert.deepEqual([longsword.data.damage.formula, longsword.data.handlingType, longsword.data.mastery], ['1d8', 'versatile', 'Sap']);
+});
+
+test('shop categories group magic items separately and only show categories in stock', () => {
+  const sword = { id: '1', type: 'weapon', magical: false };
+  const wand = { id: '2', type: 'item', data: { rarity: 'rare' } };
+  const potion = { id: '3', type: 'consumable', magical: false };
+  assert.equal(shopCategoryOf(sword), 'weapon');
+  assert.equal(shopCategoryOf(wand), 'magic');
+  assert.deepEqual(buildShopCategories([sword], 'weapon').categories, []);
+
+  const built = buildShopCategories([sword, wand, potion], 'magic', { all: 'All', weapon: 'Weapons', consumable: 'Consumables', magic: 'Magic' });
+  assert.equal(built.active, 'magic');
+  assert.deepEqual(built.categories.map((c) => [c.id, c.count, c.active]), [
+    ['all', 3, false], ['weapon', 1, false], ['consumable', 1, false], ['magic', 1, true],
+  ]);
+  assert.deepEqual(filterShopEntries([sword, wand, potion], 'magic').map((e) => e.id), ['2']);
+  assert.equal(buildShopCategories([sword, potion], 'magic').active, 'all');
 });

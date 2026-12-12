@@ -8,6 +8,43 @@ const COINS_DESC = ['pp', 'gp', 'ep', 'sp', 'cp'];
 /** Item types a merchant can stock and trade. */
 export const MERCHANT_ITEM_TYPES = Object.freeze(['weapon', 'armor', 'item', 'consumable', 'tool', 'loot', 'container']);
 
+/** Display order of shop category tabs; 'magic' groups any item with a rarity. */
+export const SHOP_CATEGORIES = Object.freeze(['weapon', 'armor', 'consumable', 'tool', 'item', 'container', 'loot', 'magic']);
+
+export function isMagicalItem(item) {
+  if (item?.magical === true) return true;
+  const data = dataOf(item);
+  return Boolean(data.rarity || data.properties?.magical);
+}
+
+export function shopCategoryOf(entry) {
+  return isMagicalItem(entry) ? 'magic' : (entry?.type || 'item');
+}
+
+/** Builds visible category tabs (hidden when fewer than 2 categories exist) and resolves the active tab. */
+export function buildShopCategories(entries, activeCategory, labels = {}) {
+  const counts = {};
+  for (const entry of entries || []) {
+    const cat = shopCategoryOf(entry);
+    counts[cat] = (counts[cat] || 0) + 1;
+  }
+  const present = SHOP_CATEGORIES.filter((cat) => counts[cat] > 0);
+  if (present.length < 2) return { active: 'all', categories: [] };
+  const active = present.includes(activeCategory) ? activeCategory : 'all';
+  return {
+    active,
+    categories: [
+      { id: 'all', label: labels.all || 'All', count: entries.length, active: active === 'all' },
+      ...present.map((id) => ({ id, label: labels[id] || id, count: counts[id], active: active === id })),
+    ],
+  };
+}
+
+export function filterShopEntries(entries, activeCategory) {
+  if (!activeCategory || activeCategory === 'all') return entries || [];
+  return (entries || []).filter((entry) => shopCategoryOf(entry) === activeCategory);
+}
+
 export const DEFAULT_MERCHANT = Object.freeze({ enabled: false, buyRate: 100, sellRate: 50 });
 
 export function merchantConfig(systemData) {

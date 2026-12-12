@@ -24,6 +24,7 @@ import { SDR5EApi } from './scripts/api.mjs';
 import { registerSettings } from './scripts/settings.mjs';
 import { registerCombatInitiative } from './scripts/combat-initiative.mjs';
 import { registerMerchantService } from './scripts/merchant-service.mjs';
+import { registerItemTooltips } from './scripts/item-tooltips.mjs';
 import { CONDITIONS } from './scripts/config.mjs';
 import { attackRollIsCritical } from './scripts/critical-mechanics.mjs';
 import { attackDamageBinding, resolveAttackAgainstTarget } from './scripts/attack-target-mechanics.mjs';
@@ -150,6 +151,7 @@ function prepareData(row) {
 registerSettings();
 registerCombatInitiative();
 registerMerchantService();
+registerItemTooltips();
 
 /**
  * `LoomSystem.useItem` — the generic entry point a ruleset-agnostic caller

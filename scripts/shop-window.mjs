@@ -1,14 +1,28 @@
 // Shop window: a player picks one of their characters, buys from the merchant's stock and sells to it.
 import { LoomHandlebarsMixin, BaseWindow, api, showToast, windowManager } from '/_loom/sdk/index.js';
-import { formatCp, walletCp } from './merchant.mjs';
+import { formatCp, walletCp, buildShopCategories, filterShopEntries } from './merchant.mjs';
 import { requestShop, sellableOf, fetchShopActor } from './merchant-service.mjs';
+import { renderItemTooltipCard } from './item-tooltips.mjs';
 
 const localize = (key) => window.Loom?.i18n?.localize?.(key) || key;
 const coinLabels = () => ({ gp: localize('SDR5E.Shop.CoinGp'), sp: localize('SDR5E.Shop.CoinSp'), cp: localize('SDR5E.Shop.CoinCp') });
 const parse = (value) => (typeof value === 'string' ? (() => { try { return JSON.parse(value); } catch { return {}; } })() : (value || {}));
 
+// Cache of rendered shop items keyed by `${merchantId}:${itemId}` for instant rich hover tooltips.
+const shopTooltipItems = new Map();
+let shopTooltipRegistered = false;
+
+function ensureShopTooltipRegistered() {
+  if (shopTooltipRegistered || typeof window === 'undefined' || !window.Loom?.tooltips?.register) return;
+  shopTooltipRegistered = true;
+  window.Loom.tooltips.register('sdr5e-shop-card', ({ el }) => {
+    const item = shopTooltipItems.get(el?.dataset?.tooltipKey || '');
+    return item ? renderItemTooltipCard(item) : null;
+  }, 'srd5e');
+}
+
 export class Sdr5eShopWindow extends LoomHandlebarsMixin(BaseWindow) {
-  static DEFAULT_OPTIONS = { position: { width: 560, height: 620 } };
+  static DEFAULT_OPTIONS = { position: { width: 620, height: 640 } };
   static PARTS = { main: { template: '/marketplace/rulesets/srd5e/templates/apps/shop.hbs' } };
 
   constructor(props) {
@@ -24,6 +38,7 @@ export class Sdr5eShopWindow extends LoomHandlebarsMixin(BaseWindow) {
     // Opened from a token the player cannot read: close quietly if it turns out not to be a merchant.
     this._closeIfNotMerchant = props?.closeIfNotMerchant === true;
     this._tab = 'buy';
+    this._category = 'all';
     this._buyers = [];
     this._buyerId = null;
     this._buyer = null;
@@ -33,6 +48,7 @@ export class Sdr5eShopWindow extends LoomHandlebarsMixin(BaseWindow) {
   }
 
   async mount() {
+    ensureShopTooltipRegistered();
     await super.mount();
     if (!this._loaded) {
       this._loaded = true;
@@ -109,7 +125,8 @@ export class Sdr5eShopWindow extends LoomHandlebarsMixin(BaseWindow) {
   }
 
   onAction(action, id, target) {
-    if (action === 'shop-tab') { this._tab = target?.dataset?.tab || 'buy'; void this.render(); return; }
+    if (action === 'shop-tab') { this._tab = target?.dataset?.tab || 'buy'; this._category = 'all'; void this.render(); return; }
+    if (action === 'shop-cat') { this._category = target?.dataset?.cat || 'all'; void this.render(); return; }
     if (action === 'shop-buy') { void this._trade('buy', id); return; }
     if (action === 'shop-sell') { void this._trade('sell', id); return; }
     if (typeof super.onAction === 'function') super.onAction(action, id, target);
@@ -126,17 +143,39 @@ export class Sdr5eShopWindow extends LoomHandlebarsMixin(BaseWindow) {
     const sellable = this._catalog ? sellableOf(this._buyer, this._catalog.config).map((entry) => ({
       ...entry, price: formatCp(entry.unitCp, labels), hasValue: entry.unitCp > 0,
     })) : [];
+    const categoryLabels = {
+      all: localize('SDR5E.Shop.CatAll'),
+      weapon: localize('SDR5E.Shop.CatWeapon'),
+      armor: localize('SDR5E.Shop.CatArmor'),
+      consumable: localize('SDR5E.Shop.CatConsumable'),
+      tool: localize('SDR5E.Shop.CatTool'),
+      item: localize('SDR5E.Shop.CatItem'),
+      container: localize('SDR5E.Shop.CatContainer'),
+      loot: localize('SDR5E.Shop.CatLoot'),
+      magic: localize('SDR5E.Shop.CatMagic'),
+    };
+    const activeEntries = this._tab === 'sell' ? sellable : stock;
+    for (const entry of activeEntries) {
+      shopTooltipItems.set(`${this._merchantId}:${entry.id}`, {
+        ...entry,
+        typeLabel: categoryLabels[entry.type] || entry.type,
+      });
+    }
+    const { active: activeCategory, categories } = buildShopCategories(activeEntries, this._category, categoryLabels);
+    this._category = activeCategory;
     return {
       ...context,
+      _merchantId: this._merchantId,
       _loading: !this._catalog && !this._error,
       _error: this._error,
       _busy: this._busy,
       _tabBuy: this._tab === 'buy',
       _tabSell: this._tab === 'sell',
+      _categories: categories,
       _buyers: this._buyers.map((b) => ({ ...b, selected: b.id === this._buyerId })),
       _wallet: formatCp(wallet, labels),
-      _stock: stock,
-      _sellable: sellable,
+      _stock: this._tab === 'buy' ? filterShopEntries(stock, activeCategory) : stock,
+      _sellable: this._tab === 'sell' ? filterShopEntries(sellable, activeCategory) : sellable,
       _l: {
         buy: localize('SDR5E.Shop.Buy'), sell: localize('SDR5E.Shop.Sell'), character: localize('SDR5E.Shop.Character'),
         wallet: localize('SDR5E.Shop.Wallet'), loading: localize('SDR5E.Shop.Loading'), soldOut: localize('SDR5E.Shop.SoldOut'),

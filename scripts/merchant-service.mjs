@@ -30,10 +30,17 @@ export function catalogOf(merchant) {
     merchantName: merchant.name,
     config,
     stock: (merchant.items || []).filter((item) => MERCHANT_ITEM_TYPES.includes(item.type))
-      .map((item) => ({
-        id: item.id, name: item.name, type: item.type, imgUrl: item.imgUrl || '',
-        quantity: Math.max(0, Math.floor(Number(dataOf(item).quantity) || 0)), unitCp: unitBuyCp(item, config),
-      }))
+      .map((item) => {
+        const d = dataOf(item);
+        return {
+          id: item.id, name: item.name, type: item.type, imgUrl: item.imgUrl || '',
+          magical: Boolean(d.rarity || d.properties?.magical),
+          rarity: String(d.rarity || ''),
+          weight: Number(d.weight) || 0,
+          description: String(d.description?.value ?? d.description ?? ''),
+          quantity: Math.max(0, Math.floor(Number(d.quantity) || 0)), unitCp: unitBuyCp(item, config),
+        };
+      })
       .sort((a, b) => a.type.localeCompare(b.type) || a.name.localeCompare(b.name)),
   };
 }
@@ -41,10 +48,17 @@ export function catalogOf(merchant) {
 /** Sale price of each of the seller's tradeable items at this merchant. */
 export function sellableOf(seller, config) {
   return (seller?.items || []).filter((item) => MERCHANT_ITEM_TYPES.includes(item.type))
-    .map((item) => ({
-      id: item.id, name: item.name, type: item.type, imgUrl: item.imgUrl || '',
-      quantity: Math.max(1, Math.floor(Number(dataOf(item).quantity) || 1)), unitCp: unitSellCp(item, config),
-    }))
+    .map((item) => {
+      const d = dataOf(item);
+      return {
+        id: item.id, name: item.name, type: item.type, imgUrl: item.imgUrl || '',
+        magical: Boolean(d.rarity || d.properties?.magical),
+        rarity: String(d.rarity || ''),
+        weight: Number(d.weight) || 0,
+        description: String(d.description?.value ?? d.description ?? ''),
+        quantity: Math.max(1, Math.floor(Number(d.quantity) || 1)), unitCp: unitSellCp(item, config),
+      };
+    })
     .sort((a, b) => a.type.localeCompare(b.type) || a.name.localeCompare(b.name));
 }
 
