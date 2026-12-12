@@ -2,7 +2,7 @@ import { LoomHandlebarsMixin, LoomActorSheet, api, windowManager, showToast } fr
 import { DAMAGE_TYPES, DAMAGE_TYPE_LABELS } from './config.mjs';
 import { getDefaultData } from './schema.mjs';
 import { postItemToChat } from './roll-engine.mjs';
-import { attachFormSaver, readDropPayload } from './utils.mjs';
+import { attachFormSaver, readDropPayload, actorPortrait } from './utils.mjs';
 import { Sdr5eCharacterSheet } from './character-sheet.mjs';
 import { Sdr5eNpcSheet } from './npc-sheet.mjs';
 
@@ -178,7 +178,7 @@ export class Sdr5eVehicleSheet extends LoomHandlebarsMixin(LoomActorSheet) {
         try{
           const a=await api.get(`/actors/${id}`);
           if(!a) out.push({id, missing:true});
-          else out.push({id, name:a.name, type:a.type, img:a.imgUrl||a.img||''});
+          else out.push({id, name:a.name, type:a.type, img:actorPortrait(a)});
         }catch{ out.push({id, missing:true}); }
       }
       return out;
@@ -192,6 +192,7 @@ export class Sdr5eVehicleSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       ...this.document,
       name: this.document?.name || '',
       systemData: sd,
+      _portrait: actorPortrait(this.document),
       _vehicleType: sd.vehicleType || 'water',
       _ac: attrs.ac ?? 10,
       _damageThreshold: attrs.damageThreshold ?? 0,
@@ -220,6 +221,8 @@ export class Sdr5eVehicleSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       this._applyActiveTab();
       return;
     }
+    // Same engine portrait & token editor the other actor sheets use.
+    if (action === 'pick-portrait') { if (window.Loom?.openPortraitEditor && this.document?.id) window.Loom.openPortraitEditor(this.document.id); return; }
     if (action === 'remove-crew') { void this._removeMember(id, 'crew'); return; }
     if (action === 'remove-passenger') { void this._removeMember(id, 'passengers'); return; }
     if (action === 'open-member') {

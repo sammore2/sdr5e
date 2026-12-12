@@ -34,7 +34,10 @@
 
       <!-- Coluna Hero do Veículo (Timão + Specs Rápidas) -->
       <aside class="sdrn-vehicle-sidebar">
-        <div class="sdrn-vehicle-helm-emblem" title="Vessel Identification">
+        <button type="button" class="sdrn-vehicle-helm-emblem" data-action="pick-portrait" title="Vessel Identification">
+          {{#if _portrait}}
+          <img src="{{_portrait}}" alt="{{name}}" class="sdrn-vehicle-portrait-img" />
+          {{else}}
           <svg class="sdrn-helm-svg" viewBox="0 0 100 100" fill="currentColor">
             <!-- Timão Náutico / Wheel Geométrico -->
             <circle cx="50" cy="50" r="28" fill="none" stroke="#f8fafc" stroke-width="4.5" />
@@ -55,7 +58,8 @@
             <circle cx="17" cy="83" r="3.5" fill="#c99738" />
             <circle cx="83" cy="17" r="3.5" fill="#c99738" />
           </svg>
-        </div>
+          {{/if}}
+        </button>
 
         <div class="sdrn-vehicle-identity">
           <input type="text" class="sdrn-vehicle-name-input" name="name" value="{{name}}" placeholder="Vehicle Name" />
@@ -188,6 +192,7 @@
                   <span class="sdrn-member-missing">Missing actor ({{id}})</span>
                   <button type="button" class="sdrn-member-del" data-action="remove-crew" data-id="{{id}}"><i class="fas fa-times"></i></button>
                   {{else}}
+                  {{#if img}}<img src="{{img}}" alt="" class="sdrn-member-avatar" />{{/if}}
                   <div class="sdrn-member-name" title="{{name}}">{{name}} <small>({{type}})</small></div>
                   <div class="sdrn-member-actions">
                     <button type="button" class="sdrn-member-open" data-action="open-member" data-id="{{id}}" title="Open Sheet"><i class="fas fa-external-link-alt"></i></button>
@@ -214,6 +219,7 @@
                   <span class="sdrn-member-missing">Missing actor ({{id}})</span>
                   <button type="button" class="sdrn-member-del" data-action="remove-passenger" data-id="{{id}}"><i class="fas fa-times"></i></button>
                   {{else}}
+                  {{#if img}}<img src="{{img}}" alt="" class="sdrn-member-avatar" />{{/if}}
                   <div class="sdrn-member-name" title="{{name}}">{{name}} <small>({{type}})</small></div>
                   <div class="sdrn-member-actions">
                     <button type="button" class="sdrn-member-open" data-action="open-member" data-id="{{id}}" title="Open Sheet"><i class="fas fa-external-link-alt"></i></button>

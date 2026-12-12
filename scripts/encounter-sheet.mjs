@@ -2,7 +2,7 @@ import { LoomHandlebarsMixin, LoomActorSheet, api, windowManager, showToast } fr
 import { fetchPreparedActor } from './prepare-data.mjs';
 import { getSetting } from './settings.mjs';
 import { evaluateDamageFormula } from './roll-engine.mjs';
-import { attachFormSaver, readDropPayload } from './utils.mjs';
+import { attachFormSaver, readDropPayload, isCompendiumDrop, importCompendiumActor, actorPortrait } from './utils.mjs';
 import { combatInitiativeFormula } from './initiative-mechanics.mjs';
 import { encounterDifficultyForXp, encounterXpBudgetForLevels } from './encounter-budget-mechanics.mjs';
 
@@ -68,45 +68,40 @@ export class Sdr5eEncounterSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     event.preventDefault();
     const data = readDropPayload(event);
     if (!data) return;
-    console.log('[encounter] drop payload', data);
-    // Sidebar actor: { type:'Actor', id, uuid }
-    // Compendium: may be { type:'Actor', compendiumId, ... } or similar
-    if (data.type === 'Actor') {
-      const actorId = data.id || (data.uuid || '').replace('Actor.','');
-      if (!actorId) {
-        // Maybe compendium payload without world id
-        showToast?.('Import the NPC to the world before adding to encounter','warning');
-        return;
-      }
-      try {
-        const actor = await api.get(`/actors/${actorId}`);
-        if (!actor) {
-          showToast?.('Import the NPC to the world before adding to encounter','warning');
-          return;
-        }
-        if (actor.type !== 'npc') { showToast?.('Only NPCs can be members of an encounter','warning'); return; }
-        const sd = this.document.systemData || {};
-        const members = sd.members || [];
-        const existing = members.find((m) => m.actorId === actorId);
-        if (existing) {
-          existing.quantity.value = (Number(existing.quantity.value)||1) + 1;
-          await api.put(`/actors/${this.document.id}`, { systemData: { ...sd, members } });
-        } else {
-          const newMembers = [...members, { actorId, quantity: { value:1, formula:'' } }];
-          await api.put(`/actors/${this.document.id}`, { systemData: { ...sd, members: newMembers } });
-        }
-        await this._reloadDocument();
-      } catch (e) {
-        console.warn(e);
-        showToast?.('Import the NPC to the world before adding','warning');
-      }
-      return;
+    try {
+      let actor = null;
+      if (isCompendiumDrop(data)) {
+        if (!window.Loom?.user?.isGM) { showToast?.('Only the GM can import creatures from the compendium','warning'); return; }
+        actor = await this._importCompendiumMember(data);
+      } else if (data.type === 'Actor') {
+        const actorId = data.id || (data.uuid || '').replace('Actor.','');
+        actor = actorId ? await api.get(`/actors/${actorId}`) : null;
+      } else return;
+      if (!actor) { showToast?.('Creature not found','warning'); return; }
+      if (actor.type !== 'npc') { showToast?.('Only NPCs can be members of an encounter','warning'); return; }
+      const sd = this.document.systemData || {};
+      const members = sd.members || [];
+      const existing = members.find((m) => m.actorId === actor.id);
+      if (existing) existing.quantity.value = (Number(existing.quantity.value)||1) + 1;
+      else members.push({ actorId: actor.id, quantity: { value:1, formula:'' } });
+      await api.put(`/actors/${this.document.id}`, { systemData: { ...sd, members } });
+      await this._reloadDocument();
+    } catch (e) {
+      console.warn(e);
+      showToast?.(e?.message || 'Could not add the creature','error');
     }
-    // Compendium payload may be different (e.g., { type:'Compendium', ...})
-    if (data.compendiumId || data.sourceId) {
-      showToast?.('Import the NPC to the world before adding to encounter','warning');
-      return;
+  }
+
+  // Dropping the same compendium creature again reuses the copy already in this encounter.
+  async _importCompendiumMember(data) {
+    const name = String(data.name || data.data?.name || '').trim().toLowerCase();
+    if (name) {
+      for (const m of this.document.systemData?.members || []) {
+        const a = await api.get(`/actors/${m.actorId}`).catch(() => null);
+        if (a && String(a.name).trim().toLowerCase() === name) return a;
+      }
     }
+    return importCompendiumActor(data);
   }
 
   async _prepareContext() {
@@ -127,7 +122,7 @@ export class Sdr5eEncounterSheet extends LoomHandlebarsMixin(LoomActorSheet) {
         const qty = Number(m.quantity?.value) || 1;
         const lineXp = xp * qty;
         totalXp += lineXp;
-        memberInfos.push({ ...m, name: actor.name, cr, xp, totalXp: lineXp, img: actor.imgUrl || actor.img || '' });
+        memberInfos.push({ ...m, name: actor.name, cr, xp, totalXp: lineXp, img: actorPortrait(actor) });
       } catch {
         memberInfos.push({ ...m, missing:true, name:'Member removed', xp:0, totalXp:0 });
       }
@@ -278,10 +273,30 @@ export class Sdr5eEncounterSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       placedByActor.set(cast.actorId, (placedByActor.get(cast.actorId) || 0) + 1);
     }
 
-    let placed = 0;
-    let col = casts.length % 5;
-    let row = Math.floor(casts.length / 5);
+    // New tokens go in a 5-wide block at the centre of the GM's current view, on free cell centres (like a manual drop).
+    const cm = window.Loom?.canvas?.active;
+    const grid = cm?.getGridSize?.() || stage.gridSize;
+    let anchor = null;
+    const rect = cm?.canvasEl?.getBoundingClientRect?.();
+    if (rect?.width && cm.toWorldCoordinates) anchor = cm.toWorldCoordinates(rect.width / 2, rect.height / 2);
+    if (!anchor) anchor = { x: stage.width / 2 + stage.padding, y: stage.height / 2 + stage.padding };
+    const cellKey = (x, y) => `${Math.floor(x / grid)},${Math.floor(y / grid)}`;
+    const occupied = new Set(casts.map((cast) => cellKey(Number(cast.x) || 0, Number(cast.y) || 0)));
     const perRow = 5;
+    let slot = 0;
+    const nextCell = () => {
+      for (;;) {
+        const rawX = anchor.x + ((slot % perRow) - Math.floor(perRow / 2)) * grid;
+        const rawY = anchor.y + Math.floor(slot / perRow) * grid;
+        slot++;
+        const pos = cm?.snapToCellCenter ? cm.snapToCellCenter(rawX, rawY)
+          : { x: Math.floor(rawX / grid) * grid + grid / 2, y: Math.floor(rawY / grid) * grid + grid / 2 };
+        const key = cellKey(pos.x, pos.y);
+        if (!occupied.has(key)) { occupied.add(key); return pos; }
+      }
+    };
+
+    let placed = 0;
     for (const member of members) {
       const actorId = member.actorId;
       if (!actorId) continue;
@@ -289,21 +304,21 @@ export class Sdr5eEncounterSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       try { actor = await api.get(`/actors/${actorId}`); } catch { continue; }
       if (!actor || actor.type !== 'npc') continue;
 
+      // Unlinked tokens do not copy the actor's art on the server, so send the token art (or the portrait) here.
+      const proto = actor.systemData?.prototypeToken || {};
+      const avatarUrl = proto.avatarUrl || actor.avatarUrl || '';
+      // Art made in the portrait editor already has its ring baked in; plain art gets the editor's default ring.
+      const ring = proto.avatarUrl || proto.ringUrl ? {} : { ringUrl: '/canvas/tokens/ring-01.png' };
       const quantity = Math.max(1, Math.floor(Number(member.quantity?.value) || 1));
       const alreadyPlaced = placedByActor.get(actorId) || 0;
       for (let index = alreadyPlaced; index < quantity; index++) {
-        const centerX = Math.round((stage.width / 2 + stage.padding) / stage.gridSize) * stage.gridSize;
-        const centerY = Math.round((stage.height / 2 + stage.padding) / stage.gridSize) * stage.gridSize;
-        const x = centerX + (col - Math.floor(perRow / 2)) * stage.gridSize;
-        const y = centerY + row * stage.gridSize;
+        const { x, y } = nextCell();
         const name = quantity > 1 ? `${actor.name} ${index + 1}` : actor.name;
         try {
-          const created = await api.post('/cast', { actorId, isLinked: false, stageId: stage.id, x, y, name });
+          const created = await api.post('/cast', { actorId, isLinked: false, stageId: stage.id, x, y, name, kind: 'npc', avatarUrl, ...ring });
           if (created?.id) casts.push(created);
           placed++;
         } catch (e) { console.warn('cast failed', e); }
-        col++;
-        if (col >= perRow) { col = 0; row++; }
       }
       placedByActor.set(actorId, Math.max(alreadyPlaced, quantity));
     }

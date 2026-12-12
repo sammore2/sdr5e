@@ -1,7 +1,7 @@
 import { LoomHandlebarsMixin, LoomActorSheet, api, windowManager, showToast, LoomDialog } from '/_loom/sdk/index.js';
 import { getSetting, setSetting } from './settings.mjs';
 import { takeRest } from './rest.mjs';
-import { attachFormSaver, readDropPayload } from './utils.mjs';
+import { attachFormSaver, readDropPayload, actorPortrait } from './utils.mjs';
 import { fetchPreparedActor } from './prepare-data.mjs';
 import { Sdr5eCharacterSheet } from './character-sheet.mjs';
 import { Sdr5eNpcSheet } from './npc-sheet.mjs';
@@ -99,7 +99,7 @@ export class Sdr5eGroupSheet extends LoomHandlebarsMixin(LoomActorSheet) {
         const hp = isChar ? actor.systemData?.resources?.health : actor.systemData?.resources?.health;
         const ac = actor.systemData?.attributes?.da?.value ?? 10;
         const perception = 10 + (actor.systemData?.skills?.perception?.total ?? 0);
-        return { id, name: actor.name, type: actor.type, level, hp: hp ? `${hp.value ?? 0}/${hp.max ?? 0}` : '', ac, perception, img: actor.imgUrl || actor.img || '' };
+        return { id, name: actor.name, type: actor.type, level, hp: hp ? `${hp.value ?? 0}/${hp.max ?? 0}` : '', ac, perception, img: actorPortrait(actor) };
       } catch {
         return { id, missing:true };
       }

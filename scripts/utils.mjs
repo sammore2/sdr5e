@@ -247,3 +247,36 @@ export function readDropPayload(event) {
   } catch {}
   return data;
 }
+
+/** True when a drop payload points at a compendium entry instead of a world document. */
+export function isCompendiumDrop(data) {
+  return !!(data?.sourceId || data?.compendiumId || String(data?.uuid || '').startsWith('Compendium.'));
+}
+
+/** Copies a dropped compendium actor into the world and returns the new world actor. */
+export async function importCompendiumActor(data) {
+  const { api } = await import('/_loom/sdk/index.js');
+  const id = data.id || data.entryId;
+  // A world pack drag carries the whole entry ({ name, type, imgUrl, data }); use it without another request.
+  const carried = !data.sourceId && data.data;
+  const carriedData = typeof carried?.data === 'string' ? JSON.parse(carried.data) : (carried?.systemData || carried?.data);
+  if (carried?.name && carriedData) {
+    return api.post('/actors', { name: carried.name, type: carried.type, avatarUrl: carried.imgUrl || carried.avatarUrl || '', systemData: carriedData });
+  }
+  let route = null;
+  if (data.sourceId && id) route = `/compendium/sources/${encodeURIComponent(data.sourceId)}/entries-sheet/${encodeURIComponent(id)}`;
+  else if (data.compendiumId && id) route = `/compendium/${encodeURIComponent(data.compendiumId)}/entries/${encodeURIComponent(id)}`;
+  else {
+    const res = await api.get(`/compendium/resolve-uuid?uuid=${encodeURIComponent(data.uuid)}`);
+    if (!res?.entry?.id) return null;
+    route = res.kind === 'source'
+      ? `/compendium/sources/${encodeURIComponent(res.pack.id)}/entries-sheet/${encodeURIComponent(res.entry.id)}`
+      : `/compendium/${encodeURIComponent(res.pack.id)}/entries/${encodeURIComponent(res.entry.id)}`;
+  }
+  const entry = await api.get(route);
+  if (!entry?.name || !entry.systemData) return null;
+  return api.post('/actors', { name: entry.name, type: entry.type, avatarUrl: entry.imgUrl || '', systemData: entry.systemData });
+}
+
+/** Portrait of an actor: Loom stores it in avatarUrl; the rest are legacy fallbacks. */
+export const actorPortrait = (actor) => actor?.avatarUrl || actor?.imgUrl || actor?.img || '';
