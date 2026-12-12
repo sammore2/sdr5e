@@ -1,0 +1,249 @@
+// Ability & AC heater shields + parchment item/spell contrast (ported from b6f19ca & 812187d so gulp css preserves them).
+.sdrn-header-abilities {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: -36px;
+  margin-bottom: 12px;
+  position: relative;
+  z-index: 5;
+  width: 100%;
+}
+
+.sdrn-mini-ability {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.sdrn-mini-abbr {
+  font-size: 10px;
+  font-weight: 800;
+  color: #dfcaa2;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-family: 'Cinzel', serif;
+  line-height: 1;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+.sdrn-ability-shield {
+  --shield-shape: polygon(50% 0, 100% 10%, 100% 66%, 50% 100%, 0 66%, 0 10%);
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 56px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  clip-path: var(--shield-shape);
+  background: linear-gradient(180deg, #f3d98a 0%, #aa853c 50%, #68501e 100%);
+  border: none !important;
+  cursor: pointer;
+  padding: 0 !important;
+  margin: 0 !important;
+  transition: transform 0.15s ease, filter 0.15s ease;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.65));
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    z-index: -1;
+    clip-path: var(--shield-shape);
+    background: linear-gradient(180deg, #24212b 0%, #14131a 60%, #0d0c11 100%);
+    transition: background 0.15s ease;
+  }
+
+  &:hover {
+    transform: translateY(-2px);
+    filter: drop-shadow(0 4px 8px rgba(212, 175, 55, 0.5));
+
+    &::before {
+      background: linear-gradient(180deg, #2e2a38 0%, #1c1a25 60%, #111018 100%);
+    }
+  }
+
+  b {
+    font-family: 'Cinzel', serif;
+    font-size: 21px;
+    font-weight: 800;
+    color: #f7e6b5;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95), 0 0 8px rgba(212, 175, 55, 0.35);
+    line-height: 1;
+  }
+}
+
+.sdrn-mini-score-wrap {
+  background: rgba(18, 16, 22, 0.85);
+  border: 1px solid rgba(201, 161, 90, 0.35);
+  border-radius: 4px;
+  padding: 1px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+  width: 38px;
+
+  input.sdrn-mini-score {
+    width: 100% !important;
+    background: transparent !important;
+    border: none !important;
+    color: #e8dcc4 !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    text-align: center !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    outline: none !important;
+    line-height: 1;
+
+    &:focus {
+      color: #ffd700 !important;
+      outline: none !important;
+    }
+  }
+}
+
+.sdrn-ac-shield-wrap {
+  --shield-shape: polygon(50% 0, 100% 10%, 100% 66%, 50% 100%, 0 66%, 0 10%);
+  position: relative;
+  isolation: isolate;
+  width: 58px;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  clip-path: var(--shield-shape);
+  background: linear-gradient(180deg, #f3d98a 0%, #aa853c 50%, #68501e 100%);
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.85));
+  margin: 0 auto;
+  flex: none;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 2.5px;
+    z-index: -1;
+    clip-path: var(--shield-shape);
+    background: linear-gradient(180deg, #24212a 0%, #131217 60%, #0a090d 100%);
+  }
+}
+
+.sdrn-sheet input.sdrn-ac-circle,
+.sdrn-root input.sdrn-ac-circle,
+.loom-window-body .sdrn-root input.sdrn-ac-circle,
+.sdrn-col-portrait input.sdrn-ac-circle,
+.sdrn-ac-shield-wrap input.sdrn-ac-circle {
+  width: 44px !important;
+  height: 38px !important;
+  flex: none;
+  border: none !important;
+  background: transparent !important;
+  color: #f7e6b5 !important;
+  text-align: center !important;
+  font-size: 22px !important;
+  font-weight: 900 !important;
+  font-family: 'Cinzel', serif !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95), 0 0 10px rgba(212, 175, 55, 0.4) !important;
+  padding: 0 !important;
+  outline: none !important;
+}
+
+// Feature, spell, and item buttons on parchment: strong dark ink with hover red
+.sdrn-root .sdrn-feature-row .sdrn-item-name-btn,
+.sdrn-root .sdrn-item-row .sdrn-item-name-btn,
+.sdrn-feature-group .sdrn-item-name-btn {
+  color: #1a1410 !important;
+  font-weight: 700 !important;
+
+  &:hover {
+    color: #8b1515 !important;
+    text-decoration: underline !important;
+  }
+}
+
+// Actions tab combat layout (ported from 1d96305; lost when ca8e7c0 rebuilt the CSS from LESS).
+.sdrn-actions-overview {
+  margin-bottom: 8px;
+  padding: 8px 12px;
+}
+.sdrn-actions-overview-row {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.sdrn-overview-pill {
+  font-size: 11px;
+  color: #5c4524;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  b {
+    color: #1a1410;
+    font-size: 13px;
+  }
+}
+.sdrn-combat-attack-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-bottom: 1px dashed rgba(0, 0, 0, 0.12);
+
+  .sdrn-item-details {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .sdrn-item-sub {
+    font-size: 10px;
+    color: #7d6032;
+    margin-top: 1px;
+  }
+  .sdrn-item-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+}
+.sdrn-badge-equipped {
+  display: inline-block;
+  padding: 1px 5px;
+  background: rgba(46, 125, 50, 0.15);
+  color: #2e7d32;
+  border: 1px solid rgba(46, 125, 50, 0.35);
+  border-radius: 3px;
+  font-weight: 700;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.sdrn-btn-atk {
+  background: #1e3a5f !important;
+  color: #e0f2fe !important;
+  border-color: #3b82f6 !important;
+
+  &:hover { background: #2563eb !important; }
+}
+.sdrn-btn-dmg {
+  background: #7f1d1d !important;
+  color: #fee2e2 !important;
+  border-color: #ef4444 !important;
+
+  &:hover { background: #dc2626 !important; }
+}
