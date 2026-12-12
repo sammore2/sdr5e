@@ -3,6 +3,18 @@
 All notable changes to this project are documented here.
 Each release tag `vX.Y.Z` publishes the section headed `## [X.Y.Z]` as its release notes.
 
+## [0.9.0] - 2026-12-12
+
+### Added
+- Shop: category tabs (Weapons, Armor, Consumables, Tools, Gear, Containers, Valuables, Magic Items) and a rich tooltip card for each item.
+- Encounters: drop NPCs straight from a compendium onto the encounter; they are imported into the world. The encounter name is now the sheet title.
+- Encounters: Place Tokens uses each creature's art with the portrait editor's default ring and puts the tokens on free cells around the centre of your view.
+- Vehicles: click the helm emblem to set the vehicle's portrait; crew and passengers show their portraits.
+
+### Fixed
+- Encounter and group members show their portraits again.
+- Character sheet: the header banner, the ability and AC shields and the Actions tab layout are back after a stylesheet rebuild had dropped them.
+
 ## [0.8.0] - 2026-12-11
 
 ### Added
