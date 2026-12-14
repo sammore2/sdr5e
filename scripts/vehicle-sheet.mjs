@@ -24,7 +24,6 @@ export class Sdr5eVehicleSheet extends LoomHandlebarsMixin(LoomActorSheet) {
   }
 
   _activeTab = 'cargo';
-  _hasDropListener = false;
   async mount() {
     await super.mount();
     attachFormSaver(this);
@@ -32,13 +31,11 @@ export class Sdr5eVehicleSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     this.element?.addEventListener('change', (e) => this._onChangeForm(e));
     this._applyActiveTab();
     this._detachSideTabs();
-    this._attachDropListener();
   }
   _postRender() {
     if (typeof super._postRender === 'function') super._postRender();
     this._applyActiveTab();
     this._detachSideTabs();
-    this._attachDropListener();
   }
 
   onClose() {
@@ -97,12 +94,7 @@ export class Sdr5eVehicleSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       panel.style.display = panel.dataset.tabContent === tab ? '' : 'none';
     });
   }
-  _attachDropListener() {
-    if (!this.element || this._hasDropListener) return;
-    this._hasDropListener = true;
-    this.element.addEventListener('dragover', (e) => { e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy'; });
-    this.element.addEventListener('drop', (e) => void this._onDrop(e));
-  }
+  // No own drop listener: the engine's sheet already routes drops to _onDrop, a second one ran every drop twice.
 
   async _onDrop(event) {
     event.preventDefault();

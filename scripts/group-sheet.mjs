@@ -43,25 +43,17 @@ export class Sdr5eGroupSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     }
   }
 
-  _hasDropListener = false;
 
   async mount() {
     await super.mount();
     attachFormSaver(this);
     this.element?.addEventListener('input', (e) => this._onChangeForm(e));
     this.element?.addEventListener('change', (e) => this._onChangeForm(e));
-    this._attachDropListener();
   }
   _postRender() {
     if (typeof super._postRender === 'function') super._postRender();
-    this._attachDropListener();
   }
-  _attachDropListener() {
-    if (!this.element || this._hasDropListener) return;
-    this._hasDropListener = true;
-    this.element.addEventListener('dragover', (e) => { e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy'; });
-    this.element.addEventListener('drop', (e) => void this._onDrop(e));
-  }
+  // No own drop listener: the engine's sheet already routes drops to _onDrop, a second one ran every drop twice.
 
   async _onDrop(event) {
     event.preventDefault();
