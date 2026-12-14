@@ -12878,7 +12878,9 @@ form.npc-2024-sheet {
   flex: none;
   position: relative;
   z-index: 2;
-  background: linear-gradient(180deg, rgba(14, 12, 10, 0.25) 0%, rgba(14, 12, 10, 0.55) 60%, rgba(14, 12, 10, 0.9) 100%), url('/marketplace/rulesets/srd5e/assets/images/banner-character.png') center top / cover no-repeat !important;
+  // Banner image, position, shade and tint come from the sheet's gear tab as CSS variables (scripts/sheet-settings.mjs).
+  background: ~"var(--sdrn-banner-shade, linear-gradient(180deg, rgba(14, 12, 10, 0.25) 0%, rgba(14, 12, 10, 0.55) 60%, rgba(14, 12, 10, 0.9) 100%)), var(--sdrn-banner-tint, linear-gradient(transparent, transparent)), var(--sdrn-banner-img, url('/marketplace/rulesets/srd5e/assets/images/banner-character.png')) var(--sdrn-banner-pos, center top) / cover no-repeat" !important;
+  background-blend-mode: normal, color, normal;
 }
 
 .sdrn-header .sdrn-subtitle,

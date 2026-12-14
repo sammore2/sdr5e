@@ -1,0 +1,88 @@
+// Character sheet gear tab (banner, sheet and roll preferences).
+.sdrn-settings-panel {
+  .sdrn-box { margin-bottom: 10px; }
+
+  .sdrn-banner-presets {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 6px;
+    margin: 8px 0;
+  }
+
+  .sdrn-banner-preset {
+    height: 44px;
+    border-radius: 4px;
+    border: 2px solid rgba(92, 69, 36, 0.35);
+    background-size: cover;
+    background-position: center;
+    cursor: pointer;
+    padding: 0;
+
+    &:hover { border-color: #b8923a; }
+    &:focus-visible { outline: 2px solid #8b1515; outline-offset: 2px; }
+    &.active { border-color: #8b1515; box-shadow: 0 0 0 2px rgba(139, 21, 21, 0.35); }
+  }
+
+  .sdrn-settings-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+
+  .sdrn-settings-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    border: 1px solid rgba(92, 69, 36, 0.45);
+    background: rgba(255, 255, 255, 0.55);
+    color: #1a1410;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+
+    &:hover { border-color: #8b1515; color: #8b1515; }
+  }
+
+  .sdrn-settings-field {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    padding: 5px 0;
+    border-bottom: 1px dashed rgba(0, 0, 0, 0.1);
+    color: #1a1410;
+    font-size: 12px;
+    font-weight: 700;
+
+    select, input[type="range"] { width: 100%; }
+    input[type="color"] { width: 44px; height: 26px; padding: 0; border: 1px solid rgba(92, 69, 36, 0.45); cursor: pointer; }
+  }
+
+  .sdrn-settings-inline {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    em { color: #7d6032; font-weight: 400; }
+  }
+
+  .sdrn-settings-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    color: #1a1410;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .sdrn-settings-hint {
+    margin: 2px 0 0;
+    color: #7d6032;
+    font-size: 11px;
+  }
+}

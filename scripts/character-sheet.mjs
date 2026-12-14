@@ -43,6 +43,7 @@ import { composeInfluenceAdvantage, influenceFormView, resolveInfluenceAdjudicat
 import { addDashMovementBonus, addMovementSegment, normalizeMovementLedger, removeDashMovementBonus, removeMovementSegment, resetMovementLedger } from './movement-mechanics.mjs';
 import { resolveMovementSheetContext } from './movement-sheet-context.mjs';
 import { attachSideTabs, detachSideTabs } from './side-tabs.mjs';
+import { readSheetSettings, bannerStyle, BANNER_PRESETS, DEFAULT_BANNER, SHEET_TABS, ROLL_MODES } from './sheet-settings.mjs';
 import { getEffectsSheetData, toggleActorCondition, clearAllActorConditions, applyBuffPresetToActor, deleteActiveEffect, toggleEffectDisabled, promptCreateCustomEffect } from './active-effects-helper.mjs';
 
 const localizeSheet = (key) => window.Loom?.i18n?.localize?.(key) || key;
@@ -106,12 +107,27 @@ export class Sdr5eCharacterSheet extends LoomHandlebarsMixin(LoomActorSheet) {
 
     if (!target.name) return;
     if (target.name !== 'name' && !target.name.startsWith('sd:')) return;
+    // Slider/colour picker fire `input` while held: saving then re-renders and cuts the drag.
+    // Preview the banner live and save only on `change` (release).
+    if (event.type === 'input' && (target.type === 'range' || target.type === 'color')) {
+      this._previewBanner(target);
+      return;
+    }
     const value = target.type === 'checkbox' ? target.checked
       : target.type === 'number' ? Number(target.value)
       : target.value;
     this._pendingFields.set(target.name, value);
     clearTimeout(this._formSaveTimer);
     this._formSaveTimer = setTimeout(() => void this._flushPendingFields(), 300);
+  }
+
+  _previewBanner(target) {
+    const key = target.name.match(/^sd:sheet\.(bannerShade|bannerTint)$/)?.[1];
+    const header = this.element?.querySelector('.sdrn-header');
+    if (!key || !header) return;
+    const settings = readSheetSettings(this.document?.systemData);
+    settings[key] = key === 'bannerShade' ? Number(target.value) : target.value;
+    header.setAttribute('style', bannerStyle(settings));
   }
 
   async _setItemQuantity(itemId, quantity) {
@@ -547,6 +563,12 @@ export class Sdr5eCharacterSheet extends LoomHandlebarsMixin(LoomActorSheet) {
 
   async _prepareContext() {
     const context = await super._prepareContext();
+    if (!this._sheetSettingsApplied && this.document) {
+      this._sheetSettingsApplied = true;
+      const prefs = readSheetSettings(this.document.systemData);
+      this._activeTab = prefs.defaultTab;
+      if (this._editMode === undefined) this._editMode = prefs.startUnlocked;
+    }
     const actorIdForSetup = this.document?.id;
     const hasClass = (this.document?.items || []).some((item) => item.type === 'class');
     const pendingCreation = readCreationJournal(window.Loom?.world?.id);
@@ -1034,7 +1056,29 @@ export class Sdr5eCharacterSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       _readyAction: readyActionView(attrs.movement?.effective?.walk ?? attrs.movement?.walk, sd.srd5eReadyRecords, localizeSheet),
       _dodgeAction: dodgeActionView(sd.srd5eDodgeRecord, localizeSheet),
       _influence: influenceFormView(sd, localizeSheet),
+      _sheetSettings: this._sheetSettingsView(sd),
     };
+  }
+
+  _sheetSettingsView(sd) {
+    const s = readSheetSettings(sd);
+    const L = (key) => localizeSheet(`SDR5E.SheetSettings.${key}`);
+    const current = s.banner || DEFAULT_BANNER;
+    const options = (ids, value, prefix) => ids.map((id) => ({ id, label: L(`${prefix}${id[0].toUpperCase()}${id.slice(1)}`), active: id === value }));
+    return {
+      ...s,
+      bannerStyle: bannerStyle(s),
+      presets: BANNER_PRESETS.map((p) => ({ ...p, label: L(`Preset${p.id[0].toUpperCase()}${p.id.slice(1)}`), active: p.url === current })),
+      positions: options(['top', 'center', 'bottom'], s.bannerPosition, 'Pos'),
+      tabs: options(SHEET_TABS, s.defaultTab, 'Tab'),
+      rollModes: options(ROLL_MODES, s.rollMode, 'Mode'),
+    };
+  }
+
+  async _saveSheetSettings(patch) {
+    if (!this.document) return;
+    await api.put(`${this.apiRoute}/${this.document.id}`, { systemData: { sheet: patch } });
+    await this._reloadDocument();
   }
 
   // Lock/edit mode: 'Jogo' (locked) turns every field into plain text; 'Edição' (default) shows the editing controls.
@@ -1175,6 +1219,28 @@ export class Sdr5eCharacterSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     }
     if (action === 'dodge-clear') {
       void this._saveDodgeRecord(clearDodgeRecord());
+      return;
+    }
+
+    if (action === 'set-banner') {
+      const url = target?.dataset?.url || '';
+      void this._saveSheetSettings({ banner: url === DEFAULT_BANNER ? '' : url });
+      return;
+    }
+    if (action === 'pick-banner') {
+      const Picker = window.Loom?.applications?.apps?.FilePicker?.implementation;
+      if (!Picker) return;
+      const current = readSheetSettings(this.document?.systemData).banner;
+      void new Picker({ type: 'image', current, worldId: window.Loom?.world?.id || '' }).browse()
+        .then((path) => (path ? this._saveSheetSettings({ banner: path }) : null));
+      return;
+    }
+    if (action === 'reset-banner') {
+      void this._saveSheetSettings({ banner: '', bannerPosition: 'top', bannerShade: 55, bannerTint: '' });
+      return;
+    }
+    if (action === 'clear-banner-tint') {
+      void this._saveSheetSettings({ bannerTint: '' });
       return;
     }
 

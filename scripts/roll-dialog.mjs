@@ -16,7 +16,7 @@ import { resolveInitiativeAdvantage } from './initiative-mechanics.mjs';
  * @param {{title: string, parts: {label: string, value: number}[]}} opts
  * @returns {Promise<{advantage: number, situational: number} | null>} null = cancelado (fechou sem escolher)
  */
-export function showRollDialog({ title, parts = [], advantage: baseAdvantage = 0, initiative = false }) {
+export function showRollDialog({ title, parts = [], advantage: baseAdvantage = 0, initiative = false, rollMode = 'public' }) {
   const container = document.createElement('div');
   container.className = 'sdrn-roll-dialog';
 
@@ -44,6 +44,7 @@ export function showRollDialog({ title, parts = [], advantage: baseAdvantage = 0
   `;
   const situationalInput = container.querySelector('.sdrn-roll-dialog-situational');
   const modeSelect = container.querySelector('.sdrn-roll-dialog-mode');
+  if (modeSelect && [...modeSelect.options].some((o) => o.value === rollMode)) modeSelect.value = rollMode;
   const surprisedInput = container.querySelector('.sdrn-roll-dialog-surprised');
   const getSituational = () => Number(situationalInput?.value) || 0;
   const getMode = () => modeSelect?.value || 'public';

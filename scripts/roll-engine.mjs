@@ -14,6 +14,8 @@
 // comes with an "apply" button on the sheet).
 // ══════════════════════════════════════════════════════════════════════════
 
+import { resolveInitiativeAdvantage } from './initiative-mechanics.mjs';
+import { readSheetSettings } from './sheet-settings.mjs';
 import { currentAdvantageMode, isCriticalHeld, searchCompendiumEntries } from './utils.mjs';
 import { itemSpellOptions, spendItemSpell, lastChargeOutcome, rollInitialItemCounts, itemSpellStats, spellScrollMode, spellScrollCheckDC, hasItemSpellcasting } from './item-spellcasting.mjs';
 import { SPELLCASTING_ABILITY_BY_CLASS } from './class-spellcasting.mjs';
@@ -756,8 +758,12 @@ export async function sdr5eRoll({ label, parts = [], bonus = 0, actor, advantage
   const effectiveParts = parts.length > 0 ? parts.map((part) => ({ ...part })) : (bonus !== 0 ? [{ label: 'Modifier', value: Number(bonus) || 0 }] : []);
   const exhaustion = Math.max(0, Math.min(6, Number(actor?.systemData?.resources?.exhaustion) || 0));
   if (exhaustion > 0) effectiveParts.push({ label: 'Exhaustion', value: exhaustionD20Penalty(exhaustion) });
+  const prefs = readSheetSettings(actor?.systemData);
   const { showRollDialog } = await import('./roll-dialog.mjs');
-  const choice = await showRollDialog({ title: label, parts: effectiveParts, advantage, initiative });
+  // "Roll without the box" (sheet gear tab): normal roll, automatic advantage only, no situational bonus.
+  const choice = prefs.rollSkipDialog
+    ? { advantage: resolveInitiativeAdvantage(advantage, 0, false), situational: 0, rollMode: prefs.rollMode, surprised: false }
+    : await showRollDialog({ title: label, parts: effectiveParts, advantage, initiative, rollMode: prefs.rollMode });
   if (!choice) return null; // cancelado
 
   if (initiative) await restoreSuperiorInspiration(actor);

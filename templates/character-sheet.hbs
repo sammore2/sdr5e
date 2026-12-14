@@ -8,11 +8,12 @@
     <button type="button" class="sdrn-tab-btn" data-action="tab" data-tab="spells" title="Spells"><i class="fas fa-wand-sparkles"></i></button>
     <button type="button" class="sdrn-tab-btn" data-action="tab" data-tab="effects" title="Effects"><i class="fas fa-hat-wizard"></i></button>
     <button type="button" class="sdrn-tab-btn" data-action="tab" data-tab="details" title="Biography"><i class="fas fa-scroll"></i></button>
+    <button type="button" class="sdrn-tab-btn" data-action="tab" data-tab="settings" title="{{localize 'SDR5E.SheetSettings.Title'}}"><i class="fas fa-gear"></i></button>
   </nav>
 
   <div class="sdrn-body">
 
-    <header class="sdrn-header">
+    <header class="sdrn-header"{{#if _sheetSettings.bannerStyle}} style="{{_sheetSettings.bannerStyle}}"{{/if}}>
       <div class="sdrn-header-top">
         <div class="sdrn-identity">
           <input type="text" class="sdrn-name-input" name="name" value="{{name}}" placeholder="Character Name" />
@@ -794,6 +795,56 @@
       <div class="sdrn-box">
         <div class="sdrn-box-title"><i class="fas fa-feather"></i> Biography</div>
         <textarea name="sd:details.biography" rows="10">{{_biography}}</textarea>
+      </div>
+    </div>
+
+    <div data-tab-content="settings" class="sdrn-tab-panel sdrn-settings-panel" style="display:none">
+      <div class="sdrn-box">
+        <div class="sdrn-box-title"><i class="fas fa-image"></i> {{localize "SDR5E.SheetSettings.Banner"}}</div>
+        <div class="sdrn-banner-presets">
+          {{#each _sheetSettings.presets}}
+          <button type="button" class="sdrn-banner-preset {{#if active}}active{{/if}}" data-action="set-banner" data-url="{{url}}" title="{{label}}" aria-label="{{label}}" aria-pressed="{{active}}" style="background-image:url('{{url}}')"></button>
+          {{/each}}
+        </div>
+        <div class="sdrn-settings-actions">
+          <button type="button" class="sdrn-settings-btn" data-action="pick-banner"><i class="fas fa-folder-open"></i> {{localize "SDR5E.SheetSettings.PickImage"}}</button>
+          <button type="button" class="sdrn-settings-btn" data-action="reset-banner"><i class="fas fa-rotate-left"></i> {{localize "SDR5E.SheetSettings.ResetBanner"}}</button>
+        </div>
+        <label class="sdrn-settings-field"><span>{{localize "SDR5E.SheetSettings.Position"}}</span>
+          <select name="sd:sheet.bannerPosition" data-always-on>
+            {{#each _sheetSettings.positions}}<option value="{{id}}" {{#if active}}selected{{/if}}>{{label}}</option>{{/each}}
+          </select>
+        </label>
+        <label class="sdrn-settings-field"><span>{{localize "SDR5E.SheetSettings.Shade"}}</span>
+          <input type="range" min="0" max="100" step="5" name="sd:sheet.bannerShade" value="{{_sheetSettings.bannerShade}}" data-always-on />
+        </label>
+        <div class="sdrn-settings-field"><span>{{localize "SDR5E.SheetSettings.Tint"}}</span>
+          <span class="sdrn-settings-inline">
+            <input type="color" name="sd:sheet.bannerTint" value="{{#if _sheetSettings.bannerTint}}{{_sheetSettings.bannerTint}}{{else}}#8b1515{{/if}}" aria-label="{{localize 'SDR5E.SheetSettings.Tint'}}" data-always-on />
+            {{#if _sheetSettings.bannerTint}}<button type="button" class="sdrn-settings-btn" data-action="clear-banner-tint">{{localize "SDR5E.SheetSettings.NoTint"}}</button>{{else}}<em>{{localize "SDR5E.SheetSettings.NoTint"}}</em>{{/if}}
+          </span>
+        </div>
+      </div>
+
+      <div class="sdrn-box">
+        <div class="sdrn-box-title"><i class="fas fa-id-card"></i> {{localize "SDR5E.SheetSettings.Sheet"}}</div>
+        <label class="sdrn-settings-field"><span>{{localize "SDR5E.SheetSettings.DefaultTab"}}</span>
+          <select name="sd:sheet.defaultTab" data-always-on>
+            {{#each _sheetSettings.tabs}}<option value="{{id}}" {{#if active}}selected{{/if}}>{{label}}</option>{{/each}}
+          </select>
+        </label>
+        <label class="sdrn-settings-check"><input type="checkbox" name="sd:sheet.startUnlocked" {{#if _sheetSettings.startUnlocked}}checked{{/if}} data-always-on /> {{localize "SDR5E.SheetSettings.StartUnlocked"}}</label>
+      </div>
+
+      <div class="sdrn-box">
+        <div class="sdrn-box-title"><i class="fas fa-dice-d20"></i> {{localize "SDR5E.SheetSettings.Rolls"}}</div>
+        <label class="sdrn-settings-field"><span>{{localize "SDR5E.SheetSettings.RollMode"}}</span>
+          <select name="sd:sheet.rollMode" data-always-on>
+            {{#each _sheetSettings.rollModes}}<option value="{{id}}" {{#if active}}selected{{/if}}>{{label}}</option>{{/each}}
+          </select>
+        </label>
+        <label class="sdrn-settings-check"><input type="checkbox" name="sd:sheet.rollSkipDialog" {{#if _sheetSettings.rollSkipDialog}}checked{{/if}} data-always-on /> {{localize "SDR5E.SheetSettings.RollSkipDialog"}}</label>
+        <p class="sdrn-settings-hint">{{localize "SDR5E.SheetSettings.RollSkipDialogHint"}}</p>
       </div>
     </div>
 

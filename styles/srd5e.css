@@ -11202,7 +11202,8 @@ form.npc-2024-sheet {
   flex: none;
   position: relative;
   z-index: 2;
-  background: linear-gradient(180deg, rgba(14, 12, 10, 0.25) 0%, rgba(14, 12, 10, 0.55) 60%, rgba(14, 12, 10, 0.9) 100%), url('/marketplace/rulesets/srd5e/assets/images/banner-character.png') center top / cover no-repeat !important;
+  background: var(--sdrn-banner-shade, linear-gradient(180deg, rgba(14, 12, 10, 0.25) 0%, rgba(14, 12, 10, 0.55) 60%, rgba(14, 12, 10, 0.9) 100%)), var(--sdrn-banner-tint, linear-gradient(transparent, transparent)), var(--sdrn-banner-img, url('/marketplace/rulesets/srd5e/assets/images/banner-character.png')) var(--sdrn-banner-pos, center top) / cover no-repeat !important;
+  background-blend-mode: normal, color, normal;
 }
 .sdrn-header .sdrn-subtitle,
 .sdrn-header .sdrn-identity input.sdrn-name-input {
@@ -23186,4 +23187,102 @@ button.sdrn-vehicle-helm-emblem {
   color: #ffffff !important;
   text-align: center;
   padding: 2px 4px 4px;
+}
+.sdrn-settings-panel .sdrn-box {
+  margin-bottom: 10px;
+}
+.sdrn-settings-panel .sdrn-banner-presets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 6px;
+  margin: 8px 0;
+}
+.sdrn-settings-panel .sdrn-banner-preset {
+  height: 44px;
+  border-radius: 4px;
+  border: 2px solid rgba(92, 69, 36, 0.35);
+  background-size: cover;
+  background-position: center;
+  cursor: pointer;
+  padding: 0;
+}
+.sdrn-settings-panel .sdrn-banner-preset:hover {
+  border-color: #b8923a;
+}
+.sdrn-settings-panel .sdrn-banner-preset:focus-visible {
+  outline: 2px solid #8b1515;
+  outline-offset: 2px;
+}
+.sdrn-settings-panel .sdrn-banner-preset.active {
+  border-color: #8b1515;
+  box-shadow: 0 0 0 2px rgba(139, 21, 21, 0.35);
+}
+.sdrn-settings-panel .sdrn-settings-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.sdrn-settings-panel .sdrn-settings-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(92, 69, 36, 0.45);
+  background: rgba(255, 255, 255, 0.55);
+  color: #1a1410;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sdrn-settings-panel .sdrn-settings-btn:hover {
+  border-color: #8b1515;
+  color: #8b1515;
+}
+.sdrn-settings-panel .sdrn-settings-field {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+  border-bottom: 1px dashed rgba(0, 0, 0, 0.1);
+  color: #1a1410;
+  font-size: 12px;
+  font-weight: 700;
+}
+.sdrn-settings-panel .sdrn-settings-field select,
+.sdrn-settings-panel .sdrn-settings-field input[type="range"] {
+  width: 100%;
+}
+.sdrn-settings-panel .sdrn-settings-field input[type="color"] {
+  width: 44px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid rgba(92, 69, 36, 0.45);
+  cursor: pointer;
+}
+.sdrn-settings-panel .sdrn-settings-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sdrn-settings-panel .sdrn-settings-inline em {
+  color: #7d6032;
+  font-weight: 400;
+}
+.sdrn-settings-panel .sdrn-settings-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  color: #1a1410;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sdrn-settings-panel .sdrn-settings-hint {
+  margin: 2px 0 0;
+  color: #7d6032;
+  font-size: 11px;
 }
