@@ -3,6 +3,14 @@
 All notable changes to this project are documented here.
 Each release tag `vX.Y.Z` publishes the section headed `## [X.Y.Z]` as its release notes.
 
+## [0.10.0] - 2026-12-14
+
+### Added
+- Character sheet settings tab (gear icon, last tab): choose the header banner from presets or any image, its framing, darkness and tint; the tab the sheet opens on and whether it opens unlocked; the default roll visibility and an option to roll d20s straight to chat without the roll dialog.
+
+### Fixed
+- Encounter, group and vehicle sheets handled every drop twice.
+
 ## [0.9.0] - 2026-12-12
 
 ### Added
