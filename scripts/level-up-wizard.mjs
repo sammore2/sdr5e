@@ -827,8 +827,8 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
       void this._preloadStepData();
       return;
     }
-    if (target.name === 'w:asiFirst') { this._asiPicks.first = target.value; return; }
-    if (target.name === 'w:asiSecond') { this._asiPicks.second = target.value; return; }
+    if (target.name === 'w:asiFirst') { this._asiPicks.first = target.value; void this.render(); return; }
+    if (target.name === 'w:asiSecond') { this._asiPicks.second = target.value; void this.render(); return; }
     if (target.name === 'w:wizardScholarSkill') { this._wizardScholarSkill = target.value; void this.render(); return; }
     if (target.name === 'w:wizardSpellMasteryLevelOne') { this._wizardSpellMasteryLevelOne = target.value; void this.render(); return; }
     if (target.name === 'w:wizardSpellMasteryLevelTwo') { this._wizardSpellMasteryLevelTwo = target.value; void this.render(); return; }

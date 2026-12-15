@@ -924,6 +924,9 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
         this._search.feat.results = [];
       }
     }
+    // A pick can reveal or refill another field on the same step (Rogue language, holy symbol, instrument,
+    // ASI selects). Redraw on `change` only, so typing in a text box keeps its focus.
+    if (event.type === 'change') void this.render();
   }
 
   async _runSearch(kind) {
