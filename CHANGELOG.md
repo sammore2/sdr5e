@@ -3,6 +3,12 @@
 All notable changes to this project are documented here.
 Each release tag `vX.Y.Z` publishes the section headed `## [X.Y.Z]` as its release notes.
 
+## [0.10.1] - 2026-12-15
+
+### Fixed
+- Character creation: picks that open another choice now show it right away (Rogue extra language, Bard instrument, Monk tool, holy symbol for Cleric, Paladin and Acolyte, background and Ability Score Improvement abilities). Before, the field stayed hidden and Finish was blocked.
+- Level Up: choosing the Ability Score Improvement abilities now enables Finish right away.
+
 ## [0.10.0] - 2026-12-14
 
 ### Added
