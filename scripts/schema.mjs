@@ -307,7 +307,7 @@ export function getDefaultData(type) {
         // by consumeUse()/rollRecharge() in roll-engine.mjs.
         uses: { value: 0, max: '0', recovery: 'none', amount: 0, type: 'none', recharge: 0 },
         // Generic class-resource cost — ported from the original system's
-        // "Route D: Flow Modifiers (Agnostic Pools)" (codex-api.mjs:651),
+        // "Route D: Flow Modifiers (Agnostic Pools)",
         // real working code there. Spends from `resources.primary` on the
         // actor (Rage/Ki/Sorcery Points/Lay on Hands — whatever the sheet's
         // one class-resource slot is currently labeled as), instead of a

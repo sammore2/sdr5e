@@ -6,9 +6,8 @@
 // (converted-system reference, not wod6e which is native from scratch):
 //   Loom.dispatchRoll({ formula, actorId, mode, meta })
 //
-// Damage/heal/save equivalents to the original CodexApi.rollDamage/
-// applyDamage/applyHeal/rollSave (codex-api.mjs:172 / CodexRoll.mjs:957 /
-// codex-api.mjs:79). Cut from scope: checkDamageMastery (feat/class bypass),
+// Damage/heal/save equivalents to this system's first version
+// (rollDamage/applyDamage/applyHeal/rollSave). Cut from scope: checkDamageMastery (feat/class bypass),
 // triggerOnKill (feature-specific), canvas scrolling text (visual — Gemini's
 // territory). Operates directly on the actor (not a token targetId — that
 // comes with an "apply" button on the sheet).
@@ -3725,7 +3724,7 @@ export async function postItemToChat(actor, item) {
  * Generic class-resource pool (Rage/Ki/Sorcery Points/Lay on Hands/Channel
  * Divinity — whatever the sheet's `resources.primary` slot is currently
  * labeled). Ported from the original system's proven, working consumption
- * logic ("Route D: Flow Modifiers (Agnostic Pools)", codex-api.mjs:651) —
+ * logic ("Route D: Flow Modifiers (Agnostic Pools)") —
  * check balance, decrement, warn if insufficient. One shared pool rather
  * than a separate named field per class: this ruleset has no class content
  * to key a per-class field off of, and in practice a character only draws

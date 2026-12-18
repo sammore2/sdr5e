@@ -3,15 +3,14 @@
 // Component Version: 0.1.0
 //
 // The public system API — a real centralized facade (equivalent to the
-// original `CodexApi` static-method class / `game.codex.api` in the old
-// VTT legado system), not a scatter of loose exports. Sheets and macros alike
+// API class of this system's first version), not a scatter of loose exports. Sheets and macros alike
 // call `window.SDR5E.rollWeaponAttack(actor, item)`, never reach into
 // roll-engine.mjs/effects.mjs directly, so the actual mechanic — which file
 // it lives in, how it's implemented — stays free to move without breaking
 // callers. Split out of srd5e.mjs (the entry point) so the entry point stays
 // focused on system registration/wiring, not the API surface itself.
 //
-// Grouped to mirror the sections CodexApi itself used (roll/damage/heal,
+// Grouped to mirror the sections that first version used (roll/damage/heal,
 // resources, conditions, effects, wizard).
 // ══════════════════════════════════════════════════════════════════════════
 
@@ -36,7 +35,7 @@ export const SDR5EApi = {
   // Damage / healing
   applyHeal, applyDamage, applyTempHp, applyDamageToTargets, applyHealToTargets,
   // Resources (Hit Dice, the generic class-resource pool ported from the
-  // original's "Route D: Flow Modifiers (Agnostic Pools)" — codex-api.mjs:651)
+  // first version's "Route D: Flow Modifiers (Agnostic Pools)")
   spendHitDie, spendClassResource, activateFeature, consumeUse, rollRecharge,
   // Toggles
   toggleInspiration, setExhaustion,

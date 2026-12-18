@@ -149,10 +149,6 @@
 .sdrn-vcoin input,
 .sdrn-currency-grid input,
 .sdrn-ac-shield-num,
-.sdrn-cr-badge-input,
-.sdrn-cr-medallion-badge input,
-.sdrn-status-pill-input,
-.sdrn-vital-input,
 .sdrn-qty-badge-input,
 .sdrn-ability-pill-score,
 .sdrn-bar-input,
@@ -464,15 +460,6 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-}
-.sdrn-encounter-title {
-  margin: 0;
-  font-family: var(--sdrn-font-display);
-  font-size: 26px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  color: #ffffff;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
 }
 .sdrn-encounter-name-input {
   width: auto;
@@ -1038,9 +1025,6 @@
   border-radius: 0;
   box-shadow: none;
 }
-.sdrn-npc-root .sdrn-tab-label {
-  display: none;
-}
 .sdrn-npc-body {
   flex: 1;
   display: flex;
@@ -1051,35 +1035,7 @@
   overflow: hidden;
   padding: 0;
 }
-.sdrn-npc-header-v3 {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--sdrn-border-subtle);
-  background: linear-gradient(180deg, rgba(26, 29, 38, 0.9) 0%, rgba(13, 14, 18, 0.95) 100%);
-  flex-shrink: 0;
-}
 /* Token/Retrato Tático + Vitals */
-.sdrn-npc-token-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  flex-shrink: 0;
-  width: 82px;
-}
-.sdrn-npc-portrait-card {
-  position: relative;
-  width: 78px;
-  height: 84px;
-  border-radius: 6px;
-  border: 1.5px solid rgba(201, 161, 90, 0.45);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7), inset 0 0 8px rgba(0, 0, 0, 0.6);
-  background: #111217;
-  overflow: hidden;
-  flex-shrink: 0;
-}
 .sdrn-npc-portrait-btn {
   width: 100%;
   height: 100%;
@@ -1121,116 +1077,7 @@
   opacity: 1;
 }
 /* Mini-chips de Vitals (AC e Iniciativa) */
-.sdrn-npc-vitals-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 78px;
-  gap: 4px;
-}
-.sdrn-npc-vital-chip {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  background: #14161f;
-  border: 1px solid rgba(201, 161, 90, 0.3);
-  border-radius: 4px;
-  height: 20px;
-  padding: 0 3px;
-  cursor: default;
-  transition: border-color 0.15s, background 0.15s;
-}
-.sdrn-npc-vital-chip.init {
-  cursor: pointer;
-}
-.sdrn-npc-vital-chip.init:hover {
-  background: #1e2230;
-  border-color: var(--sdrn-gold-bright, #ffd276);
-}
-.sdrn-vital-icon {
-  font-size: 8px;
-  color: var(--sdrn-gold, #c99738);
-}
-.sdrn-vital-lbl {
-  font-size: 7px;
-  font-weight: 800;
-  color: var(--sdrn-text-muted, #8b92a5);
-  text-transform: uppercase;
-}
-.sdrn-vital-input {
-  width: 22px !important;
-  background: transparent !important;
-  border: none !important;
-  color: #ffffff !important;
-  text-align: center !important;
-  font-size: 10px !important;
-  font-weight: 800 !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  line-height: 1 !important;
-  box-shadow: none !important;
-  outline: none !important;
-  -webkit-appearance: none !important;
-  -moz-appearance: textfield !important;
-  appearance: textfield !important;
-}
-.sdrn-vital-input::-webkit-outer-spin-button,
-.sdrn-vital-input::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-.sdrn-vital-val {
-  font-size: 10px;
-  font-weight: 800;
-  color: #ffffff;
-  line-height: 1;
-}
 /* HP Module */
-.sdrn-npc-hp-module {
-  width: 78px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-}
-.sdrn-npc-hp-module .sdrn-hp-bar {
-  position: relative;
-  width: 100%;
-  height: 18px;
-  background: #0f1117;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 3px;
-  overflow: hidden;
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.7);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.sdrn-npc-hp-module .sdrn-hp-fill {
-  position: absolute;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  background: linear-gradient(90deg, #15803d 0%, #22c55e 100%);
-  transition: width 0.3s ease;
-  z-index: 1;
-  pointer-events: none;
-}
-.sdrn-npc-hp-module .sdrn-hp-bar-text {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  font-size: 10px;
-  font-weight: 800;
-  color: #ffffff;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
-  gap: 1px;
-}
 .sdrn-bar-lbl {
   font-size: 8px;
   font-weight: 900;
@@ -1264,40 +1111,7 @@
   opacity: 0.6;
   font-size: 9px;
 }
-.sdrn-hp-tmp-badge {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  background: rgba(59, 130, 246, 0.15);
-  border: 1px solid rgba(59, 130, 246, 0.35);
-  border-radius: 3px;
-  padding: 1px 3px;
-  width: 100%;
-}
-.sdrn-tmp-lbl {
-  font-size: 7px;
-  font-weight: 800;
-  color: #93c5fd;
-}
-.sdrn-hp-tmp-badge .sdrn-tmp-input {
-  width: 20px !important;
-  font-size: 9px !important;
-  font-weight: 800 !important;
-  color: #93c5fd !important;
-  background: transparent !important;
-  border: none !important;
-  text-align: center !important;
-  padding: 0 !important;
-}
 /* Header Main do NPC */
-.sdrn-npc-header-main {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
 .sdrn-npc-title-row {
   display: flex !important;
   align-items: center !important;
@@ -1334,17 +1148,6 @@
   min-width: 0 !important;
   box-sizing: border-box !important;
 }
-.sdrn-npc-meta-sub {
-  display: flex !important;
-  align-items: center !important;
-  gap: 6px !important;
-  font-size: 11px !important;
-  color: var(--sdrn-text-muted) !important;
-  flex-wrap: nowrap !important;
-  white-space: nowrap !important;
-  min-width: 0 !important;
-  height: 24px !important;
-}
 .sdrn-npc-size-select {
   width: auto !important;
   min-width: 78px !important;
@@ -1370,11 +1173,6 @@
 .sdrn-npc-size-select option {
   background: #181a24;
   color: #ffffff;
-}
-.sdrn-meta-dot {
-  color: rgba(201, 161, 90, 0.5);
-  font-size: 9px;
-  flex-shrink: 0;
 }
 .sdrn-npc-meta-field,
 .sdrn-npc-root input.sdrn-npc-meta-field,
@@ -1407,173 +1205,7 @@
   color: #ffffff !important;
   box-shadow: none !important;
 }
-.sdrn-npc-top-badges {
-  display: flex !important;
-  align-items: center !important;
-  gap: 6px !important;
-  flex-shrink: 0 !important;
-  margin-left: auto !important;
-}
-.sdrn-npc-status-pill {
-  display: inline-flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  background: #14161f !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  border-radius: 4px !important;
-  padding: 1px 4px !important;
-  height: 26px !important;
-  min-height: 26px !important;
-  max-height: 26px !important;
-  box-sizing: border-box !important;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4) !important;
-  overflow: hidden !important;
-  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s !important;
-  flex-shrink: 0 !important;
-}
-.sdrn-npc-status-pill.xp {
-  width: 54px !important;
-  min-width: 54px !important;
-  max-width: 54px !important;
-}
-.sdrn-npc-status-pill.prof {
-  width: 40px !important;
-  min-width: 40px !important;
-  max-width: 40px !important;
-}
-.sdrn-npc-status-pill.cr {
-  border-color: rgba(201, 161, 90, 0.35) !important;
-  width: 40px !important;
-  min-width: 40px !important;
-  max-width: 40px !important;
-}
-.sdrn-npc-status-pill:hover,
-.sdrn-npc-status-pill:focus-within {
-  border-color: rgba(201, 161, 90, 0.5) !important;
-  background: #181b26 !important;
-}
-.sdrn-npc-status-pill.cr:hover,
-.sdrn-npc-status-pill.cr:focus-within {
-  border-color: rgba(201, 161, 90, 0.75) !important;
-  box-shadow: 0 0 8px rgba(201, 161, 90, 0.25) !important;
-}
-.sdrn-status-pill-lbl {
-  font-size: 7px !important;
-  font-weight: 800 !important;
-  color: var(--sdrn-text-muted, #94a3b8) !important;
-  text-transform: uppercase !important;
-  letter-spacing: 0.5px !important;
-  line-height: 1 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  pointer-events: none !important;
-}
-.sdrn-status-pill-lbl.cr {
-  color: var(--sdrn-gold, #c99738) !important;
-}
-.sdrn-status-pill-val {
-  font-size: 11px !important;
-  font-weight: 800 !important;
-  color: #ffffff !important;
-  line-height: 13px !important;
-  height: 13px !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-}
-.sdrn-npc-status-pill input,
-.sdrn-npc-status-pill input.sdrn-status-pill-input,
-.sdrn-npc-root .sdrn-npc-status-pill input,
-.sdrn-root .sdrn-npc-status-pill input,
-.sdrn-sheet .sdrn-npc-status-pill input,
-.loom-window-body .sdrn-npc-status-pill input,
-input.sdrn-status-pill-input {
-  background: transparent !important;
-  background-color: transparent !important;
-  border: none !important;
-  border-width: 0 !important;
-  border-style: none !important;
-  border-color: transparent !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  -webkit-box-shadow: none !important;
-  outline: none !important;
-  outline-width: 0 !important;
-  outline-style: none !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  height: 13px !important;
-  min-height: 13px !important;
-  max-height: 13px !important;
-  line-height: 13px !important;
-  box-sizing: border-box !important;
-  color: #ffffff !important;
-  font-family: inherit !important;
-  font-size: 11px !important;
-  font-weight: 800 !important;
-  text-align: center !important;
-  -webkit-appearance: none !important;
-  -moz-appearance: textfield !important;
-  appearance: textfield !important;
-}
-.sdrn-npc-status-pill input.cr {
-  max-width: 32px;
-  font-weight: 900 !important;
-}
-.sdrn-npc-status-pill input:focus,
-.sdrn-npc-status-pill input:focus-visible,
-.sdrn-npc-status-pill input:active,
-.sdrn-npc-status-pill input.sdrn-status-pill-input:focus,
-.sdrn-npc-status-pill input.sdrn-status-pill-input:focus-visible,
-.sdrn-npc-root .sdrn-npc-status-pill input:focus,
-.sdrn-npc-root .sdrn-npc-status-pill input:focus-visible,
-.sdrn-root .sdrn-npc-status-pill input:focus,
-.sdrn-root .sdrn-npc-status-pill input:focus-visible,
-.sdrn-sheet .sdrn-npc-status-pill input:focus,
-.sdrn-sheet .sdrn-npc-status-pill input:focus-visible,
-.loom-window-body .sdrn-npc-status-pill input:focus,
-.loom-window-body .sdrn-npc-status-pill input:focus-visible,
-input.sdrn-status-pill-input:focus,
-input.sdrn-status-pill-input:focus-visible {
-  background: transparent !important;
-  background-color: transparent !important;
-  border: none !important;
-  border-width: 0 !important;
-  border-style: none !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
-  -webkit-box-shadow: none !important;
-  outline: none !important;
-  outline-width: 0 !important;
-  outline-style: none !important;
-  color: var(--sdrn-gold-bright, #ffd276) !important;
-}
-.sdrn-npc-status-pill input::-webkit-outer-spin-button,
-.sdrn-npc-status-pill input::-webkit-inner-spin-button,
-.sdrn-status-pill-input::-webkit-outer-spin-button,
-.sdrn-status-pill-input::-webkit-inner-spin-button {
-  -webkit-appearance: none !important;
-  margin: 0 !important;
-}
 /* Medalhão de CR (compatibilidade) */
-.sdrn-cr-badge-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background: #14161f;
-  border: 1px solid rgba(201, 161, 90, 0.35);
-  border-radius: 4px;
-  padding: 2px 6px;
-  min-width: 38px;
-  height: 28px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
-}
 .sdrn-cr-badge-label {
   font-size: 7px;
   font-weight: 900;
@@ -1581,38 +1213,6 @@ input.sdrn-status-pill-input:focus-visible {
   letter-spacing: 0.5px;
   text-transform: uppercase;
   line-height: 1;
-}
-.sdrn-cr-medallion-badge {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.sdrn-cr-badge-input {
-  width: 28px !important;
-  background: transparent !important;
-  border: none !important;
-  color: #ffffff !important;
-  text-align: center !important;
-  font-size: 11px !important;
-  font-weight: 900 !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  box-shadow: none !important;
-  outline: none !important;
-  -webkit-appearance: none !important;
-  -moz-appearance: textfield !important;
-  appearance: textfield !important;
-}
-.sdrn-cr-badge-input:focus {
-  border: none !important;
-  outline: none !important;
-  box-shadow: none !important;
-  color: var(--sdrn-gold-bright, #ffd276) !important;
-}
-.sdrn-cr-badge-input::-webkit-outer-spin-button,
-.sdrn-cr-badge-input::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
 }
 /* Ribbon Horizontal de 6 Atributos */
 .sdrn-npc-abilities-ribbon {
@@ -1689,83 +1289,7 @@ input.sdrn-status-pill-input:focus-visible {
   -webkit-appearance: none;
   margin: 0;
 }
-.sdrn-ability-pill-save {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  font-size: 8px;
-  color: var(--sdrn-text-muted);
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  padding: 0 2px;
-  border-radius: 3px;
-  width: 100%;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-.sdrn-ability-pill-save:hover {
-  background: rgba(255, 255, 255, 0.05);
-  color: #ffffff;
-}
-.sdrn-ability-pill-save.proficient {
-  color: var(--sdrn-gold);
-}
-.sdrn-save-pip {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  border: 1px solid var(--sdrn-border-subtle);
-  flex-shrink: 0;
-}
-.sdrn-save-pip.active {
-  background: var(--sdrn-gold);
-  border-color: var(--sdrn-gold-bright);
-  box-shadow: 0 0 4px rgba(201, 161, 90, 0.6);
-}
-.sdrn-save-mod {
-  font-weight: 800;
-  font-size: 8px;
-}
-.sdrn-save-icon {
-  font-size: 8px;
-  opacity: 0.7;
-}
 /* Layout Grid do NPC (Sidebar + Main) */
-.sdrn-npc-layout-grid {
-  display: grid;
-  grid-template-columns: minmax(190px, 220px) minmax(0, 1fr);
-  gap: 14px;
-  padding: 12px 16px;
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-}
-.sdrn-npc-layout-grid > *,
-.sdrn-npc-header-main {
-  min-width: 0;
-}
-.sdrn-npc-stats-sidebar {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  overflow-y: auto;
-  padding-right: 4px;
-}
-.sdrn-npc-stat-row-dual {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-}
-.sdrn-npc-stat-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: var(--sdrn-bg-surface);
-  border: 1px solid var(--sdrn-border-subtle);
-  border-radius: var(--sdrn-radius-sm);
-  padding: 6px 8px;
-}
 .sdrn-stat-subhead {
   font-size: 9.5px;
   font-weight: 800;
@@ -1775,37 +1299,6 @@ input.sdrn-status-pill-input:focus-visible {
   align-items: center;
   gap: 4px;
   text-transform: uppercase;
-}
-.sdrn-stat-val {
-  font-size: 11px;
-  font-weight: 700;
-  color: #ffffff;
-}
-.sdrn-stat-inline-input {
-  background: transparent !important;
-  border: none !important;
-  color: #ffffff !important;
-  font-size: 11px !important;
-  font-weight: 700 !important;
-  text-align: right !important;
-  width: 55px !important;
-  padding: 0 !important;
-  outline: none !important;
-}
-.sdrn-npc-stat-group {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  background: rgba(0, 0, 0, 0.25);
-  border: 1px solid var(--sdrn-border-subtle);
-  border-radius: 5px;
-  padding: 6px 8px;
-}
-.sdrn-stat-group-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
 }
 .sdrn-npc-quick-select {
   background: #14161f;
@@ -1821,47 +1314,6 @@ input.sdrn-status-pill-input:focus-visible {
 }
 .sdrn-npc-quick-select option {
   background: #181a24;
-  color: #ffffff;
-}
-.sdrn-skills-pill-list,
-.sdrn-traits-pill-list,
-.sdrn-senses-pill-list,
-.sdrn-lang-pill-list {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-.sdrn-skill-tag-pill,
-.sdrn-trait-tag-pill,
-.sdrn-sense-tag,
-.sdrn-lang-tag {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: #171922;
-  border: 1px solid var(--sdrn-border-subtle);
-  border-radius: var(--sdrn-radius-sm);
-  padding: 3px 6px;
-  color: var(--sdrn-text-secondary);
-  font-size: 10px;
-  font-weight: 700;
-  gap: 6px;
-  transition: all 0.15s ease;
-}
-.sdrn-skill-tag-btn {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex: 1;
-  background: transparent;
-  border: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  padding: 0;
-  text-align: left;
-}
-.sdrn-skill-tag-btn:hover {
   color: #ffffff;
 }
 .sdrn-tag-del-btn {
@@ -1880,39 +1332,6 @@ input.sdrn-status-pill-input:focus-visible {
   color: #ef4444;
 }
 /* Cores específicas de Traços (Resistências, Imunidades, Vulnerabilidades) */
-.sdrn-trait-tag-pill.resistance {
-  border-color: rgba(59, 130, 246, 0.4);
-  background: rgba(59, 130, 246, 0.1);
-  color: #93c5fd;
-}
-.sdrn-trait-tag-pill.immunity {
-  border-color: rgba(239, 68, 68, 0.4);
-  background: rgba(239, 68, 68, 0.1);
-  color: #fca5a5;
-}
-.sdrn-trait-tag-pill.vulnerability {
-  border-color: rgba(245, 158, 11, 0.4);
-  background: rgba(245, 158, 11, 0.1);
-  color: #fcd34d;
-}
-.sdrn-trait-tag-pill.condition {
-  border-color: rgba(168, 85, 247, 0.4);
-  background: rgba(168, 85, 247, 0.1);
-  color: #d8b4fe;
-}
-.sdrn-trait-type-prefix {
-  font-size: 8px;
-  font-weight: 900;
-  text-transform: uppercase;
-  opacity: 0.7;
-}
-.sdrn-trait-name {
-  flex: 1;
-}
-.sdrn-sense-tag.sdrn-sense-tag--locked {
-  border-color: rgba(201, 161, 90, 0.3);
-  color: var(--sdrn-gold);
-}
 .sdrn-empty-tag {
   font-size: 10px;
   font-style: italic;
@@ -1920,13 +1339,6 @@ input.sdrn-status-pill-input:focus-visible {
   padding: 2px 4px;
 }
 /* Painel Central e Abas */
-.sdrn-npc-main-content {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  overflow: hidden;
-}
 @container sdr5e-npc (max-width: 520px) {
   .sdrn-npc-root .sdrn-npc-side-tabs {
     width: 40px;
@@ -1957,30 +1369,12 @@ input.sdrn-status-pill-input:focus-visible {
   }
 }
 @container sdr5e-npc (max-width: 500px) {
-  .sdrn-npc-token-container {
-    width: 64px;
-  }
-  .sdrn-npc-token-frame {
-    width: 60px;
-    height: 60px;
-  }
   .sdrn-npc-meta-row {
     flex-wrap: wrap;
     gap: 6px;
   }
-  .sdrn-npc-header-v3 {
-    gap: 8px;
-    padding: 8px;
-  }
-  .sdrn-npc-layout-grid {
-    gap: 8px;
-    padding: 8px;
-  }
   .sdrn-npc-abilities-ribbon {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .sdrn-npc-stats-sidebar {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 /* All system sheets share the Loom window body. Let flex children shrink so
@@ -2232,21 +1626,6 @@ input.sdrn-status-pill-input:focus-visible {
 .sdrn-mini-stat:hover .sdrn-stat-poly {
   fill: #222530;
   stroke: var(--sdrn-gold-bright);
-}
-.sdrn-pennant-top-poly {
-  fill: #1a1c24;
-  stroke: var(--sdrn-border-subtle);
-  stroke-width: 1.5;
-  transition: all 0.15s ease;
-}
-.sdrn-pennant-bot-poly {
-  fill: #111215;
-  stroke: var(--sdrn-border-subtle);
-  stroke-width: 1.2;
-}
-.sdrn-mini-ability:hover .sdrn-pennant-top-poly {
-  fill: #222530;
-  stroke: var(--sdrn-gold);
 }
 .sdrn-mini-ability .sdrn-mini-mod {
   color: #ffffff !important;
@@ -2766,53 +2145,9 @@ input.sdrn-status-pill-input:focus-visible {
   }
 }
 /* Movement ledger title: the shared summary colour was too dark on the dark panel. */
-.sdrn-movement-ledger > summary {
-  color: #f1e3b8;
-}
 /* Core action roll: a compact d20 square instead of a text button. */
-.sdrn-core-action-row .sdrn-core-roll-d20 {
-  width: 22px;
-  height: 22px;
-  min-width: 0;
-  min-height: 0;
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 11px;
-  line-height: 1;
-  border: 1px solid rgba(201, 161, 90, 0.35);
-  border-radius: 4px;
-  background: #14161f;
-  color: var(--sdrn-gold, #c99738);
-  cursor: pointer;
-}
-.sdrn-core-action-row .sdrn-core-roll-d20:hover:not(:disabled) {
-  border-color: var(--sdrn-gold-bright, #ffd276);
-  color: var(--sdrn-gold-bright, #ffd276);
-}
 /* Movement ledger: every label, value and button is readable on the dark panel. */
-.sdrn-movement-ledger label,
-.sdrn-movement-ledger p,
-.sdrn-movement-ledger span,
-.sdrn-movement-ledger button,
-.sdrn-movement-ledger output {
-  color: #e8dcc0 !important;
-}
-.sdrn-movement-ledger button {
-  background: #14161f !important;
-  border: 1px solid rgba(201, 161, 90, 0.35) !important;
-}
 /* Core actions: label, input and roll square stay on one line. */
-.sdrn-core-action-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-.sdrn-core-action-row .sdrn-core-roll-d20 {
-  margin-left: auto;
-}
 /* NPC sheet: compact ability cards and borderless fields that read as part of the sheet. */
 .sdrn-npc-root .sdrn-ability-pill-card {
   padding: 2px 2px;
@@ -2842,9 +2177,7 @@ input.sdrn-status-pill-input:focus-visible {
 /* Borderless fields in the NPC sheet, with enough specificity to beat the sheet rules. */
 html .sdrn-npc-root .sdrn-npc-body input:not([type="checkbox"]):not([type="radio"]),
 html .sdrn-npc-root .sdrn-npc-body select,
-html .sdrn-npc-root .sdrn-npc-body textarea,
-html .sdrn-npc-root .sdrn-npc-header-v3 input,
-html .sdrn-npc-root .sdrn-npc-header-v3 select {
+html .sdrn-npc-root .sdrn-npc-body textarea {
   border: 0 !important;
   border-width: 0 !important;
   box-shadow: none !important;
@@ -2875,25 +2208,8 @@ html .sdrn-npc-root .sdrn-ability-pill-score {
   line-height: 1 !important;
   padding: 0 !important;
 }
-html .sdrn-npc-root .sdrn-ability-pill-save {
-  font-size: 7px;
-  white-space: nowrap;
-}
 /* NPC AC and initiative chips: wide enough for the whole number. */
-html .sdrn-npc-root .sdrn-npc-vitals-row {
-  width: 120px;
-  gap: 6px;
-}
-html .sdrn-npc-root .sdrn-npc-vital-chip {
-  min-width: 0;
-  white-space: nowrap;
-  overflow: visible;
-  font-size: 10px;
-}
 /* No gap between the AC and initiative chips. */
-html .sdrn-npc-root .sdrn-npc-vitals-row {
-  gap: 0;
-}
 /* Every field in the NPC sheet, including the portrait chips, is borderless. */
 html .sdrn-npc-root input:not([type="checkbox"]):not([type="radio"]),
 html .sdrn-npc-root select,
@@ -2903,19 +2219,6 @@ html .sdrn-npc-root textarea {
   box-shadow: none !important;
 }
 /* AC input inside the vitals chip: fits the chip height and keeps its number visible. */
-html .sdrn-npc-root .sdrn-npc-vital-chip .sdrn-vital-input {
-  width: 22px;
-  height: 16px;
-  min-width: 0;
-  padding: 0;
-  font-size: 10px;
-  line-height: 1;
-  text-align: center;
-  background: transparent;
-}
-html .sdrn-npc-root .sdrn-npc-vitals-row {
-  width: 118px;
-}
 /* NPC ability ribbon: no space between the attribute boxes. */
 html .sdrn-npc-root .sdrn-npc-abilities-ribbon {
   gap: 0;
@@ -2939,48 +2242,7 @@ html .sdrn-npc-root .sdrn-npc-abilities-ribbon .sdrn-ability-pill-card {
   min-width: 72px;
 }
 /* Core action rows: label, skill and roll square on one line; the optional context field goes below. */
-html .sdrn-npc-root .sdrn-core-action-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-html .sdrn-npc-root .sdrn-core-action-row > label:first-child {
-  flex: 0 0 84px;
-  order: 1;
-}
-html .sdrn-npc-root .sdrn-core-action-row select {
-  flex: 1 1 0;
-  min-width: 0;
-  order: 2;
-}
-html .sdrn-npc-root .sdrn-core-action-row .sdrn-core-roll-d20 {
-  flex: 0 0 22px;
-  order: 3;
-  margin-left: 0;
-}
-html .sdrn-npc-root .sdrn-core-action-row > label:not(:first-child) {
-  flex: 1 1 100%;
-  order: 4;
-}
 /* Vitals chips: same width as the portrait column so they sit inside the sheet, both chips share it. */
-html .sdrn-npc-root .sdrn-npc-vitals-row {
-  width: 88px;
-  gap: 0;
-  margin: 0 auto;
-}
-html .sdrn-npc-root .sdrn-npc-vital-chip {
-  flex: 1 1 0;
-  width: 44px;
-  min-width: 0;
-  padding: 0 2px;
-  font-size: 9px;
-}
-html .sdrn-npc-root .sdrn-npc-vital-chip .sdrn-vital-input {
-  width: 20px;
-  height: 14px;
-  font-size: 9px;
-}
 /* Editable fields take the sheet's own background, so they read as part of the sheet. */
 html .sdrn-npc-root input:not([type="checkbox"]):not([type="radio"]),
 html .sdrn-npc-root select,
@@ -2988,17 +2250,7 @@ html .sdrn-npc-root textarea {
   background: transparent !important;
 }
 /* Vitals row: the portrait column width wins over earlier rules. */
-html .sdrn-npc-root .sdrn-npc-vitals-row {
-  width: 88px !important;
-}
 /* Vitals chips: the decorative icon is dropped so the AC number has room. */
-html .sdrn-npc-root .sdrn-npc-vital-chip .sdrn-vital-icon {
-  display: none;
-}
-html .sdrn-npc-root .sdrn-npc-vital-chip .sdrn-vital-input {
-  flex: 0 0 24px;
-  width: 24px;
-}
 /* NPC sheet typography: one family for the whole sheet, form controls inherit it, no text under 10px. */
 html .sdrn-npc-root {
   font-family: 'Roboto Condensed', sans-serif;
@@ -3009,34 +2261,14 @@ html .sdrn-npc-root select,
 html .sdrn-npc-root textarea {
   font-family: inherit;
 }
-html .sdrn-npc-root .sdrn-vital-lbl,
 html .sdrn-npc-root .sdrn-bar-lbl,
 html .sdrn-npc-root .sdrn-bar-sep,
-html .sdrn-npc-root .sdrn-meta-dot,
-html .sdrn-npc-root .sdrn-status-pill-lbl,
 html .sdrn-npc-root .sdrn-ability-pill-abbr,
-html .sdrn-npc-root .sdrn-save-mod,
-html .sdrn-npc-root .sdrn-stat-subhead,
-html .sdrn-npc-root .sdrn-ability-pill-save,
-html .sdrn-npc-root .sdrn-npc-vital-chip,
-html .sdrn-npc-root .sdrn-npc-vital-chip .sdrn-vital-input {
+html .sdrn-npc-root .sdrn-stat-subhead {
   font-size: 10px;
 }
 /* The number spinner took the room the AC value needs, so it is hidden in the vitals chips. */
-html .sdrn-npc-root .sdrn-npc-vital-chip .sdrn-vital-input {
-  -webkit-appearance: none;
-  -moz-appearance: textfield;
-  appearance: textfield;
-}
-html .sdrn-npc-root .sdrn-npc-vital-chip .sdrn-vital-input::-webkit-outer-spin-button,
-html .sdrn-npc-root .sdrn-npc-vital-chip .sdrn-vital-input::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
 /* XP / PROF / CR labels: the older rule is !important, so this one has to be too. */
-html .sdrn-npc-root .sdrn-status-pill-lbl {
-  font-size: 10px !important;
-}
 .sdrn-item-tabs {
   display: flex;
   gap: 16px;

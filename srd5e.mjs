@@ -209,9 +209,8 @@ for (const cond of CONDITIONS) {
   if (!statusEffects.get?.(cond.id)) statusEffects.register(cond);
 }
 
-// Public system API — a real centralized facade (equivalent to the original
-// `CodexApi` static-method class, `game.codex.api` in the old VTT legado
-// system), kept in its own module (scripts/api.mjs) instead of built inline
+// Public system API — a real centralized facade (equivalent to the API
+// class of this system's first version), kept in its own module (scripts/api.mjs) instead of built inline
 // here so this entry point stays focused on system registration/wiring, not
 // the API surface itself.
 window.SDR5E = SDR5EApi;
@@ -315,7 +314,7 @@ document.addEventListener('click', async (event) => {
       .replaceAll('{original}', String(total)).replaceAll('{score}', String(replacement));
     await window.Loom.chat.post({
       speaker: window.Loom.chat.author({ actor }),
-      content: `<div class="codex-roll-card-v13"><div class="card-header">${escapedName} — ${localizeCard('SDR5E.ClassFeatures.IndomitableMight')}</div><div class="dice-total">${replacement}</div><div>${text}</div></div>`,
+      content: `<div class="srd5e-roll-card"><div class="card-header">${escapedName} — ${localizeCard('SDR5E.ClassFeatures.IndomitableMight')}</div><div class="dice-total">${replacement}</div><div>${text}</div></div>`,
       flags: { srd5e: { name: localizeCard('SDR5E.ClassFeatures.IndomitableMight'), description: text } },
     });
     btn.disabled = true;
@@ -753,7 +752,7 @@ async function settleHeroicInspirationReroll(requestId, snapshot, resolution) {
       : '';
     await window.Loom.chat.post({
       speaker: window.Loom.chat.author({ actor }),
-      content: `<div class="sdr-roll-card codex-roll-card-v13 sdr5e-inspiration-result"><div class="card-header">${escapeHtml(localizeCard('SDR5E.HeroicInspiration.RerollCard'))}</div><div class="dice-total">${finalTotal}</div><div>${content}</div>${targetRows}${toppleButton}${grazeButton}${pushButton}${cleaveButton}${sapButton}${slowButton}${concentrationSaveAction}${damageButton}${applyDamageButton}</div>`,
+      content: `<div class="sdr-roll-card srd5e-roll-card sdr5e-inspiration-result"><div class="card-header">${escapeHtml(localizeCard('SDR5E.HeroicInspiration.RerollCard'))}</div><div class="dice-total">${finalTotal}</div><div>${content}</div>${targetRows}${toppleButton}${grazeButton}${pushButton}${cleaveButton}${sapButton}${slowButton}${concentrationSaveAction}${damageButton}${applyDamageButton}</div>`,
       flags: { srd5e: {
         name: localizeCard('SDR5E.HeroicInspiration.RerollCard'), isInspirationReroll: true, description: content,
         weaponMasteryAttackRoll: { total: finalTotal, terms: resolution.terms, meta: snapshot.meta },
@@ -812,7 +811,7 @@ document.addEventListener('click', (event) => {
 window.Loom.wraps.renderRollCard.addWrapper((wrapped, roll, esc) => {
   // Card completo estilo dnd5e (papiro/pergaminho, header escuro,
   // total grande, detalhe expansível ao clicar) — reaproveita o CSS
-  // `.codex-roll-card-v13` já existente em styles/srd5e.css (sobra do
+  // `.srd5e-roll-card` já existente em styles/srd5e.css (sobra do
   // ChatManager.mjs do VTT legado original, nunca conectado na versão nativa).
   // Substitui o card genérico do core inteiro em vez de só adicionar um
   // botão em cima dele — `wrapped` não é mais chamado aqui.
@@ -967,7 +966,7 @@ window.Loom.wraps.renderRollCard.addWrapper((wrapped, roll, esc) => {
     ? `<div class="damage-section">${esc(localizeCard('SDR5E.HeroicInspiration.Resolving').replace('{replacement}', String(inspirationResolution.replacement)).replace('{total}', String(inspirationResolution.total)))}</div>`
     : '';
 
-  return `<div class="sdr-roll-card codex-roll-card-v13" data-action="toggle-roll-details">
+  return `<div class="sdr-roll-card srd5e-roll-card" data-action="toggle-roll-details">
     <div class="card-header">
       <span>${label}</span>
       ${modeTag}
@@ -1029,7 +1028,7 @@ window.Loom.wraps.renderMessage.addWrapper((wrapped, msg, ctx) => {
   // Handout 40 — card de ativação com botões embutidos (Attack/Damage),
   // referência real do dnd5e (Rod of Lordly Might / Acid Splash).
   if (flags.isWeaponCard) {
-    cardHtml = `<div class="codex-roll-card-v13 codex-info-card-v13">
+    cardHtml = `<div class="srd5e-roll-card srd5e-info-card">
       <div class="card-header"><span><i class="fas fa-sword"></i> ${esc(flags.name || '')}</span></div>
       ${flags.description ? `<div class="damage-section">${flags.description}</div>` : ''}
       <div class="activation-card-buttons">
@@ -1059,7 +1058,7 @@ window.Loom.wraps.renderMessage.addWrapper((wrapped, msg, ctx) => {
       const label = flags.triggeredDamage[index];
       buttons.push(`<button type="button" class="sdr5e-apply-dmg-btn" data-srd5e-action="card-spell-triggered" data-from-card="true" data-trigger-index="${index}" data-actor-id="${esc(flags.actorId)}" data-item-id="${esc(flags.itemId)}"${itemSpellAttr(flags.itemSpell)}${flags.castSlotLevel != null && Number.isFinite(Number(flags.castSlotLevel)) ? ` data-cast-at-level="${esc(String(Number(flags.castSlotLevel)))}"` : ''}><i class="fas fa-burst"></i> ${esc(localizeCardOr('SDR5E.Spell.TriggeredDamageButton', 'Roll {label}').replace('{label}', String(label)))}</button>`);
     }
-    cardHtml = `<div class="codex-roll-card-v13 codex-info-card-v13">
+    cardHtml = `<div class="srd5e-roll-card srd5e-info-card">
       <div class="card-header"><span><i class="fas fa-wand-sparkles"></i> ${esc(flags.name || '')}</span></div>
       ${flags.description ? `<div class="damage-section">${flags.description}</div>` : ''}
       <div class="activation-card-buttons">
@@ -1070,7 +1069,7 @@ window.Loom.wraps.renderMessage.addWrapper((wrapped, msg, ctx) => {
     const kind = flags.isRest ? 'rest' : flags.isHeal ? 'heal' : (flags.isDamage || flags.name === 'Damage Applied') ? 'damage' : null;
     if (kind) {
       const icon = { rest: 'fa-campground', heal: 'fa-heart', damage: 'fa-burst' }[kind];
-      cardHtml = `<div class="codex-roll-card-v13 codex-info-card-v13 codex-info-card-${kind}">
+      cardHtml = `<div class="srd5e-roll-card srd5e-info-card srd5e-info-card-${kind}">
         <div class="card-header"><span><i class="fas ${icon}"></i> ${esc(flags.name || '')}</span></div>
         ${flags.description ? `<div class="damage-section">${flags.description}</div>` : ''}
       </div>`;

@@ -14,7 +14,7 @@
   "browserslist": [
     "last 3 versions"
   ],
-  "author": "The Codex Developers",
+  "author": "Rob Sammore",
   "license": "MIT",
   "private": true,
   "type": "module",
