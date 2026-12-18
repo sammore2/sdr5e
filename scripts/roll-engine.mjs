@@ -1078,7 +1078,7 @@ export async function applyDamageToTargets(amount, type, targetIds, options = {}
 
   if (results.length) {
     const lines = results.map((r) => `${r.name}${r.traitLabel ? ` (${r.traitLabel})` : ''}: -${r.finalAmount} HP`).join('<br>');
-    await window.Loom.ChatMessage.create({
+    await window.Loom.chat.post({
       content: 'Damage applied',
       flags: { srd5e: { name: 'Damage Applied', description: `<div>${lines}</div>` } },
     });
@@ -1383,8 +1383,8 @@ export async function applyHeal(actor, amount, options = {}) {
   // up as text in chat before this was found while testing the sheet).
   const label = options.label || 'Heal';
 
-  return window.Loom.ChatMessage.create({
-    speaker: window.Loom.ChatMessage.getSpeaker({ actor }),
+  return window.Loom.chat.post({
+    speaker: window.Loom.chat.author({ actor }),
     content: `${label}: +${actualHealing}`,
     flags: { srd5e: { name: `${actor.name} — ${label}`, isHeal: true, amount: actualHealing, description: `<span style="color:#10b981">+${actualHealing} HP</span>` } },
   });
@@ -1482,8 +1482,8 @@ export async function applyTempHp(actor, amount) {
     const choice = await askTempHpChoice(current, amount);
     if (choice === null) return null;
     if (choice === 'keep') {
-      return window.Loom.ChatMessage.create({
-        speaker: window.Loom.ChatMessage.getSpeaker({ actor }),
+      return window.Loom.chat.post({
+        speaker: window.Loom.chat.author({ actor }),
         content: `Temporary HP kept: ${current}`,
         flags: { srd5e: { name: `${actor.name} — Temporary HP`, description: `<span>Kept ${current} temp HP — new ${amount} temp HP not gained</span>` } },
       });
@@ -1492,8 +1492,8 @@ export async function applyTempHp(actor, amount) {
 
   await actor.update({ 'system.resources.health.temp': amount });
 
-  return window.Loom.ChatMessage.create({
-    speaker: window.Loom.ChatMessage.getSpeaker({ actor }),
+  return window.Loom.chat.post({
+    speaker: window.Loom.chat.author({ actor }),
     content: `Temporary HP: ${amount}`,
     flags: { srd5e: { name: `${actor.name} — Temporary HP`, amount, description: `<span style="color:#10b981">${amount} Temporary HP</span>` } },
   });
@@ -1584,8 +1584,8 @@ export async function applyDamage(actor, amount, type = '', options = {}) {
   }
 
   const suffix = traitLabel ? ` (${traitLabel})` : '';
-  const message = await window.Loom.ChatMessage.create({
-    speaker: window.Loom.ChatMessage.getSpeaker({ actor }),
+  const message = await window.Loom.chat.post({
+    speaker: window.Loom.chat.author({ actor }),
     content: `Damage${suffix}: -${finalAmount}`,
     flags: { srd5e: { name: `${actor.name} — Damage${suffix}`, isDamage: true, amount: finalAmount, type, description: `<span style="color:#ef4444">-${finalAmount} HP</span>` } },
   });
@@ -3603,8 +3603,8 @@ export async function castSpell(actor, item, options = {}) {
   const castRange = parseCastRange(idata);
   window.Loom?.itemUsed?.(actor.id, idata.itemCast?.sourceItemId || item.id, castRange ? { range: castRange } : undefined);
 
-  return window.Loom.ChatMessage.create({
-    speaker: window.Loom.ChatMessage.getSpeaker({ actor }),
+  return window.Loom.chat.post({
+    speaker: window.Loom.chat.author({ actor }),
     content: `Casts ${item.name}`,
     flags: {
       srd5e: {
@@ -3666,8 +3666,8 @@ export async function setExhaustion(actor, level) {
   // então nível 6 segue a MESMA convenção em vez de inventar uma nova
   // (Handout 27).
   if (next === 6 && current !== 6) {
-    await window.Loom.ChatMessage.create({
-      speaker: window.Loom.ChatMessage.getSpeaker({ actor }),
+    await window.Loom.chat.post({
+      speaker: window.Loom.chat.author({ actor }),
       content: `${actor.name} reaches Exhaustion level 6 — Death`,
       flags: { srd5e: { name: `${actor.name} — Exhaustion`, description: '<span style="color:#ef4444">Exhaustion level 6 — the character dies (SRD)</span>' } },
     });
@@ -3706,8 +3706,8 @@ export async function postItemToChat(actor, item) {
   const pillsHtml = pills.length
     ? `<div class="sdr5e-item-chat-pills">${pills.map((p) => `<span>${p}</span>`).join('')}</div>` : '';
 
-  return window.Loom.ChatMessage.create({
-    speaker: window.Loom.ChatMessage.getSpeaker({ actor }),
+  return window.Loom.chat.post({
+    speaker: window.Loom.chat.author({ actor }),
     content: item.name,
     flags: {
       srd5e: {
@@ -3816,8 +3816,8 @@ export async function rollRecharge(actor, item) {
     await window.Loom.api.put(`/items/${item.id}`, { data: { ...idata, uses: { ...uses, value: max } } });
   }
 
-  await window.Loom.ChatMessage.create({
-    speaker: actor ? window.Loom.ChatMessage.getSpeaker({ actor }) : undefined,
+  await window.Loom.chat.post({
+    speaker: actor ? window.Loom.chat.author({ actor }) : undefined,
     content: `${item.name} Recharge: ${roll} (needs ${threshold}+)`,
     flags: { srd5e: { name: `${item.name} — Recharge`, description: `<span>${roll} vs ${threshold}+ — ${success ? 'Recharged' : 'No recharge'}</span>` } },
   });
@@ -4059,8 +4059,8 @@ async function chooseScrollSpell(level) {
 }
 
 async function postItemSpellNotice(actor, item, text) {
-  return window.Loom.ChatMessage.create({
-    speaker: window.Loom.ChatMessage.getSpeaker({ actor }),
+  return window.Loom.chat.post({
+    speaker: window.Loom.chat.author({ actor }),
     content: item.name,
     flags: { srd5e: { name: item.name, description: `<div>${text}</div>` } },
   });
@@ -4254,8 +4254,8 @@ export async function useHealersKit(actor, item) {
   const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
   const target = escapeHtml(plan.targetName);
   try {
-    await window.Loom.ChatMessage.create({
-      speaker: window.Loom.ChatMessage.getSpeaker({ actor }),
+    await window.Loom.chat.post({
+      speaker: window.Loom.chat.author({ actor }),
       content: item.name,
       flags: {
         srd5e: {

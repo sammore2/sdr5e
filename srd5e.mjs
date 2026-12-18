@@ -262,7 +262,7 @@ document.addEventListener('click', async (event) => {
     if (confirmedDamage) {
       const payload = encodeURIComponent(JSON.stringify(vexRequest));
       const action = `<div class="activation-card-buttons"><button type="button" class="sdr5e-apply-dmg-btn" data-srd5e-action="card-weapon-vex" data-actor-id="${escapeCardHtml(vexRequest.actorId)}" data-item-id="${escapeCardHtml(vexRequest.itemId)}" data-vex-request="${escapeCardHtml(payload)}">${escapeCardHtml(localizeCard('SDR5E.WeaponMastery.VexButton'))}</button></div>`;
-      await window.Loom.ChatMessage.create({
+      await window.Loom.chat.post({
         content: action,
         flags: { srd5e: { name: localizeCard('SDR5E.WeaponMastery.VexTitle'), description: action } },
       });
@@ -271,7 +271,7 @@ document.addEventListener('click', async (event) => {
     if (request) {
       const payload = encodeURIComponent(JSON.stringify(request));
       const action = `<div class="activation-card-buttons"><button type="button" class="sdr5e-apply-dmg-btn" data-srd5e-action="card-weapon-slow" data-actor-id="${escapeCardHtml(request.actorId)}" data-item-id="${escapeCardHtml(request.itemId)}" data-slow-request="${escapeCardHtml(payload)}">${escapeCardHtml(localizeCard('SDR5E.WeaponMastery.SlowApplyButton'))}</button></div>`;
-      await window.Loom.ChatMessage.create({
+      await window.Loom.chat.post({
         content: action,
         flags: { srd5e: { name: localizeCard('SDR5E.WeaponMastery.SlowTitle'), description: action } },
       });
@@ -313,8 +313,8 @@ document.addEventListener('click', async (event) => {
     const escapedName = String(actor.name || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
     const text = localizeCard('SDR5E.ClassFeatures.IndomitableMightUsed')
       .replaceAll('{original}', String(total)).replaceAll('{score}', String(replacement));
-    await window.Loom.ChatMessage.create({
-      speaker: window.Loom.ChatMessage.getSpeaker({ actor }),
+    await window.Loom.chat.post({
+      speaker: window.Loom.chat.author({ actor }),
       content: `<div class="codex-roll-card-v13"><div class="card-header">${escapedName} — ${localizeCard('SDR5E.ClassFeatures.IndomitableMight')}</div><div class="dice-total">${replacement}</div><div>${text}</div></div>`,
       flags: { srd5e: { name: localizeCard('SDR5E.ClassFeatures.IndomitableMight'), description: text } },
     });
@@ -686,7 +686,7 @@ async function settleHeroicInspirationReroll(requestId, snapshot, resolution) {
     await restoreConcentrationSaveAttempt(snapshot);
     const content = localizeCard('SDR5E.HeroicInspiration.NotAccepted').replaceAll('{original}', String(snapshot.total));
     try {
-      await window.Loom.ChatMessage.create({
+      await window.Loom.chat.post({
         content: `<div class="sdr5e-inspiration-result">${content}</div>`,
         flags: { srd5e: { name: localizeCard('SDR5E.HeroicInspiration.RerollCard'), isInspirationReroll: true, description: content } },
       });
@@ -751,8 +751,8 @@ async function settleHeroicInspirationReroll(requestId, snapshot, resolution) {
     const applyDamageButton = snapshot.meta.srd5eDamage && canApplyDamage && (!rerollComponents?.length || rerollComponentAmounts)
       ? `<div class="damage-button-section">${halfOnSaveToggleHtml(snapshot.meta)}${knockOutToggleHtml(snapshot.meta)}<button type="button" class="sdr5e-apply-dmg-btn" data-srd5e-action="apply-damage" data-half-on-save="false" data-knock-out="false" data-melee="${snapshot.meta.srd5eDamage.melee === true}" data-amount="${finalTotal}" data-type="${escapeHtml(snapshot.meta.srd5eDamage.type)}"${rerollComponentAmounts ? ` data-components="${escapeHtml(JSON.stringify(rerollComponentAmounts))}"` : ''} data-critical="${snapshot.meta.srd5eDamage.critical === true}"${damageBound ? ` data-target-id="${escapeHtml(applyTargetId)}"` : ''}${snapshot.meta.srd5eDamage.vexRequest ? ` data-vex-request="${escapeHtml(encodeURIComponent(JSON.stringify(snapshot.meta.srd5eDamage.vexRequest)))}"` : ''}>${escapeHtml(localizeCard('SDR5E.HeroicInspiration.ApplyDamage').replace('{amount}', String(finalTotal)))}</button></div>`
       : '';
-    await window.Loom.ChatMessage.create({
-      speaker: window.Loom.ChatMessage.getSpeaker({ actor }),
+    await window.Loom.chat.post({
+      speaker: window.Loom.chat.author({ actor }),
       content: `<div class="sdr-roll-card codex-roll-card-v13 sdr5e-inspiration-result"><div class="card-header">${escapeHtml(localizeCard('SDR5E.HeroicInspiration.RerollCard'))}</div><div class="dice-total">${finalTotal}</div><div>${content}</div>${targetRows}${toppleButton}${grazeButton}${pushButton}${cleaveButton}${sapButton}${slowButton}${concentrationSaveAction}${damageButton}${applyDamageButton}</div>`,
       flags: { srd5e: {
         name: localizeCard('SDR5E.HeroicInspiration.RerollCard'), isInspirationReroll: true, description: content,

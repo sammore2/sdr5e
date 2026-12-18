@@ -197,17 +197,12 @@ export class Sdr5eItemSheet extends LoomHandlebarsMixin(LoomItemSheet) {
    * `server/applications/schemas/items.schema.ts`) — this ruleset just
    * never wired a picker to it, so every item fell back to a generic
    * type icon (🗡️/🛡️/etc) with no way to assign real artwork per item.
-   * `FilePicker` itself is real Loom code; it's only reachable through
-   * `Loom.applications.apps.FilePicker.implementation` — a path shaped for
-   * converted VTT legado systems, but the class behind it isn't an emulation
-   * of anything, so this isn't a compatibility shortcut, just its only
-   * exposed entry point.
+   * The picker is the Loom's native `Loom.pickFile`.
    */
   async _pickIcon() {
     if (!this.document) return;
-    const FilePicker = window.Loom?.applications?.apps?.FilePicker?.implementation;
-    if (!FilePicker) return;
-    const path = await new FilePicker({ type: 'image', current: this.document.imgUrl || '' }).browse();
+    if (typeof window.Loom?.pickFile !== 'function') return;
+    const path = await window.Loom.pickFile({ type: 'image', current: this.document.imgUrl || '' });
     if (!path) return;
     await api.put(`${this.apiRoute}/${this.document.id}`, { imgUrl: path });
     await this._reloadDocument();

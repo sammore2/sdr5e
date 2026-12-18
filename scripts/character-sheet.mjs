@@ -1228,10 +1228,9 @@ export class Sdr5eCharacterSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       return;
     }
     if (action === 'pick-banner') {
-      const Picker = window.Loom?.applications?.apps?.FilePicker?.implementation;
-      if (!Picker) return;
+      if (typeof window.Loom?.pickFile !== 'function') return;
       const current = readSheetSettings(this.document?.systemData).banner;
-      void new Picker({ type: 'image', current, worldId: window.Loom?.world?.id || '' }).browse()
+      void window.Loom.pickFile({ type: 'image', current, worldId: window.Loom?.world?.id || '' })
         .then((path) => (path ? this._saveSheetSettings({ banner: path }) : null));
       return;
     }
@@ -1505,8 +1504,8 @@ export class Sdr5eCharacterSheet extends LoomHandlebarsMixin(LoomActorSheet) {
         items: this.document.items,
       });
       if (autoFail) {
-        await window.Loom.ChatMessage.create({
-          speaker: window.Loom.ChatMessage.getSpeaker({ actor: this.document }),
+        await window.Loom.chat.post({
+          speaker: window.Loom.chat.author({ actor: this.document }),
           content: `Save: ${ABILITY_LABELS[key]} — automatic failure`,
           flags: { srd5e: { name: `${this.document.name} — Save: ${ABILITY_LABELS[key]}`, description: '<span style="color:#ef4444">Automatic failure (condition)</span>' } },
         });
@@ -1597,8 +1596,8 @@ export class Sdr5eCharacterSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     if (!decision.requiresCheck) {
       const message = localizeSheet(decision.branch === 'willing' ? 'SDR5E.Influence.WillingMessage' : 'SDR5E.Influence.UnwillingMessage').replace('{target}', escapeHtml(decision.targetName));
       try {
-        await window.Loom.ChatMessage.create({
-          speaker: window.Loom.ChatMessage.getSpeaker({ actor: this.document }),
+        await window.Loom.chat.post({
+          speaker: window.Loom.chat.author({ actor: this.document }),
           content: message,
           flags: { srd5e: { name: localizeSheet('SDR5E.Influence.NoCheckTitle'), srd5eInfluence: { branch: decision.branch, targetName: decision.targetName } } },
         });
@@ -1751,8 +1750,8 @@ export class Sdr5eCharacterSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     const conditions = await getActorConditions(this.document.id);
     const { autoFail } = getSkillConditionOutcome(key, conditions);
     if (autoFail) {
-      await window.Loom.ChatMessage.create({
-        speaker: window.Loom.ChatMessage.getSpeaker({ actor: this.document }),
+      await window.Loom.chat.post({
+        speaker: window.Loom.chat.author({ actor: this.document }),
         content: `Skill Check: ${SKILL_LABELS[key] || key} — automatic failure`,
         flags: { srd5e: { name: `${this.document.name} — Skill Check: ${SKILL_LABELS[key] || key}`, description: '<span style="color:#ef4444">Automatic failure (deafened)</span>' } },
       });
@@ -1809,10 +1808,9 @@ export class Sdr5eCharacterSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     if (!itemId) return;
     const item = (this.document?.items || []).find((i) => i.id === itemId);
     if (!item) return;
-    const FilePicker = window.Loom?.applications?.apps?.FilePicker?.implementation;
-    if (!FilePicker) return;
+    if (typeof window.Loom?.pickFile !== 'function') return;
     const current = item.imgUrl || item.img || item.avatarUrl || '';
-    const path = await new FilePicker({ type: 'image', current }).browse();
+    const path = await window.Loom.pickFile({ type: 'image', current });
     if (!path) return;
     await api.put(`/items/${itemId}`, { imgUrl: path });
     await this._reloadDocument();

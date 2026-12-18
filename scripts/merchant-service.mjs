@@ -130,8 +130,8 @@ async function executeSale(merchant, seller, request) {
 async function postTradeCard(merchant, key, values) {
   const text = Object.entries(values).reduce((s, [k, v]) => s.replaceAll(`{${k}}`, String(v)), localize(key));
   try {
-    await window.Loom?.ChatMessage?.create?.({
-      speaker: window.Loom.ChatMessage.getSpeaker?.({ actor: merchant }) || { alias: merchant.name },
+    await window.Loom?.chat?.post?.({
+      speaker: window.Loom.chat.author?.({ actor: merchant }) || { alias: merchant.name },
       content: text,
     });
   } catch (error) {
@@ -232,8 +232,8 @@ export async function setMerchantListed(actor, enabled) {
 export async function announceShop(merchant) {
   const name = String(merchant?.name || '').replace(/[<>&"]/g, '');
   const button = `<div class="activation-card-buttons"><button type="button" class="sdr5e-apply-dmg-btn" data-srd5e-action="open-shop" data-merchant-id="${merchant.id}" data-merchant-name="${name}"><i class="fas fa-store"></i> ${localize('SDR5E.Shop.OpenShop')}</button></div>`;
-  await window.Loom?.ChatMessage?.create?.({
-    speaker: window.Loom.ChatMessage.getSpeaker?.({ actor: merchant }) || { alias: name },
+  await window.Loom?.chat?.post?.({
+    speaker: window.Loom.chat.author?.({ actor: merchant }) || { alias: name },
     content: '',
     flags: { srd5e: { name: localize('SDR5E.Shop.AnnounceTitle'), isItemCard: true,
       description: `<p>${localize('SDR5E.Shop.AnnounceText').replace('{name}', name)}</p>${button}` } },

@@ -442,8 +442,8 @@ export async function takeRest(actor, kind, opts = {}) {
   });
   const summary = recovered.length ? recovered.join(' &middot; ') : 'Nothing to recover.';
   const label = kind === 'long' ? 'Long Rest' : 'Short Rest';
-  await window.Loom.ChatMessage.create({
-    speaker: window.Loom.ChatMessage.getSpeaker({ actor: currentActor }),
+  await window.Loom.chat.post({
+    speaker: window.Loom.chat.author({ actor: currentActor }),
     content: `${label} complete`,
     flags: { srd5e: { name: `${currentActor.name} — ${label}`, isRest: true, description: `<div>${summary}</div>` } },
   });

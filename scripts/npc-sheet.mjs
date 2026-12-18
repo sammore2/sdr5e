@@ -1227,8 +1227,8 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       const conditions = await getActorConditions(this.document.id);
       const { autoFail, advantage: featureAdvantage, disadvantage } = getSaveConditionOutcome(key, conditions, 0, false, { items: this.document.items });
       if (autoFail) {
-        await window.Loom.ChatMessage.create({
-          speaker: window.Loom.ChatMessage.getSpeaker({ actor: this.document }),
+        await window.Loom.chat.post({
+          speaker: window.Loom.chat.author({ actor: this.document }),
           content: `Save: ${ABILITY_LABELS[key]} — automatic failure`,
           flags: { srd5e: { name: `${this.document.name} — Save: ${ABILITY_LABELS[key]}`, description: '<span style="color:#ef4444">Automatic failure (condition)</span>' } },
         });
@@ -1264,8 +1264,8 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     const conditions = await getActorConditions(this.document.id);
     const { autoFail } = getSkillConditionOutcome(key, conditions);
     if (autoFail) {
-      await window.Loom.ChatMessage.create({
-        speaker: window.Loom.ChatMessage.getSpeaker({ actor: this.document }),
+      await window.Loom.chat.post({
+        speaker: window.Loom.chat.author({ actor: this.document }),
         content: `Skill Check: ${SKILL_LABELS[key] || key} — automatic failure`,
         flags: { srd5e: { name: `${this.document.name} — Skill Check: ${SKILL_LABELS[key] || key}`, description: '<span style="color:#ef4444">Automatic failure (deafened)</span>' } },
       });
@@ -1344,8 +1344,8 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     if (!decision.requiresCheck) {
       const message = localizeSheet(decision.branch === 'willing' ? 'SDR5E.Influence.WillingMessage' : 'SDR5E.Influence.UnwillingMessage').replace('{target}', escapeHtml(decision.targetName));
       try {
-        await window.Loom.ChatMessage.create({
-          speaker: window.Loom.ChatMessage.getSpeaker({ actor: this.document }),
+        await window.Loom.chat.post({
+          speaker: window.Loom.chat.author({ actor: this.document }),
           content: message,
           flags: { srd5e: { name: localizeSheet('SDR5E.Influence.NoCheckTitle'), srd5eInfluence: { branch: decision.branch, targetName: decision.targetName } } },
         });

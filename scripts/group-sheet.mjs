@@ -157,7 +157,7 @@ export class Sdr5eGroupSheet extends LoomHandlebarsMixin(LoomActorSheet) {
         if (rested) count++;
       }catch(e){ console.warn('rest failed',e); }
     }
-    await window.Loom.ChatMessage.create({ content: `${kind} rest for ${count} members`, flags:{ srd5e:{ name:`${this.document.name} — ${kind} rest`, description:`<div>Rest for ${count} characters</div>` } } });
+    await window.Loom.chat.post({ content: `${kind} rest for ${count} members`, flags:{ srd5e:{ name:`${this.document.name} — ${kind} rest`, description:`<div>Rest for ${count} characters</div>` } } });
     await this._reloadDocument();
   }
 
@@ -361,7 +361,7 @@ export class Sdr5eGroupSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       return;
     }
 
-    await window.Loom.ChatMessage.create({
+    await window.Loom.chat.post({
       content: groupXpText('AwardChat', { each: preview.xpPerCharacter, count: preview.recipientCount, total: preview.totalXp }),
       flags: { srd5e: { name: `${this.document.name} — ${groupXpText('ChatTitle')}`, description: groupXpText('AwardChat', { each: preview.xpPerCharacter, count: preview.recipientCount, total: preview.totalXp }) } },
     });
@@ -455,7 +455,7 @@ export class Sdr5eGroupSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     }
     await api.put(`/actors/${this.document.id}`, { systemData: { ...sd, currency: vault } });
     const coinDetails = `PP ${perPp}, GP ${perGp}, EP ${perEp}, SP ${perSp}, CP ${perCp} each`;
-    await window.Loom.ChatMessage.create({ content:`Award treasure: ${coinDetails}`, flags:{ srd5e:{ name:`${this.document.name} — Award treasure`, description:`<div>Each of ${n} characters receives ${coinDetails}. Coin remainder in vault.</div>` } } });
+    await window.Loom.chat.post({ content:`Award treasure: ${coinDetails}`, flags:{ srd5e:{ name:`${this.document.name} — Award treasure`, description:`<div>Each of ${n} characters receives ${coinDetails}. Coin remainder in vault.</div>` } } });
     await this._reloadDocument();
   }
 
