@@ -409,8 +409,16 @@ export function buildClassChoiceViews(baseSlots, selection, ctx, result, { title
         checked: values.includes(option.value),
         disabled: !!option.disabled || (multi && !values.includes(option.value) && values.length >= slot.count),
       })),
-      cantrips: Array.from({ length: cantripPicker.count }, (_, index) => ({ index,
-        options: cantripPicker.options.map((entry) => ({ id: entry.id, name: entry.name, selected: (current.cantrips || [])[index] === entry.id })) })),
+      cantrips: Array.from({ length: cantripPicker.count }, (_, index) => {
+        const selected = (current.cantrips || [])[index] || '';
+        const otherSelected = new Set((current.cantrips || []).filter((id, i) => i !== index && id));
+        return {
+          index,
+          options: cantripPicker.options
+            .filter((entry) => entry.id === selected || !otherSelected.has(entry.id))
+            .map((entry) => ({ id: entry.id, name: entry.name, selected: selected === entry.id })),
+        };
+      }),
     };
   });
 }

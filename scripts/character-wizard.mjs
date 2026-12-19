@@ -123,6 +123,7 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
   }
 
   _step = 0;
+  _visitedSteps = new Set(['identity']);
   _data = {
     name: '',
     level: 1,
@@ -262,10 +263,15 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
       classIdentifier: classIdentifierForEquipment,
       rogueAdditionalLanguage: this._data.rogueAdditionalLanguage,
     });
-    const languageOptions = resolvedLanguages.origin.options.map((name) => ({ name,
-      selected: this._data.originLanguages[0] === name }));
-    const secondLanguageOptions = resolvedLanguages.origin.options.map((name) => ({ name,
-      selected: this._data.originLanguages[1] === name }));
+    const originLang0 = this._data.originLanguages[0] || '';
+    const originLang1 = this._data.originLanguages[1] || '';
+    const rogueLang = this._data.rogueAdditionalLanguage || '';
+    const languageOptions = resolvedLanguages.origin.options
+      .filter((name) => name === originLang0 || (name !== originLang1 && name !== rogueLang))
+      .map((name) => ({ name, selected: originLang0 === name }));
+    const secondLanguageOptions = resolvedLanguages.origin.options
+      .filter((name) => name === originLang1 || (name !== originLang0 && name !== rogueLang))
+      .map((name) => ({ name, selected: originLang1 === name }));
     const rogueLanguageOptions = resolvedLanguages.rogue?.options.map((name) => ({ name,
       selected: this._data.rogueAdditionalLanguage === name })) || [];
     const classSpellProgression = classSpellcastingAtLevel(this._data.klass.compendiumData?.classIdentifier, this._data.level);
@@ -314,6 +320,37 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
     const pickedSupport = featMechanicsSupport(pickedFeat?.data);
     const pickedAbilityEffect = pickedSupport.valid && pickedMechanics?.support === 'automatic'
       ? pickedMechanics.effects.find((effect) => effect.type === 'ability-score-increase') : null;
+    const buildFeatChoiceSlots = (options = [], chosen = [], ownedSkills = new Set(), ownedTools = new Set(), namePrefix = '') => {
+      const formatLabel = (value) => {
+        const [kind, ...parts] = value.split(':');
+        const key = parts.join(':');
+        return kind === 'skill' ? SKILL_LABELS[key] || key : key;
+      };
+      const isOwned = (value) => {
+        const [kind, ...parts] = value.split(':');
+        const key = parts.join(':');
+        if (kind === 'skill') return ownedSkills.has(key);
+        if (kind === 'tool') return ownedTools.has(key.toLocaleLowerCase());
+        return false;
+      };
+      return Array.from({ length: 3 }, (_, index) => {
+        const selected = chosen[index] || '';
+        const otherSelected = new Set(chosen.filter((val, i) => i !== index && val));
+        return {
+          label: localizeCharacterWizard(`ProficiencyChoice${index + 1}`),
+          name: `${namePrefix}${index + 1}`,
+          options: options
+            .filter((value) => value === selected || (!otherSelected.has(value) && !isOwned(value)))
+            .map((value) => ({
+              value,
+              selected: value === selected,
+              label: value === selected && isOwned(value)
+                ? `${formatLabel(value)} — ${localizeCharacterWizard('ProficiencyAlreadyGranted')}`
+                : formatLabel(value),
+            })),
+        };
+      });
+    };
     const humanFeatMechanics = getFeatMechanics(this._humanFeatEntry?.data);
     const humanProficiencyEffect = humanFeatMechanics?.effects?.find((effect) => effect.type === 'proficiency');
     const humanFeatChoice = humanFeatMechanics?.choices?.find((choice) => choice.id === humanProficiencyEffect?.parameters?.choiceId);
@@ -324,14 +361,23 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
       return { value, label: kind === 'skill' ? SKILL_LABELS[key] || key : key,
         selectedFirst: chosen[0] === value, selectedSecond: chosen[1] === value, selectedThird: chosen[2] === value };
     }) || [];
+    const humanOwnedSkills = new Set([...resolvedBackground.skills, ...(this._data.raceChoices.skillful ? [this._data.raceChoices.skillful] : [])]);
+    const humanOwnedTools = new Set((resolvedBackground.tools || []).map((t) => String(t).toLocaleLowerCase()));
+    const humanFeatChoiceSlots = buildFeatChoiceSlots(
+      humanFeatChoice?.options || [],
+      this._data.raceChoices.featChoices || [],
+      humanOwnedSkills,
+      humanOwnedTools,
+      'w:raceChoices.featChoice',
+    );
     const humanFeatGrants = humanProficiencyEffect ? resolveFeatMechanicChoices(this._humanFeatEntry?.data, this._data.raceChoices.featChoices, {
       skills: Object.fromEntries([...resolvedBackground.skills, ...(this._data.raceChoices.skillful ? [this._data.raceChoices.skillful] : [])].map((key) => [key, { proficient: true }])),
       tools: resolvedBackground.tools,
     }) : { valid: true, missing: false, skills: [], tools: [], errors: [] };
-    const humanChoicesValid = this._data.race.compendiumData?.identifier !== 'human'
+    const humanBaseValid = this._data.race.compendiumData?.identifier !== 'human'
       || (isHumanSpeciesChoiceValid(this._data.raceChoices, this._humanFeatEntry, resolvedBackground.skills)
-        && isFeatEligibleForProgression(this._humanFeatEntry, 1, { existingNames: [normalizeFeatChoiceName(backgroundMechanics?.feat)] })
-        && humanFeatGrants.valid);
+        && isFeatEligibleForProgression(this._humanFeatEntry, 1, { existingNames: [normalizeFeatChoiceName(backgroundMechanics?.feat)] }));
+    const humanChoicesValid = humanBaseValid && humanFeatGrants.valid;
     const backgroundHasMagicInitiate = isMagicInitiate(backgroundMechanics?.feat);
     const humanHasMagicInitiate = this._data.race.compendiumData?.identifier === 'human'
       && isMagicInitiate(this._humanFeatEntry?.name);
@@ -359,8 +405,12 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
           : '',
         lists: allowedLists.map((value) => ({ value, label: localizeCharacterWizard(`MagicInitiateLists.${value}`), selected: current.list === value })),
         abilities: ['int', 'wis', 'cha'].map((value) => ({ value, label: localizeCharacterWizard(`MagicInitiateAbilities.${value}`), selected: current.ability === value })),
-        cantrip1: cantripOptions.map((option) => ({ ...option, selected: current.cantrips?.[0] === option.id })),
-        cantrip2: cantripOptions.map((option) => ({ ...option, selected: current.cantrips?.[1] === option.id })),
+        cantrip1: cantripOptions
+          .filter((option) => option.id === current.cantrips?.[0] || option.id !== current.cantrips?.[1])
+          .map((option) => ({ ...option, selected: current.cantrips?.[0] === option.id })),
+        cantrip2: cantripOptions
+          .filter((option) => option.id === current.cantrips?.[1] || option.id !== current.cantrips?.[0])
+          .map((option) => ({ ...option, selected: current.cantrips?.[1] === option.id })),
         spells: spellOptions.map((option) => ({ ...option, selected: current.spell === option.id })),
       };
     };
@@ -374,6 +424,21 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
       return { value, label: kind === 'skill' ? SKILL_LABELS[key] || key : key,
         selectedFirst: chosen[0] === value, selectedSecond: chosen[1] === value, selectedThird: chosen[2] === value };
     });
+    const progressionOwnedSkills = new Set([
+      ...resolvedBackground.skills,
+      ...(this._data.raceChoices.skillful ? [this._data.raceChoices.skillful] : []),
+      ...humanFeatGrants.skills,
+    ]);
+    const progressionOwnedTools = new Set(
+      [...resolvedBackground.tools, ...humanFeatGrants.tools].map((t) => String(t).toLocaleLowerCase()),
+    );
+    const progressionFeatChoiceSlots = buildFeatChoiceSlots(
+      progressionProficiencyChoice?.options || [],
+      selection?.featChoices || [],
+      progressionOwnedSkills,
+      progressionOwnedTools,
+      `w:progressionSelections.${choice?.id || ''}.featChoice`,
+    );
     const resolved = resolveProgressionChoices(plan, progressionBaseAbilities, this._data.progressionSelections, featDataByChoice, {
       skills: [...resolvedBackground.skills, ...(this._data.raceChoices.skillful ? [this._data.raceChoices.skillful] : []), ...humanFeatGrants.skills],
       tools: [...resolvedBackground.tools, ...humanFeatGrants.tools],
@@ -451,33 +516,92 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
       name: feat.name,
       description: this._progressionFeatEntries[feat.level]?.data?.description || '',
     }));
-    // Each unmet requirement names itself, so a disabled create button never looks broken.
+    // Each unmet requirement names itself and its step, so a disabled create button never looks broken.
+    const badProgressionChoiceIds = new Set([
+      ...(resolved.missing || []).map((id) => String(id).split(':')[0]),
+      ...(resolved.errors || []).map((err) => err.id).filter(Boolean),
+    ]);
+    let badProgressionSteps = !resolved.valid
+      ? [...new Set(plan.choices
+        .filter((entry) => badProgressionChoiceIds.has(entry.id))
+        .map((entry) => `progression-${entry.level}`)
+        .filter((s) => activeSteps.includes(s)))]
+      : [];
+    if (!resolved.valid && !badProgressionSteps.length) {
+      const firstProgression = activeSteps.find((s) => s.startsWith('progression-'));
+      if (firstProgression) badProgressionSteps = [firstProgression];
+    }
+    let badBardExpertiseSteps = !resolvedBardExpertise.valid
+      ? allBardExpertiseLevels
+        .filter((lvl) => lvl === resolvedBardExpertise.failedLevel || (this._data.bardExpertiseChoices?.[lvl] || []).length !== 2)
+        .map((lvl) => `bard-expertise-${lvl}`)
+        .filter((s) => activeSteps.includes(s))
+      : [];
+    if (!resolvedBardExpertise.valid && !badBardExpertiseSteps.length) {
+      const firstExpertise = activeSteps.find((s) => s.startsWith('bard-expertise-'));
+      if (firstExpertise) badBardExpertiseSteps = [firstExpertise];
+    }
+    const badWizardSpellSteps = [];
+    if (isWizardCreation && !resolvedWizardSpells.valid) {
+      const targetLevel = Math.min(20, Math.max(1, Number(this._data.level) || 1));
+      for (let lvl = 1; lvl <= targetLevel; lvl++) {
+        const counts = wizardCreationChoicesAtLevel(lvl);
+        const bookCount = (this._data.wizardSpellChoices.spellbookByLevel[lvl] || []).length;
+        const cantripCount = (this._data.wizardSpellChoices.cantripsByLevel[lvl] || []).length;
+        if (bookCount !== counts.spellbookCount || cantripCount !== counts.cantripCount) {
+          badWizardSpellSteps.push(`wizard-spells-${lvl}`);
+        }
+      }
+      if (!badWizardSpellSteps.length) badWizardSpellSteps.push('wizard-prepared');
+    }
     const creationBlockers = [
-      [!this._data.name.trim(), 'EnterCharacterName'],
-      [!this._data.klass.entryId, 'ChooseClass'],
-      [!this._data.background.entryId || !resolvedBackground.valid, 'CompleteBackgroundChoices'],
-      [!!this._data.background.entryId && !this._backgroundFeatEntry?.data, 'BackgroundFeatUnavailable'],
-      [!validateAbilityScores(this._data.abilityMethod, this._data.abilities, { rolled: this._data.abilityRolls.map((roll) => roll.total) }).valid, 'CompleteAbilityScores'],
-      [ABILITY_KEYS.some((key) => progressionBaseAbilities[key] > 20), 'AbilityScoreCap'],
-      [!isSpeciesChoiceValid(this._data.race.compendiumData?.identifier, this._data.raceChoices), 'CompleteSpeciesChoice'],
-      [!humanChoicesValid, 'CompleteHumanChoices'],
-      [!backgroundMagicInitiate.valid || !humanMagicInitiate.valid, 'CompleteMagicInitiateChoices'],
-      [!resolvedLanguages.valid, 'ChooseLanguages'],
-      [!classProficiencyState.valid, 'CompleteClassProficiencyChoices'],
-      [!classChoiceState.valid, 'CompleteClassChoices'],
-      [!resolved.valid, 'CompleteProgressionChoices'],
-      [!weaponMasteryChoice.valid, 'CompleteWeaponMasteryChoices'],
-      [!resolvedBardExpertise.valid, 'CompleteBardExpertiseChoices'],
-      [!resolvedEquipment.valid, 'CompleteEquipmentChoices'],
-      [!resolvedClassEquipment.valid, 'CompleteClassEquipmentChoices'],
-      [!resolvedClassSpells.valid, 'CompleteClassSpellChoices'],
-      [!resolvedWizardSpells.valid, 'CompleteWizardSpellChoices'],
-      [isWizardCreation && !resolveWizardCreationMastery(this._data.level, resolvedWizardSpells.spellbook, this._data.wizardMastery).valid, 'CompleteWizardMastery'],
-      [!!creationJournal, 'CreationRecoveryRequired'],
-    ].filter(([failed]) => failed).map(([, key]) => key);
+      [!this._data.name.trim(), 'EnterCharacterName', ['identity']],
+      [!this._data.klass.entryId, 'ChooseClass', ['class']],
+      [!this._data.background.entryId || !resolvedBackground.valid, 'CompleteBackgroundChoices', ['background']],
+      [!!this._data.background.entryId && !this._backgroundFeatEntry?.data, 'BackgroundFeatUnavailable', ['background']],
+      [!validateAbilityScores(this._data.abilityMethod, this._data.abilities, { rolled: this._data.abilityRolls.map((roll) => roll.total) }).valid, 'CompleteAbilityScores', ['abilities']],
+      [ABILITY_KEYS.some((key) => progressionBaseAbilities[key] > 20), 'AbilityScoreCap', ['abilities']],
+      [!isSpeciesChoiceValid(this._data.race.compendiumData?.identifier, this._data.raceChoices), 'CompleteSpeciesChoice', ['race']],
+      [!humanBaseValid, 'CompleteHumanChoices', ['race']],
+      [humanBaseValid && !humanFeatGrants.valid, 'InvalidFeatProficiencyChoices', ['race']],
+      [!backgroundMagicInitiate.valid, 'CompleteMagicInitiateChoices', ['background']],
+      [!humanMagicInitiate.valid, 'CompleteMagicInitiateChoices', ['race']],
+      [!resolvedLanguages.valid, 'ChooseLanguages', ['languages']],
+      [!classProficiencyState.valid, 'CompleteClassProficiencyChoices', ['class-proficiencies']],
+      [!classChoiceState.valid, 'CompleteClassChoices', ['class-choices']],
+      [!resolved.valid, 'CompleteProgressionChoices', badProgressionSteps],
+      [!weaponMasteryChoice.valid, 'CompleteWeaponMasteryChoices', ['weapon-mastery']],
+      [!resolvedBardExpertise.valid, 'CompleteBardExpertiseChoices', badBardExpertiseSteps],
+      [!resolvedEquipment.valid, 'CompleteEquipmentChoices', ['background']],
+      [!resolvedClassEquipment.valid, 'CompleteClassEquipmentChoices', ['class-equipment']],
+      [!resolvedClassSpells.valid, 'CompleteClassSpellChoices', ['spells']],
+      [!resolvedWizardSpells.valid, 'CompleteWizardSpellChoices', badWizardSpellSteps],
+      [isWizardCreation && !resolveWizardCreationMastery(this._data.level, resolvedWizardSpells.spellbook, this._data.wizardMastery).valid, 'CompleteWizardMastery', ['wizard-prepared']],
+      [!!creationJournal, 'CreationRecoveryRequired', []],
+    ].filter(([failed]) => failed).map(([, key, stepIds]) => ({ key, stepIds }));
+    const invalidStepIds = new Set(creationBlockers.flatMap((entry) => entry.stepIds));
+    const blockerObjects = creationBlockers.map((entry) => {
+      const label = localizeCharacterWizard(entry.key);
+      let message = label;
+      if (entry.key === 'CompleteClassChoices') {
+        const missing = classChoiceViews.filter((view) => !view.valid).map((view) => view.title);
+        message = `${label} (${missing.length ? missing.join(', ') : classChoiceState.errors.map((error) => `${error.slot}: ${error.code}`).join(', ')})`;
+      }
+      const stepId = entry.stepIds.find((s) => activeSteps.includes(s)) || '';
+      return { stepId, stepLabel: stepId ? wizardStepLabel(stepId) : '', message };
+    });
     return {
       ...context,
-      _steps: activeSteps.map((s, i) => ({ id: s, label: wizardStepLabel(s), active: i === this._step, done: i < this._step })),
+      _steps: activeSteps.map((s, i) => {
+        const showInvalid = invalidStepIds.has(s) && (this._visitedSteps.has(s) || step === 'review');
+        return {
+          id: s,
+          label: wizardStepLabel(s),
+          active: i === this._step,
+          invalid: showInvalid,
+          done: (i < this._step || this._visitedSteps.has(s)) && !invalidStepIds.has(s) && s !== 'review',
+        };
+      }),
       // No `eq` helper exists in this project's Handlebars setup — precompute
       // one boolean per step instead of comparing `_step` in the template.
       _stepIdentity: step === 'identity',
@@ -531,6 +655,7 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
       _featHasAbilityIncrease: !!pickedAbilityEffect,
       _featHasChoices: !!progressionProficiencyEffect,
       _featChoiceOptions: progressionFeatChoiceOptions,
+      _featChoiceSlots: progressionFeatChoiceSlots,
       _featChoiceSummary: (selection?.featChoices || []).map((value) => {
         const [kind, ...parts] = value.split(':');
         const key = parts.join(':');
@@ -551,13 +676,15 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
         const mastery = isWizardCreation ? resolveWizardCreationMastery(this._data.level, resolvedWizardSpells.spellbook, this._data.wizardMastery)
           : { valid: true, masteryRequired: false, signatureRequired: false, options: {} };
         const rows = (list, selected) => (list || []).map((item) => ({ id: item.id, name: item.name, selected: item.id === selected }));
+        const sig0 = this._data.wizardMastery.signature[0] || '';
+        const sig1 = this._data.wizardMastery.signature[1] || '';
         return {
           _wizardMasteryRequired: mastery.masteryRequired, _wizardSignatureRequired: mastery.signatureRequired,
           _wizardMasteryValid: mastery.valid,
           _wizardMasteryLevelOne: rows(mastery.options.levelOne, this._data.wizardMastery.levelOne),
           _wizardMasteryLevelTwo: rows(mastery.options.levelTwo, this._data.wizardMastery.levelTwo),
-          _wizardSignatureFirst: rows(mastery.options.signature, this._data.wizardMastery.signature[0]),
-          _wizardSignatureSecond: rows(mastery.options.signature, this._data.wizardMastery.signature[1]),
+          _wizardSignatureFirst: rows((mastery.options.signature || []).filter((item) => item.id === sig0 || item.id !== sig1), sig0),
+          _wizardSignatureSecond: rows((mastery.options.signature || []).filter((item) => item.id === sig1 || item.id !== sig0), sig1),
         };
       })(),
       _wizardStepCounts: wizardStepCounts,
@@ -628,7 +755,9 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
       }).filter(Boolean).join(', '),
       _humanFeatHasChoices: !!humanProficiencyEffect,
       _humanFeatChoices: humanFeatChoices,
+      _humanFeatChoiceSlots: humanFeatChoiceSlots,
       _humanFeatChoiceValid: humanFeatGrants.valid,
+      _humanBaseChoicesValid: humanBaseValid,
       _humanChoicesValid: humanChoicesValid,
       _speciesChoiceReview: (() => {
         const choice = speciesChoiceRule(this._data.race.compendiumData?.identifier);
@@ -643,6 +772,18 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
         selectedFirst: this._data.backgroundAbilities.first === key,
         selectedSecond: this._data.backgroundAbilities.second === key,
       })),
+      _backgroundAbilitiesFirst: (backgroundMechanics?.abilities || [])
+        .filter((key) => key === this._data.backgroundAbilities.first || key !== this._data.backgroundAbilities.second)
+        .map((key) => ({
+          key, label: ABILITY_LABELS[key], value: progressionBaseAbilities[key],
+          selectedFirst: this._data.backgroundAbilities.first === key,
+        })),
+      _backgroundAbilitiesSecond: (backgroundMechanics?.abilities || [])
+        .filter((key) => key === this._data.backgroundAbilities.second || key !== this._data.backgroundAbilities.first)
+        .map((key) => ({
+          key, label: ABILITY_LABELS[key], value: progressionBaseAbilities[key],
+          selectedSecond: this._data.backgroundAbilities.second === key,
+        })),
       _backgroundSpread: !!this._data.backgroundAbilities.spread,
       _backgroundHasToolChoice: !!backgroundMechanics?.toolOptions?.length,
       _backgroundToolOptions: (backgroundMechanics?.toolOptions || []).map((value) => ({
@@ -776,12 +917,11 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
       _manualFeatBenefits: manualFeatBenefits,
       ...classChoiceContext,
       _canCreate: !creationBlockers.length && !this._creating && !this._creationBlocked && !creationJournal,
-      _creationBlockers: (this._creationBlockerLabels = creationBlockers.map((key) => {
-        const label = localizeCharacterWizard(key);
-        if (key !== 'CompleteClassChoices') return label;
-        const missing = classChoiceViews.filter((view) => !view.valid).map((view) => view.title);
-        return `${label} (${missing.length ? missing.join(', ') : classChoiceState.errors.map((error) => `${error.slot}: ${error.code}`).join(', ')})`;
-      })),
+      _creationBlockers: blockerObjects,
+      ...(() => {
+        this._creationBlockerLabels = blockerObjects.map((b) => (b.stepLabel ? `[${b.stepLabel}] ${b.message}` : b.message));
+        return {};
+      })(),
       _creationRecovery: creationJournal ? {
         actorName: creationJournal.actorName,
         actorId: creationJournal.actor?.id || '',
@@ -1204,6 +1344,11 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
   onAction(action, id, target) {
     if (action === 'wizard-next') { this._goStep(this._step + 1); return; }
     if (action === 'wizard-back') { this._goStep(this._step - 1); return; }
+    if (action === 'wizard-goto-step') {
+      const index = this._activeSteps().indexOf(id);
+      if (index >= 0) this._goStep(index);
+      return;
+    }
     if (action === 'wizard-roll-abilities') {
       this._data.abilityRolls = rollAbilityScores();
       const totals = this._data.abilityRolls.map((roll) => roll.total);
@@ -1288,6 +1433,7 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
     }
     this._step = next;
     const stepId = activeSteps[next];
+    this._visitedSteps.add(stepId);
     const progressionLevel = /^progression-(\d+)$/.exec(stepId || '')?.[1];
     const previousProgressionLevel = this._activeProgressionLevel;
     this._activeProgressionLevel = progressionLevel ? Number(progressionLevel) : null;

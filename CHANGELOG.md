@@ -3,6 +3,15 @@
 All notable changes to this project are documented here.
 Each release tag `vX.Y.Z` publishes the section headed `## [X.Y.Z]` as its release notes.
 
+## [0.10.2] - 2026-12-19
+
+### Added
+- Character creation: click any step to go straight to it. Steps with something missing are marked, and the final list says which step each missing choice is in.
+
+### Changed
+- Character creation: an option already picked in one list no longer shows in the other lists (languages, cantrips, proficiencies, abilities and signature spells).
+- Chat cards and picture picking use the Loom's own chat and file picker. Needs LoomVTT 3.3.8 or newer.
+
 ## [0.10.1] - 2026-12-15
 
 ### Fixed

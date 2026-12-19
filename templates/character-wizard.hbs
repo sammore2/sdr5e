@@ -12,7 +12,7 @@
   {{/if}}
   <div class="sdrn-wizard-steps">
     {{#each _steps}}
-    <div class="sdrn-wizard-step-dot {{#if active}}active{{/if}} {{#if done}}done{{/if}}">{{label}}</div>
+    <button type="button" class="sdrn-wizard-step-dot {{#if active}}active{{/if}} {{#if invalid}}invalid{{else if done}}done{{/if}}" data-action="wizard-goto-step" data-id="{{id}}">{{label}}</button>
     {{/each}}
   </div>
 
@@ -46,15 +46,13 @@
     <div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.MagicInitiateCantrip1"}}</label><select name="w:magicInitiate.human.cantrips.0"><option value="">—</option>{{#each _humanMagicInitiate.cantrip1}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
     <div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.MagicInitiateCantrip2"}}</label><select name="w:magicInitiate.human.cantrips.1"><option value="">—</option>{{#each _humanMagicInitiate.cantrip2}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
     <div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.MagicInitiateLevel1Spell"}}</label><select name="w:magicInitiate.human.spell"><option value="">—</option>{{#each _humanMagicInitiate.spells}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
-    {{#unless _magicInitiateHumanValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.CompleteMagicInitiateChoices"}}</p>{{/unless}}
+    {{#unless _magicInitiateHumanValid}}<p class="sdrn-wizard-error">{{localize "SDR5E.CharacterWizard.CompleteMagicInitiateChoices"}}</p>{{/unless}}
     {{/if}}
     {{#if _humanFeatChoiceSummary}}<p>{{_humanFeatChoiceSummary}}</p>{{/if}}
     {{#if _humanFeatHasChoices}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.SkilledChoiceHint"}}</p>
-    <div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.ProficiencyChoice1"}}</label><select name="w:raceChoices.featChoice1"><option value="">—</option>{{#each _humanFeatChoices}}<option value="{{value}}" {{#if selectedFirst}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
-    <div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.ProficiencyChoice2"}}</label><select name="w:raceChoices.featChoice2"><option value="">—</option>{{#each _humanFeatChoices}}<option value="{{value}}" {{#if selectedSecond}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
-    <div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.ProficiencyChoice3"}}</label><select name="w:raceChoices.featChoice3"><option value="">—</option>{{#each _humanFeatChoices}}<option value="{{value}}" {{#if selectedThird}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
-    {{#unless _humanFeatChoiceValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.InvalidFeatProficiencyChoices"}}</p>{{/unless}}{{/if}}
-    {{#unless _humanChoicesValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.CompleteHumanChoices"}}</p>{{/unless}}
+    {{#each _humanFeatChoiceSlots}}<div class="sdrn-bio-field"><label>{{label}}</label><select name="{{name}}"><option value="">—</option>{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>{{/each}}
+    {{#unless _humanFeatChoiceValid}}<p class="sdrn-wizard-error">{{localize "SDR5E.CharacterWizard.InvalidFeatProficiencyChoices"}}</p>{{/unless}}{{/if}}
+    {{#unless _humanBaseChoicesValid}}<p class="sdrn-wizard-error">{{localize "SDR5E.CharacterWizard.CompleteHumanChoices"}}</p>{{/unless}}
     {{else}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.HumanFeatChoice"}}</p>
     <div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.Filter"}}</label><input type="text" id="sdrn-wizard-search-speciesFeat" data-wizard-search="speciesFeat" value="{{_humanFeatQuery}}" placeholder="{{localize 'SDR5E.CharacterWizard.FilterHint'}}" /></div>
     {{#if _humanFeatResults}}<div class="sdrn-wizard-results">{{#each _humanFeatResults}}<button type="button" class="sdrn-wizard-result" data-action="wizard-pick-human-feat" data-id="{{id}}">{{#if imgUrl}}<img class="sdrn-wizard-icon" src="{{imgUrl}}" alt="" />{{/if}}<span>{{name}}</span> <small>{{sourceName}}</small></button>{{/each}}</div>{{else}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.NoFeatOptions"}}</p>{{/if}}
@@ -91,19 +89,19 @@
     <div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.MagicInitiateCantrip1"}}</label><select name="w:magicInitiate.background.cantrips.0"><option value="">—</option>{{#each _backgroundMagicInitiate.cantrip1}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
     <div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.MagicInitiateCantrip2"}}</label><select name="w:magicInitiate.background.cantrips.1"><option value="">—</option>{{#each _backgroundMagicInitiate.cantrip2}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
     <div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.MagicInitiateLevel1Spell"}}</label><select name="w:magicInitiate.background.spell"><option value="">—</option>{{#each _backgroundMagicInitiate.spells}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
-    {{#unless _magicInitiateBackgroundValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.CompleteMagicInitiateChoices"}}</p>{{/unless}}
+    {{#unless _magicInitiateBackgroundValid}}<p class="sdrn-wizard-error">{{localize "SDR5E.CharacterWizard.CompleteMagicInitiateChoices"}}</p>{{/unless}}
     {{/if}}
     <h4>{{localize "SDR5E.CharacterWizard.EquipmentPackage"}}</h4>
     <div class="sdrn-wizard-choices" role="radiogroup">
       {{#each _backgroundEquipmentOptions}}<label class="sdrn-wizard-choice"><input type="radio" name="w:backgroundEquipment.package" value="{{value}}" {{#if selected}}checked{{/if}} /><span>{{label}}</span></label>{{/each}}
     </div>
     {{#if _backgroundEquipmentNeedsHolySymbol}}<div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.HolySymbolForm"}}</label><select name="w:backgroundEquipment.holySymbol"><option value="">—</option>{{#each _holySymbolOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>{{/if}}
-    {{#unless _backgroundEquipmentValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.CompleteEquipmentChoices"}}</p>{{/unless}}
+    {{#unless _backgroundEquipmentValid}}<p class="sdrn-wizard-error">{{localize "SDR5E.CharacterWizard.CompleteEquipmentChoices"}}</p>{{/unless}}
     <p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.BackgroundAbilityChoice"}}</p>
     <label><input type="checkbox" name="w:backgroundAbilities.spread" {{#if _backgroundSpread}}checked{{/if}} /> {{localize "SDR5E.CharacterWizard.BackgroundSpreadChoice"}}</label>
     {{#unless _backgroundSpread}}
-    <div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.AbilityFirst"}}</label><select name="w:backgroundAbilities.first"><option value="">—</option>{{#each _backgroundAbilities}}<option value="{{key}}" {{#if selectedFirst}}selected{{/if}}>{{label}} ({{value}})</option>{{/each}}</select></div>
-    <div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.AbilitySecond"}}</label><select name="w:backgroundAbilities.second"><option value="">—</option>{{#each _backgroundAbilities}}<option value="{{key}}" {{#if selectedSecond}}selected{{/if}}>{{label}} ({{value}})</option>{{/each}}</select></div>
+    <div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.AbilityFirst"}}</label><select name="w:backgroundAbilities.first"><option value="">—</option>{{#each _backgroundAbilitiesFirst}}<option value="{{key}}" {{#if selectedFirst}}selected{{/if}}>{{label}} ({{value}})</option>{{/each}}</select></div>
+    <div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.AbilitySecond"}}</label><select name="w:backgroundAbilities.second"><option value="">—</option>{{#each _backgroundAbilitiesSecond}}<option value="{{key}}" {{#if selectedSecond}}selected{{/if}}>{{label}} ({{value}})</option>{{/each}}</select></div>
     {{/unless}}
     <p>{{localize "SDR5E.CharacterWizard.BackgroundSkillsTools"}}</p>
     {{#if _backgroundFeatAvailable}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.BackgroundFeatManual"}} {{_backgroundFeatName}}</p>{{else}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.BackgroundFeatUnavailable"}}</p>{{/if}}
@@ -141,10 +139,10 @@
     <p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.LanguagesHelp"}}</p>
     <div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.OriginLanguageOne"}}</label><select name="w:originLanguages.0"><option value="">—</option>{{#each _originLanguageOneOptions}}<option value="{{name}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
     <div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.OriginLanguageTwo"}}</label><select name="w:originLanguages.1"><option value="">—</option>{{#each _originLanguageTwoOptions}}<option value="{{name}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
-    {{#unless _originLanguagesValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.ChooseTwoLanguages"}}</p>{{/unless}}
+    {{#unless _originLanguagesValid}}<p class="sdrn-wizard-error">{{localize "SDR5E.CharacterWizard.ChooseTwoLanguages"}}</p>{{/unless}}
     {{#if _rogueLanguageRequired}}
     <div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.RogueAdditionalLanguage"}}</label><select name="w:rogueAdditionalLanguage"><option value="">—</option>{{#each _rogueAdditionalLanguageOptions}}<option value="{{name}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
-    {{#unless _rogueAdditionalLanguageValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.ChooseRogueLanguage"}}</p>{{/unless}}
+    {{#unless _rogueAdditionalLanguageValid}}<p class="sdrn-wizard-error">{{localize "SDR5E.CharacterWizard.ChooseRogueLanguage"}}</p>{{/unless}}
     <p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.RogueCantGranted"}}</p>
     {{/if}}
     {{/if}}
@@ -162,7 +160,7 @@
       <select name="{{name}}"><option value="">—</option>{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
     </div>
     {{/each}}
-    {{#unless _classProficienciesValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.CompleteClassProficiencyChoices"}}</p>{{/unless}}
+    {{#unless _classProficienciesValid}}<p class="sdrn-wizard-error">{{localize "SDR5E.CharacterWizard.CompleteClassProficiencyChoices"}}</p>{{/unless}}
     {{/if}}
 
     {{#if _stepWeaponMastery}}
@@ -171,7 +169,7 @@
     {{#each _weaponMasteryOptions}}
     <label class="sdrn-wizard-picked"><input type="checkbox" name="w:weaponMasterySelections" value="{{identifier}}" {{#if selected}}checked{{/if}} {{#unless selected}}{{#if ../_weaponMasteryFull}}disabled{{/if}}{{/unless}}><span>{{name}} — {{mastery}}</span></label>
     {{/each}}
-    {{#unless _weaponMasteryValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.CompleteWeaponMasteryChoices"}}</p>{{/unless}}
+    {{#unless _weaponMasteryValid}}<p class="sdrn-wizard-error">{{localize "SDR5E.CharacterWizard.CompleteWeaponMasteryChoices"}}</p>{{/unless}}
     {{/if}}
 
     {{#if _stepClassEquipment}}
@@ -187,7 +185,7 @@
       <select name="{{name}}"><option value="">—</option>{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
     </div>
     {{/each}}
-    {{#unless _classEquipmentValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.CompleteClassEquipmentChoices"}}</p>{{/unless}}
+    {{#unless _classEquipmentValid}}<p class="sdrn-wizard-error">{{localize "SDR5E.CharacterWizard.CompleteClassEquipmentChoices"}}</p>{{/unless}}
     {{/if}}
 
     {{#if _stepClassChoices}}
@@ -202,7 +200,7 @@
       {{#each cantrips}}<div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.ClassChoice.ExtraCantrip"}}</label><select name="w:classChoicesCantrip.{{../id}}.{{index}}"><option value="">—</option>{{#each options}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>{{/each}}
     </section>
     {{/each}}
-    {{#unless _classChoicesValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.CompleteClassChoices"}}</p>{{/unless}}
+    {{#unless _classChoicesValid}}<p class="sdrn-wizard-error">{{localize "SDR5E.CharacterWizard.CompleteClassChoices"}}</p>{{/unless}}
     {{/if}}
 
     {{#if _stepProgression}}
@@ -255,10 +253,8 @@
     </select></div>
     {{/if}}
     {{#if _featHasChoices}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.SkilledChoiceHint"}}</p>
-    <div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.ProficiencyChoice1"}}</label><select name="w:progressionSelections.{{_choiceId}}.featChoice1"><option value="">—</option>{{#each _featChoiceOptions}}<option value="{{value}}" {{#if selectedFirst}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
-    <div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.ProficiencyChoice2"}}</label><select name="w:progressionSelections.{{_choiceId}}.featChoice2"><option value="">—</option>{{#each _featChoiceOptions}}<option value="{{value}}" {{#if selectedSecond}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
-    <div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.ProficiencyChoice3"}}</label><select name="w:progressionSelections.{{_choiceId}}.featChoice3"><option value="">—</option>{{#each _featChoiceOptions}}<option value="{{value}}" {{#if selectedThird}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
-    {{#unless _progressionChoicesValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.CompleteProgressionChoices"}}</p>{{/unless}}{{/if}}
+    {{#each _featChoiceSlots}}<div class="sdrn-bio-field"><label>{{label}}</label><select name="{{name}}"><option value="">—</option>{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>{{/each}}
+    {{#unless _progressionChoicesValid}}<p class="sdrn-wizard-error">{{localize "SDR5E.CharacterWizard.CompleteProgressionChoices"}}</p>{{/unless}}{{/if}}
     {{else}}
     <div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.Filter"}}</label><input type="text" id="sdrn-wizard-search-feat" data-wizard-search="feat" value="{{_featQuery}}" placeholder="{{localize 'SDR5E.CharacterWizard.FilterHint'}}" /></div>
     {{#if _featResults}}<div class="sdrn-wizard-results">{{#each _featResults}}
@@ -273,7 +269,7 @@
     <h3>{{localize "SDR5E.CharacterWizard.BardExpertiseHeading"}} — {{localize "SDR5E.CharacterWizard.Level"}} {{_bardExpertiseLevel}}</h3>
     <p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.BardExpertiseHelp"}} {{_bardExpertiseCount}} / 2</p>
     {{#each _bardExpertiseOptions}}<label class="sdrn-wizard-picked"><input type="checkbox" name="w:bardExpertiseChoices.{{../_bardExpertiseLevel}}" value="{{key}}" {{#if selected}}checked{{/if}} {{#unless selected}}{{#if ../_bardExpertiseFull}}disabled{{/if}}{{/unless}}><span>{{label}}</span></label>{{/each}}
-    {{#unless _bardExpertiseChoiceValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.CompleteBardExpertiseChoices"}}</p>{{/unless}}
+    {{#unless _bardExpertiseChoiceValid}}<p class="sdrn-wizard-error">{{localize "SDR5E.CharacterWizard.CompleteBardExpertiseChoices"}}</p>{{/unless}}
     {{/if}}
 
     {{#if _stepAbilities}}
@@ -293,7 +289,7 @@
       </div>
       {{/each}}
     </div>
-    {{#unless _abilitiesValid}}<p class="sdrn-wizard-hint">{{localize (concat "SDR5E.CharacterWizard.AbilityError." _abilityError)}}</p>{{/unless}}
+    {{#unless _abilitiesValid}}<p class="sdrn-wizard-error">{{localize (concat "SDR5E.CharacterWizard.AbilityError." _abilityError)}}</p>{{/unless}}
     {{/if}}
 
     {{#if _stepSpells}}
@@ -306,7 +302,7 @@
     {{#each _wizardPreparedChoices}}<div class="sdrn-wizard-picked">{{#if imgUrl}}<img class="sdrn-wizard-icon" src="{{imgUrl}}" alt="" />{{/if}}<strong>{{name}}</strong><button type="button" class="sdrn-wizard-btn" data-action="wizard-toggle-wizard-prepared" data-id="{{id}}">{{localize "SDR5E.CharacterWizard.RemovePrepared"}}</button></div>{{/each}}
     <div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.Filter"}}</label><input type="text" id="sdrn-wizard-search-classSpell" data-wizard-search="classSpell" value="{{_wizardSpellQuery}}" placeholder="{{localize 'SDR5E.CharacterWizard.FilterHint'}}" /></div>
     {{#each _wizardPreparedRows}}<div class="sdrn-wizard-picked">{{#if imgUrl}}<img class="sdrn-wizard-icon" src="{{imgUrl}}" alt="" />{{/if}}<span>{{name}} <small>{{localize "SDR5E.CharacterWizard.WizardSpellbook"}}</small></span><button type="button" class="sdrn-wizard-btn" data-action="wizard-toggle-wizard-prepared" data-id="{{id}}">{{#if selected}}{{localize "SDR5E.CharacterWizard.RemovePrepared"}}{{else}}{{localize "SDR5E.CharacterWizard.PrepareSpell"}}{{/if}}</button></div>{{/each}}
-    {{#unless _wizardSpellsValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.CompleteWizardSpellChoices"}}</p>{{/unless}}
+    {{#unless _wizardSpellsValid}}<p class="sdrn-wizard-error">{{localize "SDR5E.CharacterWizard.CompleteWizardSpellChoices"}}</p>{{/unless}}
     {{#if _wizardMasteryRequired}}
     <h4>{{localize "SDR5E.CharacterWizard.WizardSpellMastery"}}</h4>
     <p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.WizardSpellMasteryHint"}}</p>
@@ -319,7 +315,7 @@
     <div class="sdrn-bio-field"><label>3</label><select name="w:wizardMastery.signature0"><option value="">—</option>{{#each _wizardSignatureFirst}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
     <div class="sdrn-bio-field"><label>3</label><select name="w:wizardMastery.signature1"><option value="">—</option>{{#each _wizardSignatureSecond}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
     {{/if}}
-    {{#unless _wizardMasteryValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.CompleteWizardMastery"}}</p>{{/unless}}
+    {{#unless _wizardMasteryValid}}<p class="sdrn-wizard-error">{{localize "SDR5E.CharacterWizard.CompleteWizardMastery"}}</p>{{/unless}}
     {{else}}
     <p class="sdrn-wizard-hint">{{#if _wizardInitialSpellLevel}}{{localize "SDR5E.CharacterWizard.WizardSpellFoundation"}}{{else}}{{localize "SDR5E.CharacterWizard.WizardSpellAcquisitionHint"}}{{/if}}</p>
     <div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.Filter"}}</label><input type="text" id="sdrn-wizard-search-classSpell" data-wizard-search="classSpell" value="{{_classSpellQuery}}" placeholder="{{localize 'SDR5E.CharacterWizard.FilterHint'}}" /></div>
@@ -336,7 +332,7 @@
     {{/unless}}{{/unless}}{{/each}}</div>
     {{/if}}
     {{#unless _wizardSpellRows}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.NoClassSpells"}}</p>{{/unless}}
-    {{#unless _wizardSpellsValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.CompleteWizardSpellChoices"}}</p>{{/unless}}
+    {{#unless _wizardSpellsValid}}<p class="sdrn-wizard-error">{{localize "SDR5E.CharacterWizard.CompleteWizardSpellChoices"}}</p>{{/unless}}
     {{/if}}
     {{else}}
     {{#if _bardCreation}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.BardSpellRules"}}</p>{{else if _sorcererCreation}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.SorcererSpellRules"}}</p>{{else if _warlockCreation}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.WarlockSpellRules"}}</p>{{else if _paladinCreation}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.HalfCasterSpellRules"}}</p>{{else if _rangerCreation}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.HalfCasterSpellRules"}}</p>{{else}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.ClassSpellRules"}}</p>{{/if}}
@@ -348,7 +344,7 @@
     {{#if _classSpellResults}}{{#each _classSpellGroups}}<h4>{{label}}</h4><div class="sdrn-wizard-results">{{#each rows}}
       <button type="button" class="sdrn-wizard-result {{#if selected}}selected{{/if}}" data-action="wizard-toggle-class-spell" data-id="{{id}}">{{#if imgUrl}}<img class="sdrn-wizard-icon" src="{{imgUrl}}" alt="" />{{/if}}<span>{{name}}</span> {{#if selected}}✓{{else}}+{{/if}}</button>
     {{/each}}</div>{{/each}}{{else}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.NoClassSpells"}}</p>{{/if}}
-    {{#unless _classSpellChoicesValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.CompleteClassSpellChoices"}}</p>{{/unless}}
+    {{#unless _classSpellChoicesValid}}<p class="sdrn-wizard-error">{{localize "SDR5E.CharacterWizard.CompleteClassSpellChoices"}}</p>{{/unless}}
     {{/if}}
     {{/if}}
 
@@ -378,7 +374,7 @@
     {{/if}}
   </div>
 
-  {{#if _isLast}}{{#if _creationBlockers.length}}<div class="sdrn-wizard-hint sdrn-wizard-blockers"><strong>{{localize "SDR5E.CharacterWizard.CreationBlockersTitle"}}</strong><ul>{{#each _creationBlockers}}<li>{{this}}</li>{{/each}}</ul></div>{{/if}}{{/if}}
+  {{#if _isLast}}{{#if _creationBlockers.length}}<div class="sdrn-wizard-blockers"><strong>{{localize "SDR5E.CharacterWizard.CreationBlockersTitle"}}</strong><ul>{{#each _creationBlockers}}<li>{{#if stepId}}<button type="button" class="sdrn-wizard-blocker-link" data-action="wizard-goto-step" data-id="{{stepId}}"><span class="sdrn-wizard-blocker-step">{{stepLabel}}</span><span>{{message}}</span></button>{{else}}<span>{{message}}</span>{{/if}}</li>{{/each}}</ul></div>{{/if}}{{/if}}
   <div class="sdrn-wizard-nav">
     {{#unless _isFirst}}<button type="button" class="sdrn-wizard-btn" data-action="wizard-back">Back</button>{{/unless}}
     {{#unless _isLast}}<button type="button" class="sdrn-wizard-btn sdrn-wizard-btn-primary" data-action="wizard-next">Next</button>{{/unless}}

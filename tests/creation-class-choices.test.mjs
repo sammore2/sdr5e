@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  actorClassChoiceContext, applyClassChoiceInput, classChoiceOptions, classChoiceSlots, INVOCATIONS_BY_LEVEL, resolveClassChoices,
+  actorClassChoiceContext, applyClassChoiceInput, buildClassChoiceViews, classChoiceOptions, classChoiceSlots, INVOCATIONS_BY_LEVEL, resolveClassChoices,
 } from '../scripts/creation-class-choices.mjs';
 
 const SRD = 'SRD 5.2 (CC-BY-4.0)';
@@ -191,4 +191,14 @@ test('Mystic Arcanum at creation and Magical Discoveries', () => {
   const options = classChoiceOptions(discoveries, { classLevel: 6, spellEntries: [light, spell('fireball', ['wizard'], { spellLevel: 3 }),
     spell('heal', ['cleric'], { spellLevel: 6 }), spell('vicious-mockery', ['bard'])] });
   assert.deepEqual(options.map((option) => option.value), ['light', 'fireball']);
+});
+
+test('buildClassChoiceViews hides a cantrip selected in another slot', () => {
+  const slots = classChoiceSlots('paladin', 0, 2);
+  const ctx = { classLevel: 2, spellEntries: [light, guidance, sacredFlame], fightingStyleEntries: [] };
+  const selection = { 'paladin-fighting-style': { values: ['blessed-warrior'], cantrips: ['light', ''] } };
+  const result = resolveClassChoices(slots, selection, ctx);
+  const [view] = buildClassChoiceViews(slots, selection, ctx, result);
+  assert.deepEqual(view.cantrips[0].options.map((option) => option.id), ['light', 'guidance', 'sacred-flame']);
+  assert.deepEqual(view.cantrips[1].options.map((option) => option.id), ['guidance', 'sacred-flame']);
 });
