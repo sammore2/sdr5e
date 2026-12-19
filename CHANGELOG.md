@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.0.1] - 2026-12-19
+
+### Fixed
+- Character creation: restored starting equipment packages for the additional localized and Ravenloft backgrounds, including Artist.
+
 ## [1.0.0] - 2026-12-19
 
 ### Fixed

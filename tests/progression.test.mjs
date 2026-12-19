@@ -2421,6 +2421,21 @@ test('background equipment packages resolve exact SRD quantities, required varia
   assert.equal(resolveBackgroundEquipment('unknown', { package: 'A' }).valid, false);
   assert.equal(STARTING_EQUIPMENT_CATALOG.dagger.damage.formula, '1d4');
   assert.equal(STARTING_EQUIPMENT_CATALOG.shortbow.ammunitionType, 'arrows');
+
+  const extendedBackgrounds = [
+    'andarilho', 'artesao', 'artista', 'charlatao', 'eremita', 'escriba', 'fazendeiro', 'guarda',
+    'guia', 'marinheiro', 'mercador', 'nobre', 'haunted-one', 'investigator', 'spirit-medium',
+  ];
+  for (const background of extendedBackgrounds) {
+    assert.deepEqual(backgroundEquipmentPackageOptions(background), ['A', 'B'], `${background} exposes both choices`);
+    const packageA = resolveBackgroundEquipment(background, { package: 'A', tool: 'Gaming Set: Dice' });
+    assert.equal(packageA.valid, true, `${background} package A resolves`);
+    assert.ok(packageA.items.every(({ data }) => Number.isFinite(data.quantity) && data.quantity > 0), `${background} items have quantities`);
+    assert.deepEqual(resolveBackgroundEquipment(background, { package: 'B' }), { valid: true, errors: [], gp: 50, items: [] });
+  }
+  const artist = resolveBackgroundEquipment('artista', { package: 'A' });
+  assert.equal(artist.gp, 11);
+  assert.deepEqual(artist.items.map(({ name }) => name), ['Instrumento Musical', 'Espelho', 'Fantasia', 'Perfume', 'Roupas de Viagem']);
 });
 
 test('Bard class starting equipment resolves both SRD packages and requires an instrument for package A', () => {
