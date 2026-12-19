@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.10.3] - 2026-12-19
+
+### Fixed
+- Character sheet: dropping an item from the compendium now adds it through the actor's embedded item route, keeping it out of the global Items sidebar.
+- Character sheet: addon tabs are mounted before the SDR5E tab bar is moved, so Loom Achievement tabs join the sheet navigation.
+- Compendiums: descriptions longer than 1,000 characters across classes, equipment, features, magic items, races, spells, and subclasses are summarized; the complete text is kept in the SDR5E Journal and linked from each entry.
+
+
 All notable changes to this project are documented here.
 Each release tag `vX.Y.Z` publishes the section headed `## [X.Y.Z]` as its release notes.
 

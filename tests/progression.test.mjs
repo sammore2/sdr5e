@@ -39,6 +39,21 @@ import { rangerFavoredEnemyUsesAtLevel, resolveRangerFavoredEnemySpell, syncRang
 import { monkFocusPointsAtLevel, syncMonkFocusUses } from '../scripts/monk-focus.mjs';
 import { advanceCombatEffectRecords, appendCombatEffectRecord, clearAllCombatEffectRecords, clearCombatEffectRecords, combatEffectContextForActor, combatEffectOwnerCastId, combatEffectRecordsForActiveCombat, combatEffectsForAttack, combatSpeedPenaltyFeet, consumeCombatEffectRecords, createCombatEffectRecord } from '../scripts/combat-effects.mjs';
 
+const fullCompendiumDescriptions = (() => {
+  const db = new DatabaseSync(fileURLToPath(new URL('../packs/journal.sqlite', import.meta.url)), { readOnly: true });
+  try {
+    const row = db.prepare("SELECT data FROM entries WHERE name = 'SDR5E — Complete Compendium Texts'").get();
+    return new Map((JSON.parse(row?.data || '{}').pages || []).map((page) => [page.name, page.content]));
+  } finally {
+    db.close();
+  }
+})();
+
+function fullCompendiumDescription(data, name) {
+  const suffix = data.classIdentifier ? ` (${data.classIdentifier})` : '';
+  return fullCompendiumDescriptions.get(`${data.type}: ${name}${suffix}`) || fullCompendiumDescriptions.get(`${data.type}: ${name}`) || data.description;
+}
+
 test('Ranger Favored Enemy use pool follows class levels and preserves spent uses', () => {
   assert.deepEqual([1, 4, 5, 8, 9, 12, 13, 16, 17, 20].map(rangerFavoredEnemyUsesAtLevel), [2, 2, 3, 3, 4, 4, 5, 5, 6, 6]);
   assert.equal(rangerFavoredEnemyUsesAtLevel(0), 0);
@@ -1150,7 +1165,7 @@ test('Rage pack metadata follows the local SRD 5.2 source and marks unimplemente
   const [rage] = rows;
   assert.equal(rage.name, 'Rage');
   assert.equal(rage.data.source, 'SRD 5.2 (CC-BY-4.0)');
-  assert.equal(rage.data.description, expectedDescription);
+  assert.equal(fullCompendiumDescription(rage.data, rage.name), expectedDescription);
   assert.deepEqual(rage.data.uses, { max: 2, value: 2, recovery: 'lr', shortRestRestore: 1 });
   assert.deepEqual(rage.data.mechanicsSupport, {
     status: 'partial',
@@ -1324,7 +1339,7 @@ test('new multiclass level-one feature grants are class/level bounded and safe t
       if (sourceCorrectedLevelOne.has(correctedKey)) {
         sourceCorrectedSeen.add(correctedKey);
         assert.equal(entry.data.source, 'SRD 5.2 (CC-BY-4.0)', `${correctedKey} explicitly carries its current edition source`);
-        assert.equal(entry.data.description, descriptions.get(key), `${correctedKey} uses its corresponding local SRD 5.2 description`);
+        assert.equal(fullCompendiumDescription(entry.data, entry.name), descriptions.get(key), `${correctedKey} uses its corresponding local SRD 5.2 description`);
       }
     }
   }
@@ -3453,7 +3468,8 @@ test('species choices are constrained to local records and persist without claim
     for (const [identifier, choice] of Object.entries(SPECIES_CHOICE_OPTIONS)) {
       const source = rows.find((row) => row.data.identifier === identifier);
       assert.ok(source);
-      for (const option of choice.options) assert.ok(source.data.description.toLowerCase().includes(option.toLowerCase()), `${identifier} lacks ${option}`);
+      const description = fullCompendiumDescription(source.data, source.name);
+      for (const option of choice.options) assert.ok(description.toLowerCase().includes(option.toLowerCase()), `${identifier} lacks ${option}`);
       assert.equal(isSpeciesChoiceValid(identifier, { [choice.key]: choice.options[0] }), true);
       assert.equal(isSpeciesChoiceValid(identifier, { [choice.key]: 'not-a-rule-option' }), false);
       const recorded = recordSpeciesChoice(source.data, identifier, { [choice.key]: choice.options[0] });

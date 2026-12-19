@@ -82,6 +82,7 @@ export class Sdr5eCharacterSheet extends LoomHandlebarsMixin(LoomActorSheet) {
   }
 
   _activeTab = 'main';
+  _sideTabsAttachQueued = false;
   _formSaveTimer;
   // See the note in item-sheet.mjs's _pendingFields — same fix, same bug
   // (a single shared timer only remembered the last field touched within
@@ -463,13 +464,11 @@ export class Sdr5eCharacterSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       }
 
       const itemData = { ...(source.system || source.data || getDefaultData(itemType)), type: itemType };
-      await api.post('/items', {
-        worldId: window.Loom?.world?.id || this.document.worldId,
+      await api.post(`/actors/${this.document.id}/items`, {
         name: source.name,
         type: itemType,
         imgUrl: source.imgUrl || source.img || '',
         data: itemData,
-        actorId: this.document.id,
       });
 
       if (itemType === 'class') {
@@ -530,12 +529,22 @@ export class Sdr5eCharacterSheet extends LoomHandlebarsMixin(LoomActorSheet) {
    * means clicks on it no longer bubble through the window's own listener.
    */
   _detachSideTabs() {
-    attachSideTabs(this, (event) => {
-      const btn = event.target instanceof Element ? event.target.closest('[data-action]') : null;
-      if (!btn) return;
-      const action = btn.dataset.action;
-      const id = btn.dataset.id || btn.closest('[data-id]')?.dataset.id || null;
-      if (typeof this.onAction === 'function') this.onAction(action, id, btn);
+    // Addons mount their sheet tabs with a MutationObserver on `.loom-window-body`.
+    // Let that observer append their tab buttons to `.sdrn-side-tabs` before we
+    // move the nav outside the body; otherwise it cannot find the tab strip and
+    // falls back to rendering the addon panels as sections at the bottom.
+    if (this._sideTabsAttachQueued) return;
+    this._sideTabsAttachQueued = true;
+    queueMicrotask(() => {
+      this._sideTabsAttachQueued = false;
+      if (!this.element?.isConnected) return;
+      attachSideTabs(this, (event) => {
+        const btn = event.target instanceof Element ? event.target.closest('[data-action]') : null;
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id || btn.closest('[data-id]')?.dataset.id || null;
+        if (typeof this.onAction === 'function') this.onAction(action, id, btn);
+      });
     });
   }
 
