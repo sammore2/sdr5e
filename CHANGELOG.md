@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.0.0] - 2026-12-19
+
+### Fixed
+- Character creation: unknown background tool choices now show a readable label instead of an untranslated system key.
+
 ## [0.10.3] - 2026-12-19
 
 ### Fixed

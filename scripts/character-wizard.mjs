@@ -31,7 +31,7 @@ import { resolveWizardCreationMastery, wizardMasteryFeaturePatches } from './wiz
 import { POINT_BUY_BUDGET, POINT_BUY_COST, rollAbilityScores, STANDARD_ARRAY, validateAbilityScores } from './ability-generation.mjs';
 import { applyClassChoiceInput, buildClassChoiceViews, classChoiceSlots, isFightingStyleFeat, resolveClassChoices } from './creation-class-choices.mjs';
 import { getSetting } from './settings.mjs';
-import { backgroundMechanicsFor, resolveBackgroundChoices } from './background-mechanics.mjs';
+import { backgroundMechanicsFor, backgroundToolOptionLabel, resolveBackgroundChoices } from './background-mechanics.mjs';
 import { backgroundEquipmentPackageOptions, resolveBackgroundEquipment } from './background-equipment.mjs';
 import { classStartingEquipmentChoices, classStartingEquipmentPackageOptions, resolveClassStartingEquipment } from './class-equipment.mjs';
 import { applyPrimalChampion } from './class-feature-mechanics.mjs';
@@ -788,7 +788,7 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
       _backgroundHasToolChoice: !!backgroundMechanics?.toolOptions?.length,
       _backgroundToolOptions: (backgroundMechanics?.toolOptions || []).map((value) => ({
         value, selected: this._data.backgroundAbilities.tool === value,
-        label: localizeCharacterWizard(`GamingSetChoice.${value.split(': ').at(-1).toLocaleLowerCase().replaceAll(' ', '-')}`),
+        label: backgroundToolOptionLabel(value, localizeCharacterWizard),
       })),
       _backgroundEquipmentOptions: backgroundEquipmentPackageOptions(this._data.background.compendiumData?.identifier)
         .map((value) => ({ value, label: localizeCharacterWizard(value === 'A' ? 'EquipmentPackageA' : 'EquipmentPackageB'), selected: this._data.backgroundEquipment.package === value })),

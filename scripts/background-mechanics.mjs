@@ -12,6 +12,16 @@ export function backgroundMechanicsFor(data) {
   return data?.mechanics || BACKGROUND_MECHANICS_BY_IDENTIFIER[data?.identifier] || null;
 }
 
+/** Localizes known gaming-set choices and keeps unknown compendium tool options readable. */
+export function backgroundToolOptionLabel(value, localize = (key) => key) {
+  const source = String(value ?? '').trim();
+  const option = source.split(': ').at(-1)?.trim() || source;
+  const key = `GamingSetChoice.${option.toLocaleLowerCase().replaceAll(' ', '-')}`;
+  const label = localize(key);
+  if (label && label !== key && label !== `SDR5E.CharacterWizard.${key}` && !label.endsWith(`.${key}`)) return label;
+  return option.replace(/[-_]+/g, ' ').replace(/\b[a-z]/gi, (letter) => letter.toLocaleUpperCase());
+}
+
 export function resolveBackgroundChoices(mechanics, selection = {}) {
   if (!mechanics || mechanics.version !== 1 || !Array.isArray(mechanics.abilities)
     || !Array.isArray(mechanics.skills) || !Array.isArray(mechanics.tools)) {

@@ -11,7 +11,7 @@ import { FEAT_MECHANICS_BY_IDENTIFIER, TOOL_PROFICIENCY_OPTIONS } from '../scrip
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
-import { BACKGROUND_MECHANICS_BY_IDENTIFIER, resolveBackgroundChoices } from '../scripts/background-mechanics.mjs';
+import { BACKGROUND_MECHANICS_BY_IDENTIFIER, backgroundToolOptionLabel, resolveBackgroundChoices } from '../scripts/background-mechanics.mjs';
 import { ABILITY_LABELS, SKILL_LABELS } from '../scripts/config.mjs';
 import { isHumanSkillValid, isHumanSpeciesChoiceValid, isSpeciesChoiceValid, normalizeFeatChoiceName, recordSpeciesChoice, speciesVariantEntries, SPECIES_CHOICE_OPTIONS, SPECIES_VARIANT_PARENTS } from '../scripts/species-mechanics.mjs';
 import { backgroundEquipmentPackageOptions, resolveBackgroundEquipment, STARTING_EQUIPMENT_CATALOG } from '../scripts/background-equipment.mjs';
@@ -2359,6 +2359,9 @@ test('ability increase handler enforces one +2 or two distinct +1 choices and cu
 });
 
 test('background mechanics map every local SRD record and validate score, skill, and tool choices', () => {
+  const translations = { 'GamingSetChoice.three-dragon-ante': 'Três Dragões' };
+  assert.equal(backgroundToolOptionLabel('Gaming Set: Three-Dragon Ante', (key) => translations[key] || `SDR5E.CharacterWizard.${key}`), 'Três Dragões');
+  assert.equal(backgroundToolOptionLabel('Gaming Set: instrumento-musical', (key) => `SDR5E.CharacterWizard.${key}`), 'Instrumento Musical');
   const db = new DatabaseSync(fileURLToPath(new URL('../packs/backgrounds.sqlite', import.meta.url)), { readOnly: true });
   try {
     const entries = db.prepare('select id, name, data from entries').all();
