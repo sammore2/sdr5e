@@ -3,10 +3,10 @@ import { DAMAGE_TYPES, DAMAGE_TYPE_LABELS } from './config.mjs';
 import { getDefaultData } from './schema.mjs';
 import { postItemToChat } from './roll-engine.mjs';
 import { attachFormSaver, readDropPayload, actorPortrait } from './utils.mjs';
-import { Sdr5eCharacterSheet } from './character-sheet.mjs';
-import { Sdr5eNpcSheet } from './npc-sheet.mjs';
+import { Srd5eCharacterSheet } from './character-sheet.mjs';
+import { Srd5eNpcSheet } from './npc-sheet.mjs';
 
-export class Sdr5eVehicleSheet extends LoomHandlebarsMixin(LoomActorSheet) {
+export class Srd5eVehicleSheet extends LoomHandlebarsMixin(LoomActorSheet) {
   static DEFAULT_OPTIONS = { position: { width: 600, height: 600 } };
   static PARTS = { main: { template: '/marketplace/rulesets/srd5e/templates/vehicle-sheet.hbs' } };
 
@@ -19,7 +19,7 @@ export class Sdr5eVehicleSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       showFooter: false,
       resizable: true,
       allowOverflow: true,
-      classes: ['sdrn-sheet', 'sdrn-vehicle-sheet'],
+      classes: ['srdn-sheet', 'srdn-vehicle-sheet'],
     });
   }
 
@@ -43,7 +43,7 @@ export class Sdr5eVehicleSheet extends LoomHandlebarsMixin(LoomActorSheet) {
   }
 
   _detachSideTabs() {
-    const nav = this.element?.querySelector('.sdrn-side-tabs');
+    const nav = this.element?.querySelector('.srdn-side-tabs');
     if (!nav) return;
     this._cleanupSideTabs();
     const container = this.element?.parentElement;
@@ -87,7 +87,7 @@ export class Sdr5eVehicleSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     const root = this.element;
     if (!root) return;
     const tab = this._activeTab || 'cargo';
-    (this._sideTabsEl || root).querySelectorAll('.sdrn-vehicle-tab-btn').forEach((btn) => {
+    (this._sideTabsEl || root).querySelectorAll('.srdn-vehicle-tab-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.tab === tab);
     });
     root.querySelectorAll('[data-tab-content]').forEach((panel) => {
@@ -221,7 +221,7 @@ export class Sdr5eVehicleSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       const infos = [...(this.document?.systemData?.crew?.members||[]), ...(this.document?.systemData?.passengers?.members||[])];
       // Find type via cached context? Fetch
       api.get(`/actors/${id}`).then((a)=>{
-        const Sheet = a?.type==='character' ? Sdr5eCharacterSheet : Sdr5eNpcSheet;
+        const Sheet = a?.type==='character' ? Srd5eCharacterSheet : Srd5eNpcSheet;
         windowManager.open(`actor-sheet-${id}`, Sheet, { actorId: id });
       });
       return;

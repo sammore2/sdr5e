@@ -1,10 +1,10 @@
 // ══════════════════════════════════════════════════════════════════════════
-// SDR5E — scripts/api.mjs
+// SRD5E — scripts/api.mjs
 // Component Version: 0.1.0
 //
 // The public system API — a real centralized facade (equivalent to the
 // API class of this system's first version), not a scatter of loose exports. Sheets and macros alike
-// call `window.SDR5E.rollWeaponAttack(actor, item)`, never reach into
+// call `window.SRD5E.rollWeaponAttack(actor, item)`, never reach into
 // roll-engine.mjs/effects.mjs directly, so the actual mechanic — which file
 // it lives in, how it's implemented — stays free to move without breaking
 // callers. Split out of srd5e.mjs (the entry point) so the entry point stays
@@ -16,7 +16,7 @@
 
 import { windowManager } from '/_loom/sdk/index.js';
 import {
-  sdr5eRoll, applyHeal, applyDamage, applyTempHp, rollConcentrationSave, applyDamageToTargets, applyHealToTargets,
+  srd5eRoll, applyHeal, applyDamage, applyTempHp, rollConcentrationSave, applyDamageToTargets, applyHealToTargets,
   rollWeaponAttack, rollWeaponDamage, rollSpellAttack, rollSpellDamage, rollSpellHealing, rollSpellSave, castSpell,
   rollDeathSave, spendHitDie, spendClassResource, activateFeature, consumeUse, rollRecharge,
   toggleInspiration, setExhaustion, getActorConditions, getSaveConditionOutcome,
@@ -25,11 +25,11 @@ import {
   postItemToChat, useConsumable,
 } from './roll-engine.mjs';
 import { applyItemEffect, removeItemEffects, applyTemporaryEffect } from './effects.mjs';
-import { Sdr5eCharacterWizard } from './character-wizard.mjs';
+import { Srd5eCharacterWizard } from './character-wizard.mjs';
 
-export const SDR5EApi = {
+export const SRD5EApi = {
   // Rolls
-  roll: sdr5eRoll,
+  roll: srd5eRoll,
   rollWeaponAttack, rollWeaponDamage, rollSpellAttack, rollSpellDamage, rollSpellHealing, rollSpellSave, castSpell,
   rollDeathSave, rollConcentrationSave,
   // Damage / healing
@@ -51,7 +51,7 @@ export const SDR5EApi = {
   postItemToChat, useConsumable, rollToolCheck,
   // Character creation
   openCharacterWizard: ({ actorId = null, existingActor = null } = {}) => {
-    const wid = `sdr5e-wizard-${Math.random().toString(36).slice(2, 9)}`;
-    windowManager.open(wid, Sdr5eCharacterWizard, { id: wid, actorId, existingActor });
+    const wid = `srd5e-wizard-${Math.random().toString(36).slice(2, 9)}`;
+    windowManager.open(wid, Srd5eCharacterWizard, { id: wid, actorId, existingActor });
   },
 };

@@ -18,7 +18,7 @@ export function backgroundToolOptionLabel(value, localize = (key) => key) {
   const option = source.split(': ').at(-1)?.trim() || source;
   const key = `GamingSetChoice.${option.toLocaleLowerCase().replaceAll(' ', '-')}`;
   const label = localize(key);
-  if (label && label !== key && label !== `SDR5E.CharacterWizard.${key}` && !label.endsWith(`.${key}`)) return label;
+  if (label && label !== key && label !== `SRD5E.CharacterWizard.${key}` && !label.endsWith(`.${key}`)) return label;
   return option.replace(/[-_]+/g, ' ').replace(/\b[a-z]/gi, (letter) => letter.toLocaleUpperCase());
 }
 

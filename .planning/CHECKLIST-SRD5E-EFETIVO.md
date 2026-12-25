@@ -1,4 +1,4 @@
-# SDR5E — checklist spec-driven de aceite
+# SRD5E — checklist spec-driven de aceite
 
 Atualizado em 11/12/2026 contra o MD original, os commits até `81aae4d` (`0.7.0` + `Unreleased`) e a árvore atual. Este checklist deduplica os 49 critérios das nove etapas. A caixa marca **implementação de código concluída**; a coluna registra a evidência e a validação Loom que fica para sua revisão final. `Parcial` significa que ainda falta código dentro do critério; `Pendente` significa que a implementação principal não começou. Não deixo código concluído como parcial só porque a sessão Loom fica para o final.
 
@@ -98,7 +98,7 @@ Essas contagens não medem esforço, duração ou proximidade de conclusão. “
 | [x] 2.1 | Slots Ranger, Paladin e multiclasse seguem tabela | Concluído estático | Tabelas/progressão e testes cobrem os casos; runtime pendente. |
 | [ ] 2.2 | Pools normal/Pact independentes e recuperação correta | Parcial | Pools separados, migração conservadora e recuperação Pact implementadas; falta teste integrado curto/longo dos pools normal e Pact. |
 | [ ] 2.3 | Dados de vida multiclasses e cura usam o dado efetivamente rolado | Parcial | Pools e cura avançaram; combinação Fighter/Wizard sem aceite integrado. |
-| [x] 2.4 | Exaustão 5.2 aplica D20, movimento e morte conforme nível | Concluído estático | O motor aplica −2 por nível às rolagens SDR5E, incluindo os campos roláveis genéricos da ficha; deslocamento cai 1,5 m por nível; nível 6 persiste morte; descanso longo reduz um nível; PV máximo não é alterado. `npm run verify` passou. |
+| [x] 2.4 | Exaustão 5.2 aplica D20, movimento e morte conforme nível | Concluído estático | O motor aplica −2 por nível às rolagens SRD5E, incluindo os campos roláveis genéricos da ficha; deslocamento cai 1,5 m por nível; nível 6 persiste morte; descanso longo reduz um nível; PV máximo não é alterado. `npm run verify` passou. |
 | [ ] 2.5 | Descanso longo recupera todos os dados e preserva mudanças concorrentes | Pendente | Falta comprovação combinada das duas condições. |
 | [ ] 2.6 | Concentração substitui/encerra e aplica DC limitada corretamente | Parcial | Salvaguarda publicada e encerramento por condições incapacitantes implementados; persistência Actor/Cast em gravações separadas e aceite integrado seguem pendentes. |
 | [x] 2.7 | Dano, morte, cura, estabilidade e overflow passam os casos previstos | Concluído código | Consequências cobrem resistência/imunidade/vulnerabilidade, dano massivo, estado a 0 PV, estabilidade, falhas de morte, crítico e automação de ataque/dano/save/cura de magias (`tests/spell-save-healing.test.mjs`). A revisão integrada Loom fica para o fim. |

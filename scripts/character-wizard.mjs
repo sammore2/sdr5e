@@ -1,5 +1,5 @@
 // ══════════════════════════════════════════════════════════════════════════
-// SDR5E — scripts/character-wizard.mjs
+// SRD5E — scripts/character-wizard.mjs
 // Component Version: 0.1.0
 //
 // Guided character creation, matching the real dnd5e flow's shape
@@ -22,6 +22,7 @@
 import { LoomHandlebarsMixin, BaseWindow, api, windowManager, showToast } from '/_loom/sdk/index.js';
 import { ABILITY_KEYS, ABILITY_LABELS, SKILL_LABELS, subclassLevelFor, pactMagicAtLevel } from './config.mjs';
 import { buildProgressionPlan, isFeatEligibleForProgression, resolveProgressionChoices, startingHitPoints } from './progression.mjs';
+import { passiveHpPerLevel } from './passive-health-bonus.mjs';
 import { featMechanicsSupport, getFeatMechanics, resolveFeatMechanicChoices, withFeatMechanics } from './feat-mechanics.mjs';
 import { searchCompendiumEntries, withCompendiumIcon } from './utils.mjs';
 import { getDefaultData } from './schema.mjs';
@@ -34,7 +35,7 @@ import { getSetting } from './settings.mjs';
 import { backgroundMechanicsFor, backgroundToolOptionLabel, resolveBackgroundChoices } from './background-mechanics.mjs';
 import { backgroundEquipmentPackageOptions, resolveBackgroundEquipment } from './background-equipment.mjs';
 import { classStartingEquipmentChoices, classStartingEquipmentPackageOptions, resolveClassStartingEquipment } from './class-equipment.mjs';
-import { applyPrimalChampion } from './class-feature-mechanics.mjs';
+import { applyClassCapstoneAbilityScores } from './class-feature-mechanics.mjs';
 import { rangerFavoredEnemySpellItemData, resolveRangerFavoredEnemySpell } from './ranger-favored-enemy.mjs';
 import { CLASS_PROFICIENCIES, classProficiencyChoiceContext } from './class-proficiencies.mjs';
 import { resolveWeaponMasteryChoices, weaponMasteryCountAtLevel } from './weapon-mastery.mjs';
@@ -49,12 +50,12 @@ import { applyCharacterLanguages, resolveCharacterLanguages } from './language-m
 const BASE_STEPS = ['identity', 'race', 'background', 'class', 'abilities', 'spells', 'review'];
 
 function localizeCharacterWizard(key) {
-  return window.Loom?.i18n?.localize?.(`SDR5E.CharacterWizard.${key}`) || key;
+  return window.Loom?.i18n?.localize?.(`SRD5E.CharacterWizard.${key}`) || key;
 }
 
 function wizardStepLabel(stepId) {
   const [, base, level] = /^(.*?)(?:-(\d+))?$/.exec(stepId);
-  const key = `SDR5E.CharacterWizard.Steps.${level ? stepId.slice(0, -level.length - 1) : base}`;
+  const key = `SRD5E.CharacterWizard.Steps.${level ? stepId.slice(0, -level.length - 1) : base}`;
   const localized = window.Loom?.i18n?.localize?.(key);
   const label = localized && localized !== key ? localized : stepId;
   return level ? `${label} ${level}` : label;
@@ -95,20 +96,20 @@ function _abilityContext(data) {
   };
 }
 
-export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
+export class Srd5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
   static DEFAULT_OPTIONS = { position: { width: 480, height: 560 } };
   static PARTS = { main: { template: '/marketplace/rulesets/srd5e/templates/character-wizard.hbs' } };
 
   constructor(props) {
     super({
       ...props,
-      id: props?.id || `sdr5e-wizard-${Math.random().toString(36).slice(2, 9)}`,
+      id: props?.id || `srd5e-wizard-${Math.random().toString(36).slice(2, 9)}`,
       title: props?.actorId
-        ? (window.Loom?.i18n?.localize?.('SDR5E.CharacterWizard.SetupExistingTitle') || 'Character Setup')
+        ? (window.Loom?.i18n?.localize?.('SRD5E.CharacterWizard.SetupExistingTitle') || 'Character Setup')
         : 'New Character',
       showFooter: false,
       resizable: true,
-      classes: ['sdrn-sheet', 'sdrn-wizard'],
+      classes: ['srdn-sheet', 'srdn-wizard'],
     });
     this._existingActor = props?.existingActor || null;
     if (this._existingActor) {
@@ -714,7 +715,7 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
       _stepReview: step === 'review',
       _isFirst: this._step === 0,
       _isLast: this._step === activeSteps.length - 1,
-      _createLabelKey: this._existingActor ? 'SDR5E.CharacterWizard.ApplyToSheet' : 'SDR5E.CharacterWizard.CreateCharacter',
+      _createLabelKey: this._existingActor ? 'SRD5E.CharacterWizard.ApplyToSheet' : 'SRD5E.CharacterWizard.CreateCharacter',
       _activeSteps: activeSteps,
       _data: this._data,
       ..._abilityContext(this._data),
@@ -1616,7 +1617,7 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
       showToast?.(localizeCharacterWizard(key), 'warning');
       return;
     }
-    const startingAbilityScores = applyPrimalChampion(resolvedChoices.abilities, classIdentifier, targetLevel);
+    const startingAbilityScores = applyClassCapstoneAbilityScores(resolvedChoices.abilities, classIdentifier, targetLevel);
     if (resolvedChoices.feats.some((feat) => !this._progressionFeatEntries[feat.level]?.data)) {
       showToast?.(localizeCharacterWizard('CompleteProgressionChoices'), 'warning');
       return;
@@ -1711,7 +1712,13 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
     charData.resources.health.max = startingHitPoints(hitDie, targetLevel, constitutionModifier, {
       maxAtFirstLevel: getSetting('maxHpFirstLevel', true),
     });
-    charData.resources.health.value = charData.resources.health.max;
+    const startingHealthSources = [
+      { type: 'race', data: this._data.race?.compendiumData },
+      { type: 'feat', data: this._backgroundFeatEntry?.data },
+      ...(this._data.race.compendiumData?.identifier === 'human' ? [{ type: 'feat', data: this._humanFeatEntry?.data }] : []),
+      ...resolvedChoices.feats.map(({ level }) => ({ type: 'feat', data: this._progressionFeatEntries[level]?.data })),
+    ];
+    charData.resources.health.value = charData.resources.health.max + passiveHpPerLevel(startingHealthSources) * targetLevel;
     charData.resources.hitDice.max = targetLevel;
     charData.resources.hitDice.value = targetLevel;
     charData.resources.hitDice.die = hitDie;
@@ -1909,10 +1916,10 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
     this._createdActorId = actorId;
     clearCreationJournal(worldId);
 
-    const { Sdr5eCharacterSheet } = await import('./character-sheet.mjs');
+    const { Srd5eCharacterSheet } = await import('./character-sheet.mjs');
     // Close first: open() on an already-open sheet only focuses it, keeping the old data on screen.
     windowManager.close(`actor-sheet-${actorId}`, true);
-    await windowManager.open(`actor-sheet-${actorId}`, Sdr5eCharacterSheet, { actorId, worldId });
+    await windowManager.open(`actor-sheet-${actorId}`, Srd5eCharacterSheet, { actorId, worldId });
     // `windowManager.close(id)`, not `this.close()` — BaseWindow instances
     // don't expose their own close(); the manager owns lifecycle.
     windowManager.close(this.options.id);
@@ -1963,10 +1970,10 @@ export class Sdr5eCharacterWizard extends LoomHandlebarsMixin(BaseWindow) {
       });
       const actorId = journal.actor.id;
       clearCreationJournal(worldId);
-      const { Sdr5eCharacterSheet } = await import('./character-sheet.mjs');
+      const { Srd5eCharacterSheet } = await import('./character-sheet.mjs');
       // Close first: open() on an already-open sheet only focuses it, keeping the old data on screen.
       windowManager.close(`actor-sheet-${actorId}`, true);
-      await windowManager.open(`actor-sheet-${actorId}`, Sdr5eCharacterSheet, { actorId, worldId });
+      await windowManager.open(`actor-sheet-${actorId}`, Srd5eCharacterSheet, { actorId, worldId });
       windowManager.close(this.options.id);
     } catch (error) {
       console.error('[srd5e] Character creation recovery stopped:', error);

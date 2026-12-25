@@ -1,10 +1,10 @@
 ﻿// ─────────────────────────────────────────────────────────────────────────────
-// SDR5E — scripts/settings.mjs
+// SRD5E — scripts/settings.mjs
 // Component Version: 0.1.0
-// Configurações do sistema SDR5E (Modern SRD) integradas ao settingsRegistry do LoomVTT.
+// Configurações do sistema SRD5E (Modern SRD) integradas ao settingsRegistry do LoomVTT.
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const SDR5E_SETTINGS = [
+export const SRD5E_SETTINGS = [
   {
     key: 'initiativeFormula',
     name: 'Initiative Formula',
@@ -85,14 +85,14 @@ export const SDR5E_SETTINGS = [
 ];
 
 function localizeSetting(key, field, fallback) {
-  const translationKey = `SDR5E.Settings.${key}.${field}`;
+  const translationKey = `SRD5E.Settings.${key}.${field}`;
   const translated = window.Loom?.i18n?.localize?.(translationKey);
   return translated && translated !== translationKey ? translated : fallback;
 }
 
 export function registerSettings() {
   if (!window.Loom?.settings?.register) return;
-  for (const s of SDR5E_SETTINGS) {
+  for (const s of SRD5E_SETTINGS) {
     try {
       window.Loom.settings.register('srd5e', s.key, {
         name: localizeSetting(s.key, 'name', s.name),

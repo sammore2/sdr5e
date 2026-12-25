@@ -1,11 +1,11 @@
 // ══════════════════════════════════════════════════════════════════════════
-// SDR5E — styles/less/components/_active-effects.less
+// SRD5E — styles/less/components/_active-effects.less
 // Modern, tactile Active Effects & Conditions Palette for Character & NPC sheets
 // ══════════════════════════════════════════════════════════════════════════
 
-.sdrn-root {
+.srdn-root {
 
-  .sdrn-effects-tab-panel {
+  .srdn-effects-tab-panel {
     display: flex;
     flex-direction: column;
     gap: 16px;
@@ -15,7 +15,7 @@
     overflow-y: auto;
   }
 
-  .sdrn-effects-section {
+  .srdn-effects-section {
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -26,7 +26,7 @@
     box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
   }
 
-  .sdrn-effects-section-hdr {
+  .srdn-effects-section-hdr {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -34,7 +34,7 @@
     padding-bottom: 6px;
     border-bottom: 1px solid rgba(184, 146, 58, 0.2);
 
-    .sdrn-section-title {
+    .srdn-section-title {
       font-size: 13px;
       font-weight: 700;
       letter-spacing: 0.05em;
@@ -49,7 +49,7 @@
       }
     }
 
-    .sdrn-section-hint {
+    .srdn-section-hint {
       font-size: 11px;
       color: #9e8e78;
       font-style: italic;
@@ -59,7 +59,7 @@
   // ══════════════════════════════════════════════════════════════════════════
   // STRIP DE CONDIÇÕES ATIVAS (Resumo no Topo com Remoção Fácil)
   // ══════════════════════════════════════════════════════════════════════════
-  .sdrn-active-conditions-strip {
+  .srdn-active-conditions-strip {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
@@ -70,7 +70,7 @@
     border-radius: 4px;
   }
 
-  .sdrn-active-strip-label {
+  .srdn-active-strip-label {
     font-size: 11px;
     font-weight: 700;
     color: #f0c968;
@@ -78,7 +78,7 @@
     letter-spacing: 0.05em;
   }
 
-  .sdrn-active-condition-tag {
+  .srdn-active-condition-tag {
     display: inline-flex;
     align-items: center;
     gap: 5px;
@@ -99,7 +99,7 @@
       font-size: 10px;
     }
 
-    .sdrn-tag-remove {
+    .srdn-tag-remove {
       color: #ff7777;
       font-size: 14px;
       line-height: 1;
@@ -111,13 +111,13 @@
       border-color: #ff6b6b;
       transform: translateY(-1px);
 
-      .sdrn-tag-remove {
+      .srdn-tag-remove {
         color: #ffffff;
       }
     }
   }
 
-  .sdrn-clear-conditions-btn {
+  .srdn-clear-conditions-btn {
     height: 22px;
     padding: 0 8px;
     background: rgba(80, 20, 20, 0.4);
@@ -140,7 +140,7 @@
   // ══════════════════════════════════════════════════════════════════════════
   // GRID VISUAL DE CONDIÇÕES (PALETTE D&D 5E) — "CLICANDO SELECIONAR"
   // ══════════════════════════════════════════════════════════════════════════
-  .sdrn-conditions-grid {
+  .srdn-conditions-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
     gap: 6px;
@@ -148,7 +148,7 @@
     box-sizing: border-box;
   }
 
-  .sdrn-condition-card {
+  .srdn-condition-card {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -165,7 +165,7 @@
     overflow: hidden;
     transition: all 0.15s ease;
 
-    .sdrn-cond-icon-wrap {
+    .srdn-cond-icon-wrap {
       width: 22px;
       height: 22px;
       display: flex;
@@ -175,14 +175,14 @@
       flex-shrink: 0;
     }
 
-    .sdrn-cond-info {
+    .srdn-cond-info {
       display: flex;
       flex-direction: column;
       min-width: 0;
       flex: 1;
     }
 
-    .sdrn-cond-name {
+    .srdn-cond-name {
       font-size: 11px;
       font-weight: 700;
       line-height: 1.2;
@@ -192,13 +192,13 @@
       text-overflow: ellipsis;
     }
 
-    .sdrn-cond-status {
+    .srdn-cond-status {
       font-size: 9px;
       color: #8c7e6c;
       line-height: 1;
     }
 
-    .sdrn-cond-check {
+    .srdn-cond-check {
       color: #f0c968;
       font-size: 11px;
       flex-shrink: 0;
@@ -210,7 +210,7 @@
       transform: translateY(-1px);
       box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
 
-      .sdrn-cond-name {
+      .srdn-cond-name {
         color: #ffffff;
       }
     }
@@ -221,12 +221,12 @@
       border: 1.5px solid #f0c968 !important;
       box-shadow: 0 0 10px rgba(240, 201, 104, 0.3), inset 0 0 8px rgba(240, 201, 104, 0.15) !important;
 
-      .sdrn-cond-name {
+      .srdn-cond-name {
         color: #ffd276 !important;
         font-weight: 800;
       }
 
-      .sdrn-cond-status {
+      .srdn-cond-status {
         color: #f0c968 !important;
         font-weight: 700;
       }
@@ -236,7 +236,7 @@
   // ══════════════════════════════════════════════════════════════════════════
   // PRESETS DE BUFFS & MAGIAS (QUICK-ADD)
   // ══════════════════════════════════════════════════════════════════════════
-  .sdrn-buff-presets-strip {
+  .srdn-buff-presets-strip {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
@@ -244,7 +244,7 @@
     padding: 6px 0;
   }
 
-  .sdrn-presets-label {
+  .srdn-presets-label {
     font-size: 11px;
     font-weight: 700;
     color: #f0c968;
@@ -254,7 +254,7 @@
     margin-right: 2px;
   }
 
-  .sdrn-preset-btn {
+  .srdn-preset-btn {
     height: 24px;
     padding: 0 8px;
     background: #1e1914;
@@ -285,7 +285,7 @@
   // ══════════════════════════════════════════════════════════════════════════
   // LISTA DE EFEITOS ATIVOS (INSTALADOS NO ATOR)
   // ══════════════════════════════════════════════════════════════════════════
-  .sdrn-active-effects-list {
+  .srdn-active-effects-list {
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -293,7 +293,7 @@
     margin-top: 4px;
   }
 
-  .sdrn-effect-row {
+  .srdn-effect-row {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -313,13 +313,13 @@
       background: #12100e;
       border-style: dashed;
 
-      .sdrn-effect-title {
+      .srdn-effect-title {
         text-decoration: line-through;
         color: #8c7e6c;
       }
     }
 
-    .sdrn-effect-icon {
+    .srdn-effect-icon {
       font-size: 16px;
       color: #f0c968;
       width: 24px;
@@ -329,7 +329,7 @@
       flex-shrink: 0;
     }
 
-    .sdrn-effect-main {
+    .srdn-effect-main {
       display: flex;
       flex-direction: column;
       gap: 2px;
@@ -337,19 +337,19 @@
       min-width: 0;
     }
 
-    .sdrn-effect-header-line {
+    .srdn-effect-header-line {
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
-    .sdrn-effect-title {
+    .srdn-effect-title {
       font-size: 12px;
       font-weight: 700;
       color: #ffffff;
     }
 
-    .sdrn-effect-duration-badge {
+    .srdn-effect-duration-badge {
       font-size: 10px;
       font-weight: 700;
       padding: 1px 6px;
@@ -359,12 +359,12 @@
       color: #4ade80;
     }
 
-    .sdrn-effect-changes {
+    .srdn-effect-changes {
       font-size: 10.5px;
       color: #bfa886;
     }
 
-    .sdrn-effect-actions {
+    .srdn-effect-actions {
       display: flex;
       align-items: center;
       gap: 4px;

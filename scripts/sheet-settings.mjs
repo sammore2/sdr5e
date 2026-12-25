@@ -30,16 +30,16 @@ export function readSheetSettings(systemData) {
   };
 }
 
-/** CSS custom properties for .sdrn-header; empty when every banner option is at its default. */
+/** CSS custom properties for .srdn-header; empty when every banner option is at its default. */
 export function bannerStyle(settings) {
   const vars = [];
-  if (settings.banner) vars.push(`--sdrn-banner-img: url("${settings.banner.replace(/["\\]/g, '')}")`);
-  if (settings.bannerPosition !== 'top') vars.push(`--sdrn-banner-pos: ${POSITIONS[settings.bannerPosition]}`);
+  if (settings.banner) vars.push(`--srdn-banner-img: url("${settings.banner.replace(/["\\]/g, '')}")`);
+  if (settings.bannerPosition !== 'top') vars.push(`--srdn-banner-pos: ${POSITIONS[settings.bannerPosition]}`);
   if (settings.bannerShade !== 55) {
     const d = settings.bannerShade / 100;
     const stop = (a) => `rgba(14, 12, 10, ${Math.min(1, a).toFixed(3)})`;
-    vars.push(`--sdrn-banner-shade: linear-gradient(180deg, ${stop(d * 0.45)} 0%, ${stop(d)} 60%, ${stop(d + 0.35)} 100%)`);
+    vars.push(`--srdn-banner-shade: linear-gradient(180deg, ${stop(d * 0.45)} 0%, ${stop(d)} 60%, ${stop(d + 0.35)} 100%)`);
   }
-  if (settings.bannerTint) vars.push(`--sdrn-banner-tint: linear-gradient(${settings.bannerTint}, ${settings.bannerTint})`);
+  if (settings.bannerTint) vars.push(`--srdn-banner-tint: linear-gradient(${settings.bannerTint}, ${settings.bannerTint})`);
   return vars.join('; ');
 }

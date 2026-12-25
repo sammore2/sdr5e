@@ -1,4 +1,4 @@
-# Relatório para verificação — compêndio e motor SDR5E vs SRD 5.2
+# Relatório para verificação — compêndio e motor SRD5E vs SRD 5.2
 
 Objetivo: conferir o que foi alterado, sem reauditar tudo. Não há ação de escrita necessária; só leitura e testes.
 

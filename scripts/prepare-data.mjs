@@ -1,5 +1,5 @@
 // ══════════════════════════════════════════════════════════════════════════
-// SDR5E — scripts/prepare-data.mjs
+// SRD5E — scripts/prepare-data.mjs
 // Component Version: 0.1.0
 //
 // Simplified version of the original VTT legado actor-data.mjs/npc-data.mjs
@@ -10,13 +10,18 @@
 // ══════════════════════════════════════════════════════════════════════════
 
 import { ABILITY_KEYS, SPELL_SLOT_TABLE, pactMagicAtLevel, SIZE_CARRY_MULTIPLIER, MOVEMENT_TYPES, SENSE_TYPES, feetToMeters } from './config.mjs';
+import { syncSorceryPoints } from './sorcerous-restoration.mjs';
 import { getSetting } from './settings.mjs';
+import { effectiveCarryingSize } from './powerful-build.mjs';
 import { getDefaultData } from './schema.mjs';
 import { mergeDefaults, setItemSystemData } from './utils.mjs';
-import { BARBARIAN_FAST_MOVEMENT_BONUS, hasBarbarianFastMovement } from './movement-mechanics.mjs';
+import { BARBARIAN_FAST_MOVEMENT_BONUS, hasBarbarianFastMovement, monkUnarmoredMovementBonus } from './movement-mechanics.mjs';
+import { passiveHpPerLevel } from './passive-health-bonus.mjs';
 import { initiativeTieBreakBonus } from './initiative-mechanics.mjs';
-import { clericDivineOrderSkillBonus } from './divine-order.mjs';
-import { fighterClassLevel, jackOfAllTradesSkillBonus, syncedFighterFeatureUses, syncedRangerWisdomUses, unarmoredDefenseBaseAC } from './class-feature-mechanics.mjs';
+import { featInitiativeBonus, hasFeat } from './class-powers.mjs';
+import { classKnowledgeOrderCheckBonus } from './class-feature-mechanics.mjs';
+import { fighterClassLevel, grantedClassPassives, jackOfAllTradesSkillBonus, syncedFighterFeatureUses, syncedRangerWisdomUses, unarmoredDefenseBaseAC } from './class-feature-mechanics.mjs';
+import { draconicResilienceHitPoints, hasRoving } from './grouped-passives.mjs';
 
 export function parseDistance(text) {
   const raw = String(text || '').trim().toLowerCase();
@@ -161,6 +166,7 @@ export function prepArmorAndDA(sd, items) {
     dexterityModifier: dexMod,
     constitutionModifier: sd.abilities.con.modifier,
     wisdomModifier: sd.abilities.wis.modifier,
+    charismaModifier: sd.abilities.cha.modifier,
     bodyArmorWorn,
     shieldWielded,
     selectedClass: sd.srd5eUnarmoredDefenseClass,
@@ -173,15 +179,11 @@ export function prepArmorAndDA(sd, items) {
   const base = unarmoredBase === null ? configuredBase
     : configuredBase > 10 ? Math.max(configuredBase, unarmoredBase) : unarmoredBase;
   const magic = Number(sd.attributes.da.magic) || 0;
-  const bonus = Number(sd.attributes.da.bonus) || 0;
+  const bonus = (Number(sd.attributes.da.bonus) || 0) + (bodyArmorWorn && hasFeat(items, 'defense') ? 1 : 0);
   sd.attributes.da.value = base + bodyArmorAC + shieldBonus + appliedDex + magic + bonus;
 }
 
 export function prepSkills(sd, prof, items = []) {
-  const divineOrder = items.find((item) => item.type === 'feature'
-    && (item.system || item.data || {}).classIdentifier === 'cleric'
-    && (item.system || item.data || {}).identifier === 'divine-order');
-  const order = (divineOrder?.system || divineOrder?.data || {}).selectedOrder;
   for (const [key, skill] of Object.entries(sd.skills)) {
     const ablKey = (skill.ability || '').toLowerCase();
     const mod = sd.abilities[ablKey]?.modifier || 0;
@@ -192,27 +194,30 @@ export function prepSkills(sd, prof, items = []) {
     const multiplier = skill.proficient ? (skill.multiplier > 1 ? skill.multiplier : 1) : 0;
     const profValue = Math.floor(prof * multiplier);
     skill.total = mod + profValue + jackOfAllTradesSkillBonus(items, prof, !!skill.proficient) + (Number(skill.bonus) || 0)
-      + clericDivineOrderSkillBonus(order, key, sd.abilities.wis?.modifier);
+      + classKnowledgeOrderCheckBonus(items, key, ablKey, sd.abilities.wis?.modifier);
   }
 }
 
-export function prepSaves(sd, prof) {
+export function prepSaves(sd, prof, items = []) {
+  const { saveProficiencies } = grantedClassPassives(items);
   for (const k of ABILITY_KEYS) {
     const save = sd.saves[k];
     const mod = sd.abilities[k]?.modifier || 0;
     save.modifier = mod;
-    const profBonus = save.proficient ? prof : 0;
+    save.grantedProficiency = saveProficiencies.has(k);
+    const profBonus = save.proficient || save.grantedProficiency ? prof : 0;
     const misc = (Number(save.misc) || 0) + (Number(save.temp) || 0);
     save.total = mod + profBonus + misc;
   }
 }
 
-export function prepInitiative(sd) {
+export function prepInitiative(sd, items = []) {
   const dexMod = sd.abilities.dex.modifier || 0;
   const tiebreaker = initiativeTieBreakBonus(getSetting('initiativeTiebreaker', false), sd.abilities.dex.total ?? sd.abilities.dex.value);
   sd.attributes.initiative.total = dexMod
     + (Number(sd.attributes.initiative.value) || 0)
     + (Number(sd.attributes.initiative.bonus) || 0)
+    + featInitiativeBonus(items, Number(sd.attributes.prof?.value) || 0, sd.abilities.wis?.modifier || 0)
     + tiebreaker;
 }
 
@@ -278,7 +283,7 @@ export function prepEncumbrance(sd, items) {
   // personagem) — sem raça definida, assume Medium ('med'), igual ao NPC.
   const raceItem = (items || []).find((i) => i.type === 'race');
   const raceData = raceItem ? (raceItem.system || raceItem.data || {}) : null;
-  const size = raceData?.size || 'med';
+  const size = effectiveCarryingSize(raceData);
   const sizeMult = SIZE_CARRY_MULTIPLIER[size] ?? 1;
 
   const capacity = str * 15 * sizeMult;
@@ -433,24 +438,36 @@ export function prepMovement(sd, items) {
   const exhaustion = Number(sd.resources?.exhaustion) || 0;
   const hasSpeedPenalty = !!sd.attributes.armor?.speedPenalty;
   const barbarianFastMovement = hasBarbarianFastMovement(items || []);
+  const monkSpeedBonus = monkUnarmoredMovementBonus(items);
+  const roving = hasRoving(items || []);
   for (const mode of MOVEMENT_TYPES) {
     let base = Number(mv[mode]) || 0;
     if (base === 0 && raceMv) base = Number(raceMv[mode]) || 0;
     if (mode === 'walk' && base === 0) base = 9;
     let val = base;
+    if (base > 0) val += monkSpeedBonus;
     // SRD 5.2 Fast Movement increases walking speed by 10 ft (3 m); derive
     // from base each pass so preparation never stacks the feature repeatedly.
     if (mode === 'walk' && barbarianFastMovement) val += BARBARIAN_FAST_MOVEMENT_BONUS;
+    if (mode === 'walk' && roving && sd.attributes.armor?.category !== 'heavy') val += feetToMeters(10);
     if (hasSpeedPenalty && val > 0) val = Math.max(0, val - 3);
     if (exhaustion > 0) val = Math.max(0, val - exhaustion * 1.5);
     effective[mode] = val;
   }
+  if (roving) {
+    effective.swim = Math.max(effective.swim, effective.walk);
+    effective.climb = Math.max(effective.climb, effective.walk);
+  }
+  if (mv.climbAsWalk) effective.climb = Math.max(effective.climb, effective.walk);
+  if (mv.swimAsWalk) effective.swim = Math.max(effective.swim, effective.walk);
   effective.hover = !!mv.hover || !!(raceMv?.hover);
+  const { blindsightFeet } = grantedClassPassives(items);
   for (const s of SENSE_TYPES) {
     let base = Number(se[s]) || 0;
     if (base === 0 && raceSe) base = Number(raceSe[s]) || 0;
-    sensesEffective[s] = base;
+    sensesEffective[s] = s === 'blindsight' ? Math.max(base, feetToMeters(blindsightFeet)) : base;
   }
+  sensesEffective.darkvision += Number(se.darkvisionBonus) || 0;
   mv.effective = effective;
   se.effective = sensesEffective;
 }
@@ -467,7 +484,9 @@ export function prepCharacter(sd, items) {
   const rawMax = Number(sd.resources?.health?.max) || 0;
   const exhaustionLevel = Number(sd.resources?.exhaustion) || 0;
   if (sd.resources?.health) {
-    sd.resources.health.effectiveMax = rawMax;
+    const bonusHp = Number(sd.resources.health.bonus) || 0;
+    sd.resources.health.effectiveMax = Math.max(0, rawMax + bonusHp
+      + passiveHpPerLevel(items) * level + draconicResilienceHitPoints(items || []));
     // Nunca deixa o HP atual acima do teto efetivo (mesmo comportamento do
     // SRD: HP atual em excesso é descartado, não fica "guardado" esperando
     // a exaustão baixar).
@@ -478,17 +497,18 @@ export function prepCharacter(sd, items) {
 
   if (sd.attributes.armor) prepArmorAndDA(sd, items);
   prepSkills(sd, prof, items);
-  prepSaves(sd, prof);
-  prepInitiative(sd);
+  prepSaves(sd, prof, items);
+  prepInitiative(sd, items);
   prepSpellSlots(sd, items);
+  syncSorceryPoints(sd.resources, items || []);
   prepEncumbrance(sd, items);
   prepMovement(sd, items);
 
   const sc = sd.attributes.spellcasting;
   if (sc) {
     const mod = sd.abilities[sc.ability]?.modifier || 0;
-    sc.dc = 8 + prof + mod;
-    sc.attackBonus = prof + mod;
+    sc.dc = 8 + prof + mod + (Number(sc.itemDc) || 0);
+    sc.attackBonus = prof + mod + (Number(sc.itemAttack) || 0);
   }
 }
 
@@ -501,6 +521,10 @@ export function prepNpc(sd, items = []) {
 
   // Alias for Loom's canvas token bars and vital resource monitoring (attributes.hp)
   if (sd.resources?.health) {
+    // Aid on a monster: its Hit Point maximum grows like a character's.
+    const bonusHp = Number(sd.resources.health.bonus) || 0;
+    if (bonusHp) sd.resources.health.effectiveMax = (Number(sd.resources.health.max) || 0) + bonusHp;
+    else delete sd.resources.health.effectiveMax;
     sd.attributes.hp = sd.resources.health;
   }
 
@@ -513,8 +537,8 @@ export function prepNpc(sd, items = []) {
   prepSkills(sd, prof, items);
   // Same save math as the character path (prepSaves): ability mod + proficiency
   // if proficient + misc/temp bonuses. Keeps the NPC's listed misc bonus.
-  prepSaves(sd, prof);
-  prepMovement(sd, null);
+  prepSaves(sd, prof, items);
+  prepMovement(sd, items);
 }
 // Full derived-data pass for one actor row (the ruleset's prepareData hook).
 // Legacy migration must run BEFORE mergeDefaults creates defaults, otherwise the

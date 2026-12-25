@@ -1,5 +1,5 @@
 // ══════════════════════════════════════════════════════════════════════════
-// SDR5E — scripts/utils.mjs
+// SRD5E — scripts/utils.mjs
 // Component Version: 0.1.0
 // Small standalone helpers shared across modules.
 // ══════════════════════════════════════════════════════════════════════════
@@ -97,7 +97,7 @@ export function getActorType(actor) {
   return rawType || 'character';
 }
 
-// Advantage/disadvantage on d20 rolls (`sdr5eRoll`'s `advantage` param) was
+// Advantage/disadvantage on d20 rolls (`srd5eRoll`'s `advantage` param) was
 // wired into the roll engine from the start but nothing ever actually
 // triggered it — every ability/skill/save/attack roll call site passed 0
 // (normal), with no UI path to change that. Real dnd5e's convention

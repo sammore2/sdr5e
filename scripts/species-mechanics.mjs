@@ -25,6 +25,18 @@ export const SPECIES_CHOICE_OPTIONS = Object.freeze({
 });
 
 const SIZE_CHOICE_LABELS = Object.freeze({ med: 'Medium', sm: 'Small' });
+const DRACONIC_DAMAGE = new Map([
+  ['black', 'acid'], ['blue', 'lightning'], ['brass', 'fire'], ['bronze', 'lightning'],
+  ['copper', 'acid'], ['gold', 'fire'], ['green', 'poison'], ['red', 'fire'],
+  ['silver', 'cold'], ['white', 'cold'],
+]);
+
+export function draconicAncestryDamage(data) {
+  if (data?.identifier !== 'dragonborn') return null;
+  // Before the choice was stored separately, the wizard appended this exact suffix.
+  const legacy = /\n\nDraconic ancestry: ([a-z]+)\. Trait effects still need manual application\.\s*$/i.exec(data.description || '');
+  return DRACONIC_DAMAGE.get(data.draconicAncestry ?? legacy?.[1].toLowerCase()) || null;
+}
 
 /** Tiefling variants are the selectable identifiers; the choice rule lives on the parent. */
 export function speciesChoiceRule(identifier) {
@@ -75,6 +87,7 @@ export function recordSpeciesChoice(data, identifier, selection) {
   const title = choice.key === 'draconicAncestry' ? 'Draconic ancestry' : 'Giant ancestry';
   return {
     ...data,
+    [choice.key]: selected,
     description: `${data?.description || ''}\n\n${title}: ${selected[0].toUpperCase()}${selected.slice(1)}. Trait effects still need manual application.`,
   };
 }

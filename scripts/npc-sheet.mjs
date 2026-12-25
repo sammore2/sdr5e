@@ -1,5 +1,5 @@
 // ══════════════════════════════════════════════════════════════════════════
-// SDR5E — scripts/npc-sheet.mjs
+// SRD5E — scripts/npc-sheet.mjs
 // Component Version: 0.1.0
 //
 // Native NPC/monster sheet. Before this, NPCs fell back to the generic
@@ -18,12 +18,13 @@ import {
   CONDITIONS, SENSE_TYPES, SENSE_LABELS
 } from './config.mjs';
 import { fmtMod, setPathValue, currentAdvantageMode, passiveScore, getItemType, searchCompendiumEntries } from './utils.mjs';
-import { statBlockItems, SECTION_LABEL, spellNameKey } from './monster-statblock.mjs';
+import { statBlockItems, statBlockSpells, SECTION_LABEL, spellNameKey } from './monster-statblock.mjs';
 import { initiativeBaseSources } from './initiative-mechanics.mjs';
-import { sdr5eRoll, rollDeathSave, applyHeal, applyDamage, getActorConditions, applyAbilityCheckConditionModifiers, applyPoisonedDisadvantage, getSaveConditionOutcome, getSaveCoverBonus, getSkillConditionOutcome, evaluateDamageFormula, postItemToChat, rollWeaponAttack, rollWeaponDamage } from './roll-engine.mjs';
+import { npcAttackContext } from './roll-engine.mjs';
+import { srd5eRoll, rollDeathSave, applyHeal, applyDamage, getActorConditions, applyAbilityCheckConditionModifiers, applyPoisonedDisadvantage, getSaveConditionOutcome, getSaveCoverBonus, getSkillConditionOutcome, evaluateDamageFormula, postItemToChat, rollWeaponAttack, rollWeaponDamage, rollSpellSave, consumeUse, rollRecharge } from './roll-engine.mjs';
 import { getDefaultData } from './schema.mjs';
 import { takeRest } from './rest.mjs';
-import { Sdr5eItemSheet } from './item-sheet.mjs';
+import { Srd5eItemSheet } from './item-sheet.mjs';
 import { coreActionActivityView, coreActionContextMetadata, normalizeCoreActionContext, resolveCoreActionSkillCheck } from './core-action-checks.mjs';
 import { appendHelpRecord, createHelpRecord, helpActionView, normalizeHelpRecords, removeHelpRecord } from './help-action-mechanics.mjs';
 import { appendReadyRecord, createReadyRecord, normalizeReadyRecords, readyActionView, removeReadyRecord } from './ready-action-mechanics.mjs';
@@ -41,9 +42,9 @@ import { getEffectsSheetData, toggleActorCondition, clearAllActorConditions, app
 
 const localizeSheet = (key) => window.Loom?.i18n?.localize?.(key) || key;
 
-const SDR5E_HEADER_BANNER = '/marketplace/rulesets/srd5e/assets/images/banner-character.png';
+const SRD5E_HEADER_BANNER = '/marketplace/rulesets/srd5e/assets/images/banner-character.png';
 
-export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
+export class Srd5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
   static DEFAULT_OPTIONS = { position: { width: 780, height: 740 } };
 
   _activeTab = 'actions';
@@ -53,12 +54,12 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       ...props,
       id: props.id || `actor-sheet-${props.actorId}`,
       documentId: props.actorId,
-      title: (props.title && props.title !== 'undefined') ? props.title : 'SDR5E',
+      title: (props.title && props.title !== 'undefined') ? props.title : 'SRD5E',
       showFooter: false,
       resizable: true,
       allowOverflow: true,
-      classes: ['sdrn-sheet', 'sdrn-npc-sheet'],
-      bannerImage: SDR5E_HEADER_BANNER,
+      classes: ['srdn-sheet', 'srdn-npc-sheet'],
+      bannerImage: SRD5E_HEADER_BANNER,
     });
     this._shopActorId = props.actorId;
   }
@@ -67,7 +68,7 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
 
   get title() {
     const n = this.document?.name;
-    return (n && n !== 'undefined') ? n : 'SDR5E';
+    return (n && n !== 'undefined') ? n : 'SRD5E';
   }
 
   get documentName() { return 'actor'; }
@@ -128,8 +129,8 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     if (actor && userOwnsActor(actor, window.Loom?.user?.id)) return false;
     const systemData = typeof actor?.systemData === 'string' ? JSON.parse(actor.systemData || '{}') : (actor?.systemData || {});
     if (actor && !merchantConfig(systemData).enabled) return false;
-    const { Sdr5eShopWindow } = await import('./shop-window.mjs');
-    void windowManager.open(`sdr5e-shop-${this._shopActorId}`, Sdr5eShopWindow,
+    const { Srd5eShopWindow } = await import('./shop-window.mjs');
+    void windowManager.open(`srd5e-shop-${this._shopActorId}`, Srd5eShopWindow,
       { merchantId: this._shopActorId, merchantName: actor?.name || '', closeIfNotMerchant: !actor });
     return true;
   }
@@ -144,7 +145,7 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     const root = this.element;
     if (!root) return;
     const tab = this._activeTab || 'actions';
-    (this._sideTabsEl || root).querySelectorAll('.sdrn-tab-btn').forEach((btn) => {
+    (this._sideTabsEl || root).querySelectorAll('.srdn-tab-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.tab === tab);
     });
     root.querySelectorAll('[data-tab-content]').forEach((panel) => {
@@ -159,7 +160,7 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     this._hasListeners = true;
     this.element.addEventListener('click', (event) => {
       const tabButton = event.target instanceof Element
-        ? event.target.closest('.sdrn-side-tabs [data-action="tab"]')
+        ? event.target.closest('.srdn-side-tabs [data-action="tab"]')
         : null;
       if (!tabButton) return;
       event.preventDefault();
@@ -173,7 +174,7 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
         void this._reloadDocument();
         return;
       }
-      const select = e.target?.closest?.('select.sdrn-npc-quick-select[data-action]');
+      const select = e.target?.closest?.('select.srdn-npc-quick-select[data-action]');
       if (!select) return;
       const action = select.dataset.action;
       const val = select.value;
@@ -314,11 +315,8 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     }
     if (delta.resources?.health) {
       delta.attributes = delta.attributes || {};
-      delta.attributes.hp = {
-        value: Number(delta.resources.health.value) || 0,
-        max: Number(delta.resources.health.max) || 0,
-        temp: Number(delta.resources.health.temp) || 0,
-      };
+      const health = { ...this.document.systemData?.resources?.health, ...delta.resources.health };
+      delta.attributes.hp = { value: Number(health.value) || 0, max: Number(health.max) || 0, temp: Number(health.temp) || 0 };
     }
     const submitData = { systemData: delta };
     if (name !== undefined) submitData.name = name;
@@ -414,6 +412,8 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       { label: 'Ferramentas', entries: profList('tools') },
     ].filter((group) => group.entries.length);
 
+    const blockItems = statBlockItems(sd.statBlock, getDefaultData('feature'));
+    this._statBlockActions = new Map(blockItems.map(({ data }) => [data.identifier, data]));
     const realItems = this.document?.items || [];
     const hasStatBlockItems = realItems.some((i) => String((i.system || i.data || {}).identifier || '').startsWith('statblock-'));
     const statBlockPending = !hasStatBlockItems && !sd.statBlockImported && (sd.statBlock?.entries?.length || 0) > 0;
@@ -430,7 +430,10 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       }
     }
     this._virtualItems = statBlockPending
-      ? statBlockItems(sd.statBlock, getDefaultData('feature')).map((it, index) => ({ ...it, id: `statblock-${index}`, virtual: true }))
+      ? [
+        ...blockItems.map((it) => ({ ...it, id: it.data.identifier, virtual: true })),
+        ...statBlockSpells(sd.statBlock).map(({ name, uses }) => ({ id: `statblock-spell-${name}`, name, type: 'spell', data: { uses }, virtual: true })),
+      ]
       : [];
     const items = [...realItems, ...this._virtualItems];
     const _featuresList = [];
@@ -441,13 +444,15 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
 
     const _actions = items.filter((i) => getItemType(i) !== 'language').map((i) => {
       const iType = getItemType(i);
-      const idata = i.system || i.data || {};
+      const idata = this._statBlockActionData(i);
       const formula = idata.damage?.formula || '';
       // Attack bonus and save DC may be typed on the item sheet as text ("+9"); blank means none.
       const numOrNull = (v) => (v === null || v === undefined || String(v).trim() === '' || Number.isNaN(Number(String(v).replace('+', '')))) ? null : Number(String(v).replace('+', ''));
       const monster = idata.monster ? { ...idata.monster, attackBonus: numOrNull(idata.monster.attackBonus), saveDC: numOrNull(idata.monster.saveDC) } : null;
       const isMonsterAction = !!monster?.section && monster.section !== 'trait';
       const recharge = Number(idata.uses?.recharge) || 0;
+      const usesMax = Number(idata.uses?.max) || 0;
+      const usesValue = Number(idata.uses?.value) || 0;
       const uses = (iType === 'spell' && !(Number(idata.uses?.max) > 0)) ? 'At will'
         : (iType === 'spell' ? `${idata.uses.value ?? 0}/${idata.uses.max} /day` : null) ?? (recharge ? `Recharge ${recharge}${recharge < 6 ? '–6' : ''}`
         : (Number(idata.uses?.max) > 0 ? `${idata.uses.value ?? 0}/${idata.uses.max}` : '—'));
@@ -465,10 +470,16 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
         isFeature: iType === 'feature',
         hasDamage: !!formula,
         usesText: uses,
+        canRecharge: !!recharge && usesValue < usesMax && !i.virtual,
+        rechargeTitle: localizeSheet('SRD5E.Combat.RollRecharge'),
+        usageAction: isMonsterAction && usesMax > 0 && monster?.attackBonus == null && !(monster?.saveDC > 0 && ABILITY_KEYS.includes(monster.saveAbility)) && !i.virtual,
+        usageTitle: localizeSheet('SRD5E.Combat.UseMonsterAction'),
         rollText: attackBonus,
         formulaText: formula || '—',
         subtitle: monster ? (SECTION_LABEL[monster.section] || 'Traço') : (idata.actionType || (iType === 'weapon' ? 'Ação' : (iType || 'Característica'))),
-        rollAction: iType === 'weapon' ? 'roll-attack' : (monster?.attackBonus !== null && monster?.attackBonus !== undefined ? 'roll-feature-attack' : ''),
+        rollAction: iType === 'weapon' ? 'roll-attack'
+          : monster?.attackBonus != null ? 'roll-feature-attack'
+            : monster?.saveDC > 0 && ABILITY_KEYS.includes(monster.saveAbility) ? 'roll-feature-save' : '',
         damageAction: iType === 'weapon' ? 'roll-damage' : 'roll-action-damage',
         openAction: i.virtual ? 'post-action-chat' : 'open-item',
       };
@@ -503,7 +514,7 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     }
 
     const healthMax = res.health?.max ?? 10;
-    const healthPct = healthMax > 0 ? Math.max(0, Math.min(100, Math.round(((res.health?.value ?? 0) / healthMax) * 100))) : 0;
+    const healthPct = healthMax > 0 ? Math.max(0, Math.min(100, Math.round(((res.health?.value ?? 0) / (res.health?.effectiveMax || healthMax)) * 100))) : 0;
 
     const _traits = details.traits || { di: [], dr: [], dv: [], ci: [] };
     const _hasTraits = ((_traits.dr?.length || 0) + (_traits.di?.length || 0) + (_traits.ci?.length || 0) + (_traits.dv?.length || 0)) > 0;
@@ -590,9 +601,9 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       _inventoryList,
       _gearChips,
       _coreActionActivities: coreActionActivityView(sd.skills, localizeSheet),
-      _coreActionActivitiesTitle: localizeSheet('SDR5E.CoreActions.Title'),
-      _coreActionActivitiesNote: localizeSheet('SDR5E.CoreActions.Note'),
-      _coreActionRollLabel: localizeSheet('SDR5E.CoreActions.RollCheck'),
+      _coreActionActivitiesTitle: localizeSheet('SRD5E.CoreActions.Title'),
+      _coreActionActivitiesNote: localizeSheet('SRD5E.CoreActions.Note'),
+      _coreActionRollLabel: localizeSheet('SRD5E.CoreActions.RollCheck'),
       _movementLedger: this._movementContext.view,
       _movementCastChoices: this._movementContext.choices,
       _movementCastId: this._movementContext.castId,
@@ -667,7 +678,7 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       _legendaryResistances: details.legendaryResistances || 0,
       ...(() => {
         const merchant = merchantConfig(sd);
-        const labels = { gp: localizeSheet('SDR5E.Shop.CoinGp'), sp: localizeSheet('SDR5E.Shop.CoinSp'), cp: localizeSheet('SDR5E.Shop.CoinCp') };
+        const labels = { gp: localizeSheet('SRD5E.Shop.CoinGp'), sp: localizeSheet('SRD5E.Shop.CoinSp'), cp: localizeSheet('SRD5E.Shop.CoinCp') };
         const currency = sd.currency || {};
         return {
           _merchant: merchant,
@@ -677,18 +688,18 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
               const idata = i.system || i.data || {};
               const unit = Math.round(priceToCp(idata.price) * merchant.buyRate / 100);
               return { id: i.id, name: i.name, imgUrl: i.imgUrl || '', quantity: Math.max(0, Math.floor(Number(idata.quantity) || 0)),
-                price: unit > 0 ? formatCp(unit, labels) : localizeSheet('SDR5E.Shop.NotForSale') };
+                price: unit > 0 ? formatCp(unit, labels) : localizeSheet('SRD5E.Shop.NotForSale') };
             })
             .sort((a, b) => a.name.localeCompare(b.name)) : [],
           _shopL: {
-            title: localizeSheet('SDR5E.Shop.MerchantTitle'), enabled: localizeSheet('SDR5E.Shop.MerchantEnabled'),
-            enabledHint: localizeSheet('SDR5E.Shop.MerchantEnabledHint'), buyRate: localizeSheet('SDR5E.Shop.BuyRate'),
-            sellRate: localizeSheet('SDR5E.Shop.SellRate'), sellRateHint: localizeSheet('SDR5E.Shop.SellRateHint'),
-            cash: localizeSheet('SDR5E.Shop.Cash'), stock: localizeSheet('SDR5E.Shop.Stock'), quantity: localizeSheet('SDR5E.Shop.Quantity'),
-            price: localizeSheet('SDR5E.Shop.Price'), open: localizeSheet('SDR5E.Shop.OpenShop'), dropHint: localizeSheet('SDR5E.Shop.DropHint'),
-            empty: localizeSheet('SDR5E.Shop.EmptyStock'), announce: localizeSheet('SDR5E.Shop.Announce'),
-            announceHint: localizeSheet('SDR5E.Shop.AnnounceHint'), remove: localizeSheet('SDR5E.Shop.Remove'),
-            pp: localizeSheet('SDR5E.Shop.CoinPp'), gp: labels.gp, ep: localizeSheet('SDR5E.Shop.CoinEp'), sp: labels.sp, cp: labels.cp,
+            title: localizeSheet('SRD5E.Shop.MerchantTitle'), enabled: localizeSheet('SRD5E.Shop.MerchantEnabled'),
+            enabledHint: localizeSheet('SRD5E.Shop.MerchantEnabledHint'), buyRate: localizeSheet('SRD5E.Shop.BuyRate'),
+            sellRate: localizeSheet('SRD5E.Shop.SellRate'), sellRateHint: localizeSheet('SRD5E.Shop.SellRateHint'),
+            cash: localizeSheet('SRD5E.Shop.Cash'), stock: localizeSheet('SRD5E.Shop.Stock'), quantity: localizeSheet('SRD5E.Shop.Quantity'),
+            price: localizeSheet('SRD5E.Shop.Price'), open: localizeSheet('SRD5E.Shop.OpenShop'), dropHint: localizeSheet('SRD5E.Shop.DropHint'),
+            empty: localizeSheet('SRD5E.Shop.EmptyStock'), announce: localizeSheet('SRD5E.Shop.Announce'),
+            announceHint: localizeSheet('SRD5E.Shop.AnnounceHint'), remove: localizeSheet('SRD5E.Shop.Remove'),
+            pp: localizeSheet('SRD5E.Shop.CoinPp'), gp: labels.gp, ep: localizeSheet('SRD5E.Shop.CoinEp'), sp: labels.sp, cp: labels.cp,
           },
         };
       })(),
@@ -797,7 +808,7 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     if (!root) return;
     // Sheets open locked (clean reading view); the toggle opens editing.
     if (this._editMode === undefined) this._editMode = false;
-    root.querySelector('.sdrn-npc-root')?.classList.toggle('is-editing', this._editMode);
+    root.querySelector('.srdn-npc-root')?.classList.toggle('is-editing', this._editMode);
     root.querySelectorAll('input, select, textarea').forEach((el) => {
       // The Config tab is settings, not stat block: it stays editable while locked.
       if (el.hasAttribute('data-always-on') || el.closest('[data-tab-content="config"]')) return;
@@ -807,7 +818,7 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     if (btn) {
       btn.setAttribute('aria-pressed', String(this._editMode));
       btn.querySelector('i')?.setAttribute('class', this._editMode ? 'fas fa-lock-open' : 'fas fa-lock');
-      const label = btn.querySelector('.sdrn-mode-label');
+      const label = btn.querySelector('.srdn-mode-label');
       if (label) label.textContent = this._editMode ? 'Edição' : 'Jogo';
     }
   }
@@ -836,13 +847,13 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     const max = Number(health.max) || 0;
     let temp = Number(health.temp) || 0;
     if (kind === 'heal') {
-      value = Math.min(max, value + amount);
+      value = Math.min(Number(health.effectiveMax) || max, value + amount);
     } else {
       const fromTemp = Math.min(temp, amount);
       temp -= fromTemp;
       value = Math.max(0, value - (amount - fromTemp));
     }
-    await api.put(`${this.apiRoute}/${this.document.id}`, { systemData: { resources: { health: { ...health, value, temp, max } } } });
+    await api.put(`${this.apiRoute}/${this.document.id}`, { systemData: { resources: { health: { value, temp } } } });
     await this._reloadDocument();
   }
 
@@ -958,7 +969,7 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     if (action === 'toggle-effect-disabled') {
       const effId = target?.dataset?.id || id;
       if (effId) {
-        const isCurrentlyDisabled = target.closest('.sdrn-effect-row')?.classList?.contains('is-disabled');
+        const isCurrentlyDisabled = target.closest('.srdn-effect-row')?.classList?.contains('is-disabled');
         await toggleEffectDisabled(effId, !!isCurrentlyDisabled);
         await this._reloadDocument();
       }
@@ -1183,6 +1194,27 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       void this._rollFeatureAttack(id);
       return;
     }
+    if (action === 'roll-feature-save') {
+      void this._rollFeatureSave(id);
+      return;
+    }
+    if (action === 'roll-recharge') {
+      const item = this._findItem(id);
+      if (item && !item.virtual) {
+        const data = this._statBlockActionData(item);
+        void rollRecharge(this.document, { ...item, data, system: data });
+      }
+      return;
+    }
+    if (action === 'use-monster-action') {
+      const item = this._findItem(id);
+      const data = this._statBlockActionData(item);
+      if (item && !item.virtual && await consumeUse(this.document, { ...item, data, system: data })) {
+        await postItemToChat(this.document, { ...item, data, system: data });
+        await this._reloadDocument();
+      }
+      return;
+    }
     if (action === 'roll-action-damage') {
       const item = this._findItem(id);
       if (item?.type === 'weapon') void rollWeaponDamage(this.document, item);
@@ -1206,12 +1238,12 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       return;
     }
     if (action === 'toggle-fab-menu') {
-      const menu = this.element?.querySelector('.sdrn-fab-menu');
+      const menu = this.element?.querySelector('.srdn-fab-menu');
       if (menu) { menu.hidden = !menu.hidden; target?.setAttribute('aria-expanded', String(!menu.hidden)); }
       return;
     }
     if (action === 'create-item') {
-      const fabMenu = this.element?.querySelector('.sdrn-fab-menu');
+      const fabMenu = this.element?.querySelector('.srdn-fab-menu');
       if (fabMenu) fabMenu.hidden = true;
       const type = target?.dataset?.itemType || target?.closest?.('[data-item-type]')?.dataset?.itemType || 'feature';
       void this._createItem(type, target?.dataset?.section || '');
@@ -1241,12 +1273,12 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       const advantageSources = (kb === 1 ? 1 : 0) + (featureAdvantage ? 1 : 0);
       const disadvantageSources = (kb === -1 ? 1 : 0) + (disadvantage ? 1 : 0);
       const advantage = advantageSources > disadvantageSources ? 1 : advantageSources < disadvantageSources ? -1 : 0;
-      await sdr5eRoll({ label: `Save: ${ABILITY_LABELS[key]}`, parts: [{ label: 'Modifier', value: (save?.total ?? 0) + coverBonus }], actor: this.document, advantage });
+      await srd5eRoll({ label: `Save: ${ABILITY_LABELS[key]}`, parts: [{ label: 'Modifier', value: (save?.total ?? 0) + coverBonus }], actor: this.document, advantage });
     } else {
       const conditions = await getActorConditions(this.document.id);
       const advantage = applyAbilityCheckConditionModifiers(currentAdvantageMode(), conditions, 0, false, rageStrengthAdvantage(this.document.items, key));
       const abl = sd.abilities?.[key];
-      await sdr5eRoll({ label: `Ability Check: ${ABILITY_LABELS[key]}`, parts: [{ label: 'Modifier', value: abl?.modifier ?? 0 }], actor: this.document, advantage });
+      await srd5eRoll({ label: `Ability Check: ${ABILITY_LABELS[key]}`, parts: [{ label: 'Modifier', value: abl?.modifier ?? 0 }], actor: this.document, advantage });
     }
   }
 
@@ -1255,7 +1287,7 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     const bonus = this.document.systemData?.attributes?.initiative?.total ?? 0;
     const conditions = await getActorConditions(this.document.id);
     const advantage = initiativeBaseSources(conditions);
-    await sdr5eRoll({ label: `${this.document.name} rolls Initiative!`, parts: [{ label: 'Initiative', value: bonus }], actor: this.document, advantage, initiative: true });
+    await srd5eRoll({ label: `${this.document.name} rolls Initiative!`, parts: [{ label: 'Initiative', value: bonus }], actor: this.document, advantage, initiative: true });
   }
 
   async _rollSkill(key) {
@@ -1272,7 +1304,7 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       return;
     }
     const advantage = applyPoisonedDisadvantage(currentAdvantageMode(), conditions);
-    await sdr5eRoll({ label: `Skill Check: ${SKILL_LABELS[key] || key}`, parts: [{ label: 'Modifier', value: skill?.total ?? 0 }], actor: this.document, advantage });
+    await srd5eRoll({ label: `Skill Check: ${SKILL_LABELS[key] || key}`, parts: [{ label: 'Modifier', value: skill?.total ?? 0 }], actor: this.document, advantage });
   }
 
   async _applyHpDelta(delta) {
@@ -1291,7 +1323,7 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     const speeds = this._movementContext?.speeds || {};
     const result = addMovementSegment(current, { distance, mode, difficultTerrain }, speeds);
     if (!result.valid) {
-      window.Loom?.showToast?.(localizeSheet(result.reason === 'speed-unavailable' ? 'SDR5E.MovementLedger.SpeedUnavailable' : result.reason === 'movement-exceeded' ? 'SDR5E.MovementLedger.Exceeded' : 'SDR5E.MovementLedger.InvalidSegment'), 'warning');
+      window.Loom?.showToast?.(localizeSheet(result.reason === 'speed-unavailable' ? 'SRD5E.MovementLedger.SpeedUnavailable' : result.reason === 'movement-exceeded' ? 'SRD5E.MovementLedger.Exceeded' : 'SRD5E.MovementLedger.InvalidSegment'), 'warning');
       return;
     }
     await this._saveMovementLedger(result.ledger);
@@ -1309,7 +1341,7 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       }
       await this._reloadDocument();
     } catch {
-      window.Loom?.showToast?.(localizeSheet('SDR5E.MovementLedger.SaveFailed'), 'error');
+      window.Loom?.showToast?.(localizeSheet('SRD5E.MovementLedger.SaveFailed'), 'error');
     } finally {
       this._movementLedgerSaving = false;
     }
@@ -1321,7 +1353,7 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     const speeds = this._movementContext?.speeds || {};
     const result = addDashMovementBonus(current, mode, speeds);
     if (!result.valid) {
-      window.Loom?.showToast?.(localizeSheet(result.reason === 'speed-unavailable' ? 'SDR5E.MovementLedger.SpeedUnavailable' : 'SDR5E.MovementLedger.InvalidDash'), 'warning');
+      window.Loom?.showToast?.(localizeSheet(result.reason === 'speed-unavailable' ? 'SRD5E.MovementLedger.SpeedUnavailable' : 'SRD5E.MovementLedger.InvalidDash'), 'warning');
       return;
     }
     await this._saveMovementLedger(result.ledger);
@@ -1337,20 +1369,20 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     }, this.document.systemData || {});
     if (!decision.valid) {
       const key = decision.reason === 'skill-unavailable' ? 'Skill' : decision.reason === 'invalid-attitude' ? 'Attitude' : decision.reason === 'invalid-intelligence' ? 'Intelligence' : decision.reason === 'invalid-dc' ? 'DC' : 'Input';
-      window.Loom?.showToast?.(localizeSheet(`SDR5E.Influence.${key}Required`), 'warning');
+      window.Loom?.showToast?.(localizeSheet(`SRD5E.Influence.${key}Required`), 'warning');
       return;
     }
     const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
     if (!decision.requiresCheck) {
-      const message = localizeSheet(decision.branch === 'willing' ? 'SDR5E.Influence.WillingMessage' : 'SDR5E.Influence.UnwillingMessage').replace('{target}', escapeHtml(decision.targetName));
+      const message = localizeSheet(decision.branch === 'willing' ? 'SRD5E.Influence.WillingMessage' : 'SRD5E.Influence.UnwillingMessage').replace('{target}', escapeHtml(decision.targetName));
       try {
         await window.Loom.chat.post({
           speaker: window.Loom.chat.author({ actor: this.document }),
           content: message,
-          flags: { srd5e: { name: localizeSheet('SDR5E.Influence.NoCheckTitle'), srd5eInfluence: { branch: decision.branch, targetName: decision.targetName } } },
+          flags: { srd5e: { name: localizeSheet('SRD5E.Influence.NoCheckTitle'), srd5eInfluence: { branch: decision.branch, targetName: decision.targetName } } },
         });
       } catch {
-        window.Loom?.showToast?.(localizeSheet('SDR5E.Influence.PostFailed'), 'error');
+        window.Loom?.showToast?.(localizeSheet('SRD5E.Influence.PostFailed'), 'error');
       }
       return;
     }
@@ -1358,11 +1390,11 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     const conditions = await getActorConditions(this.document.id);
     const baseAdvantage = applyAbilityCheckConditionModifiers(currentAdvantageMode(), conditions, this.document.systemData?.resources?.exhaustion ?? 0);
     const advantage = composeInfluenceAdvantage(baseAdvantage, decision.attitudeAdvantage);
-    const label = localizeSheet('SDR5E.Influence.RollLabel')
+    const label = localizeSheet('SRD5E.Influence.RollLabel')
       .replace('{target}', escapeHtml(decision.targetName))
       .replace('{skill}', skillLabel)
       .replace('{dc}', String(decision.dc));
-    await sdr5eRoll({
+    await srd5eRoll({
       label,
       parts: [{ label: skillLabel, value: decision.skillTotal }],
       actor: this.document,
@@ -1387,7 +1419,7 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     const sd = this.document?.systemData || {};
     const result = createHelpRecord(candidate, sd);
     if (!result.valid) {
-      window.Loom?.showToast?.(localizeSheet(result.reason === 'proficiency-unavailable' ? 'SDR5E.HelpAction.UnavailableProficiency' : 'SDR5E.HelpAction.InvalidTarget'), 'warning');
+      window.Loom?.showToast?.(localizeSheet(result.reason === 'proficiency-unavailable' ? 'SRD5E.HelpAction.UnavailableProficiency' : 'SRD5E.HelpAction.InvalidTarget'), 'warning');
       return;
     }
     await this._saveHelpRecords(appendHelpRecord(sd.srd5eHelpRecords, result.record));
@@ -1400,7 +1432,7 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       await api.put(`/actors/${encodeURIComponent(this.document.id)}`, { systemData: { srd5eHelpRecords: normalizeHelpRecords(value) } });
       await this._reloadDocument();
     } catch {
-      window.Loom?.showToast?.(localizeSheet('SDR5E.HelpAction.SaveFailed'), 'error');
+      window.Loom?.showToast?.(localizeSheet('SRD5E.HelpAction.SaveFailed'), 'error');
     } finally {
       this._helpRecordsSaving = false;
     }
@@ -1420,14 +1452,14 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     const result = createReadyRecord(candidate, speed);
     if (!result.valid) {
       const key = result.reason === 'speed-unavailable' || result.reason === 'movement-exceeds-speed'
-        ? 'SDR5E.ReadyAction.MovementInvalid'
-        : 'SDR5E.ReadyAction.Invalid';
+        ? 'SRD5E.ReadyAction.MovementInvalid'
+        : 'SRD5E.ReadyAction.Invalid';
       window.Loom?.showToast?.(localizeSheet(key), 'warning');
       return;
     }
     const current = this.document?.systemData?.srd5eReadyRecords || [];
     if (current.length) {
-      window.Loom?.showToast?.(localizeSheet('SDR5E.ReadyAction.AlreadyRecorded'), 'warning');
+      window.Loom?.showToast?.(localizeSheet('SRD5E.ReadyAction.AlreadyRecorded'), 'warning');
       return;
     }
     await this._saveReadyRecords(appendReadyRecord(current, result.record));
@@ -1440,7 +1472,7 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       await api.put(`/actors/${encodeURIComponent(this.document.id)}`, { systemData: { srd5eReadyRecords: normalizeReadyRecords(value) } });
       await this._reloadDocument();
     } catch {
-      window.Loom?.showToast?.(localizeSheet('SDR5E.ReadyAction.SaveFailed'), 'error');
+      window.Loom?.showToast?.(localizeSheet('SRD5E.ReadyAction.SaveFailed'), 'error');
     } finally {
       this._readyRecordsSaving = false;
     }
@@ -1453,7 +1485,7 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       await api.put(`/actors/${encodeURIComponent(this.document.id)}`, { systemData: { srd5eDodgeRecord: value } });
       await this._reloadDocument();
     } catch {
-      window.Loom?.showToast?.(localizeSheet('SDR5E.DodgeAction.SaveFailed'), 'error');
+      window.Loom?.showToast?.(localizeSheet('SRD5E.DodgeAction.SaveFailed'), 'error');
     } finally {
       this._dodgeSaving = false;
     }
@@ -1466,14 +1498,14 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     const context = normalizeCoreActionContext(action, row?.querySelector('[data-core-action-context]')?.value);
     const check = resolveCoreActionSkillCheck(action, skillKey, this.document.systemData || {});
     if (!check.valid) {
-      window.Loom?.showToast?.(localizeSheet('SDR5E.CoreActions.SkillUnavailable'), 'warning');
+      window.Loom?.showToast?.(localizeSheet('SRD5E.CoreActions.SkillUnavailable'), 'warning');
       return;
     }
     const skillLabel = localizeSheet(`srd5e.Skills.${check.skillKey}`);
-    const actionLabel = localizeSheet(`SDR5E.CoreActions.${check.action}`);
-    const dcLabel = check.fixedDC ? ` (${localizeSheet('SDR5E.CoreActions.DCLabel').replace('{dc}', String(check.fixedDC))})` : '';
-    const contextLabel = context ? ` — ${localizeSheet('SDR5E.CoreActions.ContextInRoll').replace('{context}', context)}` : '';
-    await sdr5eRoll({
+    const actionLabel = localizeSheet(`SRD5E.CoreActions.${check.action}`);
+    const dcLabel = check.fixedDC ? ` (${localizeSheet('SRD5E.CoreActions.DCLabel').replace('{dc}', String(check.fixedDC))})` : '';
+    const contextLabel = context ? ` — ${localizeSheet('SRD5E.CoreActions.ContextInRoll').replace('{context}', context)}` : '';
+    await srd5eRoll({
       label: `${actionLabel}: ${skillLabel}${dcLabel}${contextLabel}`,
       parts: [{ label: skillLabel, value: check.total }],
       actor: this.document,
@@ -1485,7 +1517,7 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
 
   async _openItem(itemId) {
     if (!itemId) return;
-    windowManager.open(`item-sheet-${itemId}`, Sdr5eItemSheet, { itemId });
+    windowManager.open(`item-sheet-${itemId}`, Srd5eItemSheet, { itemId });
   }
 
   async _deleteItem(itemId) {
@@ -1505,15 +1537,73 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     return [...(this.document?.items || []), ...(this._virtualItems || [])].find((i) => i.id === id);
   }
 
+  _statBlockActionData(item) {
+    const data = item?.system || item?.data || {};
+    const original = this._statBlockActions?.get(data.identifier);
+    // Rehydrate fields omitted by older imports. Respect authored items, custom
+    // descriptions, and any attack, damage or save already on the item.
+    if (!original?.monster || original.description !== data.description || !data.monster) return data;
+    const canRestoreSave = !data.monster.saveAbility && !data.monster.saveDC;
+    return {
+      ...data,
+      uses: (() => {
+        const stored = data.uses || {};
+        const source = original.uses || {};
+        // Older imported recharge actions had a threshold but max=0, making
+        // the ability look unlimited and preventing the recharge resolver.
+        // Initialize those legacy rows as ready once; preserve later spends.
+        if (Number(source.recharge) > 0 && Number(stored.max) <= 0) return { ...source };
+        if (Number(source.recharge) > 0 && Number(stored.recharge) <= 0) {
+          return { ...stored, max: source.max, recharge: source.recharge };
+        }
+        return stored;
+      })(),
+      damage: data.damage?.formula ? data.damage : original.damage,
+      monster: {
+        ...data.monster,
+        attackBonus: data.monster.attackBonus ?? original.monster.attackBonus,
+        attackKind: data.monster.attackKind || original.monster.attackKind,
+        ...(canRestoreSave ? { saveAbility: original.monster.saveAbility, saveDC: original.monster.saveDC } : {}),
+        // Not editable on the sheet: a stored false only means an older import did not read it.
+        halfOnSave: data.monster.halfOnSave || original.monster.halfOnSave,
+        damageComponents: data.damage?.formula && (data.damage.formula !== original.damage?.formula || data.damage.type !== original.damage?.type)
+          ? [] : original.monster.damageComponents,
+      },
+    };
+  }
+
+  async _rollFeatureSave(itemId) {
+    const item = this._findItem(itemId);
+    const actionData = this._statBlockActionData(item);
+    const monster = actionData.monster;
+    const dc = Number(monster?.saveDC);
+    if (!ABILITY_KEYS.includes(monster?.saveAbility) || !Number.isInteger(dc) || dc < 1) return;
+    if (!window.Loom?.user?.targets?.length) {
+      window.Loom?.showToast?.(window.Loom.i18n?.localize?.('SRD5E.Combat.SelectMonsterSaveTarget'), 'warning');
+      return;
+    }
+    const limited = Number(actionData.uses?.max) > 0;
+    if (limited && (!item || item.virtual || !await consumeUse(this.document, { ...item, data: actionData, system: actionData }))) return;
+    await rollSpellSave(monster.saveAbility, dc, false, { source: `${this.document.id}:${itemId}` });
+    if (limited) await this._reloadDocument();
+  }
+
   // Monster attacks carry the stat block's total attack bonus, not a weapon formula.
   async _rollFeatureAttack(itemId) {
     const item = this._findItem(itemId);
-    const raw = (item?.system || item?.data || {}).monster?.attackBonus;
+    const raw = this._statBlockActionData(item).monster?.attackBonus;
     const bonus = (raw === null || raw === undefined || String(raw).trim() === '') ? NaN : Number(String(raw).replace('+', ''));
     if (!item || Number.isNaN(bonus)) return;
-    // isAttack lets Frightened apply; a compendium entry has no conditions to read.
-    await sdr5eRoll({ label: `Attack: ${item.name}`, parts: [{ label: 'Attack', value: Number(bonus) || 0 }], actor: this.document,
-      extraMeta: { isAttack: this.apiRoute === '/actors' } });
+    const actionData = this._statBlockActionData(item);
+    const liveAttack = this.apiRoute === '/actors';
+    const context = liveAttack ? await npcAttackContext(this.document, actionData.monster?.attackKind) : null;
+    if (liveAttack && !context) return;
+    const limited = Number(actionData.uses?.max) > 0;
+    if (limited && (item.virtual || !await consumeUse(this.document, { ...item, data: actionData, system: actionData }))) return;
+    await srd5eRoll({ label: `Attack: ${item.name}`, parts: [{ label: 'Attack', value: Number(bonus) || 0 }], actor: this.document,
+      advantage: context?.advantage || 0,
+      extraMeta: { isAttack: liveAttack, targets: context?.targets || [], isRanged: context?.isRanged === true } });
+    if (limited) await this._reloadDocument();
   }
 
   // Creates the stat block's traits and actions as items, plus its spells copied from the spell compendium.
@@ -1528,15 +1618,12 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       for (const it of statBlockItems(sd.statBlock, getDefaultData('feature'))) {
         await api.post('/items', { worldId, name: it.name, type: it.type, data: it.data, actorId: actor.id });
       }
-      const spellFreq = new Map();
-      for (const sp of (sd.statBlock?.entries || []).flatMap((e) => e.spellcasting?.spells || [])) if (!spellFreq.has(sp.name)) spellFreq.set(sp.name, sp.freq);
-      for (const [name, freq] of spellFreq) {
+      for (const { name, uses } of statBlockSpells(sd.statBlock)) {
         const found = (await searchCompendiumEntries('spell', name.replace(/-/g, ''), true)).find((e) => spellNameKey(e.name) === spellNameKey(name))
           || (await searchCompendiumEntries('spell', name.split(/[\s-]/)[0], true)).find((e) => spellNameKey(e.name) === spellNameKey(name));
         if (!found) continue;
         const data = typeof found.data === 'string' ? JSON.parse(found.data) : (found.data || getDefaultData('spell'));
-        const perDay = Number(String(freq || '').match(/^(\d+)\s*\/\s*Day/i)?.[1]) || 0;
-        data.uses = { ...(data.uses || {}), value: perDay, max: perDay, recovery: perDay ? 'lr' : 'none' };
+        data.uses = { ...(data.uses || {}), ...uses };
         await api.post('/items', { worldId, name: found.name, type: 'spell', imgUrl: found.imgUrl || '', data, actorId: actor.id });
       }
       await this._reloadDocument();
@@ -1548,17 +1635,24 @@ export class Sdr5eNpcSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     if (!itemId || !this.document) return;
     const item = this._findItem(itemId);
     if (!item) return;
-    const idata = item.system || item.data || {};
+    const idata = this._statBlockActionData(item);
     const formula = idata.damage?.formula;
     if (!formula) return;
     const type = idata.damage?.type || '';
     const typeSuffix = type ? ` (${type})` : '';
-    const total = evaluateDamageFormula(formula);
+    const components = idata.monster?.damageComponents;
+    const structured = Array.isArray(components) && components.length > 1;
+    const total = structured ? undefined : evaluateDamageFormula(formula);
+    const saveAbility = idata.monster?.attackBonus == null ? idata.monster?.saveAbility : '';
+    const damage = { type, halfOnSuccessfulSave: idata.monster?.halfOnSave === true,
+      ...(saveAbility ? { saveAbility, saveSource: `${this.document.id}:${itemId}`, ...(idata.monster.halfOnSave === true ? {} : { saveNegates: 'all' }) } : {}),
+      attack: idata.monster?.attackBonus != null, melee: idata.monster?.attackBonus != null && idata.monster?.attackKind !== 'ranged',
+      ...(structured ? { components } : { amount: total }) };
     window.Loom.dispatchRoll({
-      formula: String(total),
+      formula: structured ? formula : String(total),
       actorId: this.document.id,
       mode: 'public',
-      meta: { label: `Damage: ${item.name}${typeSuffix}`, srd5eDamage: { amount: total, type } },
+      meta: { label: `Damage: ${item.name}${typeSuffix}`, srd5eDamage: damage },
     });
   }
 

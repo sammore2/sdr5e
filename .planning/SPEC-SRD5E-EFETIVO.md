@@ -1,14 +1,14 @@
-# Especificação — SDR5E efetivo
+# Especificação — SRD5E efetivo
 
 ## Fonte de autoridade
 
-O escopo é exatamente o de [`.dev/PLANO-SDR5E-EFETIVO.md`](../.dev/PLANO-SDR5E-EFETIVO.md), especialmente suas nove etapas, entregas e aceitações. Os IDs `0.1`–`8.6` em [`CHECKLIST-SDR5E-EFETIVO.md`](CHECKLIST-SDR5E-EFETIVO.md) são rótulos de rastreabilidade para essas aceitações; não introduzem requisitos adicionais nem determinam prioridade diferente da ordem expressa no plano.
+O escopo é exatamente o de [`.dev/PLANO-SRD5E-EFETIVO.md`](../.dev/PLANO-SRD5E-EFETIVO.md), especialmente suas nove etapas, entregas e aceitações. Os IDs `0.1`–`8.6` em [`CHECKLIST-SRD5E-EFETIVO.md`](CHECKLIST-SRD5E-EFETIVO.md) são rótulos de rastreabilidade para essas aceitações; não introduzem requisitos adicionais nem determinam prioridade diferente da ordem expressa no plano.
 
 Se o checklist, um relatório antigo ou uma nota cronológica divergir do plano e do estado atual do código, registrar a divergência e verificar os dois antes de atualizar o status. Anotações históricas não são evidência do estado atual.
 
 ## Objetivo
 
-Entregar um ruleset SDR5E utilizável, fiel à edição adotada no projeto, no qual criação e evolução produzem personagens válidos; regras, recursos, magias, combate, NPCs, equipamentos e efeitos têm comportamento automático, assistido ou manual declarado; textos, permissões e interface são adequados; e instalação, migração e jogo representativo passam pelos critérios do plano.
+Entregar um ruleset SRD5E utilizável, fiel à edição adotada no projeto, no qual criação e evolução produzem personagens válidos; regras, recursos, magias, combate, NPCs, equipamentos e efeitos têm comportamento automático, assistido ou manual declarado; textos, permissões e interface são adequados; e instalação, migração e jogo representativo passam pelos critérios do plano.
 
 ## Restrições e decisões fixas
 

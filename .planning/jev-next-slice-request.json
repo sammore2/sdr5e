@@ -1,7 +1,7 @@
 {
   "model": "jev-latest",
   "state": {
-    "goal": "Finish the remaining implementation in the approved SDR5E plan for LoomVTT. Choose the next complete, bounded code deliverable by user impact and dependency order. The user's final product test happens after a complete point is implemented.",
+    "goal": "Finish the remaining implementation in the approved SRD5E plan for LoomVTT. Choose the next complete, bounded code deliverable by user impact and dependency order. The user's final product test happens after a complete point is implemented.",
     "status": {
       "staticVerification": "The existing npm run verify passed with 89 JavaScript entry points, 16 manifest references, 11 SQLite compendiums, and 2 language bundles. Do not add test scripts or expand the test suite; use only the existing npm run verify after changes.",
       "implementedAreas": ["character/class progression", "spell slots and rests", "combat actions and weapon mastery", "encounter budgets", "equipment effects", "migration and resumable level-up"],

@@ -1,3 +1,4 @@
+import { classFeatureIdentifier } from './class-feature-identity.mjs';
 import { weaponProficiencyMatches } from './class-proficiencies.mjs';
 import { normalizeCreatureSize } from './creature-size-mechanics.mjs';
 import { resolveAttackAgainstTarget } from './attack-target-mechanics.mjs';
@@ -5,7 +6,7 @@ import { resolveAttackAgainstTarget } from './attack-target-mechanics.mjs';
 // Weapon name, category, range, weapon properties used for Rogue proficiency,
 // and mastery are transcribed from the local SRD 5.2 Weapons table.
 export const SRD_WEAPON_MASTERY_OPTIONS = Object.freeze([
-  ['club', 'Club', 'simpleM', 'melee', [], 'slow'],
+  ['club', 'Club', 'simpleM', 'melee', ['light'], 'slow'],
   ['dagger', 'Dagger', 'simpleM', 'melee', ['finesse', 'light'], 'nick'],
   ['greatclub', 'Greatclub', 'simpleM', 'melee', [], 'push'],
   ['handaxe', 'Handaxe', 'simpleM', 'melee', ['light'], 'vex'],
@@ -49,6 +50,19 @@ export const SRD_WEAPON_MASTERY_OPTIONS = Object.freeze([
 
 export const WEAPON_MASTERY_LEVEL_ONE_COUNTS = Object.freeze({ barbarian: 2, fighter: 3, paladin: 2, ranger: 2, rogue: 2 });
 
+// Stable weapon identifiers from the Livro do Jogador equipment SQLite.
+const BOOK_WEAPON_IDS = Object.freeze({
+  adaga: 'dagger', azagaia: 'javelin', cajado: 'quarterstaff', clava: 'club', 'clava-grande': 'greatclub',
+  foice: 'sickle', lanca: 'spear', maca: 'mace', machadinha: 'handaxe', 'martelo-leve': 'light-hammer',
+  'arco-curto': 'shortbow', 'besta-leve': 'light-crossbow', dardo: 'dart', alabarda: 'halberd',
+  chicote: 'whip', cimitarra: 'scimitar', 'espada-curta': 'shortsword', 'espada-grande': 'greatsword',
+  'espada-longa': 'longsword', 'lanca-de-montaria': 'lance', 'lanca-longa': 'pike', 'maca-estrela': 'morningstar',
+  'machado-de-batalha': 'battleaxe', 'machado-grande': 'greataxe', malho: 'maul', mangual: 'flail',
+  'martelo-de-guerra': 'warhammer', 'picareta-de-guerra': 'war-pick', rapieira: 'rapier', tridente: 'trident',
+  'arco-longo': 'longbow', 'besta-de-mao': 'hand-crossbow', 'besta-pesada': 'heavy-crossbow',
+  funda: 'sling', mosquete: 'musket', pistola: 'pistol', zarabatana: 'blowgun',
+});
+
 /** Number of weapon kinds whose mastery properties the class can use at this class level. */
 export function weaponMasteryCountAtLevel(classIdentifier, classLevel) {
   const level = Number(classLevel);
@@ -62,8 +76,9 @@ export function weaponMasteryCountAtLevel(classIdentifier, classLevel) {
 export function weaponMasteryDefinitionForItem(weaponItem = {}) {
   const weaponData = weaponItem.system || weaponItem.data || {};
   const rawIdentifier = String(weaponData.identifier || weaponItem.identifier || '').trim().toLowerCase();
+  const identifier = Object.hasOwn(BOOK_WEAPON_IDS, rawIdentifier) ? BOOK_WEAPON_IDS[rawIdentifier] : rawIdentifier;
   const nameIdentifier = String(weaponItem.name || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  return SRD_WEAPON_MASTERY_OPTIONS.find((candidate) => candidate.identifier === rawIdentifier)
+  return SRD_WEAPON_MASTERY_OPTIONS.find((candidate) => candidate.identifier === identifier)
     || SRD_WEAPON_MASTERY_OPTIONS.find((candidate) => candidate.identifier === nameIdentifier);
 }
 
@@ -71,7 +86,7 @@ export function weaponMasteryForAttack(items = [], weaponItem = {}, proficientWe
   const weapon = weaponMasteryDefinitionForItem(weaponItem);
   if (!weapon || !Array.isArray(items)) return null;
   const features = items.filter((item) => item.type === 'feature'
-    && (item.system || item.data || {}).identifier === 'weapon-mastery');
+    && classFeatureIdentifier((item.system || item.data || {})) === 'weapon-mastery');
   const matches = [];
   for (const feature of features) {
     const featureData = feature.system || feature.data || {};
@@ -89,6 +104,26 @@ export function weaponMasteryForAttack(items = [], weaponItem = {}, proficientWe
   }
   const grantingClasses = new Set(matches.map(({ classIdentifier }) => classIdentifier));
   return matches.length > 0 && grantingClasses.size === matches.length ? matches[0] : null;
+}
+
+/** A Fighter with Tactical Master can keep or replace an available mastery for this attack. */
+export function tacticalMasterChoices(items, mastery) {
+  if (!mastery?.property) return [];
+  const qualifies = items.some((item) => item.type === 'class'
+    && (item.system || item.data || {}).classIdentifier === 'fighter'
+    && Number((item.system || item.data || {}).levels) >= 9)
+    && items.some((item) => {
+      const data = item.system || item.data || {};
+      return item.type === 'feature' && data.classIdentifier === 'fighter' && classFeatureIdentifier(data) === 'tactical-master';
+    });
+  return qualifies ? [...new Set([mastery.property, 'push', 'sap', 'slow'])] : [mastery.property];
+}
+
+export function masteryForTacticalAttack(items, weapon, proficiencies, replacement) {
+  const mastery = weaponMasteryForAttack(items, weapon, proficiencies);
+  if (!replacement) return mastery;
+  if (!tacticalMasterChoices(items, mastery).includes(replacement)) return null;
+  return { ...mastery, property: replacement, tacticalReplacement: replacement !== mastery.property };
 }
 
 /** SRD Weapon Mastery save DC for a mastered weapon's property. */
@@ -243,6 +278,7 @@ export function resolveWeaponMasteryAttack(roll, expectedProperty, expectedHit) 
   const action = {
     actorId: String(meta.actorId), itemId: String(meta.itemId), targetCastId: String(targets[0].castId),
     property: expectedProperty, hit: outcome.hit,
+    ...(mastery.tacticalReplacement === true ? { tacticalReplacement: true } : {}),
   };
   if (expectedProperty === 'cleave') {
     const cleave = weaponMasteryCleaveAction(meta, targets[0], outcome.hit);
@@ -282,6 +318,7 @@ export function weaponMasterySapAction(attackMeta, target, hit) {
     itemId: String(attackMeta.itemId),
     targetCastId: String(target.castId),
     operationId: String(attackMeta.srd5eSapOperationId),
+    ...(attackMeta.srd5eWeaponMastery.tacticalReplacement === true ? { tacticalReplacement: true } : {}),
     context: {
       combatId: String(context.combatId),
       sourceCastId: String(context.sourceCastId),
@@ -343,6 +380,7 @@ export function weaponMasterySlowAction(attackMeta, target, hit, roll) {
   return {
     actorId: String(attackMeta.actorId), itemId: String(attackMeta.itemId), targetCastId: String(target.castId),
     operationId: String(attackMeta.srd5eSlowOperationId),
+    ...(attackMeta.srd5eWeaponMastery.tacticalReplacement === true ? { tacticalReplacement: true } : {}),
     context: {
       combatId: String(context.combatId), sourceCastId: String(context.sourceCastId),
       appliedTurn: { round, castId: String(context.appliedTurn.castId) },
@@ -401,7 +439,7 @@ export function resolveWeaponMasteryReplacement(classIdentifier, masteredIdentif
 export function weaponMasteryRestCandidates(items = [], proficientWeaponTypes = []) {
   const classes = (items || []).filter((item) => item.type === 'class');
   return (items || []).filter((item) => item.type === 'feature'
-    && (item.system || item.data || {}).identifier === 'weapon-mastery').flatMap((feature) => {
+    && classFeatureIdentifier((item.system || item.data || {})) === 'weapon-mastery').flatMap((feature) => {
     const data = feature.system || feature.data || {};
     const classIdentifier = String(data.classIdentifier || '').toLowerCase();
     const classItem = classes.find((item) => (item.system || item.data || {}).classIdentifier === classIdentifier);

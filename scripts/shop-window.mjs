@@ -1,11 +1,11 @@
 // Shop window: a player picks one of their characters, buys from the merchant's stock and sells to it.
 import { LoomHandlebarsMixin, BaseWindow, api, showToast, windowManager } from '/_loom/sdk/index.js';
-import { formatCp, walletCp, buildShopCategories, filterShopEntries } from './merchant.mjs';
+import { formatCp, moneyOf, walletCp, buildShopCategories, filterShopEntries } from './merchant.mjs';
 import { requestShop, sellableOf, fetchShopActor } from './merchant-service.mjs';
 import { renderItemTooltipCard } from './item-tooltips.mjs';
 
 const localize = (key) => window.Loom?.i18n?.localize?.(key) || key;
-const coinLabels = () => ({ gp: localize('SDR5E.Shop.CoinGp'), sp: localize('SDR5E.Shop.CoinSp'), cp: localize('SDR5E.Shop.CoinCp') });
+const coinLabels = () => ({ gp: localize('SRD5E.Shop.CoinGp'), sp: localize('SRD5E.Shop.CoinSp'), cp: localize('SRD5E.Shop.CoinCp') });
 const parse = (value) => (typeof value === 'string' ? (() => { try { return JSON.parse(value); } catch { return {}; } })() : (value || {}));
 
 // Cache of rendered shop items keyed by `${merchantId}:${itemId}` for instant rich hover tooltips.
@@ -15,24 +15,24 @@ let shopTooltipRegistered = false;
 function ensureShopTooltipRegistered() {
   if (shopTooltipRegistered || typeof window === 'undefined' || !window.Loom?.tooltips?.register) return;
   shopTooltipRegistered = true;
-  window.Loom.tooltips.register('sdr5e-shop-card', ({ el }) => {
+  window.Loom.tooltips.register('srd5e-shop-card', ({ el }) => {
     const item = shopTooltipItems.get(el?.dataset?.tooltipKey || '');
     return item ? renderItemTooltipCard(item) : null;
   }, 'srd5e');
 }
 
-export class Sdr5eShopWindow extends LoomHandlebarsMixin(BaseWindow) {
+export class Srd5eShopWindow extends LoomHandlebarsMixin(BaseWindow) {
   static DEFAULT_OPTIONS = { position: { width: 620, height: 640 } };
   static PARTS = { main: { template: '/marketplace/rulesets/srd5e/templates/apps/shop.hbs' } };
 
   constructor(props) {
     super({
       ...props,
-      id: props?.id || `sdr5e-shop-${props?.merchantId}`,
-      title: `${localize('SDR5E.Shop.Title')}: ${props?.merchantName || ''}`,
+      id: props?.id || `srd5e-shop-${props?.merchantId}`,
+      title: `${localize('SRD5E.Shop.Title')}: ${props?.merchantName || ''}`,
       showFooter: false,
       resizable: true,
-      classes: ['sdrn-sheet', 'sdrn-shop'],
+      classes: ['srdn-sheet', 'srdn-shop'],
     });
     this._merchantId = props?.merchantId;
     // Opened from a token the player cannot read: close quietly if it turns out not to be a merchant.
@@ -74,11 +74,11 @@ export class Sdr5eShopWindow extends LoomHandlebarsMixin(BaseWindow) {
       this._buyers = (actors || []).filter((actor) => actor.type === 'character' && (isGM || userOwnsActor(actor, userId)))
         .map((actor) => ({ id: actor.id, name: actor.name }));
       this._buyerId = this._buyers[0]?.id || null;
-      if (!this._buyerId) { this._error = localize('SDR5E.Shop.NoCharacter'); return this.render(); }
+      if (!this._buyerId) { this._error = localize('SRD5E.Shop.NoCharacter'); return this.render(); }
       await this._refreshBuyer();
       const response = await requestShop(this._buyerId, { action: 'catalog', merchantId: this._merchantId });
       if (this._closeIfNotMerchant && response?.reason === 'NotMerchant') {
-        showToast?.(localize('SDR5E.Shop.Errors.NotMerchant'), 'info');
+        showToast?.(localize('SRD5E.Shop.Errors.NotMerchant'), 'info');
         windowManager.close(this.options?.id, true);
         return undefined;
       }
@@ -86,7 +86,7 @@ export class Sdr5eShopWindow extends LoomHandlebarsMixin(BaseWindow) {
       this._applyResponse(response, false);
     } catch (error) {
       console.error('[srd5e] Shop failed to open:', error);
-      this._error = localize('SDR5E.Shop.Errors.Failed');
+      this._error = localize('SRD5E.Shop.Errors.Failed');
     }
     return this.render();
   }
@@ -98,7 +98,7 @@ export class Sdr5eShopWindow extends LoomHandlebarsMixin(BaseWindow) {
   _applyResponse(response, toast = true) {
     if (response?.catalog) this._catalog = response.catalog;
     if (!response?.ok) {
-      const message = localize(`SDR5E.Shop.Errors.${response?.reason || 'Failed'}`);
+      const message = localize(`SRD5E.Shop.Errors.${response?.reason || 'Failed'}`);
       if (!this._catalog) this._error = message;
       else if (toast) showToast?.(message, 'warning');
     }
@@ -114,7 +114,7 @@ export class Sdr5eShopWindow extends LoomHandlebarsMixin(BaseWindow) {
       const response = await requestShop(this._buyerId, { action, merchantId: this._merchantId, itemId, quantity });
       this._applyResponse(response);
       if (response?.ok) {
-        showToast?.(localize(action === 'buy' ? 'SDR5E.Shop.BoughtToast' : 'SDR5E.Shop.SoldToast')
+        showToast?.(localize(action === 'buy' ? 'SRD5E.Shop.BoughtToast' : 'SRD5E.Shop.SoldToast')
           .replace('{price}', formatCp(response.cost, coinLabels())), 'success');
       }
       await this._refreshBuyer();
@@ -135,7 +135,7 @@ export class Sdr5eShopWindow extends LoomHandlebarsMixin(BaseWindow) {
   async _prepareContext() {
     const context = await super._prepareContext();
     const labels = coinLabels();
-    const wallet = walletCp(parse(this._buyer?.systemData).currency);
+    const wallet = walletCp(moneyOf({ ...this._buyer, systemData: parse(this._buyer?.systemData) }));
     const stock = (this._catalog?.stock || []).map((entry) => ({
       ...entry, price: formatCp(entry.unitCp, labels), soldOut: entry.quantity < 1, forSale: entry.unitCp > 0,
       canAfford: entry.unitCp > 0 && entry.unitCp <= wallet,
@@ -144,15 +144,15 @@ export class Sdr5eShopWindow extends LoomHandlebarsMixin(BaseWindow) {
       ...entry, price: formatCp(entry.unitCp, labels), hasValue: entry.unitCp > 0,
     })) : [];
     const categoryLabels = {
-      all: localize('SDR5E.Shop.CatAll'),
-      weapon: localize('SDR5E.Shop.CatWeapon'),
-      armor: localize('SDR5E.Shop.CatArmor'),
-      consumable: localize('SDR5E.Shop.CatConsumable'),
-      tool: localize('SDR5E.Shop.CatTool'),
-      item: localize('SDR5E.Shop.CatItem'),
-      container: localize('SDR5E.Shop.CatContainer'),
-      loot: localize('SDR5E.Shop.CatLoot'),
-      magic: localize('SDR5E.Shop.CatMagic'),
+      all: localize('SRD5E.Shop.CatAll'),
+      weapon: localize('SRD5E.Shop.CatWeapon'),
+      armor: localize('SRD5E.Shop.CatArmor'),
+      consumable: localize('SRD5E.Shop.CatConsumable'),
+      tool: localize('SRD5E.Shop.CatTool'),
+      item: localize('SRD5E.Shop.CatItem'),
+      container: localize('SRD5E.Shop.CatContainer'),
+      loot: localize('SRD5E.Shop.CatLoot'),
+      magic: localize('SRD5E.Shop.CatMagic'),
     };
     const activeEntries = this._tab === 'sell' ? sellable : stock;
     for (const entry of activeEntries) {
@@ -177,11 +177,11 @@ export class Sdr5eShopWindow extends LoomHandlebarsMixin(BaseWindow) {
       _stock: this._tab === 'buy' ? filterShopEntries(stock, activeCategory) : stock,
       _sellable: this._tab === 'sell' ? filterShopEntries(sellable, activeCategory) : sellable,
       _l: {
-        buy: localize('SDR5E.Shop.Buy'), sell: localize('SDR5E.Shop.Sell'), character: localize('SDR5E.Shop.Character'),
-        wallet: localize('SDR5E.Shop.Wallet'), loading: localize('SDR5E.Shop.Loading'), soldOut: localize('SDR5E.Shop.SoldOut'),
-        notForSale: localize('SDR5E.Shop.NotForSale'), inStock: localize('SDR5E.Shop.InStock'), owned: localize('SDR5E.Shop.Owned'),
-        empty: localize('SDR5E.Shop.EmptyStock'), nothingToSell: localize('SDR5E.Shop.NothingToSell'), noValue: localize('SDR5E.Shop.NoValue'),
-        each: localize('SDR5E.Shop.Each'),
+        buy: localize('SRD5E.Shop.Buy'), sell: localize('SRD5E.Shop.Sell'), character: localize('SRD5E.Shop.Character'),
+        wallet: localize('SRD5E.Shop.Wallet'), loading: localize('SRD5E.Shop.Loading'), soldOut: localize('SRD5E.Shop.SoldOut'),
+        notForSale: localize('SRD5E.Shop.NotForSale'), inStock: localize('SRD5E.Shop.InStock'), owned: localize('SRD5E.Shop.Owned'),
+        empty: localize('SRD5E.Shop.EmptyStock'), nothingToSell: localize('SRD5E.Shop.NothingToSell'), noValue: localize('SRD5E.Shop.NoValue'),
+        each: localize('SRD5E.Shop.Each'),
       },
     };
   }

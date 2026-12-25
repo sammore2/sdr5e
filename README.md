@@ -1,20 +1,20 @@
 <div align="center">
-  <img src="assets/ui/readme-banner.png" alt="SDR5E Banner" width="100%">
+  <img src="assets/ui/readme-banner.png" alt="SRD5E Banner" width="100%">
 </div>
 
-# SDR5E
+# SRD5E
 
-[![Loom VTT](https://img.shields.io/badge/Loom%20VTT-2.0.5--alpha-blueviolet)](https://loomvtt.com)
-[![Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsammore2%2Fsdr5e%2Fmain%2Fruleset.json&query=%24.version&label=version&color=c99738)](https://github.com/sammore2/sdr5e/releases)
+[![Loom VTT](https://img.shields.io/badge/Loom%20VTT-2.0.5--alpha-blueviolet)](https://loomvtt.com)
+[![Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsammore2%2Fsrd5e%2Fmain%2Fruleset.json&query=%24.version&label=version&color=c99738)](https://github.com/sammore2/srd5e/releases)
 [![License](https://img.shields.io/badge/license-MIT%20AND%20CC--BY--4.0-blue)](LICENSE)
-[![Downloads](https://img.shields.io/github/downloads/sammore2/sdr5e/latest/srd5e.zip?label=downloads)](https://github.com/sammore2/sdr5e/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/sammore2/srd5e/latest/srd5e.zip?label=downloads)](https://github.com/sammore2/srd5e/releases/latest)
 
 A visceral, fantasy tabletop roleplaying system built on the mathematical foundation of the SRD.
 Native ruleset for **LoomVTT** (no VTT legado runtime dependency).
 
 ## 🌒 Overview
 
-**SDR5E** is designed to provide a high-stakes, atmospheric experience. It blends classic d20 mechanics with modern design principles and a unique aesthetic.
+**SRD5E** is designed to provide a high-stakes, atmospheric experience. It blends classic d20 mechanics with modern design principles and a unique aesthetic.
 
 ### Key Features:
 
@@ -22,7 +22,7 @@ Native ruleset for **LoomVTT** (no VTT legado runtime dependency).
 
 ## ⚙️ Installation
 
-To install SDR5E in LoomVTT, drop this ruleset in `marketplace/rulesets/` (or symlink
+To install SRD5E in LoomVTT, drop this ruleset in `marketplace/rulesets/` (or symlink
 it there via a junction, see `.claude`/`.agents` skills for the pattern used by other
 Loom rulesets).
 
@@ -52,14 +52,14 @@ The repository does not currently contain a versioned JSON source for the packs 
 
 ### Coverage and limitations
 
-SDR5E is still being implemented. Progression, part of the class features and rests have automated coverage, but high-level character creation, several features, activities, spells, permissions and complete encounter flows still need implementation and validation in Loom. The presence of an entry in the compendium does not mean its effect is automated.
+SRD5E is still being implemented. Progression, part of the class features and rests have automated coverage, but high-level character creation, several features, activities, spells, permissions and complete encounter flows still need implementation and validation in Loom. The presence of an entry in the compendium does not mean its effect is automated.
 ---
 
 ## 📜 License and attribution
 
-SDR5E is an independent, free third-party ruleset for LoomVTT. Its original
+SRD5E is an independent, free third-party ruleset for LoomVTT. Its original
 code is licensed under **MIT**. Content derived from SRD 5.2.1 is licensed
-under **CC-BY-4.0**. SDR5E is not approved, endorsed, or sponsored by Wizards
+under **CC-BY-4.0**. SRD5E is not approved, endorsed, or sponsored by Wizards
 of the Coast LLC. Product Identity (name, art, lore, and the
-"Resonance"/"Grimdark" narrative) remains proprietary to SDR5E. See
+"Resonance"/"Grimdark" narrative) remains proprietary to SRD5E. See
 [`LICENSE`](LICENSE) for the complete breakdown and attribution.

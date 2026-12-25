@@ -97,3 +97,19 @@ test('stat block entries become tagged feature items', () => {
   assert.doesNotMatch(items[1].data.description, /<\/?(p|em)>/);
   assert.match(items[1].data.description, /^Melee Attack Roll: \+9, reach 5 ft\. Hit: 8 \(1d8 \+ 4\)/);
 });
+
+test('stat block spells: listed once each, with daily uses and at will', async () => {
+  const { statBlockSpells } = await import('../scripts/monster-statblock.mjs');
+  const spells = [{ name: 'Light', freq: 'At Will' }, { name: 'Fly', freq: '2/Day Each' }, { name: 'Light', freq: '1/Day' }];
+  assert.deepEqual(statBlockSpells({ entries: [{ name: 'Bite' }, { spellcasting: { spells } }] }), [
+    { name: 'Light', uses: { value: 0, max: 0, recovery: 'none' } },
+    { name: 'Fly', uses: { value: 2, max: 2, recovery: 'lr' } },
+  ]);
+  assert.deepEqual(statBlockSpells(undefined), []);
+});
+
+test('spell list without italics is still read', async () => {
+  const { parseEntry } = await import('../scripts/monster-statblock.mjs');
+  const { spellcasting } = parseEntry('action', 'Spellcasting.', ['Casts (spell save DC 18): <br>', '&emsp;**At Will:** Detect Magic, Light <br>', '&emsp;**1/Day:** Control Weather']);
+  assert.deepEqual(spellcasting.spells, [{ name: 'Detect Magic', freq: 'At Will' }, { name: 'Light', freq: 'At Will' }, { name: 'Control Weather', freq: '1/Day' }]);
+});

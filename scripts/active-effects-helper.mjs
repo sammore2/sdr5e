@@ -1,5 +1,5 @@
 // ══════════════════════════════════════════════════════════════════════════
-// SDR5E — scripts/active-effects-helper.mjs
+// SRD5E — scripts/active-effects-helper.mjs
 // Component Version: 0.1.0
 // Central manager for 5e Status Conditions & Loom Active Effects
 // Works on Character, NPC, Group, and other actor sheets.

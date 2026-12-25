@@ -1,10 +1,10 @@
 // NPC rail blocks: saves, passive senses seals, compact sidebar chips, proficiencies, quick HP controls.
-.sdrn-npc-root {
-  .sdrn-npc-saves {
+.srdn-npc-root {
+  .srdn-npc-saves {
     margin: 0 0 10px;
   }
 
-  .sdrn-npc-block-title {
+  .srdn-npc-block-title {
     margin: 0 0 6px;
     font-size: 11px;
     font-weight: 700;
@@ -16,8 +16,8 @@
   // ══════════════════════════════════════════════════════════════════════════════
   // COMPACT SIDEBAR (Coluninha Esquerda no Corpo Div 2 - Sem scroll interno)
   // ══════════════════════════════════════════════════════════════════════════════
-  .sdrn-npc-rail-chips,
-  .sdrn-npc-compact-sidebar {
+  .srdn-npc-rail-chips,
+  .srdn-npc-compact-sidebar {
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -28,12 +28,12 @@
     box-sizing: border-box;
 
     // Em modo jogo, seções vazias que não têm chips somem
-    &:not(.is-editing) .sdrn-compact-section:not(:has(.sdrn-compact-chip, .sdrn-passive-seal)) {
+    &:not(.is-editing) .srdn-compact-section:not(:has(.srdn-compact-chip, .srdn-passive-seal)) {
       display: none;
     }
   }
 
-  .sdrn-compact-chip-row {
+  .srdn-compact-chip-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -43,7 +43,7 @@
     border-radius: 4px;
     font-size: 11px;
 
-    .sdrn-chip-label {
+    .srdn-chip-label {
       font-weight: 700;
       letter-spacing: 0.06em;
       color: #b8923a;
@@ -52,19 +52,19 @@
       gap: 4px;
     }
 
-    .sdrn-chip-val {
+    .srdn-chip-val {
       font-weight: 800;
       color: #f0c968;
     }
   }
 
-  .sdrn-compact-section {
+  .srdn-compact-section {
     display: flex;
     flex-direction: column;
     gap: 4px;
   }
 
-  .sdrn-compact-section-hdr {
+  .srdn-compact-section-hdr {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -73,7 +73,7 @@
     margin-bottom: 2px;
     overflow: visible;
 
-    .sdrn-stat-subhead {
+    .srdn-stat-subhead {
       font-size: 10px;
       font-weight: 700;
       letter-spacing: 0.08em;
@@ -87,7 +87,7 @@
     }
   }
 
-  .sdrn-npc-quick-select {
+  .srdn-npc-quick-select {
     height: 24px !important;
     min-height: 24px !important;
     line-height: 22px !important;
@@ -123,13 +123,13 @@
     }
   }
 
-  .sdrn-chips-wrap {
+  .srdn-chips-wrap {
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
   }
 
-  .sdrn-compact-chip {
+  .srdn-compact-chip {
     display: inline-flex;
     align-items: center;
     gap: 4px;
@@ -162,7 +162,7 @@
     &.skill {
       cursor: pointer;
       // The roll button inside the chip carries no button chrome of its own.
-      .sdrn-chip-roll {
+      .srdn-chip-roll {
         display: inline-flex;
         align-items: center;
         gap: 2px;
@@ -194,14 +194,14 @@
     }
   }
 
-  .sdrn-empty-chip {
+  .srdn-empty-chip {
     font-size: 10px;
     color: rgba(212, 196, 168, 0.4);
     font-style: italic;
     padding: 2px 4px;
   }
 
-  .sdrn-tag-del-btn {
+  .srdn-tag-del-btn {
     background: transparent;
     border: none;
     color: rgba(212, 196, 168, 0.4);
@@ -218,14 +218,14 @@
   // ══════════════════════════════════════════════════════════════════════════════
   // PASSIVE SEALS (3 Selos Dourados)
   // ══════════════════════════════════════════════════════════════════════════════
-  .sdrn-passive-seals {
+  .srdn-passive-seals {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 4px;
     margin-bottom: 4px;
   }
 
-  .sdrn-passive-seal {
+  .srdn-passive-seal {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -236,14 +236,14 @@
     background: rgba(20, 17, 14, 0.9);
     min-width: 0;
 
-    .sdrn-passive-val {
+    .srdn-passive-val {
       font-size: 13px;
       font-weight: 800;
       color: #f0c968;
       line-height: 1.1;
     }
 
-    .sdrn-passive-lbl {
+    .srdn-passive-lbl {
       font-size: 9px;
       color: rgba(212, 196, 168, 0.7);
       text-transform: uppercase;
@@ -258,7 +258,7 @@
   // ══════════════════════════════════════════════════════════════════════════════
   // LEGACY SENSE / PROF TAG COMPATIBILITY
   // ══════════════════════════════════════════════════════════════════════════════
-  .sdrn-save-pill {
+  .srdn-save-pill {
     display: grid;
     grid-template-columns: 14px 1fr auto;
     align-items: center;
@@ -273,39 +273,39 @@
     cursor: pointer;
   }
 
-  .sdrn-save-disc {
+  .srdn-save-disc {
     width: 10px;
     height: 10px;
     border: 1px solid #b8923a;
     border-radius: 50%;
   }
 
-  .sdrn-save-pill.is-prof .sdrn-save-disc {
+  .srdn-save-pill.is-prof .srdn-save-disc {
     background: #b8923a;
   }
 
-  .sdrn-save-val {
+  .srdn-save-val {
     font-weight: 700;
   }
 
-  .sdrn-prof-group {
+  .srdn-prof-group {
     margin-bottom: 6px;
   }
 
-  .sdrn-prof-group-title {
+  .srdn-prof-group-title {
     display: block;
     font-size: 11px;
     font-weight: 700;
     margin-bottom: 2px;
   }
 
-  .sdrn-tag-list {
+  .srdn-tag-list {
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
   }
 
-  .sdrn-prof-tag {
+  .srdn-prof-tag {
     display: inline-flex;
     flex-direction: column;
     padding: 2px 6px;
@@ -314,26 +314,26 @@
     font-size: 11px;
   }
 
-  .sdrn-prof-origin {
+  .srdn-prof-origin {
     font-size: 10px;
     opacity: 0.8;
   }
 }
 
 // Global overrides for NPC root
-html .sdrn-npc-root.sdrn-npc-root {
-  .sdrn-passive-seals {
+html .srdn-npc-root.srdn-npc-root {
+  .srdn-passive-seals {
     display: grid !important;
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     gap: 4px !important;
   }
 
-  .sdrn-passive-seal {
+  .srdn-passive-seal {
     flex-direction: column !important;
     min-width: 0 !important;
   }
 
-  .sdrn-passive-lbl {
+  .srdn-passive-lbl {
     font-size: 9px !important;
     white-space: nowrap !important;
     overflow: hidden !important;
@@ -343,7 +343,7 @@ html .sdrn-npc-root.sdrn-npc-root {
 }
 
 // Expertise toggle on an NPC skill chip.
-.sdrn-npc-root .sdrn-skill-exp-btn {
+.srdn-npc-root .srdn-skill-exp-btn {
   background: transparent;
   border: 1px solid rgba(184, 146, 58, 0.35);
   border-radius: 2px;
@@ -355,14 +355,14 @@ html .sdrn-npc-root.sdrn-npc-root {
   margin-left: 3px;
   cursor: pointer;
 }
-.sdrn-npc-root .sdrn-skill-exp-btn.is-on {
+.srdn-npc-root .srdn-skill-exp-btn.is-on {
   background: rgba(240, 201, 104, 0.2);
   border-color: #f0c968;
   color: #f0c968;
 }
 
 // Menu of the floating + button.
-.sdrn-npc-root .sdrn-fab-menu {
+.srdn-npc-root .srdn-fab-menu {
   position: absolute;
   bottom: 62px;
   right: 16px;
@@ -376,10 +376,10 @@ html .sdrn-npc-root.sdrn-npc-root {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
   overflow: hidden;
 }
-.sdrn-npc-root .sdrn-fab-menu[hidden] {
+.srdn-npc-root .srdn-fab-menu[hidden] {
   display: none;
 }
-.sdrn-npc-root .sdrn-fab-menu button {
+.srdn-npc-root .srdn-fab-menu button {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -392,12 +392,12 @@ html .sdrn-npc-root.sdrn-npc-root {
   text-align: left;
   cursor: pointer;
 }
-.sdrn-npc-root .sdrn-fab-menu button:hover,
-.sdrn-npc-root .sdrn-fab-menu button:focus-visible {
+.srdn-npc-root .srdn-fab-menu button:hover,
+.srdn-npc-root .srdn-fab-menu button:focus-visible {
   background: rgba(184, 146, 58, 0.15);
   color: #f0c968;
 }
-.sdrn-npc-root .sdrn-fab-menu button i {
+.srdn-npc-root .srdn-fab-menu button i {
   width: 14px;
   color: #b8923a;
 }

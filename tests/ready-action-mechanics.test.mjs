@@ -24,7 +24,7 @@ test('Ready spell record requires a trigger and spell name without changing lega
   assert.deepEqual(normalizeReadyRecords([{ trigger: 'Goblin attacks', responseType: 'spell', spellName: 'Shield' }]), [result.record]);
   assert.deepEqual(normalizeReadyRecords([{ trigger: 'Goblin attacks', responseType: 'spell', spellName: '' }]), []);
   const view = readyActionView(9, [result.record], (key) => key);
-  assert.equal(view.records[0].description, 'SDR5E.ReadyAction.SpellRecord');
+  assert.equal(view.records[0].description, 'SRD5E.ReadyAction.SpellRecord');
   assert.deepEqual(view.responseOptions.map(({ value }) => value), ['action', 'movement', 'spell']);
 });
 
@@ -38,5 +38,5 @@ test('Ready state persists one manual declaration and permits explicit removal/c
   assert.deepEqual(removeReadyRecord([first], 1), [first]);
   const view = readyActionView(9, [first], (key) => key);
   assert.equal(view.canRecord, false);
-  assert.match(view.note, /SDR5E\.ReadyAction\.Note/);
+  assert.match(view.note, /SRD5E\.ReadyAction\.Note/);
 });

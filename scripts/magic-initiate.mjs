@@ -1,4 +1,5 @@
 import { spellcastingAbilityForClass } from './class-spellcasting.mjs';
+import { innateSorceryApplies } from './innate-sorcery.mjs';
 
 export const MAGIC_INITIATE_LISTS = Object.freeze(['cleric', 'druid', 'wizard']);
 export const MAGIC_INITIATE_ABILITIES = Object.freeze(['int', 'wis', 'cha']);
@@ -41,18 +42,19 @@ export function resolveMagicInitiateChoices(featName, selection = {}, spellEntri
 }
 
 /** Use feat-specific casting ability for that spell without changing class casting stats. */
-export function spellcastingStats(systemData = {}, spellData = {}, classItems = []) {
+export function spellcastingStats(systemData = {}, spellData = {}, classItems = [], combat) {
   // A spell cast from a magic item carries the stats resolved for that item (item-spellcasting.mjs).
   if (spellData.itemCast) {
     return { ability: spellData.itemCast.ability || '', dc: Number(spellData.itemCast.dc) || 0, attackBonus: Number(spellData.itemCast.attackBonus) || 0 };
   }
+  const dcBonus = innateSorceryApplies(spellData, classItems, combat) ? 1 : 0;
   const classAbility = spellcastingAbilityForClass(spellData.sourceClassIdentifier, classItems);
   const ability = MAGIC_INITIATE_ABILITIES.includes(spellData.spellcastingAbility)
     ? spellData.spellcastingAbility : classAbility || systemData.attributes?.spellcasting?.ability || 'int';
   if (ability === systemData.attributes?.spellcasting?.ability && !spellData.spellcastingAbility && !classAbility) {
     return {
       ability,
-      dc: Number(systemData.attributes?.spellcasting?.dc) || 0,
+      dc: (Number(systemData.attributes?.spellcasting?.dc) || 0) + dcBonus,
       attackBonus: Number(systemData.attributes?.spellcasting?.attackBonus) || 0,
     };
   }
@@ -60,7 +62,8 @@ export function spellcastingStats(systemData = {}, spellData = {}, classItems = 
   const modifier = Number.isFinite(Number(abilityData.modifier))
     ? Number(abilityData.modifier) : Math.floor(((Number(abilityData.value) || 10) - 10) / 2);
   const proficiency = Number(systemData.attributes?.prof?.value) || 0;
-  return { ability, dc: 8 + proficiency + modifier, attackBonus: proficiency + modifier };
+  const { itemDc, itemAttack } = systemData.attributes?.spellcasting || {}; // held magic items
+  return { ability, dc: 8 + proficiency + modifier + dcBonus + (Number(itemDc) || 0), attackBonus: proficiency + modifier + (Number(itemAttack) || 0) };
 }
 
 export function buildMagicInitiateSpellData(entry, choice) {

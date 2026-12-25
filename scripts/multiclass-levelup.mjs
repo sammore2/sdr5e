@@ -1,4 +1,6 @@
+import { classFeatureIdentifier } from './class-feature-identity.mjs';
 import { multiclassProficiencyChoiceContext } from './class-proficiencies.mjs';
+import { passiveHpPerLevel } from './passive-health-bonus.mjs';
 import { multiclassEntryHitDicePatch, multiclassLevelHitPointGain } from './hit-die-mechanics.mjs';
 import { resolveMulticlassPrerequisites } from './progression.mjs';
 import { selectClassFeaturesToGrant } from './class-feature-grants.mjs';
@@ -67,13 +69,16 @@ export function resolveMulticlassLevelUpPlan({
   if (!Number.isInteger(totalLevel) || totalLevel < 1 || totalLevel >= 20) errors.push({ code: 'character-level-cap', totalLevel });
 
   let hpGain = null;
+  let hpBaseGain = null;
+  const hpPerLevelBonus = passiveHpPerLevel(currentItems);
   let hitDiceNext = null;
   let features = { candidates: [], compatible: [], selected: [], skippedSourceCount: 0 };
   try {
     const conScore = Number(actorSystemData.abilities?.con?.value ?? actorSystemData.abilities?.con) || 10;
     const conModifier = Number.isFinite(Number(actorSystemData.abilities?.con?.modifier))
       ? Number(actorSystemData.abilities.con.modifier) : Math.floor((conScore - 10) / 2);
-    hpGain = multiclassLevelHitPointGain(classData.hitDie, conModifier, { roll: hitDieRoll });
+    hpBaseGain = multiclassLevelHitPointGain(classData.hitDie, conModifier, { roll: hitDieRoll });
+    hpGain = hpBaseGain + hpPerLevelBonus;
   } catch (error) {
     errors.push({ code: 'invalid-hit-point-preview', message: error.message });
   }
@@ -141,7 +146,7 @@ export function resolveMulticlassLevelUpPlan({
     : { valid: classIdentifier !== 'warlock', reason: 'invocation-feature-missing', invocation: null };
   if (invocationFeature && !warlockInvocation.valid) blockers.push({ code: 'warlock-invocation-choice-required' });
   if (!invocationFeature && classIdentifier === 'warlock') blockers.push({ code: 'warlock-invocation-feature-missing' });
-  const masteryFeature = features.selected.find((entry) => entry.data?.identifier === 'weapon-mastery');
+  const masteryFeature = features.selected.find((entry) => classFeatureIdentifier(entry.data ?? {}) === 'weapon-mastery');
   let weaponMastery = { valid: true, choices: [], options: [], required: 0 };
   if (masteryFeature) {
     weaponMastery = resolveWeaponMasteryChoices(classIdentifier, weaponMasterySelection,
@@ -153,7 +158,8 @@ export function resolveMulticlassLevelUpPlan({
 
   const currentHp = Number(health.value);
   const currentMaxHp = Number(health.max);
-  const canPreviewHp = Number.isFinite(currentHp) && Number.isFinite(currentMaxHp) && currentMaxHp >= currentHp && hpGain !== null;
+  const currentEffectiveMaxHp = currentMaxHp + hpPerLevelBonus * totalLevel;
+  const canPreviewHp = Number.isFinite(currentHp) && Number.isFinite(currentMaxHp) && currentEffectiveMaxHp >= currentHp && hpGain !== null;
   if (!canPreviewHp) errors.push({ code: 'invalid-current-health' });
   const currentProficiency = Number(actorSystemData.attributes?.prof?.value) || Math.floor((totalLevel - 1) / 4) + 2;
   const nextLevel = totalLevel + 1;
@@ -178,11 +184,15 @@ export function resolveMulticlassLevelUpPlan({
         gain: hpGain,
         current: currentHp,
         maximum: currentMaxHp,
-        afterLevelUp: { current: currentHp + hpGain, maximum: currentMaxHp + hpGain },
+        afterLevelUp: {
+          current: currentHp + hpGain,
+          rawMaximum: currentMaxHp + hpBaseGain,
+          maximum: currentMaxHp + hpBaseGain + hpPerLevelBonus * (totalLevel + 1),
+        },
       } : null,
       hitDice: hitDiceNext,
       classItem,
-      features: features.selected.map((entry) => ({ name: entry.name, data: entry.data?.identifier === 'weapon-mastery'
+      features: features.selected.map((entry) => ({ name: entry.name, data: classFeatureIdentifier(entry.data ?? {}) === 'weapon-mastery'
         ? { ...entry.data, masteredWeaponIdentifiers: [...weaponMastery.choices] }
         : classIdentifier === 'rogue' && entry.data?.identifier === 'expertise'
         ? { ...entry.data, selectedExpertiseSkills: [...rogueChoice.expertise.selected] }
@@ -257,7 +267,7 @@ export function createMulticlassLevelUpJournal({
     ? resolveRangerFavoredEnemySpell(spellEntries, spellSelection.prepared || [])
     : { valid: true, spell: null };
   if (!rangerFavoredEnemy.valid) errors.push({ code: 'invalid-ranger-favored-enemy-spell', reason: rangerFavoredEnemy.reason });
-  if (classIdentifier === 'ranger' && !(featureEntries || []).some((entry) => entry.data?.identifier === 'favored-enemy')) {
+  if (classIdentifier === 'ranger' && !(featureEntries || []).some((entry) => classFeatureIdentifier(entry.data ?? {}) === 'favored-enemy')) {
     errors.push({ code: 'missing-ranger-favored-enemy-feature' });
   }
   const warlockInvocation = classIdentifier === 'warlock'
@@ -306,7 +316,7 @@ export function createMulticlassLevelUpJournal({
       ? { ...feature.data,
         bardicInspirationDie: bardicInspirationDieAtLevel(1),
         uses: syncBardicInspiration(feature.data.uses, charismaScore, 1),
-        mechanicsSupport: { ...(feature.data.mechanicsSupport || {}), manualNoticeKey: 'SDR5E.ClassFeatures.BardicInspirationManual' },
+        mechanicsSupport: { ...(feature.data.mechanicsSupport || {}), manualNoticeKey: 'SRD5E.ClassFeatures.BardicInspirationManual' },
       }
       : feature.data?.identifier === 'fighting-style'
       || (classIdentifier === 'fighter' && feature.name === 'Fighting Style')
@@ -319,7 +329,7 @@ export function createMulticlassLevelUpJournal({
         ...(primalOrder.extraCantrip ? { selectedCantripIdentifier: primalOrder.extraCantrip.data.identifier } : {}) }
       : feature.data?.identifier === 'eldritch-invocations'
       ? { ...feature.data, selectedInvocationIdentifier: warlockInvocation.invocation.identifier }
-      : classIdentifier === 'ranger' && feature.data?.identifier === 'favored-enemy'
+      : classIdentifier === 'ranger' && classFeatureIdentifier(feature.data ?? {}) === 'favored-enemy'
       ? { ...feature.data, uses: syncRangerFavoredEnemyUses(feature.data.uses, 1) }
       : feature.data;
     operations.push({ key: `feature-${index + 1}`, kind: 'create-item',
@@ -369,7 +379,7 @@ export function createMulticlassLevelUpJournal({
       identifier: `warlock-invocation-${warlockInvocation.invocation.identifier}`,
       source: 'SRD 5.2 (CC-BY-4.0)', sourceClassIdentifier: 'warlock', acquiredAtClassLevel: 1,
       description: warlockInvocation.invocation.summary, effectAutomation: 'manual',
-      mechanicsSupport: { status: 'manual', manualNoticeKey: 'SDR5E.ClassFeatures.WarlockInvocationManual' },
+      mechanicsSupport: { status: 'manual', manualNoticeKey: 'SRD5E.ClassFeatures.WarlockInvocationManual' },
     },
   } });
   for (const [index, spell] of spellItems.entries()) {
@@ -387,7 +397,7 @@ export function createMulticlassLevelUpJournal({
   systemData.resources.health = {
     ...health,
     value: preliminary.preview.hitPoints.afterLevelUp.current,
-    max: preliminary.preview.hitPoints.afterLevelUp.maximum,
+    max: preliminary.preview.hitPoints.afterLevelUp.rawMaximum,
   };
   systemData.resources.hitDice = preliminary.preview.hitDice;
   systemData.proficiencies ||= {};

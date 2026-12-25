@@ -69,6 +69,19 @@ export function cpToCoins(cp) {
 
 export const walletCp = (currency) => priceToCp(currency || {});
 
+/** The coins an actor has. A character keeps them where its sheet shows them (`details.gp.value`); the others in `currency`. */
+export function moneyOf(actor) {
+  const sd = actor?.systemData || {};
+  if (actor?.type !== 'character') return sd.currency || {};
+  return Object.fromEntries(COINS_DESC.map((coin) => [coin, Number(sd.details?.[coin]?.value) || 0]));
+}
+
+/** The `systemData` patch that sets an actor's coins, in the same place `moneyOf` reads them. */
+export function moneyPatch(actor, currency) {
+  if (actor?.type !== 'character') return { currency };
+  return { details: Object.fromEntries(COINS_DESC.map((coin) => [coin, { value: Number(currency?.[coin]) || 0 }])) };
+}
+
 /** Pays `costCp` from a wallet. Keeps the largest coins it can, and gives the change in SP and CP. null if short. */
 export function spendFromWallet(currency, costCp) {
   const have = Object.fromEntries(COINS_DESC.map((coin) => [coin, Math.max(0, Math.floor(Number(currency?.[coin]) || 0))]));
@@ -133,12 +146,12 @@ export function planPurchase({ merchant, buyer, itemId, quantity }) {
   const unit = unitBuyCp(item, config);
   if (unit <= 0) return { ok: false, reason: 'NotForSale' };
   const cost = unit * qty;
-  const buyerCurrency = spendFromWallet(buyer?.systemData?.currency, cost);
+  const buyerCurrency = spendFromWallet(moneyOf(buyer), cost);
   if (!buyerCurrency) return { ok: false, reason: 'NotEnoughMoney', cost };
   const buyerStack = stackable(item) ? (buyer.items || []).find((entry) => sameStack(entry, item)) || null : null;
   return {
     ok: true, item, cost, quantity: qty, buyerCurrency, buyerStack,
-    merchantCurrency: addToWallet(merchant.systemData?.currency, cost),
+    merchantCurrency: addToWallet(moneyOf(merchant), cost),
     stockQuantity: stock - qty,
   };
 }
@@ -156,11 +169,11 @@ export function planSale({ merchant, seller, itemId, quantity }) {
   const unit = unitSellCp(item, config);
   if (unit <= 0) return { ok: false, reason: 'NoValue' };
   const payout = unit * qty;
-  const merchantCurrency = spendFromWallet(merchant.systemData?.currency, payout);
+  const merchantCurrency = spendFromWallet(moneyOf(merchant), payout);
   if (!merchantCurrency) return { ok: false, reason: 'MerchantShort', cost: payout };
   return {
     ok: true, item, cost: payout, quantity: qty, merchantCurrency,
-    sellerCurrency: addToWallet(seller.systemData?.currency, payout),
+    sellerCurrency: addToWallet(moneyOf(seller), payout),
     sellerQuantity: owned - qty,
     merchantStack: (merchant.items || []).find((entry) => sameStack(entry, item)) || null,
   };

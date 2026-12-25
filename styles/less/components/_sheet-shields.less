@@ -1,5 +1,5 @@
 // Ability & AC heater shields + parchment item/spell contrast (ported from b6f19ca & 812187d so gulp css preserves them).
-.sdrn-header-abilities {
+.srdn-header-abilities {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 8px;
@@ -10,7 +10,7 @@
   width: 100%;
 }
 
-.sdrn-mini-ability {
+.srdn-mini-ability {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -22,7 +22,7 @@
   padding: 0;
 }
 
-.sdrn-mini-abbr {
+.srdn-mini-abbr {
   font-size: 10px;
   font-weight: 800;
   color: #dfcaa2;
@@ -33,7 +33,7 @@
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }
 
-.sdrn-ability-shield {
+.srdn-ability-shield {
   --shield-shape: polygon(50% 0, 100% 10%, 100% 66%, 50% 100%, 0 66%, 0 10%);
   position: relative;
   isolation: isolate;
@@ -81,7 +81,7 @@
   }
 }
 
-.sdrn-mini-score-wrap {
+.srdn-mini-score-wrap {
   background: rgba(18, 16, 22, 0.85);
   border: 1px solid rgba(201, 161, 90, 0.35);
   border-radius: 4px;
@@ -92,7 +92,7 @@
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
   width: 38px;
 
-  input.sdrn-mini-score {
+  input.srdn-mini-score {
     width: 100% !important;
     background: transparent !important;
     border: none !important;
@@ -113,7 +113,7 @@
   }
 }
 
-.sdrn-ac-shield-wrap {
+.srdn-ac-shield-wrap {
   --shield-shape: polygon(50% 0, 100% 10%, 100% 66%, 50% 100%, 0 66%, 0 10%);
   position: relative;
   isolation: isolate;
@@ -138,11 +138,11 @@
   }
 }
 
-.sdrn-sheet input.sdrn-ac-circle,
-.sdrn-root input.sdrn-ac-circle,
-.loom-window-body .sdrn-root input.sdrn-ac-circle,
-.sdrn-col-portrait input.sdrn-ac-circle,
-.sdrn-ac-shield-wrap input.sdrn-ac-circle {
+.srdn-sheet input.srdn-ac-circle,
+.srdn-root input.srdn-ac-circle,
+.loom-window-body .srdn-root input.srdn-ac-circle,
+.srdn-col-portrait input.srdn-ac-circle,
+.srdn-ac-shield-wrap input.srdn-ac-circle {
   width: 44px !important;
   height: 38px !important;
   flex: none;
@@ -161,9 +161,9 @@
 }
 
 // Feature, spell, and item buttons on parchment: strong dark ink with hover red
-.sdrn-root .sdrn-feature-row .sdrn-item-name-btn,
-.sdrn-root .sdrn-item-row .sdrn-item-name-btn,
-.sdrn-feature-group .sdrn-item-name-btn {
+.srdn-root .srdn-feature-row .srdn-item-name-btn,
+.srdn-root .srdn-item-row .srdn-item-name-btn,
+.srdn-feature-group .srdn-item-name-btn {
   color: #1a1410 !important;
   font-weight: 700 !important;
 
@@ -174,17 +174,17 @@
 }
 
 // Actions tab combat layout (ported from 1d96305; lost when ca8e7c0 rebuilt the CSS from LESS).
-.sdrn-actions-overview {
+.srdn-actions-overview {
   margin-bottom: 8px;
   padding: 8px 12px;
 }
-.sdrn-actions-overview-row {
+.srdn-actions-overview-row {
   display: flex;
   gap: 16px;
   align-items: center;
   flex-wrap: wrap;
 }
-.sdrn-overview-pill {
+.srdn-overview-pill {
   font-size: 11px;
   color: #5c4524;
   font-weight: 700;
@@ -197,31 +197,31 @@
     font-size: 13px;
   }
 }
-.sdrn-combat-attack-row {
+.srdn-combat-attack-row {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 6px 8px;
   border-bottom: 1px dashed rgba(0, 0, 0, 0.12);
 
-  .sdrn-item-details {
+  .srdn-item-details {
     flex: 1;
     display: flex;
     flex-direction: column;
     min-width: 0;
   }
-  .sdrn-item-sub {
+  .srdn-item-sub {
     font-size: 10px;
     color: #7d6032;
     margin-top: 1px;
   }
-  .sdrn-item-actions {
+  .srdn-item-actions {
     display: flex;
     align-items: center;
     gap: 4px;
   }
 }
-.sdrn-badge-equipped {
+.srdn-badge-equipped {
   display: inline-block;
   padding: 1px 5px;
   background: rgba(46, 125, 50, 0.15);
@@ -233,14 +233,14 @@
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
-.sdrn-btn-atk {
+.srdn-btn-atk {
   background: #1e3a5f !important;
   color: #e0f2fe !important;
   border-color: #3b82f6 !important;
 
   &:hover { background: #2563eb !important; }
 }
-.sdrn-btn-dmg {
+.srdn-btn-dmg {
   background: #7f1d1d !important;
   color: #fee2e2 !important;
   border-color: #ef4444 !important;

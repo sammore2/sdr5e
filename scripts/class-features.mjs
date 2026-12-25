@@ -1,5 +1,5 @@
 // ══════════════════════════════════════════════════════════════════════════
-// SDR5E — scripts/class-features.mjs
+// SRD5E — scripts/class-features.mjs
 //
 // Grants the class-feature items a character unlocks between two class
 // levels (character creation starting above level 1, or a Level Up wizard
@@ -14,7 +14,8 @@
 // ══════════════════════════════════════════════════════════════════════════
 
 import { api } from '/_loom/sdk/index.js';
-import { selectClassFeaturesToGrant } from './class-feature-grants.mjs';
+import { classFeatureIdentifier } from './class-feature-identity.mjs';
+import { classFeatureToSupersede, selectClassFeaturesToGrant } from './class-feature-grants.mjs';
 import { syncRageUses } from './rage-mechanics.mjs';
 import { bardicInspirationDieAtLevel, syncBardicInspiration } from './bardic-inspiration.mjs';
 import { rangerFavoredEnemyUsesAtLevel, syncRangerFavoredEnemyUses } from './ranger-favored-enemy.mjs';
@@ -60,48 +61,40 @@ export async function grantClassFeatures(worldId, actorId, classIdentifier, from
     }
   }
   if (skippedSourceCount > 0) {
-    const message = window.Loom?.i18n?.localize?.('SDR5E.Progression.UnverifiedClassFeaturesSkipped');
+    const message = window.Loom?.i18n?.localize?.('SRD5E.Progression.UnverifiedClassFeaturesSkipped');
     if (message) window.Loom?.showToast?.(`${message} (${skippedSourceCount})`, 'warning');
   }
 
   for (const entry of unlocked) {
-    const weaponMastery = entry.data?.identifier === 'weapon-mastery' && weaponMasterySelections
+    const weaponMastery = classFeatureIdentifier(entry.data ?? {}) === 'weapon-mastery' && weaponMasterySelections
       ? resolveWeaponMasteryFeatureData(classIdentifier, toLevel, entry.data, weaponMasterySelections,
         weaponMasteryProficiencies) : null;
     if (weaponMastery && !weaponMastery.valid) {
       throw new Error(`Weapon Mastery at class level ${toLevel} requires ${weaponMastery.required} valid, distinct weapon choices.`);
     }
     const inspirationUses = classIdentifier === 'bard' && entry.data?.identifier === 'bardic-inspiration'
-      ? syncBardicInspiration(entry.data.uses, charismaScore) : null;
-    let entryData = entry.data?.identifier === 'rage'
+      ? syncBardicInspiration(entry.data.uses, charismaScore, toLevel) : null;
+    let entryData = classFeatureIdentifier(entry.data ?? {}) === 'rage'
       ? { ...entry.data, uses: syncRageUses(entry.data.uses, toLevel) }
       : classIdentifier === 'bard' && entry.data?.identifier === 'bardic-inspiration'
       ? { ...entry.data,
         uses: inspirationUses,
         bardicInspirationDie: bardicInspirationDieAtLevel(toLevel),
-        mechanicsSupport: { ...(entry.data.mechanicsSupport || {}), manualNoticeKey: 'SDR5E.ClassFeatures.BardicInspirationManual' },
+        mechanicsSupport: { ...(entry.data.mechanicsSupport || {}), manualNoticeKey: 'SRD5E.ClassFeatures.BardicInspirationManual' },
       }
       : classIdentifier === 'bard' && entry.data?.identifier === 'bard-expertise'
       ? { ...entry.data, selectedExpertiseSkills: bardExpertiseSelections[Number(entry.data.levelGained)] }
-      : classIdentifier === 'ranger' && entry.data?.identifier === 'favored-enemy'
+      : classIdentifier === 'ranger' && classFeatureIdentifier(entry.data ?? {}) === 'favored-enemy'
       ? { ...entry.data, uses: syncRangerFavoredEnemyUses(entry.data.uses, toLevel) }
-      : classIdentifier === 'monk' && entry.data?.identifier === 'monks-focus'
+      : classIdentifier === 'monk' && classFeatureIdentifier(entry.data ?? {}) === 'monks-focus'
       ? { ...entry.data, uses: syncMonkFocusUses(entry.data.uses, toLevel) }
       : weaponMastery
       ? weaponMastery.data
       : entry.data;
     // Choices made in the creation wizard (Divine Order, Fighting Style, ...), keyed by feature identifier.
-    const patch = featurePatches[entry.data?.identifier];
+    const patch = featurePatches[classFeatureIdentifier(entry.data || {})];
     if (patch) Object.assign(entryData === entry.data ? (entryData = { ...entry.data }) : entryData, patch);
-    // Scaling tiers (Action Surge's 2nd use, Extra Attack's 3rd/4th attack,
-    // etc.) replace the earlier item's data instead of adding a duplicate —
-    // matched by name since that's the only stable link between compendium
-    // tiers (no parent/child item relationship exists in this engine yet).
-    const supersedes = entry.data?.supersedesName;
-    const existing = supersedes ? existingItems.find((i) => {
-      const data = i.system || i.data || {};
-      return i.name === supersedes && data.classIdentifier === classIdentifier;
-    }) : null;
+    const existing = classFeatureToSupersede(entryData, existingItems);
     if (existing) {
       await api.put(`/items/${existing.id}`, { name: entry.name, data: entryData });
       existing.name = entry.name; // keep local list consistent for any later tier in this same batch
@@ -113,7 +106,7 @@ export async function grantClassFeatures(worldId, actorId, classIdentifier, from
       const created = await api.post('/items', { worldId, name: entry.name, type: 'feature', imgUrl: entry.imgUrl || '', data: entryData, actorId });
       const createdId = created?.data?.id || created?.id;
       if (!createdId) throw new Error(`Could not add class feature: ${entry.name}.`);
-      existingItems.push({ id: createdId, name: entry.name, data: entryData });
+      existingItems.push({ id: createdId, name: entry.name, type: 'feature', data: entryData });
     }
   }
 
@@ -125,7 +118,7 @@ export async function grantClassFeatures(worldId, actorId, classIdentifier, from
   }
 
   if (classIdentifier === 'barbarian') {
-    const rage = existingItems.find((item) => (item.system || item.data || {}).identifier === 'rage');
+    const rage = existingItems.find((item) => classFeatureIdentifier(item.system || item.data || {}) === 'rage');
     const rageData = rage && (rage.system || rage.data || {});
     if (rage && rageData) {
       const nextData = { ...rageData, uses: syncRageUses(rageData.uses, toLevel) };
@@ -143,9 +136,9 @@ export async function grantClassFeatures(worldId, actorId, classIdentifier, from
     });
     if (!inspiration) throw new Error('Bardic Inspiration was not granted; Bard progression remains incomplete.');
     const inspirationData = inspiration.system || inspiration.data || {};
-    const nextUses = syncBardicInspiration(inspirationData.uses, charismaScore);
+    const nextUses = syncBardicInspiration(inspirationData.uses, charismaScore, toLevel);
     const nextData = { ...inspirationData, uses: nextUses, bardicInspirationDie: bardicInspirationDieAtLevel(toLevel),
-      mechanicsSupport: { ...(inspirationData.mechanicsSupport || {}), manualNoticeKey: 'SDR5E.ClassFeatures.BardicInspirationManual' } };
+      mechanicsSupport: { ...(inspirationData.mechanicsSupport || {}), manualNoticeKey: 'SRD5E.ClassFeatures.BardicInspirationManual' } };
     if (JSON.stringify(nextData) !== JSON.stringify(inspirationData)) {
       await api.put(`/items/${inspiration.id}`, { data: nextData });
       setItemSystemData(inspiration, nextData);
@@ -155,7 +148,7 @@ export async function grantClassFeatures(worldId, actorId, classIdentifier, from
   if (classIdentifier === 'ranger' && toLevel >= 1) {
     const favoredEnemy = existingItems.find((item) => {
       const data = item.system || item.data || {};
-      return item.type === 'feature' && data.classIdentifier === 'ranger' && data.identifier === 'favored-enemy';
+      return item.type === 'feature' && data.classIdentifier === 'ranger' && classFeatureIdentifier(data) === 'favored-enemy';
     });
     if (!favoredEnemy) throw new Error('Favored Enemy was not granted; Ranger progression remains incomplete.');
     const data = favoredEnemy.system || favoredEnemy.data || {};
@@ -170,7 +163,7 @@ export async function grantClassFeatures(worldId, actorId, classIdentifier, from
   if (classIdentifier === 'monk' && toLevel >= 2) {
     const focus = existingItems.find((item) => {
       const data = item.system || item.data || {};
-      return data.classIdentifier === 'monk' && data.identifier === 'monks-focus';
+      return data.classIdentifier === 'monk' && classFeatureIdentifier(data) === 'monks-focus';
     });
     if (!focus) throw new Error("Monk's Focus was not granted; Monk progression remains incomplete.");
     const data = focus.system || focus.data || {};

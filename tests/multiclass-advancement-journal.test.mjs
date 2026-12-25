@@ -45,7 +45,7 @@ test('reconciles an uncertain class-item creation only from its exact stable ope
   const marker = journal.operations[0].operationId;
   const reconciled = reconcileMulticlassAdvancementJournal(journal, {
     actor: { id: 'actor-1', systemData: { details: { level: 2 } } },
-    items: [{ id: 'class-item-1', name: 'Fighter', type: 'class', data: { sdr5eProgressionOperationId: marker } }],
+    items: [{ id: 'class-item-1', name: 'Fighter', type: 'class', data: { srd5eProgressionOperationId: marker } }],
   });
 
   assert.equal(reconciled.status, 'complete');
@@ -71,8 +71,8 @@ test('blocks recovery when an uncertain class-item write has no unique marker ma
   const duplicate = reconcileMulticlassAdvancementJournal(makeJournal(), {
     actor: { id: 'actor-1' },
     items: [
-      { id: 'class-a', data: { sdr5eProgressionOperationId: 'advance-2:new-class' } },
-      { id: 'class-b', data: { sdr5eProgressionOperationId: 'advance-2:new-class' } },
+      { id: 'class-a', data: { srd5eProgressionOperationId: 'advance-2:new-class' } },
+      { id: 'class-b', data: { srd5eProgressionOperationId: 'advance-2:new-class' } },
     ],
   });
 
@@ -101,7 +101,7 @@ test('resumes an uncertain item write from the exact persisted marker without re
     storage,
     readSnapshot: async () => ({
       actor: { id: 'actor-1' },
-      items: [{ id: 'new-class-id', name: 'Fighter', type: 'class', data: { sdr5eProgressionOperationId: 'advance-3:class-item' } }],
+      items: [{ id: 'new-class-id', name: 'Fighter', type: 'class', data: { srd5eProgressionOperationId: 'advance-3:class-item' } }],
     }),
     applyOperation: async () => { createCalls++; return { id: 'duplicate' }; },
   });
@@ -154,7 +154,7 @@ test('reconciles an uncertain actor update from its exact stable operation marke
   const completed = await runMulticlassAdvancementJournal(journal, {
     storage,
     readSnapshot: async () => ({
-      actor: { id: 'actor-1', flags: { sdr5e: { multiclassProgressionOperationId: 'advance-5:actor-update' } } },
+      actor: { id: 'actor-1', flags: { srd5e: { multiclassProgressionOperationId: 'advance-5:actor-update' } } },
       items: [],
     }),
     applyOperation: async () => { updateCalls++; return { id: 'actor-1' }; },
@@ -182,7 +182,7 @@ test('checkpoints actor updates before applying them and includes the reconcilia
     applyOperation: async (operation) => {
       const saved = JSON.parse(storage.getItem(multiclassAdvancementJournalKey('world-1', 'actor-1')));
       assert.equal(saved.operations[0].status, 'in-flight');
-      assert.equal(operation.payload.flags.sdr5e.multiclassProgressionOperationId, 'advance-6:actor-update');
+      assert.equal(operation.payload.flags.srd5e.multiclassProgressionOperationId, 'advance-6:actor-update');
       return { id: 'actor-1' };
     },
   });

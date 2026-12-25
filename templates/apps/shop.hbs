@@ -1,75 +1,75 @@
-<div class="sdrn-shop-root">
+<div class="srdn-shop-root">
   {{#if _error}}
-    <p class="sdrn-shop-error">{{_error}}</p>
+    <p class="srdn-shop-error">{{_error}}</p>
   {{else if _loading}}
-    <p class="sdrn-shop-loading"><i class="fas fa-spinner fa-spin"></i> {{_l.loading}}</p>
+    <p class="srdn-shop-loading"><i class="fas fa-spinner fa-spin"></i> {{_l.loading}}</p>
   {{else}}
-    <div class="sdrn-shop-head">
-      <label class="sdrn-shop-buyer">
+    <div class="srdn-shop-head">
+      <label class="srdn-shop-buyer">
         <span>{{_l.character}}</span>
         <select name="shop-buyer">
           {{#each _buyers}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}
         </select>
       </label>
-      <div class="sdrn-shop-wallet"><span>{{_l.wallet}}</span> <strong>{{_wallet}}</strong></div>
+      <div class="srdn-shop-wallet"><span>{{_l.wallet}}</span> <strong>{{_wallet}}</strong></div>
     </div>
-    <div class="sdrn-shop-tabs">
-      <button type="button" class="sdrn-shop-tab {{#if _tabBuy}}active{{/if}}" data-action="shop-tab" data-tab="buy"><i class="fas fa-store"></i> {{_l.buy}}</button>
-      <button type="button" class="sdrn-shop-tab {{#if _tabSell}}active{{/if}}" data-action="shop-tab" data-tab="sell"><i class="fas fa-coins"></i> {{_l.sell}}</button>
+    <div class="srdn-shop-tabs">
+      <button type="button" class="srdn-shop-tab {{#if _tabBuy}}active{{/if}}" data-action="shop-tab" data-tab="buy"><i class="fas fa-store"></i> {{_l.buy}}</button>
+      <button type="button" class="srdn-shop-tab {{#if _tabSell}}active{{/if}}" data-action="shop-tab" data-tab="sell"><i class="fas fa-coins"></i> {{_l.sell}}</button>
     </div>
 
     {{#if _categories.length}}
-      <div class="sdrn-shop-cats">
+      <div class="srdn-shop-cats">
         {{#each _categories}}
-          <button type="button" class="sdrn-shop-cat {{#if active}}active{{/if}}" data-action="shop-cat" data-cat="{{id}}">{{label}} <small>({{count}})</small></button>
+          <button type="button" class="srdn-shop-cat {{#if active}}active{{/if}}" data-action="shop-cat" data-cat="{{id}}">{{label}} <small>({{count}})</small></button>
         {{/each}}
       </div>
     {{/if}}
 
     {{#if _tabBuy}}
-      <div class="sdrn-shop-list">
+      <div class="srdn-shop-list">
         {{#each _stock}}
-          <div class="sdrn-shop-row {{#if soldOut}}is-out{{/if}} {{#if magical}}is-magic{{/if}}" data-tooltip-type="sdr5e-shop-card" data-tooltip-key="{{../_merchantId}}:{{id}}">
-            <div class="sdrn-shop-slot">
-              {{#if imgUrl}}<img class="sdrn-shop-icon" src="{{imgUrl}}" alt="" />{{else}}<i class="sdrn-shop-icon fas fa-box"></i>{{/if}}
-              <span class="sdrn-shop-badge">{{#if soldOut}}0{{else}}×{{quantity}}{{/if}}</span>
+          <div class="srdn-shop-row {{#if soldOut}}is-out{{/if}} {{#if magical}}is-magic{{/if}}" data-tooltip-type="srd5e-shop-card" data-tooltip-key="{{../_merchantId}}:{{id}}">
+            <div class="srdn-shop-slot">
+              {{#if imgUrl}}<img class="srdn-shop-icon" src="{{imgUrl}}" alt="" />{{else}}<i class="srdn-shop-icon fas fa-box"></i>{{/if}}
+              <span class="srdn-shop-badge">{{#if soldOut}}0{{else}}×{{quantity}}{{/if}}</span>
             </div>
-            <div class="sdrn-shop-name">
+            <div class="srdn-shop-name">
               <span>{{name}}</span>
               <small>{{#if soldOut}}{{../_l.soldOut}}{{else}}{{../_l.inStock}}: {{quantity}}{{/if}}</small>
             </div>
-            <div class="sdrn-shop-price">{{#if forSale}}{{price}} <small>{{../_l.each}}</small>{{else}}{{../_l.notForSale}}{{/if}}</div>
-            <div class="sdrn-shop-actions">
-              <input type="number" class="sdrn-shop-qty" data-qty-for="{{id}}" value="1" min="1" max="{{quantity}}" {{#if soldOut}}disabled{{/if}} />
-              <button type="button" class="sdrn-shop-btn" data-action="shop-buy" data-id="{{id}}" {{#if soldOut}}disabled{{/if}}{{#unless forSale}}disabled{{/unless}}{{#if ../_busy}}disabled{{/if}}>{{../_l.buy}}</button>
+            <div class="srdn-shop-price">{{#if forSale}}{{price}} <small>{{../_l.each}}</small>{{else}}{{../_l.notForSale}}{{/if}}</div>
+            <div class="srdn-shop-actions">
+              <input type="number" class="srdn-shop-qty" data-qty-for="{{id}}" value="1" min="1" max="{{quantity}}" {{#if soldOut}}disabled{{/if}} />
+              <button type="button" class="srdn-shop-btn" data-action="shop-buy" data-id="{{id}}" {{#if soldOut}}disabled{{/if}}{{#unless forSale}}disabled{{/unless}}{{#if ../_busy}}disabled{{/if}}>{{../_l.buy}}</button>
             </div>
           </div>
         {{else}}
-          <p class="sdrn-shop-empty">{{_l.empty}}</p>
+          <p class="srdn-shop-empty">{{_l.empty}}</p>
         {{/each}}
       </div>
     {{/if}}
 
     {{#if _tabSell}}
-      <div class="sdrn-shop-list">
+      <div class="srdn-shop-list">
         {{#each _sellable}}
-          <div class="sdrn-shop-row {{#if magical}}is-magic{{/if}}" data-tooltip-type="sdr5e-shop-card" data-tooltip-key="{{../_merchantId}}:{{id}}">
-            <div class="sdrn-shop-slot">
-              {{#if imgUrl}}<img class="sdrn-shop-icon" src="{{imgUrl}}" alt="" />{{else}}<i class="sdrn-shop-icon fas fa-box"></i>{{/if}}
-              <span class="sdrn-shop-badge">×{{quantity}}</span>
+          <div class="srdn-shop-row {{#if magical}}is-magic{{/if}}" data-tooltip-type="srd5e-shop-card" data-tooltip-key="{{../_merchantId}}:{{id}}">
+            <div class="srdn-shop-slot">
+              {{#if imgUrl}}<img class="srdn-shop-icon" src="{{imgUrl}}" alt="" />{{else}}<i class="srdn-shop-icon fas fa-box"></i>{{/if}}
+              <span class="srdn-shop-badge">×{{quantity}}</span>
             </div>
-            <div class="sdrn-shop-name">
+            <div class="srdn-shop-name">
               <span>{{name}}</span>
               <small>{{../_l.owned}}: {{quantity}}</small>
             </div>
-            <div class="sdrn-shop-price">{{#if hasValue}}{{price}} <small>{{../_l.each}}</small>{{else}}{{../_l.noValue}}{{/if}}</div>
-            <div class="sdrn-shop-actions">
-              <input type="number" class="sdrn-shop-qty" data-qty-for="{{id}}" value="1" min="1" max="{{quantity}}" />
-              <button type="button" class="sdrn-shop-btn" data-action="shop-sell" data-id="{{id}}" {{#unless hasValue}}disabled{{/unless}}{{#if ../_busy}}disabled{{/if}}>{{../_l.sell}}</button>
+            <div class="srdn-shop-price">{{#if hasValue}}{{price}} <small>{{../_l.each}}</small>{{else}}{{../_l.noValue}}{{/if}}</div>
+            <div class="srdn-shop-actions">
+              <input type="number" class="srdn-shop-qty" data-qty-for="{{id}}" value="1" min="1" max="{{quantity}}" />
+              <button type="button" class="srdn-shop-btn" data-action="shop-sell" data-id="{{id}}" {{#unless hasValue}}disabled{{/unless}}{{#if ../_busy}}disabled{{/if}}>{{../_l.sell}}</button>
             </div>
           </div>
         {{else}}
-          <p class="sdrn-shop-empty">{{_l.nothingToSell}}</p>
+          <p class="srdn-shop-empty">{{_l.nothingToSell}}</p>
         {{/each}}
       </div>
     {{/if}}

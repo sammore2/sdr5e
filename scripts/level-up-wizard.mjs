@@ -1,5 +1,6 @@
+import { classFeatureIdentifier } from './class-feature-identity.mjs';
 // ══════════════════════════════════════════════════════════════════════════
-// SDR5E — scripts/level-up-wizard.mjs
+// SRD5E — scripts/level-up-wizard.mjs
 // Component Version: 0.2.0
 //
 // Level up guiado pra um personagem já existente — mesmo padrão do
@@ -19,17 +20,18 @@
 import { LoomHandlebarsMixin, LoomActorSheet, api, windowManager, showToast } from '/_loom/sdk/index.js';
 import { ABILITY_KEYS, ABILITY_LABELS, SKILL_LABELS, subclassLevelFor, pactMagicAtLevel, SPELL_SLOT_TABLE } from './config.mjs';
 import { buildProgressionPlan, isFeatEligibleForProgression, progressionAtLevel, resolveAbilityScoreIncrease, resolveMulticlassPrerequisites } from './progression.mjs';
+import { passiveHpPerLevel } from './passive-health-bonus.mjs';
 import { featMechanicsSupport, getFeatMechanics, resolveFeatMechanicChoices, withFeatMechanics } from './feat-mechanics.mjs';
 import { getSetting } from './settings.mjs';
 import { resolveLevelUpEligibility } from './xp-progression.mjs';
 import { searchCompendiumEntries } from './utils.mjs';
 import { KNOWN_SPELLS_TABLE, KNOWN_CANTRIPS_TABLE, classSpellcastingAtLevel, classSpellcastingLevelUpAtLevel, inspectBardSpellState, inspectPreparedSpellState, inspectWizardSpellbookState, wizardSpellcastingLevelUpAtLevel, isValidMysticArcanumSpell, mysticArcanumCircleAtLevel, mysticArcanumUseState, isOnClassSpellList } from './class-spellcasting.mjs';
-import { applyPrimalChampion } from './class-feature-mechanics.mjs';
+import { applyClassCapstoneAbilityScores } from './class-feature-mechanics.mjs';
 import { planSubclassSpellGrantWrites, resolveSubclassAlwaysPreparedSpells, subclassAlwaysPreparedSpellNames, subclassSpellGrantItemData } from './subclass-spell-grants.mjs';
 import { createMulticlassLevelUpJournal, MULTICLASS_ENTRY_CLASS_IDS } from './multiclass-levelup.mjs';
 import { multiclassAdvancementApiAdapter, readMulticlassAdvancementJournal, runMulticlassAdvancementJournal } from './multiclass-advancement-journal.mjs';
 import { resolveWizardScholarChoice, WIZARD_SCHOLAR_SKILLS } from './wizard-scholar.mjs';
-import { resolveWizardSignatureSpellChoices, resolveWizardSpellMasteryChoices } from './wizard-spell-mechanics.mjs';
+import { resolveWizardSignatureSpellChoices, resolveWizardSpellMasteryChoices, spellHasActionCastingTime } from './wizard-spell-mechanics.mjs';
 import { selectClassFeaturesToGrant } from './class-feature-grants.mjs';
 import { createClassLevelUpJournal } from './wizard-levelup-journal.mjs';
 import { buildClassFeatureGrantPlan } from './class-feature-grant-plan.mjs';
@@ -47,21 +49,21 @@ import { actorClassChoiceContext, applyClassChoiceInput, buildClassChoiceViews, 
 const STEPS = ['class', 'hp', 'asi', 'subclass', 'choices', 'spells', 'review'];
 
 function localizeWizard(key) {
-  return window.Loom.i18n.localize(`SDR5E.Wizard.LevelUp.${key}`);
+  return window.Loom.i18n.localize(`SRD5E.Wizard.LevelUp.${key}`);
 }
 
-export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
+export class Srd5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
   static DEFAULT_OPTIONS = { position: { width: 480, height: 580 } };
   static PARTS = { main: { template: '/marketplace/rulesets/srd5e/templates/apps/level-up-wizard.hbs' } };
 
   constructor(props) {
     super({
       ...props,
-      id: props?.id || `sdr5e-levelup-${props?.actorId}`,
+      id: props?.id || `srd5e-levelup-${props?.actorId}`,
       title: 'Level Up',
       showFooter: false,
       resizable: true,
-      classes: ['sdrn-sheet', 'sdrn-wizard'],
+      classes: ['srdn-sheet', 'srdn-wizard'],
     });
   }
 
@@ -247,7 +249,7 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
     const isMasteryEntry = isMulticlassEntry && ['barbarian', 'fighter', 'paladin', 'ranger', 'rogue'].includes(classIdentifier);
     const currentMasteryFeature = !isMulticlassEntry ? items.find((item) => item.type === 'feature'
       && (item.system || item.data || {}).classIdentifier === classIdentifier
-      && (item.system || item.data || {}).identifier === 'weapon-mastery') : null;
+      && classFeatureIdentifier((item.system || item.data || {})) === 'weapon-mastery') : null;
     const currentMasteryData = currentMasteryFeature?.system || currentMasteryFeature?.data || {};
     const currentMasteryCount = isMulticlassEntry ? 0 : weaponMasteryCountAtLevel(classIdentifier, currentClassLevel);
     const nextMasteryCount = isMulticlassEntry ? 0 : weaponMasteryCountAtLevel(classIdentifier, nextClassLevel);
@@ -284,7 +286,7 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
 
     const classChoiceSetup = this._classChoiceSetup(sd, items, classIdentifier, currentClassLevel, nextClassLevel,
       idata?.subclassName || this._subclassPick?.name || '', isMulticlassEntry);
-    const localizeSlot = (key) => window.Loom?.i18n?.localize?.(`SDR5E.CharacterWizard.${key}`) || key;
+    const localizeSlot = (key) => window.Loom?.i18n?.localize?.(`SRD5E.CharacterWizard.${key}`) || key;
     const classChoiceViews = buildClassChoiceViews(classChoiceSetup.slots, this._classChoices, classChoiceSetup.ctx, classChoiceSetup.result, {
       title: (id) => localizeSlot(`ClassChoice.Slot.${id}`), skillLabel: (key) => SKILL_LABELS[key] || key,
     });
@@ -328,7 +330,7 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
     const spellMasteryOptions = (spellLevel) => wizardBookItems.filter((item) => {
       const data = item.system || item.data || {};
       return Number(data.spellLevel) === spellLevel && data.classes?.includes('wizard')
-        && /^1 action$/i.test(String(data.castingTime || '').trim());
+        && spellHasActionCastingTime(data);
     }).map((item) => ({ id: item.id, name: item.name, selected: String(item.id) === String(spellLevel === 1
       ? this._wizardSpellMasteryLevelOne : this._wizardSpellMasteryLevelTwo) }));
     const signatureSpellOptions = wizardBookItems.filter((item) => Number((item.system || item.data || {}).spellLevel) === 3
@@ -1006,7 +1008,7 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
     const completed = await runMulticlassAdvancementJournal(journal, { storage, ...adapter });
     if (completed.status !== 'complete') throw new Error('Multiclass advancement is not fully confirmed.');
     showToast?.(localizeWizard('ProgressionLevelUpComplete'), 'success');
-    const closeId = this.options?.id || this.id || `sdr5e-levelup-${actorId}`;
+    const closeId = this.options?.id || this.id || `srd5e-levelup-${actorId}`;
     try { windowManager.close(closeId); } catch {}
     try { if (typeof this.close === 'function') this.close(); } catch {}
   }
@@ -1062,7 +1064,7 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
     const existingFeatures = items.filter((item) => item.type === 'feature');
     const featurePlan = selectClassFeaturesToGrant(featureEntries, 'wizard', currentClassLevel, classData.levels, existingFeatures);
     if (featurePlan.skippedSourceCount) {
-      const message = window.Loom?.i18n?.localize?.('SDR5E.Progression.UnverifiedClassFeaturesSkipped');
+      const message = window.Loom?.i18n?.localize?.('SRD5E.Progression.UnverifiedClassFeaturesSkipped');
       if (message) window.Loom?.showToast?.(`${message} (${featurePlan.skippedSourceCount})`, 'warning');
     }
     const creates = [];
@@ -1139,11 +1141,11 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
     let scholarGranted = false;
     for (const entry of featurePlan.selected) {
       let data = { ...entry.data };
-      if (data.identifier === 'spell-mastery' && classData.levels === 18) {
+      if (classFeatureIdentifier(data) === 'spell-mastery' && classData.levels === 18) {
         data = { ...data, levelOneSpellId: wizardSpellMasteryChoice.levelOneId,
           levelTwoSpellId: wizardSpellMasteryChoice.levelTwoId };
       }
-      if (data.identifier === 'signature-spells' && classData.levels === 20) {
+      if (classFeatureIdentifier(data) === 'signature-spells' && classData.levels === 20) {
         data = { ...data, signatureSpellIds: wizardSignatureSpellChoice.spellIds,
           signatureSpellUses: Object.fromEntries(wizardSignatureSpellChoice.spellIds.map((id) => [id, 0])) };
       }
@@ -1246,7 +1248,7 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
         && (item.system || item.data || {}).classIdentifier === (classData.classIdentifier || (liveClassItem.system || liveClassItem.data || {}).classIdentifier))?.name || '',
     });
     if (featurePlan.skippedSourceCount) {
-      const message = window.Loom?.i18n?.localize?.('SDR5E.Progression.UnverifiedClassFeaturesSkipped');
+      const message = window.Loom?.i18n?.localize?.('SRD5E.Progression.UnverifiedClassFeaturesSkipped');
       if (message) showToast?.(`${message} (${featurePlan.skippedSourceCount})`, 'warning');
     }
 
@@ -1325,7 +1327,7 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
     }
     if (weaponMasteryProgression) {
       const masteryFeature = items.find((item) => item.id === weaponMasteryProgression.featureId
-        && item.type === 'feature' && (item.system || item.data || {}).identifier === 'weapon-mastery');
+        && item.type === 'feature' && classFeatureIdentifier((item.system || item.data || {})) === 'weapon-mastery');
       if (!masteryFeature || stable(weaponMasteryProgression.data)
         !== stable(masteryFeature.system || masteryFeature.data || {})) {
         throw new Error(localizeWizard('ProgressionActorChanged'));
@@ -1813,7 +1815,7 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
     if (masteryIncrease) {
       const masteryFeature = items.find((item) => item.type === 'feature'
         && (item.system || item.data || {}).classIdentifier === idata.classIdentifier
-        && (item.system || item.data || {}).identifier === 'weapon-mastery');
+        && classFeatureIdentifier((item.system || item.data || {})) === 'weapon-mastery');
       const masteryData = masteryFeature?.system || masteryFeature?.data || {};
       const saved = masteryData.masteredWeaponIdentifiers;
       const proficiencyTypes = sd.proficiencies?.weapons || [];
@@ -1956,7 +1958,7 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
     const resolvedClassChoices = this._classChoiceSetup(sd, items, idata.classIdentifier, currentClassLevel, nextClassLevel,
       idata.subclassName || this._subclassPick?.name || '', false).result;
     if (!resolvedClassChoices.valid) {
-      showToast?.(window.Loom.i18n.localize('SDR5E.CharacterWizard.CompleteClassChoices'), 'warning');
+      showToast?.(window.Loom.i18n.localize('SRD5E.CharacterWizard.CompleteClassChoices'), 'warning');
       return;
     }
     const entitlement = buildProgressionPlan(idata.classIdentifier, currentClassLevel, nextClassLevel, {
@@ -2045,7 +2047,7 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
     const conMod = sd.abilities?.con?.modifier ?? 0;
     const abilityScoresAfterChoices = Object.fromEntries(ABILITY_KEYS.map((key) => [key,
       Math.min(20, Number(sd.abilities?.[key]?.value) || 10) + (abilityBumps[key] || 0)]));
-    const nextAbilityScores = applyPrimalChampion(abilityScoresAfterChoices, idata.classIdentifier, nextClassLevel);
+    const nextAbilityScores = applyClassCapstoneAbilityScores(abilityScoresAfterChoices, idata.classIdentifier, nextClassLevel);
     const nextConScore = nextAbilityScores.con;
     const nextConMod = Math.floor((nextConScore - 10) / 2);
     const hpSetting = getSetting('levelUpHpMode', 'player');
@@ -2053,13 +2055,14 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
     const hpRoll = this._hpRoll ?? (1 + Math.floor(Math.random() * dieMax));
     const hpGain = Math.max(1, (useRoll ? hpRoll : Math.ceil((dieMax + 1) / 2)) + nextConMod)
       + ((nextConMod - conMod) * (Number(sd.details?.level) || 1));
+    const passiveHpGain = passiveHpPerLevel(this.document.items || []);
     const hp = sd.resources?.health || { value: 10, max: 10, bonus: 0, temp: 0 };
     const hd = sd.resources?.hitDice || { value: 1, max: 1, die };
 
     const patch = {
       'system.details.level': (Number(sd.details?.level) || 1) + 1,
       'system.resources.health.max': hp.max + hpGain,
-      'system.resources.health.value': hp.value + hpGain,
+      'system.resources.health.value': hp.value + hpGain + passiveHpGain,
       'system.resources.hitDice.max': hd.max + 1,
       'system.resources.hitDice.value': hd.value + 1,
     };
@@ -2132,7 +2135,7 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
         showToast?.(localizeWizard('ProgressionCommitFailed'), 'error');
         return;
       }
-      const closeId = this.options?.id || this.id || `sdr5e-levelup-${this.document.id}`;
+      const closeId = this.options?.id || this.id || `srd5e-levelup-${this.document.id}`;
       try { windowManager.close(closeId); } catch {}
       try { if (typeof this.close === 'function') this.close(); } catch {}
       return;
@@ -2152,7 +2155,7 @@ export class Sdr5eLevelUpWizard extends LoomHandlebarsMixin(LoomActorSheet) {
       showToast?.(localizeWizard('ProgressionCommitFailed'), 'error');
       return;
     }
-    const closeId = this.options?.id || this.id || `sdr5e-levelup-${this.document.id}`;
+    const closeId = this.options?.id || this.id || `srd5e-levelup-${this.document.id}`;
     try { windowManager.close(closeId); } catch {}
     try { if (typeof this.close === 'function') this.close(); } catch {}
   }

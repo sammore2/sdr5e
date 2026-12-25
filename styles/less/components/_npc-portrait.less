@@ -1,9 +1,9 @@
 // NPC portrait & HP module: Quadrante 1 (Top-Left)
 // O Retrato tem D20 e CA nas bordas, e o HP fica logo abaixo em fluxo normal (NUNCA por cima do dragão nem na base da tela!)
-.sdrn-npc-root {
+.srdn-npc-root {
 
-  .sdrn-quadrant-1,
-  .sdrn-quadrant-top-left {
+  .srdn-quadrant-1,
+  .srdn-quadrant-top-left {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -13,7 +13,7 @@
   }
 
   // Barra Superior do Q1: Cadeado no canto esquerdo + Seletor de Arte/Token em Edição
-  .sdrn-q1-top-bar {
+  .srdn-q1-top-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -24,7 +24,7 @@
     box-sizing: border-box;
   }
 
-  .sdrn-mode-toggle-mini {
+  .srdn-mode-toggle-mini {
     width: 26px !important;
     height: 26px !important;
     min-width: 26px !important;
@@ -70,7 +70,7 @@
     }
   }
 
-  .sdrn-portrait-source {
+  .srdn-portrait-source {
     position: static !important;
     inset: auto !important;
     width: auto !important;
@@ -108,12 +108,12 @@
     }
   }
 
-  &.is-editing .sdrn-portrait-source {
+  &.is-editing .srdn-portrait-source {
     display: inline-flex !important;
   }
 
-  .sdrn-portrait-wrapper,
-  .sdrn-npc-portrait-ring-wrap {
+  .srdn-portrait-wrapper,
+  .srdn-npc-portrait-ring-wrap {
     position: relative;
     width: 124px;
     height: 124px;
@@ -121,7 +121,7 @@
     margin: 0 auto;
   }
 
-  .sdrn-npc-portrait-ring {
+  .srdn-npc-portrait-ring {
     width: 124px;
     height: 124px;
     border-radius: 50%;
@@ -132,7 +132,7 @@
     background: #14120f;
   }
 
-  .sdrn-npc-portrait-btn {
+  .srdn-npc-portrait-btn {
     width: 100%;
     height: 100%;
     border: none;
@@ -145,7 +145,7 @@
     position: relative;
   }
 
-  .sdrn-npc-portrait-img {
+  .srdn-npc-portrait-img {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -153,7 +153,7 @@
     display: block;
   }
 
-  .sdrn-npc-portrait-placeholder {
+  .srdn-npc-portrait-placeholder {
     width: 100%;
     height: 100%;
     display: flex;
@@ -164,7 +164,7 @@
     border-radius: 50%;
   }
 
-  .sdrn-portrait-edit-overlay {
+  .srdn-portrait-edit-overlay {
     position: absolute;
     inset: 0;
     background: rgba(0, 0, 0, 0.55);
@@ -178,12 +178,12 @@
     transition: opacity 0.15s ease;
   }
 
-  .sdrn-npc-portrait-btn:hover .sdrn-portrait-edit-overlay {
+  .srdn-npc-portrait-btn:hover .srdn-portrait-edit-overlay {
     opacity: 1;
   }
 
   // D20 Badge de Iniciativa (Topo Direito do Círculo)
-  .sdrn-npc-d20-badge {
+  .srdn-npc-d20-badge {
     position: absolute;
     top: -2px;
     right: -2px;
@@ -209,13 +209,13 @@
     }
   }
 
-  .sdrn-d20-icon {
+  .srdn-d20-icon {
     font-size: 9px;
     color: #c99738;
     line-height: 1;
   }
 
-  .sdrn-d20-val {
+  .srdn-d20-val {
     font-size: 11px;
     font-weight: 800;
     color: #ffffff;
@@ -223,7 +223,7 @@
   }
 
   // Escudo de CA (Base Esquerda do Círculo)
-  .sdrn-npc-ac-shield {
+  .srdn-npc-ac-shield {
     position: absolute;
     bottom: -2px;
     left: -4px;
@@ -236,14 +236,14 @@
     filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.9));
   }
 
-  .sdrn-ac-shield-svg {
+  .srdn-ac-shield-svg {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
   }
 
-  .sdrn-ac-shield-content {
+  .srdn-ac-shield-content {
     position: relative;
     z-index: 2;
     display: flex;
@@ -253,7 +253,7 @@
     margin-top: -2px;
   }
 
-  .sdrn-ac-shield-lbl {
+  .srdn-ac-shield-lbl {
     font-size: 7px;
     font-weight: 800;
     color: #c99738;
@@ -261,7 +261,7 @@
     line-height: 1;
   }
 
-  .sdrn-ac-shield-num {
+  .srdn-ac-shield-num {
     width: 24px !important;
     background: transparent !important;
     border: none !important;
@@ -282,8 +282,8 @@
   // MÓDULO DE HP: EM FLUXO NORMAL LOGO ABAIXO DO RETRATO!
   // NUNCA POSITION: ABSOLUTE! NUNCA EM CIMA DO DRAGÃO NEM NO FUNDO DA TELA!
   // ══════════════════════════════════════════════════════════════════════════════
-  .sdrn-hp-block,
-  .sdrn-npc-hp-module {
+  .srdn-hp-block,
+  .srdn-npc-hp-module {
     position: static !important;
     transform: none !important;
     width: 100% !important;
@@ -294,7 +294,7 @@
     box-sizing: border-box !important;
   }
 
-  .sdrn-hp-bar {
+  .srdn-hp-bar {
     width: 100%;
     height: 22px;
     background: #0f1117;
@@ -309,7 +309,7 @@
     box-sizing: border-box;
   }
 
-  .sdrn-hp-fill {
+  .srdn-hp-fill {
     position: absolute;
     top: 0;
     left: 0;
@@ -320,7 +320,7 @@
     pointer-events: none;
   }
 
-  .sdrn-hp-bar-text {
+  .srdn-hp-bar-text {
     position: relative;
     z-index: 2;
     display: flex;
@@ -334,8 +334,8 @@
     gap: 2px;
   }
 
-  .sdrn-hp-cur,
-  .sdrn-hp-max {
+  .srdn-hp-cur,
+  .srdn-hp-max {
     width: 26px !important;
     background: transparent !important;
     border: none !important;
@@ -351,13 +351,13 @@
     appearance: textfield !important;
   }
 
-  .sdrn-bar-sep {
+  .srdn-bar-sep {
     opacity: 0.6;
     font-size: 10px;
   }
 
   // Controles Rápidos de Vida (Curar / Dano)
-  .sdrn-quick-hp {
+  .srdn-quick-hp {
     display: grid !important;
     grid-template-columns: 44px 1fr 1fr !important;
     gap: 4px !important;

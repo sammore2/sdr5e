@@ -173,7 +173,7 @@ const asList = (value) => (Array.isArray(value) ? value.filter(Boolean) : value 
 const valuesOf = (entry) => asList(entry?.values);
 const cantripOf = (classId) => (entry) => Number(entry?.data?.spellLevel) === 0 && entry.data?.classes?.includes(classId);
 const dealsDamage = (entry) => !!entry?.data?.damage?.formula;
-const usesAttackRoll = (entry) => /spell attack/i.test(String(entry?.data?.description || ''));
+const usesAttackRoll = (entry) => /spell attack|ataque mágico/i.test(String(entry?.data?.description || ''));
 
 /** Skills that can still gain Expertise: proficient, not already doubled, not picked by another slot. */
 function expertiseCandidates(ctx, takenElsewhere) {

@@ -15,7 +15,7 @@ export function bardicInspirationDieAtLevel(level) {
 }
 
 /** Scale a tracked pool without restoring uses already spent on this rest. */
-export function syncBardicInspiration(uses = {}, charismaScore) {
+export function syncBardicInspiration(uses = {}, charismaScore, bardLevel = 1) {
   const nextMax = bardicInspirationUses(charismaScore);
   const oldMax = Math.max(0, Number(uses.max) || 0);
   const current = Math.max(0, Number(uses.value) || 0);
@@ -24,7 +24,7 @@ export function syncBardicInspiration(uses = {}, charismaScore) {
     ...uses,
     max: nextMax,
     value: nextValue,
-    recovery: 'lr',
+    recovery: Number(bardLevel) >= 5 ? 'sr' : 'lr',
   };
 }
 

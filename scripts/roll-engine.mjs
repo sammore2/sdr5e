@@ -1,5 +1,5 @@
 // ══════════════════════════════════════════════════════════════════════════
-// SDR5E — scripts/roll-engine.mjs
+// SRD5E — scripts/roll-engine.mjs
 // Component Version: 0.1.0
 //
 // Real contract confirmed at wod5e/system/scripts/system-rolls.js:132
@@ -14,30 +14,67 @@
 // ══════════════════════════════════════════════════════════════════════════
 
 import { resolveInitiativeAdvantage } from './initiative-mechanics.mjs';
+import { classFeatureIdentifier } from './class-feature-identity.mjs';
+import { elusiveBlocksAdvantage } from './grouped-passives.mjs';
+import { addFlatBonus, auraOfProtection, brutalStrikeState, classFeatureItem, classLevelOf, clericHealing, cunningStrikeOptions, defensiveReactions, defensiveReductionAmount, foeSlayerFormula, hasPotentCantrip, isMonkWeapon, martialArtsDie, martialWeaponFormula, ownsClassFeature, planCunningStrike, reduceIncomingDamage, spellDamageFeatureBonuses, tokenDistanceFeet } from './class-core-features.mjs';
+import { reactionAvailable as reactionReady, spendReaction } from './reaction-economy.mjs';
+import { METAMAGIC_COSTS, autoFeatureUses, classPowerId, divineSparkDice, fightingStyleAttackBonus, fightingStyleDamageBonus, hasFeat, isHuntersMark, largerDie, maximizeFormula, overchannelRecoil, permanentResistance, relentlessHunterKeeps, selfInterventions, unarmedFightingDie } from './class-powers.mjs';
+import { METAMAGIC_OPTIONS } from './creation-class-choices.mjs';
+import { isClassUsePool, syncedClassUsePool } from './class-use-pools.mjs';
+import { planPreserveLife } from './preserve-life.mjs';
+import { exchangeFontOfMagic, exchangeWildResurgence } from './class-resource-exchange.mjs';
+import { consumeSteadyAim, steadyAimEligible, steadyAimRecord } from './steady-aim.mjs';
+import { activeSacredWeapon, sacredWeaponActivation, sacredWeaponAttackBonus } from './sacred-weapon.mjs';
+import { SRD_WEAPON_MASTERY_OPTIONS, masteryForTacticalAttack, tacticalMasterChoices } from './weapon-mastery.mjs';
+import { applyClassHitRiders, resolveClassHitRiders } from './class-hit-riders.mjs';
+import { ownedStrokeOfLuck, planStrokeOfLuck, resolvedStrokeOfLuckRoll, strokeOfLuckUses } from './class-d20-replacements.mjs';
+import { initiativeClassRecoveries } from './initiative-class-recovery.mjs';
+import { innateSorceryActive, innateSorceryActivation, innateSorceryApplies, innateSorceryFeature, isInnateSorcery } from './innate-sorcery.mjs';
 import { readSheetSettings } from './sheet-settings.mjs';
 import { currentAdvantageMode, isCriticalHeld, searchCompendiumEntries } from './utils.mjs';
 import { itemSpellOptions, spendItemSpell, lastChargeOutcome, rollInitialItemCounts, itemSpellStats, spellScrollMode, spellScrollCheckDC, hasItemSpellcasting } from './item-spellcasting.mjs';
 import { SPELLCASTING_ABILITY_BY_CLASS } from './class-spellcasting.mjs';
 import { exhaustionD20Penalty } from './progression.mjs';
+import { draconicAncestryDamage } from './species-mechanics.mjs';
+import { hasPowerfulBuild } from './powerful-build.mjs';
+import { hasSlowFall, resolveSlowFallDamage, slowFallMonkLevel } from './slow-fall.mjs';
 import { getSetting } from './settings.mjs';
-import { bonusesToChanges, applyTemporaryEffect, removeItemEffects, applySpellOrItemEffects } from './effects.mjs';
+import { bonusesToChanges, applyTemporaryEffect, removeItemEffects, ensureItemEffectTemplates, applySpellOrItemEffects } from './effects.mjs';
 import { ABILITY_LABELS, ITEM_TYPE_SINGULAR } from './config.mjs';
 import { spellcastingStats } from './magic-initiate.mjs';
 import { canUseWizardSignatureSpell } from './wizard-spell-mechanics.mjs';
 import { addConcentrationSaveAttempt, concentrationSaveDc, pendingConcentrationSaveAttempts, resolveConcentrationAfterConditionUpdate, resolveConcentrationAfterDamage, resolveConcentrationEnd, resolveConcentrationSaveRoll } from './concentration-mechanics.mjs';
 import { applyDamageThreshold, applyDamageTraits, resolveDamageConsequences } from './damage-mechanics.mjs';
 import { canCastSpellsDuringRage, canEnterRage, createRageCombatState, heavyArmorRageEndTriggered, incapacitatedRageEndTriggered, rageDamageBonusForAttack, rageResistanceTypes, rageStrengthAdvantage, resolveRageCombatTurn, resolveRageExtension } from './rage-mechanics.mjs';
+import { flurryOfBlowsStrikeCount, hasIncapacitatingCondition, martialArtsDieAtLevel, resolvePerfectFocusRecovery, selfRestorationConditions, selectSelfRestorationCondition, selfRestorationTurnMatches, SUPERIOR_DEFENSE_RESISTANCES, superiorDefenseActive, syncWholenessUses, uncannyMetabolismAvailable } from './monk-feature-mechanics.mjs';
+import { syncMonkFocusUses } from './monk-focus.mjs';
+import { syncTirelessUses, tirelessTemporaryHitPoints } from './ranger-feature-mechanics.mjs';
+import { recklessAttackAdvantage, recklessAttackTurnMatches, recklessDefenseAdvantage, recklessDefenseWindowOpen } from './reckless-attack.mjs';
+import { claimFrenzyDamage, rollbackFrenzyDamage } from './frenzy.mjs';
+import { fighterCriticalThreshold } from './critical-mechanics.mjs';
+import { divineStrikeState, improvedPotentSpellcastingTempHp, potentSpellcastingBonus, primalStrikeState } from './druid-primal-strike.mjs';
+import { resolveUnarmedStrikeDamageType } from './empowered-strikes.mjs';
+import { applyD20Intervention, resolveD20TestOutcome } from './d20-intervention-mechanics.mjs';
+import { planTokenPush, pushSourceCast } from './push-token.mjs';
+import { naturalRecoveryCastAvailable } from './subclass-spell-grants.mjs';
+import { isSorceryPointsResourceLabel, syncSorceryPoints } from './sorcerous-restoration.mjs';
+import { bardicInspirationDieAtLevel } from './bardic-inspiration.mjs';
+import { nextRelentlessRageDC, relentlessRageDC, relentlessRageEligible, relentlessRageRecoveryHp } from './relentless-rage.mjs';
+import { indomitableRerollPlan, survivorDeathSaveResult, survivorHeroicRallyAmount } from './fighter-feature-mechanics.mjs';
 import { damageRollFormula } from './damage-formula.mjs';
+import { hasItemAdvantage, magicWeaponData, magicWeaponRiders, needsBaseWeapon, needsResistanceChoice } from './magic-items.mjs';
 import { expirePendingHitDie, registerPendingHitDie } from './hit-die-mechanics.mjs';
 import { weaponProficiencyMatches } from './class-proficiencies.mjs';
+import { rogueLevelFromItems, sneakAttackDiceAtLevel } from './sneak-attack.mjs';
 import { resolveWeaponMasteryAttack, weaponMasteryForAttack, weaponMasteryDefinitionForItem, weaponMasteryNickAction, weaponMasteryPushTargetSizeEligible, weaponMasterySaveDC, weaponMasteryCleaveTurnAvailable, weaponMasteryNickTurnAvailable, weaponMasteryDamageAbilityModifier } from './weapon-mastery.mjs';
-import { dangerSenseApplies, fighterClassLevel, fighterFeatureOncePerTurn, resolveAdvantageSources, syncedFighterFeatureUses } from './class-feature-mechanics.mjs';
-import { composeAbilityCheckConditionModifiers, composeAttackConditionModifiers, conditionsForSingleTarget, frightenedAppliesToRoll, invisibleSituationModifiers } from './advantage-mechanics.mjs';
+import { dangerSenseApplies, hasDangerSense, feralInstinctPreventsSurprise, fighterClassLevel, fighterFeatureOncePerTurn, grantedClassPassives, hasReliableTalent, resolveAdvantageSources, syncedFighterFeatureUses } from './class-feature-mechanics.mjs';
+import { composeAbilityCheckConditionModifiers, composeAttackConditionModifiers, conditionsForSingleTarget, feralSensesPerceivesTarget, frightenedAppliesToRoll, invisibleSituationModifiers } from './advantage-mechanics.mjs';
 import { LoomDialog } from '/_loom/sdk/index.js';
 import { resolveSuperiorInspirationRecovery } from './bardic-inspiration.mjs';
 import { ITEM_ACTION_COST_LABEL_KEYS, normalizeItemActionCost, itemActionCostNoticeKey, itemActionReminderKey } from './item-action-costs.mjs';
 import { resolveHealersKitUse, HEALERS_KIT_USES } from './healers-kit-mechanics.mjs';
-import { rollPotionOfHealing, cappedHealingResult, consumableAfterUse } from './potion-mechanics.mjs';
+import { resolveLayOnHandsSpend, syncLayOnHandsPool } from './lay-on-hands.mjs';
+import { rollPotionOfHealing, cappedHealingResult, consumableAfterUse, consumableHealingFormula } from './potion-mechanics.mjs';
 import { charmerTargetBlocked, isSingleAttackTargetCount, resolveAttackAgainstTarget } from './attack-target-mechanics.mjs';
 import { reconcileUnconsciousMarkers } from './unconscious-condition-mechanics.mjs';
 import { resolveMonsterZeroHp } from './monster-death-mechanics.mjs';
@@ -46,25 +83,124 @@ import { resolveShovePrerequisites, resolveShoveOutcome, addProneMarker } from '
 import { COVER_DEGREES, chooseDexteritySaveCoverBonus, resolveCoverForAttack, strongestMarkedCover } from './cover-mechanics.mjs';
 import { wizardSpellCastOptions } from './wizard-spell-mechanics.mjs';
 import { activeSpellSlotTurn, sameSpellSlotTurn, spellSlotTurnSpendRecord } from './spell-slot-turn.mjs';
-import { advanceCombatEffectRecords, appendCombatEffectRecord, clearAllCombatEffectRecords, combatEffectContextForActor, combatEffectRecordsForActiveCombat, combatEffectsForAttack, consumeCombatEffectRecords, createCombatEffectRecord, normalizeCombatEffectRecords } from './combat-effects.mjs';
+import { attacksPerAttackAction } from './extra-attack-mechanics.mjs';
+import { dodgeRecordCanAffect } from './dodge-mechanics.mjs';
+import { evasionDamageOutcome, hasEvasion } from './evasion-mechanics.mjs';
+import { hasStudiedAttacks, studiedAttackMiss } from './studied-attacks.mjs';
+import { advanceCombatEffectRecords, appendCombatEffectRecord, clearAllCombatEffectRecords, combatEffectContextForActor, combatEffectRecordsForActiveCombat, combatEffectsAgainstTarget, combatEffectsForAttack, consumeCombatEffectRecords, createCombatEffectRecord, normalizeCombatEffectRecords } from './combat-effects.mjs';
 import { executeFeatureResourceCosts } from './feature-resource-costs.mjs';
-import { SPELL_HEALING_PRESETS, resolveSpellHealingFormula, isSpellAttackItem, isSpellHealingItem, getSpellSaveInfo } from './spell-action-mechanics.mjs';
+import { withPtSpellMechanics } from './spell-text-ptbr.mjs';
+import { delayedBlastAfterTurn, effectDefaultsToCaster, effectNeedsFailedSave, endedTurn, isDelayedBlast, spellTargetLimit } from './spell-effect-targets.mjs';
+import { endConcentrationEffects } from './concentration-effects.mjs';
+import { ELEMENTAL_WEAPON_TYPES, activeWeaponEnchantment, spellDamageAddsAbility, spellTempHpFormula, upcastGain, weaponSpellBonus } from './spell-upcast.mjs';
+import { repeatFormula, rolledSave, spellDrainsHalf, spellProjectiles, spellSaveIgnoresCover, spreadProjectiles } from './spell-targeting.mjs';
+import { SPELL_HEALING_PRESETS, resolveSpellHealingFormula, isSpellAttackItem, isSpellHealingItem, getSpellSaveInfo, spellSaveDamageEffect, withSummarisedSpellSave } from './spell-action-mechanics.mjs';
 export { SPELL_HEALING_PRESETS, resolveSpellHealingFormula, isSpellAttackItem, isSpellHealingItem, getSpellSaveInfo };
 
 function localizeSpell(key) {
-  return window.Loom?.i18n?.localize?.(`SDR5E.Spellcasting.${key}`);
+  return window.Loom?.i18n?.localize?.(`SRD5E.Spellcasting.${key}`);
+}
+
+function canCurrentUserManageActor(record) {
+  if (window.Loom?.user?.isGM === true) return true;
+  const userId = String(window.Loom?.user?.id || '');
+  let ownership = record?.ownership || {};
+  if (typeof ownership === 'string') { try { ownership = JSON.parse(ownership); } catch { ownership = {}; } }
+  return !!userId && Math.max(Number(ownership?.[userId]) || 0, Number(ownership?.default) || 0) >= 3;
+}
+
+const PENDING_RELENTLESS_RAGE_ROLLS = new Map();
+let relentlessRageRollListenerReady = false;
+function ensureRelentlessRageRollListener() {
+  const socket = window.Loom?.socket;
+  if (relentlessRageRollListenerReady) return true;
+  if (typeof socket?.on !== 'function') return false;
+  socket.on('chat.roll', (message) => {
+    const id = message?.roll?.meta?.srd5eRelentlessRageRequestId;
+    const pending = id && PENDING_RELENTLESS_RAGE_ROLLS.get(String(id));
+    if (!pending || String(message?.actorId || '') !== pending.actorId) return;
+    clearTimeout(pending.timer);
+    PENDING_RELENTLESS_RAGE_ROLLS.delete(String(id));
+    pending.resolve(message.roll);
+  });
+  relentlessRageRollListenerReady = true;
+  return true;
+}
+
+async function rollRelentlessRageSave(actor, dc) {
+  if (!ensureRelentlessRageRollListener()) return null;
+  const save = actor?.systemData?.saves?.con;
+  if (!actor?.id || !save) return null;
+  const requestId = `rr-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  const resultPromise = new Promise((resolve) => {
+    const timer = setTimeout(() => {
+      PENDING_RELENTLESS_RAGE_ROLLS.delete(requestId);
+      resolve(null);
+    }, 30_000);
+    PENDING_RELENTLESS_RAGE_ROLLS.set(requestId, { actorId: String(actor.id), timer, resolve });
+  });
+  try {
+    const dispatched = await srd5eRoll({
+      label: localizeClassFeature('RelentlessRageSaveLabel').replace('{dc}', String(dc)),
+      parts: [{ label: 'CON', value: Number(save.total) || 0 }], actor, dc,
+      testType: 'saving-throw', extraMeta: { srd5eAbilityKey: 'con', srd5eRelentlessRageRequestId: requestId },
+    });
+    if (dispatched === null) {
+      const pending = PENDING_RELENTLESS_RAGE_ROLLS.get(requestId);
+      if (pending) clearTimeout(pending.timer);
+      PENDING_RELENTLESS_RAGE_ROLLS.delete(requestId);
+      return null;
+    }
+    return await resultPromise;
+  } catch (error) {
+    const pending = PENDING_RELENTLESS_RAGE_ROLLS.get(requestId);
+    if (pending) clearTimeout(pending.timer);
+    PENDING_RELENTLESS_RAGE_ROLLS.delete(requestId);
+    throw error;
+  }
+}
+
+export async function activeBardicInspiration(actorId) {
+  if (!actorId) return null;
+  const fx = window.Loom?.effects;
+  try {
+    let active = [];
+    if (typeof fx?.list === 'function') {
+      const listed = await fx.list({ actorId });
+      if (Array.isArray(listed?.effects)) active = listed.effects;
+    }
+    if (!active.length && typeof fx?.forActor === 'function') active = await fx.forActor(actorId) || [];
+    const candidates = active.filter((effect) => !effect.disabled
+      && Array.isArray(effect.tags) && effect.tags.includes('bardic-inspiration')
+      && effect.tags.some((tag) => /^d(?:6|8|10|12)$/.test(String(tag))) && effect.id);
+    if (candidates.length !== 1) return null;
+    return { id: String(candidates[0].id), die: candidates[0].tags.find((tag) => /^d(?:6|8|10|12)$/.test(String(tag))) };
+  } catch {
+    return null;
+  }
+}
+
+async function itemEffectsReady(item) {
+  const data = item?.system || item?.data || {};
+  if (!Array.isArray(data.effects) || !data.effects.length) return true;
+  const result = await ensureItemEffectTemplates(item);
+  if (result.ready) return true;
+  const message = window.Loom?.i18n?.localize?.('SRD5E.ItemUse.EffectTemplatesUnavailable')
+    || 'The effects for this spell or item are not ready. Ask the GM to load or update the item, then try again.';
+  window.Loom?.showToast?.(message.replace('{item}', String(item.name || '')), 'warning');
+  return false;
 }
 
 function localizeClassFeature(key) {
-  return window.Loom?.i18n?.localize?.(`SDR5E.ClassFeatures.${key}`) || key;
+  return window.Loom?.i18n?.localize?.(`SRD5E.ClassFeatures.${key}`) || key;
 }
 
 function localizeCombat(key) {
-  return window.Loom?.i18n?.localize?.(`SDR5E.Combat.${key}`) || key;
+  return window.Loom?.i18n?.localize?.(`SRD5E.Combat.${key}`) || key;
 }
 
 function coverText(key) {
-  return window.Loom?.i18n?.localize?.(`SDR5E.Cover.${key}`) || key;
+  return window.Loom?.i18n?.localize?.(`SRD5E.Cover.${key}`) || key;
 }
 
 function canRollAtMostOneAttackTarget() {
@@ -89,7 +225,7 @@ async function chooseSpellSlot(actor, item, spellLevel) {
   if (candidates.length === 1) return candidates[0];
 
   const select = document.createElement('select');
-  select.className = 'sdrn-spell-slot-select';
+  select.className = 'srdn-spell-slot-select';
   for (const candidate of candidates) {
     const option = document.createElement('option');
     option.value = `${candidate.pool}:${candidate.level}`;
@@ -111,7 +247,7 @@ async function chooseSpellSlot(actor, item, spellLevel) {
 
 async function chooseFeatureSpellCastMode(item, freeCastLabelKey = 'MagicInitiateFreeCast') {
   const select = document.createElement('select');
-  select.className = 'sdrn-spell-slot-select';
+  select.className = 'srdn-spell-slot-select';
   for (const [value, key] of [['free', freeCastLabelKey], ['slot', 'MagicInitiateUseSlot']]) {
     const option = document.createElement('option');
     option.value = value;
@@ -183,6 +319,27 @@ export async function getActorConditions(actorId) {
   } catch (e) {
     console.error('[srd5e] getActorConditions failed (roll proceeds unaffected):', e);
     return [];
+  }
+}
+
+/** Persist Superior Defense's immediate termination when its owner becomes Incapacitated. */
+export async function endSuperiorDefenseForIncapacitated(target = {}) {
+  const actorId = String(target.type === 'cast' ? target.actorId || '' : target.id || target.actorId || '');
+  const castId = String(target.type === 'cast' ? target.id || '' : target.castId || '');
+  const path = actorId ? `/actors/${encodeURIComponent(actorId)}` : castId ? `/cast/${encodeURIComponent(castId)}` : '';
+  if (!path) return false;
+  try {
+    const record = await window.Loom.api.get(path);
+    const state = record?.systemData?.srd5eSuperiorDefense;
+    if (state?.active !== true) return false;
+    const conditions = [...(Array.isArray(target.statusMarkers) ? target.statusMarkers : []),
+      ...(actorId ? await getActorConditions(actorId) : [])];
+    if (!hasIncapacitatingCondition(conditions)) return false;
+    await window.Loom.api.put(path, { systemData: { srd5eSuperiorDefense: { ...state, active: false, endedBy: 'incapacitated' } } });
+    return true;
+  } catch (error) {
+    console.error('[srd5e] Superior Defense termination failed:', error);
+    return false;
   }
 }
 
@@ -283,8 +440,7 @@ function getTargetConditions() {
  * Mesmo fetch Cast-vs-Actor de `applyDamageToTargets`, mas só lendo CA,
  * sem tocar em HP.
  */
-async function getTargetAcInfo() {
-  const targets = window.Loom?.user?.targets || [];
+async function getTargetAcInfo(targets = window.Loom?.user?.targets || []) {
   if (!targets.length) return [];
   const { prepCharacter, prepNpc } = await import('./prepare-data.mjs');
 
@@ -300,8 +456,9 @@ async function getTargetAcInfo() {
       if (!record) continue;
       const sd = record.systemData || {};
       if (!sd.abilities) continue;
-      if (record.type === 'npc') prepNpc(sd);
-      else prepCharacter(sd, record.items || []);
+      const targetItems = await getRecordItems(isLinked, cast);
+      if (record.type === 'npc') prepNpc(sd, targetItems);
+      else prepCharacter(sd, targetItems);
       const ac = Number(sd.attributes?.da?.value ?? sd.attributes?.ac?.value ?? sd.attributes?.ac ?? 10);
       if (!Number.isFinite(ac)) continue;
       const markerConditions = new Set([...(cast.statusMarkers || []), ...(isLinked && cast.actorId ? await getActorConditions(cast.actorId) : [])]);
@@ -321,9 +478,18 @@ async function getTargetAcInfo() {
       }
       // Per-target Invisible answer stored on the target cast (SRD "Invisible"); absent unless boolean.
       const seesInvisible = typeof cast.systemData?.srd5eSeesInvisible === 'boolean' ? cast.systemData.srd5eSeesInvisible : undefined;
+      const recklessFeature = targetItems.find((item) => item.type === 'feature'
+        && (item.system || item.data || {}).classIdentifier === 'barbarian'
+        && classFeatureIdentifier(item.system || item.data || {}) === 'reckless-attack');
+      const recklessState = recklessFeature && (recklessFeature.system || recklessFeature.data || {}).recklessAttackTurn;
+      const walkSpeed = Number(sd.attributes?.movement?.effective?.walk ?? sd.attributes?.movement?.walk ?? 0);
       out.push({
         castId: String(castId), actorId: isLinked && cast.actorId ? String(cast.actorId) : '',
         name: cast.name || record.name || 'Target', ac: outcome.armorClass, conditions: [...markerConditions],
+        dodgeActive: dodgeRecordCanAffect({ record: sd.srd5eDodgeRecord, currentTurn: activeSpellSlotTurn(window.Loom?.combat), conditions: [...markerConditions], walkSpeed }),
+        recklessAttackActive: recklessDefenseWindowOpen(recklessState, window.Loom?.combat),
+        blocksAttackAdvantage: elusiveBlocksAdvantage(targetItems, [...markerConditions]),
+        combatEffects: cast.systemData?.srd5eCombatEffects || [],
         ...(seesInvisible !== undefined ? { seesInvisible } : {}),
       });
     } catch (e) {
@@ -333,10 +499,40 @@ async function getTargetAcInfo() {
   return out;
 }
 
+/** Advantage (Stunning Strike) and +5 (Sundering Blow) waiting for the next attack against this target. */
+function targetOpening(targets, attackerCastId) {
+  const target = targets[0];
+  const combatId = String(window.Loom?.combat?.id || '');
+  const effects = combatEffectsAgainstTarget(target?.combatEffects, { combatId, targetCastId: target?.castId, attackerCastId });
+  for (const entry of targets) delete entry.combatEffects; // keep the roll metadata small
+  return {
+    advantage: effects.some((effect) => effect.type === 'opening') ? 1 : 0,
+    bonus: effects.some((effect) => effect.type === 'sundering') ? 5 : 0,
+    meta: effects.length ? { srd5eTargetEffectConsumption: { combatId, castId: target.castId, effectIds: effects.map((effect) => effect.id) } } : {},
+  };
+}
+
 const AUTOMATIC_CRITICAL_CONDITIONS = ['paralyzed', 'unconscious'];
 
 function attackRuleText(key, fallback) {
-  return window.Loom?.i18n?.localize?.(`SDR5E.Combat.${key}`) || fallback;
+  return window.Loom?.i18n?.localize?.(`SRD5E.Combat.${key}`) || fallback;
+}
+
+/** Stat block attacks share the target and condition rules of weapon attacks. */
+export async function npcAttackContext(actor, attackKind) {
+  if (!actor?.id || !canRollAtMostOneAttackTarget()) return null;
+  const targets = await getTargetAcInfo();
+  if (!targets) return null;
+  const conditions = await getActorConditions(actor.id);
+  if (await charmerBlocksAttack(actor, conditions, targets)) return null;
+  const situation = await resolveAttackSituation(actor, conditions, targets);
+  if (!situation) return null;
+  const target = targets[0];
+  const isRanged = String(attackKind || '').toLowerCase() === 'ranged';
+  const advantage = applyWeaponAttackConditionModifiers(currentAdvantageMode(), conditions, isRanged,
+    actor.systemData?.resources?.exhaustion ?? 0, false, 0, target?.recklessAttackActive ? 1 : 0,
+    { ...situation, blocksAttackAdvantage: target?.blocksAttackAdvantage });
+  return { advantage, targets, isRanged };
 }
 
 /**
@@ -381,6 +577,20 @@ async function askAttackerYesNo(title, message) {
   return null;
 }
 
+async function askAttackerWithinFeralSensesRange() {
+  const content = document.createElement('p');
+  content.textContent = attackRuleText('FeralSensesWithinRange', 'Is the unseen target within 30 feet and not behind Total Cover?');
+  const answer = await LoomDialog.wait({
+    window: { title: attackRuleText('FeralSensesTitle', 'Feral Senses') }, content,
+    buttons: [
+      { action: 'cancel', label: attackRuleText('Cancel', 'Cancel'), variant: 'ghost', callback: () => 'cancel' },
+      { action: 'no', label: 'No', variant: 'ghost', callback: () => 'no' },
+      { action: 'yes', label: 'Yes', variant: 'primary', callback: () => 'yes' },
+    ],
+  });
+  return answer === 'yes' ? true : answer === 'no' ? false : null;
+}
+
 /** Grappler identity recorded on the grappled creature's cast by persistGrapple; null when absent. */
 async function getGrappledRecord(actorId) {
   const worldId = window.Loom?.world?.id;
@@ -420,13 +630,22 @@ async function resolveAttackSituation(actor, selfConditions, targets) {
       console.warn('[srd5e] Grappled attacker has no recorded grappler; Disadvantage against non-grappler targets was not applied.');
     }
   }
-  if ((target.conditions || []).includes('prone')) {
+  // SRD 5.2: an Unconscious creature also has the Prone condition.
+  if (['prone', 'unconscious'].some((condition) => (target.conditions || []).includes(condition))) {
     const within = await askAttackerWithinFiveFeet(
       attackRuleText('ProneTitle', 'Prone target'),
       attackRuleText('ProneWithin5Ft', 'Is the attacker within 5 feet of the Prone target? Yes: Advantage. No: Disadvantage.'),
     );
     if (within === null) return null;
     situational.targetProneWithin5ft = within;
+  }
+  if (target.dodgeActive === true) {
+    const canSeeAttacker = await askAttackerYesNo(
+      attackRuleText('DodgeTitle', 'Dodging target'),
+      attackRuleText('DodgeCanSeeAttacker', 'Can the dodging target see the attacker? If yes, this attack has Disadvantage.'),
+    );
+    if (canSeeAttacker === null) return null;
+    situational.targetDodging = canSeeAttacker;
   }
   // Two Invisible answers are stored separately so each one is reused only for its own question:
   // - srd5eSeesInvisible on the target cast: can the attacker see the invisible target (targetInvisible).
@@ -450,11 +669,18 @@ async function resolveAttackSituation(actor, selfConditions, targets) {
     if (!attackerSeenFlagged) answersToSave.attackerCast = targetSees;
   }
   if (targetInvisible) {
-    const attackerSees = targetSeenFlagged ? target.seesInvisible : await askAttackerYesNo(
+    let attackerSees = targetSeenFlagged ? target.seesInvisible : await askAttackerYesNo(
       'Invisible',
       attackRuleText('InvisibleTargetSeen', 'Can you see the invisible target?'),
     );
     if (attackerSees === null) return null;
+    const feralSensesFeet = grantedClassPassives(actor?.items || []).blindsightFeet;
+    if (!attackerSees && feralSensesFeet >= 30) {
+      const withinRange = await askAttackerWithinFeralSensesRange();
+      if (withinRange === null) return null;
+      if (feralSensesPerceivesTarget({ hasFeature: true, attackerSeesTarget: attackerSees,
+        withinRange, totalCover: false })) attackerSees = true;
+    }
     situational.attackerSeesTarget = attackerSees;
     if (!targetSeenFlagged) answersToSave.targetCast = attackerSees;
   }
@@ -563,12 +789,21 @@ export function getSaveConditionOutcome(abilityKey, conditions, exhaustionLevel 
   const disadvantage = (abilityKey === 'dex' && conditions?.includes('restrained'))
     || (isStrOrDex && armorPenalty);
   const advantage = dangerSenseApplies(abilityKey, conditions, featureState.dangerSense)
-    || rageStrengthAdvantage(featureState.items || [], abilityKey);
+    || rageStrengthAdvantage(featureState.items || [], abilityKey)
+    || (featureState.items || []).some((item) => {
+      if (!['race', 'feature', 'feat', 'class', 'subclass', 'background'].includes(item.type)) return false;
+      const data = item.system || item.data || {};
+      const saves = data.bonuses?.saveAdvantage;
+      if (Array.isArray(saves)) return saves.includes(abilityKey);
+      // Existing world copies predate the structured bonus.
+      return item.type === 'race' && ['gnome', 'gnome-forest', 'gnome-rock'].includes(data.identifier)
+        && ['int', 'wis', 'cha'].includes(abilityKey);
+    });
   return { autoFail, advantage, disadvantage, bonus: 0 };
 }
 
-export async function getSaveCoverBonus(abilityKey, conditions) {
-  return chooseDexteritySaveCoverBonus(abilityKey, conditions, ({ defaultDegree }) => grappleSelect(coverText('SaveTitle'), [
+export async function getSaveCoverBonus(abilityKey, conditions, targetName = '') {
+  return chooseDexteritySaveCoverBonus(abilityKey, conditions, ({ defaultDegree }) => grappleSelect(`${coverText('SaveTitle')}${targetName ? ` — ${targetName}` : ''}`, [
     [COVER_DEGREES.NONE, coverText('SaveNone')],
     [COVER_DEGREES.HALF, coverText('SaveHalf')],
     [COVER_DEGREES.THREE_QUARTERS, coverText('SaveThreeQuarters')],
@@ -602,7 +837,7 @@ export function isToolProficient(sd, item) {
   });
 }
 
-export async function rollToolCheck(actor, item) {
+export async function rollToolCheck(actor, item, extraMeta = {}) {
   if (!actor || !item) return null;
   const sd = actor.systemData;
   const idata = item.system || item.data || {};
@@ -618,7 +853,8 @@ export async function rollToolCheck(actor, item) {
   ];
   const conditions = await getActorConditions(actor.id);
   const advantage = applyAbilityCheckConditionModifiers(currentAdvantageMode(), conditions, sd.resources?.exhaustion ?? 0, !!sd.attributes?.armor?.penalty && (abilityKey === 'str' || abilityKey === 'dex'));
-  return sdr5eRoll({ label: `Tool Check: ${item.name}`, parts, actor, advantage });
+  return srd5eRoll({ label: `Tool Check: ${item.name}`, parts, actor, advantage, testType: 'ability-check', extraMeta,
+    reliableTalent: proficient && hasReliableTalent(actor.items || []) });
 }
 
 /**
@@ -751,28 +987,144 @@ async function charmerBlocksAttack(actor, conditions, targets) {
   return true;
 }
 
-export async function sdr5eRoll({ label, parts = [], bonus = 0, actor, advantage: baseAdvantage = 0, initiative = false, dc = null, forcePublic = false, extraMeta = {} }) {
+function abilityModifierOf(systemData, key) {
+  const ability = systemData?.abilities?.[key] || {};
+  return Number.isFinite(Number(ability.modifier ?? NaN)) ? Number(ability.modifier) : Math.floor(((Number(ability.value) || 10) - 10) / 2);
+}
+
+/** Character data with derived values; records read from the API do not carry proficiency or item bonuses. */
+async function preparedCharacterData(actor) {
+  const { prepCharacter } = await import('./prepare-data.mjs');
+  const systemData = structuredClone(actor?.systemData || {});
+  prepCharacter(systemData, actor?.items || []);
+  return systemData;
+}
+
+async function classSaveDC(actor, ability) {
+  const systemData = await preparedCharacterData(actor);
+  return 8 + abilityModifierOf(systemData, ability) + (Number(systemData.attributes?.prof?.value) || 0);
+}
+
+/** Best Aura of Protection covering this character: its own, or a Paladin character's token in range on the same stage. */
+async function auraOfProtectionBonus(actorId) {
+  if (!actorId) return 0;
+  const { api, world } = window.Loom;
+  try {
+    const self = await api.get(`/actors/${encodeURIComponent(actorId)}?populate=true`).catch(() => null);
+    // shortcut: tokens carry no friend/foe field, so only player characters share auras; add NPC allies when Loom exposes it.
+    if (self?.type !== 'character') return 0;
+    const casts = world?.id ? await api.get(`/cast?worldId=${encodeURIComponent(world.id)}`) : [];
+    const linked = (Array.isArray(casts) ? casts : []).filter((cast) => cast.actorId);
+    const auraOf = async (actor, markers) => auraOfProtection(actor.items || [], abilityModifierOf(await preparedCharacterData(actor), 'cha'),
+      (Number(actor.systemData?.resources?.health?.value) || 0) <= 0
+      || hasIncapacitatingCondition([...(markers || []), ...(actor.systemData?.conditions || [])]));
+    const ownCasts = linked.filter((cast) => String(cast.actorId) === String(actorId));
+    let best = (await auraOf(self, ownCasts.flatMap((cast) => cast.statusMarkers || [])))?.bonus || 0;
+    const stages = new Map();
+    for (const own of ownCasts) {
+      for (const other of linked) {
+        if (String(other.actorId) === String(actorId) || String(other.stageId) !== String(own.stageId)) continue;
+        if (!stages.has(own.stageId)) stages.set(own.stageId, await api.get(`/stages/${encodeURIComponent(own.stageId)}`).catch(() => null));
+        const distance = tokenDistanceFeet(own, other, stages.get(own.stageId));
+        if (distance === null || distance > 30) continue;
+        const actor = await api.get(`/actors/${encodeURIComponent(other.actorId)}?populate=true`).catch(() => null);
+        const aura = actor?.type === 'character' ? await auraOf(actor, other.statusMarkers) : null;
+        if (aura && distance <= aura.rangeFeet) best = Math.max(best, aura.bonus);
+      }
+    }
+    return best;
+  } catch (error) {
+    console.error('[srd5e] Aura of Protection could not be checked; the save rolls without it:', error);
+    return 0;
+  }
+}
+
+export async function srd5eRoll({ label, parts = [], bonus = 0, actor, advantage: baseAdvantage = 0, initiative = false, dc = null, forcePublic = false, testType = null, reliableTalent = false, extraMeta = {} }) {
   const advantage = await applyFrightenedToRoll(actor, label, extraMeta, baseAdvantage);
   if (advantage === null) return null; // Frightened question cancelled
   const effectiveParts = parts.length > 0 ? parts.map((part) => ({ ...part })) : (bonus !== 0 ? [{ label: 'Modifier', value: Number(bonus) || 0 }] : []);
+  if (testType === 'saving-throw' || extraMeta.srd5eTestType === 'saving-throw' || extraMeta.srd5eConcentrationSave === true) {
+    const auraBonus = await auraOfProtectionBonus(actor?.id);
+    if (auraBonus) effectiveParts.push({ label: localizeClassFeature('AuraOfProtection'), value: auraBonus });
+  }
   const exhaustion = Math.max(0, Math.min(6, Number(actor?.systemData?.resources?.exhaustion) || 0));
   if (exhaustion > 0) effectiveParts.push({ label: 'Exhaustion', value: exhaustionD20Penalty(exhaustion) });
   const prefs = readSheetSettings(actor?.systemData);
   const { showRollDialog } = await import('./roll-dialog.mjs');
+  const initiativeConditions = initiative && actor?.id ? await getActorConditions(actor.id) : [];
+  const canBeSurprised = !initiative || !feralInstinctPreventsSurprise(actor?.items || [], initiativeConditions);
   // "Roll without the box" (sheet gear tab): normal roll, automatic advantage only, no situational bonus.
   const choice = prefs.rollSkipDialog
     ? { advantage: resolveInitiativeAdvantage(advantage, 0, false), situational: 0, rollMode: prefs.rollMode, surprised: false }
-    : await showRollDialog({ title: label, parts: effectiveParts, advantage, initiative, rollMode: prefs.rollMode });
+    : await showRollDialog({ title: label, parts: effectiveParts, advantage, initiative, rollMode: prefs.rollMode, canBeSurprised,
+      blockAdvantage: extraMeta.isAttack === true && extraMeta.targets?.[0]?.blocksAttackAdvantage === true });
   if (!choice) return null; // cancelado
 
-  if (initiative) await restoreSuperiorInspiration(actor);
+  if (initiative) {
+    await processInitiativeClassFeatures(actor);
+  }
 
   const baseBonus = effectiveParts.reduce((sum, p) => sum + (Number(p.value) || 0), 0);
   const totalBonus = baseBonus + choice.situational;
-  const die = choice.advantage === 1 ? '2d20kh1' : choice.advantage === -1 ? '2d20kl1' : '1d20';
+  // Reliable Talent treats each eligible d20 result below 10 as 10. max() is
+  // monotonic, so applying it around the selected advantaged/disadvantaged
+  // d20 gives the same result as flooring each die before keep-high/low.
+  const die = reliableTalent
+    ? (choice.advantage === 1 ? 'max(10,2d20kh1)' : choice.advantage === -1 ? 'max(10,2d20kl1)' : 'max(10,1d20)')
+    : (choice.advantage === 1 ? '2d20kh1' : choice.advantage === -1 ? '2d20kl1' : '1d20');
   const formula = totalBonus !== 0 ? `${die} + ${totalBonus}` : die;
 
-  const meta = { label, ...(actor?.id ? { actorId: actor.id } : {}), ...(actor?.name ? { attackerName: actor.name } : {}), ...extraMeta };
+  const meta = { label, ...(actor?.id ? { actorId: actor.id } : {}), ...(actor?.name ? { attackerName: actor.name } : {}),
+    ...(testType ? { srd5eTestType: testType } : {}), srd5eRollAdvantage: choice.advantage, srd5eCheckBonus: totalBonus, ...extraMeta };
+  if (reliableTalent) meta.srd5eReliableTalent = true;
+  const stroke = ownedStrokeOfLuck(actor?.items || []);
+  if (stroke && strokeOfLuckUses(stroke).value > 0) meta.srd5eStrokeOfLuckAvailable = true;
+  if (meta.isAttack === true && meta.srd5eAttackTurn && meta.targets?.length === 1
+    && hasStudiedAttacks(actor?.items || [])) {
+    meta.srd5eStudiedAttackId = createCombatEffectOperationId('studied-attacks');
+  }
+  if (testType === 'saving-throw') {
+    const fighterLevel = fighterClassLevel(actor?.items || []);
+    const indomitable = (actor?.items || []).find((item) => item.type === 'feature'
+      && (item.system || item.data || {}).classIdentifier === 'fighter'
+      && classFeatureIdentifier((item.system || item.data || {})) === 'indomitable');
+    const uses = indomitable ? syncedFighterFeatureUses(indomitable.system || indomitable.data || {}, fighterLevel) : null;
+    if (fighterLevel >= 9 && indomitable && (Number(uses?.value) || 0) > 0) meta.srd5eIndomitableAvailable = true;
+  }
+  if (testType === 'ability-check') {
+    const fighterLevel = fighterClassLevel(actor?.items || []);
+    const tacticalMind = (actor?.items || []).some((item) => item.type === 'feature'
+      && (item.system || item.data || {}).classIdentifier === 'fighter'
+      && classFeatureIdentifier((item.system || item.data || {})) === 'tactical-mind');
+    const secondWind = (actor?.items || []).find((item) => item.type === 'feature'
+      && (item.system || item.data || {}).classIdentifier === 'fighter'
+      && classFeatureIdentifier((item.system || item.data || {})) === 'second-wind');
+    const uses = secondWind ? syncedFighterFeatureUses(secondWind.system || secondWind.data || {}, fighterLevel) : null;
+    if (fighterLevel >= 2 && tacticalMind && (Number(uses?.value) || 0) > 0) meta.srd5eTacticalMindAvailable = true;
+  }
+  if (testType === 'saving-throw') {
+    const monkLevel = Math.max(0, ...(actor?.items || []).filter((item) => item.type === 'class'
+      && (item.system || item.data || {}).classIdentifier === 'monk')
+      .map((item) => Number((item.system || item.data || {}).levels) || 0));
+    const disciplined = (actor?.items || []).some((item) => item.type === 'feature'
+      && (item.system || item.data || {}).classIdentifier === 'monk'
+      && classFeatureIdentifier((item.system || item.data || {})) === 'disciplined-survivor');
+    const focus = (actor?.items || []).find((item) => item.type === 'feature'
+      && (item.system || item.data || {}).classIdentifier === 'monk'
+      && classFeatureIdentifier((item.system || item.data || {})) === 'monks-focus');
+    const focusUses = focus && monkLevel >= 2 ? syncMonkFocusUses((focus.system || focus.data || {}).uses || {}, monkLevel) : null;
+    if (monkLevel >= 14 && disciplined && (Number(focusUses?.value) || 0) > 0) meta.srd5eDisciplinedSurvivorAvailable = true;
+  }
+  if (actor?.id && (testType || extraMeta.isAttack === true)) {
+    const inspiration = await activeBardicInspiration(actor.id);
+    if (inspiration) meta.srd5eBardicInspiration = {
+      effectId: inspiration.id, die: inspiration.die,
+    };
+  }
+  if (actor?.type === 'character') {
+    const available = selfInterventions(actor.items || [], extraMeta.isAttack === true ? 'attack' : testType, selfInterventionUses(actor));
+    if (available.length) meta.srd5eSelfInterventions = available;
+  }
   if (dc !== null && dc !== undefined) meta.dc = dc;
   if (choice.situational) meta.situational = choice.situational;
   if (choice.surprised) meta.surprised = true;
@@ -787,6 +1139,34 @@ export async function sdr5eRoll({ label, parts = [], bonus = 0, actor, advantage
   return true;
 }
 
+export async function processInitiativeClassFeatures(actor) {
+  if (!actor?.id) return;
+  await withCombatEffectCastQueue(`initiative:${actor.id}`, async () => {
+    await restoreSuperiorInspiration(actor);
+    const usedUncannyMetabolism = await offerUncannyMetabolism(actor);
+    await restorePerfectFocus(actor, usedUncannyMetabolism);
+    const fresh = async () => window.Loom.api.get(`/actors/${encodeURIComponent(actor.id)}?populate=true`);
+    const owned = await fresh();
+    if (owned?.type !== 'character') return;
+    const apply = (plan) => window.Loom.api.put(`/items/${encodeURIComponent(plan.itemId)}`, { data: plan.data });
+    const plans = initiativeClassRecoveries(owned.items || []);
+    const wildShape = plans.find((plan) => plan.type === 'archdruid');
+    if (wildShape) {
+      await apply(wildShape);
+      window.Loom?.showToast?.(localizeClassFeature('ArchdruidWildShapeRecovered'), 'info');
+    }
+    if (!plans.some((plan) => plan.type === 'persistent-rage')) return;
+    const confirmed = await grappleConfirm(localizeClassFeature('PersistentRageRecovery'),
+      localizeClassFeature('PersistentRageRecovery'), localizeClassFeature('PersistentRageUse'), 'ClassFeatures');
+    if (!confirmed) return;
+    const rage = initiativeClassRecoveries((await fresh())?.items || []).find((plan) => plan.type === 'persistent-rage');
+    if (rage) {
+      await apply(rage);
+      window.Loom?.showToast?.(localizeClassFeature('PersistentRageRecovered'), 'info');
+    }
+  }).catch((error) => console.warn('[srd5e] Could not apply initiative class features:', error));
+}
+
 async function restoreSuperiorInspiration(actor) {
   if (!actor?.id) return false;
   try {
@@ -796,7 +1176,7 @@ async function restoreSuperiorInspiration(actor) {
     const bardLevel = Number((bard?.system || bard?.data || {}).levels) || 0;
     const feature = freshActor?.items?.find((item) => item.type === 'feature'
       && (item.system || item.data || {}).classIdentifier === 'bard'
-      && (item.system || item.data || {}).identifier === 'superior-inspiration'
+      && classFeatureIdentifier((item.system || item.data || {})) === 'superior-inspiration'
       && Number((item.system || item.data || {}).levelGained) === 18);
     const inspiration = freshActor?.items?.find((item) => item.type === 'feature'
       && (item.system || item.data || {}).classIdentifier === 'bard'
@@ -809,8 +1189,102 @@ async function restoreSuperiorInspiration(actor) {
     window.Loom?.showToast?.(localizeClassFeature('SuperiorInspirationRecovered'), 'success');
     return true;
   } catch (error) {
-    console.warn('[sdr5e] Superior Inspiration could not be reconciled before Initiative:', error);
+    console.warn('[srd5e] Superior Inspiration could not be reconciled before Initiative:', error);
     window.Loom?.showToast?.(localizeClassFeature('SuperiorInspirationUnavailable'), 'warning');
+    return false;
+  }
+}
+
+const UNCANNY_METABOLISM_LOCKS = new Set();
+
+async function offerUncannyMetabolism(actor) {
+  if (!actor?.id || UNCANNY_METABOLISM_LOCKS.has(String(actor.id))) return false;
+  UNCANNY_METABOLISM_LOCKS.add(String(actor.id));
+  try {
+    let freshActor = await window.Loom.api.get(`/actors/${encodeURIComponent(actor.id)}?populate=true`);
+    const monkLevel = Math.max(0, ...(freshActor?.items || []).filter((entry) => entry.type === 'class'
+      && (entry.system || entry.data || {}).classIdentifier === 'monk')
+      .map((entry) => Number((entry.system || entry.data || {}).levels) || 0));
+    const feature = (freshActor?.items || []).find((entry) => entry.type === 'feature'
+      && (entry.system || entry.data || {}).classIdentifier === 'monk'
+      && classFeatureIdentifier((entry.system || entry.data || {})) === 'uncanny-metabolism');
+    const focus = (freshActor?.items || []).find((entry) => entry.type === 'feature'
+      && (entry.system || entry.data || {}).classIdentifier === 'monk'
+      && classFeatureIdentifier((entry.system || entry.data || {})) === 'monks-focus');
+    if (freshActor?.type !== 'character' || monkLevel < 2 || !feature || !focus
+      || !uncannyMetabolismAvailable(freshActor.items)) return false;
+    const featureData = feature.system || feature.data || {};
+    if ((Number(featureData.uses?.value) || 0) <= 0) return false;
+    const useIt = await LoomDialog.wait({
+      window: { title: localizeClassFeature('UncannyMetabolismTitle') },
+      content: localizeClassFeature('UncannyMetabolismPrompt'),
+      width: 420,
+      buttons: [
+        { action: 'skip', label: localizeClassFeature('Cancel'), variant: 'ghost', callback: () => false },
+        { action: 'use', label: localizeClassFeature('UseUncannyMetabolism'), variant: 'primary', callback: () => true },
+      ],
+    });
+    if (useIt !== true) return false;
+    freshActor = await window.Loom.api.get(`/actors/${encodeURIComponent(actor.id)}?populate=true`);
+    const freshFeature = (freshActor?.items || []).find((entry) => String(entry.id) === String(feature.id));
+    const freshFocus = (freshActor?.items || []).find((entry) => String(entry.id) === String(focus.id));
+    const latestFeatureData = freshFeature?.system || freshFeature?.data || {};
+    const latestFocusData = freshFocus?.system || freshFocus?.data || {};
+    const currentLevel = Math.max(0, ...(freshActor?.items || []).filter((entry) => entry.type === 'class'
+      && (entry.system || entry.data || {}).classIdentifier === 'monk')
+      .map((entry) => Number((entry.system || entry.data || {}).levels) || 0));
+    if (!freshFeature || !freshFocus || currentLevel < 2 || (Number(latestFeatureData.uses?.value) || 0) <= 0) return false;
+    const focusUses = syncMonkFocusUses(latestFocusData.uses || {}, currentLevel);
+    const nextFeature = { ...latestFeatureData, uses: { ...latestFeatureData.uses, value: Number(latestFeatureData.uses.value) - 1 } };
+    const nextFocus = { ...latestFocusData, uses: { ...focusUses, value: focusUses.max } };
+    await window.Loom.api.put(`/items/${encodeURIComponent(freshFeature.id)}`, { data: nextFeature });
+    try {
+      await window.Loom.api.put(`/items/${encodeURIComponent(freshFocus.id)}`, { data: nextFocus });
+    } catch (error) {
+      await window.Loom.api.put(`/items/${encodeURIComponent(freshFeature.id)}`, { data: latestFeatureData }).catch(() => {});
+      throw error;
+    }
+    const formula = `1${martialArtsDieAtLevel(currentLevel)} + ${currentLevel}`;
+    window.Loom.dispatchRoll({ formula, actorId: actor.id, mode: 'public', meta: {
+      label: localizeClassFeature('UncannyMetabolism'), srd5eHeal: { targetActorId: String(actor.id) },
+      srd5eUncannyMetabolism: { focusRestored: focusUses.max, monkLevel: currentLevel },
+    } });
+    await postItemToChat(actor, feature);
+    return true;
+  } catch (error) {
+    console.error('[srd5e] Uncanny Metabolism activation failed:', error);
+    window.Loom?.showToast?.(localizeClassFeature('UncannyMetabolismFailed'), 'warning');
+    return false;
+  } finally {
+    UNCANNY_METABOLISM_LOCKS.delete(String(actor.id));
+  }
+}
+
+async function restorePerfectFocus(actor, usedUncannyMetabolism) {
+  if (!actor?.id || usedUncannyMetabolism) return false;
+  try {
+    const freshActor = await window.Loom.api.get(`/actors/${encodeURIComponent(actor.id)}?populate=true`);
+    const monkLevel = Math.max(0, ...(freshActor?.items || []).filter((item) => item.type === 'class'
+      && (item.system || item.data || {}).classIdentifier === 'monk')
+      .map((item) => Number((item.system || item.data || {}).levels) || 0));
+    const feature = (freshActor?.items || []).some((item) => item.type === 'feature'
+      && (item.system || item.data || {}).classIdentifier === 'monk'
+      && classFeatureIdentifier((item.system || item.data || {})) === 'perfect-focus');
+    const focus = (freshActor?.items || []).find((item) => item.type === 'feature'
+      && (item.system || item.data || {}).classIdentifier === 'monk'
+      && classFeatureIdentifier((item.system || item.data || {})) === 'monks-focus');
+    if (freshActor?.type !== 'character' || monkLevel < 15 || !focus) return false;
+    const data = focus.system || focus.data || {};
+    const uses = syncMonkFocusUses(data.uses || {}, monkLevel);
+    const recovery = resolvePerfectFocusRecovery({ monkLevel, hasFeature: feature, focusValue: uses.value, maxFocus: uses.max });
+    if (!recovery.eligible) return false;
+    await window.Loom.api.put(`/items/${encodeURIComponent(focus.id)}`, {
+      data: { ...data, uses: { ...uses, value: recovery.value } },
+    });
+    window.Loom?.showToast?.(localizeClassFeature('PerfectFocusRecovered').replace('{amount}', String(recovery.restored)), 'success');
+    return true;
+  } catch (error) {
+    console.error('[srd5e] Perfect Focus recovery failed:', error);
     return false;
   }
 }
@@ -830,7 +1304,7 @@ export function getHealthPool(sd, actorType) {
  * own source says so) — it silently drops any bare flat modifier term
  * (`new Roll('5').evaluate()` → total 0, confirmed live), which would have
  * quietly produced wrong damage numbers. Hand-rolled instead, scoped to the
- * additive `NdM (+/-) K` shape every SDR5E damage formula actually uses.
+ * additive `NdM (+/-) K` shape every SRD5E damage formula actually uses.
  */
 export function evaluateDamageFormula(formula, critical = false) {
   const terms = String(formula || '0').replace(/\s+/g, '').match(/[+-]?\d*d?\d+/gi) || [];
@@ -895,7 +1369,7 @@ export function showFloatingDamageOrHeal(targetId, amount, isHeal = false) {
  * targeting concept — confirmed via `client/core/apply-to-targets.ts`,
  * which already resolves Cast vs Actor persistence). Not reused directly:
  * that helper does a flat subtraction at a fixed path with no idea about
- * SDR5E's damage-type resistance/immunity/vulnerability — wiring the Apply
+ * SRD5E's damage-type resistance/immunity/vulnerability — wiring the Apply
  * Damage button straight to it would have silently skipped the exact trait
  * math fixed earlier this session. This duplicates the minimal trait/HP
  * logic from `applyDamage` against a fetched cast/actor record instead of a
@@ -940,6 +1414,80 @@ function resolveKnockOutDamage({ damageResult, hpBefore, options = {}, actorType
   };
 }
 
+/** Ask, on the client applying attack damage, whether the defender spends its Reaction (same flow as Slow Fall). */
+async function offerDefensiveReaction({ record, castId, items, conditions, amount, types }) {
+  const combat = window.Loom?.combat;
+  const spent = record.systemData?.resources?.srd5eReactionSpent || null;
+  const available = defensiveReactions(items, { attackDamage: true, types,
+    incapacitated: hasIncapacitatingCondition(conditions), reactionReady: reactionReady(spent, combat) });
+  if (!available.length) return null;
+  const labels = { 'uncanny-dodge': 'UncannyDodge', 'deflect-attacks': 'DeflectAttacks' };
+  const content = document.createElement('p');
+  content.textContent = localizeClassFeature('DefensiveReactionPrompt').replace('{name}', record.name || '').replace('{amount}', String(amount));
+  const id = await LoomDialog.wait({
+    window: { title: localizeClassFeature('DefensiveReactionTitle') }, content,
+    buttons: [
+      { action: 'none', label: localizeClassFeature('SlowFallApplyNormally'), variant: 'ghost', callback: () => null },
+      ...available.map((option) => ({ action: option, label: localizeClassFeature(labels[option]), variant: 'primary', callback: () => option })),
+    ],
+  });
+  if (!available.includes(id)) return null;
+  const reduction = defensiveReductionAmount(id, { amount, d10: 1 + Math.floor(Math.random() * 10),
+    dexterityModifier: abilityModifierOf(await preparedCharacterData({ systemData: record.systemData, items }), 'dex'), monkLevel: classLevelOf(items, 'monk') });
+  return { id, reduction, label: localizeClassFeature(labels[id]), reactionSpent: spendReaction(spent, combat, record.id, castId) };
+}
+
+/** Deflect Attacks reduced the damage to 0: 1 Focus Point sends it to another creature (Dexterity save negates). */
+async function offerDeflectRedirect(record, items, damageType, melee) {
+  const focus = classFeatureItem(items, 'monk', 'monks-focus');
+  if (!focus) return;
+  const focusData = focus.system || focus.data || {};
+  const uses = syncMonkFocusUses(focusData.uses || {}, classLevelOf(items, 'monk'));
+  if (uses.value < 1 || !await grappleConfirm(localizeClassFeature('DeflectAttacks'),
+    localizeClassFeature('DeflectRedirectPrompt').replace('{range}', melee ? '5' : '60'), localizeClassFeature('DeflectRedirectUse'), 'ClassFeatures')) return;
+  await window.Loom.api.put(`/items/${encodeURIComponent(focus.id)}`, { data: { ...focusData, uses: { ...uses, value: uses.value - 1 } } });
+  const sd = await preparedCharacterData({ systemData: record.systemData, items });
+  const dc = await classSaveDC({ systemData: record.systemData, items }, 'wis');
+  window.Loom.dispatchRoll({
+    formula: damageRollFormula(addFlatBonus(`2${martialArtsDieAtLevel(classLevelOf(items, 'monk'))}`, abilityModifierOf(sd, 'dex'))),
+    actorId: record.id, mode: 'public',
+    meta: { label: localizeClassFeature('DeflectRedirectLabel').replace('{dc}', String(dc)), srd5eDamage: { type: damageType, critical: false } },
+  });
+}
+
+/**
+ * SRD 5.2: each creature in an area makes its own save. Asks who saved, starting from the saves already rolled.
+ * Returns the saved token ids, undefined when the card's own checkbox is enough, or null when cancelled.
+ */
+export async function chooseSavedTargets(source, checked = false) {
+  const targets = (window.Loom?.user?.targets || []).map((target) => ({ id: String(target?.id || target), name: target?.name || String(target?.id || target) }));
+  const rolled = targets.map((target) => rolledSave(source, target.id));
+  if (!targets.length || (targets.length === 1 && (rolled[0] === undefined || rolled[0] === checked))) return undefined;
+  const content = document.createElement('div');
+  const hint = document.createElement('p');
+  hint.textContent = localizeCombat('WhoSavedHint');
+  content.append(hint);
+  const boxes = targets.map((target, index) => {
+    const label = document.createElement('label');
+    const box = document.createElement('input');
+    Object.assign(box, { type: 'checkbox', checked: rolled[index] ?? checked });
+    const note = localizeCombat(rolled[index] === undefined ? 'SaveNotRolled' : rolled[index] ? 'SaveRolledSuccess' : 'SaveRolledFailure');
+    label.append(box, ` ${target.name} — ${note}`);
+    const row = document.createElement('div');
+    row.append(label);
+    content.append(row);
+    return box;
+  });
+  const saved = await LoomDialog.wait({
+    window: { title: localizeCombat('WhoSavedTitle') }, content,
+    buttons: [
+      { action: 'cancel', label: coverText('Cancel'), variant: 'ghost', callback: () => null },
+      { action: 'apply', label: localizeCombat('WhoSavedApply'), variant: 'primary', callback: () => targets.filter((_, index) => boxes[index].checked).map((target) => target.id) },
+    ],
+  });
+  return Array.isArray(saved) ? saved : null;
+}
+
 export async function applyDamageToTargets(amount, type, targetIds, options = {}) {
   const worldId = window.Loom?.world?.id;
   const targets = Array.isArray(targetIds)
@@ -968,9 +1516,49 @@ export async function applyDamageToTargets(amount, type, targetIds, options = {}
       const hp = getHealthPool(sd, actorType);
       if (!hp) continue;
 
-      const traits = getTraits(sd, actorType, await getRecordItems(isLinked, cast)) || {};
+      const targetConditions = [...(cast.statusMarkers || []), ...(isLinked && cast.actorId ? await getActorConditions(cast.actorId) : [])];
+      const targetItems = await getRecordItems(isLinked, cast);
+      const traits = getTraits(sd, actorType, targetItems, targetConditions) || {};
+      let reactionAvailable = false;
+      if (options.fallingDamage === true && hasSlowFall(targetItems)
+        && !targetConditions.some((condition) => String(typeof condition === 'string' ? condition : condition?.id || condition?.identifier || condition?.name || '').toLowerCase() === 'incapacitated')) {
+        const monkLevel = slowFallMonkLevel(targetItems);
+        const content = document.createElement('p');
+        content.textContent = localizeClassFeature('SlowFallReactionPrompt')
+          .replace('{reduction}', String(5 * monkLevel));
+        reactionAvailable = await LoomDialog.wait({
+          window: { title: localizeClassFeature('SlowFallTitle') }, content,
+          buttons: [
+            { action: 'normal', label: localizeClassFeature('SlowFallApplyNormally'), variant: 'ghost', callback: () => false },
+            { action: 'use', label: localizeClassFeature('SlowFallUseReaction'), variant: 'primary', callback: () => true },
+          ],
+        }) === true;
+      }
+      const slowFall = resolveSlowFallDamage({ amount, monkLevel: slowFallMonkLevel(targetItems),
+        hasFeature: hasSlowFall(targetItems), fallingDamage: options.fallingDamage === true,
+        reactionAvailable, conditions: targetConditions });
+      const saved = options.savedTargetIds ? options.savedTargetIds.includes(String(castId)) : options.halfOnSave === true;
+      const halved = saved && !options.saveNegates;
+      let incomingDamage = slowFall.amount;
+      let incomingComponents = options.components;
+      if (saved && options.saveNegates === 'extra' && incomingComponents?.length) {
+        incomingComponents = incomingComponents.slice(0, 1);
+        incomingDamage = Number(incomingComponents[0].amount) || 0;
+      }
+      const reaction = options.attackDamage === true ? await offerDefensiveReaction({
+        record, castId, items: targetItems, conditions: targetConditions, amount: incomingDamage,
+        types: incomingComponents?.length ? incomingComponents.map((component) => component.type) : [type],
+      }) : null;
+      if (reaction) ({ amount: incomingDamage, components: incomingComponents } = reduceIncomingDamage(incomingDamage, incomingComponents, reaction.reduction));
+      const evasion = evasionDamageOutcome({ amount: incomingDamage, hasFeature: hasEvasion(targetItems),
+        saveAbility: options.saveAbility, halfOnSuccessfulSave: options.halfOnSuccessfulSave,
+        saveSucceeded: saved, conditions: targetConditions });
+      const evasionAvoidedAllDamage = evasion.reason === 'evasion-success';
       // Multi-type spell: each component is its own damage instance (own type, threshold, traits).
-      const componentOutcome = resolveComponentDamageOutcome(options.components, traits, sd.attributes?.damageThreshold, options.halfOnSave === true);
+      const componentOutcome = evasionAvoidedAllDamage ? { amount: 0, label: 'Evasion' }
+        : saved && options.saveNegates === 'all' ? { amount: 0, label: 'Save' }
+        : resolveComponentDamageOutcome(incomingComponents, traits, sd.attributes?.damageThreshold,
+          evasion.applies || halved);
       let traitLabel;
       let finalAmount;
       if (componentOutcome) {
@@ -979,13 +1567,14 @@ export async function applyDamageToTargets(amount, type, targetIds, options = {}
       } else {
         // SRD 5.2 "Half Damage": a target that succeeds on the save takes half the damage (round down).
         // It is an adjustment, so it applies before the threshold and Resistance/Vulnerability.
-        const dealtAmount = options.halfOnSave === true ? Math.floor(Number(amount) / 2) : amount;
+        const dealtAmount = evasion.applies ? evasion.amount : halved ? Math.floor(Number(incomingDamage) / 2) : incomingDamage;
         // SRD 5.2: the damage threshold is checked on the incoming instance, before Resistance/Vulnerability.
         const thresholdResult = applyDamageThreshold(dealtAmount, sd.attributes?.damageThreshold);
         const traitResult = thresholdResult.blocked ? { amount: 0, label: '' } : applyDamageTraits(thresholdResult.amount, traits, type);
         traitLabel = thresholdResult.blocked ? `below damage threshold (${thresholdResult.threshold})` : traitResult.label;
         finalAmount = traitResult.amount;
       }
+      if (reaction) traitLabel = [traitLabel, `${reaction.label} -${reaction.reduction}`].filter(Boolean).join(', ');
       // Mesma regra da Parte A (SRD Combat.md, "Temporary Hit Points") — essa
       // função duplica o cálculo de `applyDamage`, então duplica o fix também.
       const normalDamageResult = resolveDamageConsequences({
@@ -996,7 +1585,54 @@ export async function applyDamageToTargets(amount, type, targetIds, options = {}
         critical: options.critical === true,
       });
       const knockOutResult = resolveKnockOutDamage({ damageResult: normalDamageResult, hpBefore: hp.value, options, actorType: record.type });
-      const damageResult = knockOutResult || normalDamageResult;
+      let damageResult = knockOutResult || normalDamageResult;
+      if (!knockOutResult && actorType === 'character' && canCurrentUserManageActor(record)) {
+        const rage = targetItems.find((entry) => entry.type === 'feature'
+          && (entry.system || entry.data || {}).classIdentifier === 'barbarian'
+          && classFeatureIdentifier(entry.system || entry.data || {}) === 'rage');
+        const relentless = targetItems.find((entry) => entry.type === 'feature'
+          && (entry.system || entry.data || {}).classIdentifier === 'barbarian'
+          && classFeatureIdentifier(entry.system || entry.data || {}) === 'relentless-rage');
+        const barbarianLevel = Math.max(0, ...targetItems.filter((entry) => entry.type === 'class'
+          && (entry.system || entry.data || {}).classIdentifier === 'barbarian')
+          .map((entry) => Number((entry.system || entry.data || {}).levels) || 0));
+        if (rage && relentless && barbarianLevel > 0 && (rage.system || rage.data || {}).rageActive === true
+          && relentlessRageEligible({ hasFeature: true, raging: true, hpBefore: hp.value,
+            hpAfter: normalDamageResult.hpAfter, deathState: normalDamageResult.deathState })) {
+          const featureData = relentless.system || relentless.data || {};
+          const dc = relentlessRageDC(featureData.relentlessRageDC);
+          const prompt = document.createElement('p');
+          prompt.textContent = localizeClassFeature('RelentlessRagePrompt').replace('{dc}', String(dc));
+          const useFeature = await LoomDialog.wait({
+            window: { title: localizeClassFeature('RelentlessRageTitle') }, content: prompt,
+            buttons: [
+              { action: 'decline', label: localizeClassFeature('Cancel'), variant: 'ghost', callback: () => false },
+              { action: 'use', label: localizeClassFeature('RelentlessRageUse'), variant: 'primary', callback: () => true },
+            ],
+          });
+          if (useFeature === true) {
+            const saveRoll = await rollRelentlessRageSave(record, dc);
+            const saveOutcome = saveRoll ? resolveD20TestOutcome(saveRoll) : null;
+            if (saveOutcome) {
+              const latestFeature = await window.Loom.api.get(`/items/${encodeURIComponent(relentless.id)}`);
+              if (latestFeature) {
+                const latestData = latestFeature.system || latestFeature.data || featureData;
+                await window.Loom.api.put(`/items/${encodeURIComponent(relentless.id)}`, {
+                  data: { ...latestData, relentlessRageDC: nextRelentlessRageDC(latestData.relentlessRageDC) },
+                });
+              }
+              if (saveOutcome.outcome === 'success') {
+                const recoveredHp = relentlessRageRecoveryHp(barbarianLevel, hp.max);
+                damageResult = { ...normalDamageResult,
+                  health: { ...normalDamageResult.health, value: recoveredHp },
+                  hpAfter: recoveredHp, deathState: 'alive',
+                  deathSaves: { successes: 0, failures: 0 },
+                };
+              }
+            }
+          }
+        }
+      }
       const monsterDeath = resolveMonsterZeroHp({
         actorType: record.type,
         useCharacterDeathSaves: sd.details?.useCharacterDeathSaves === true,
@@ -1006,7 +1642,7 @@ export async function applyDamageToTargets(amount, type, targetIds, options = {}
       const deathSaves = monsterDeath.diedNow ? { successes: 0, failures: 0 } : damageResult.deathSaves;
       const newValue = damageResult.hpAfter;
       const concentration = resolveConcentrationAfterDamage({
-        finalDamage: finalAmount,
+        finalDamage: relentlessHunterKeeps(targetItems, spellNameById(targetItems, sd.resources?.concentratingOn)) ? 0 : finalAmount,
         hpAfter: newValue,
         resources: sd.resources,
       });
@@ -1016,6 +1652,7 @@ export async function applyDamageToTargets(amount, type, targetIds, options = {}
         deathSaves,
         deathState: monsterDeath.deathState,
         ...(knockOutResult ? { knockedOut: true } : {}),
+        ...(reaction?.reactionSpent ? { srd5eReactionSpent: reaction.reactionSpent } : {}),
       };
       if (concentration.clear) {
         nextResources.concentrating = false;
@@ -1069,6 +1706,11 @@ export async function applyDamageToTargets(amount, type, targetIds, options = {}
         showFloatingDamageOrHeal(castId, finalAmount, false);
       }
 
+      if (reaction?.id === 'deflect-attacks' && incomingDamage === 0) {
+        await offerDeflectRedirect(record, targetItems, options.components?.[0]?.type || type, options.melee === true);
+      }
+      if (finalAmount > 0) await endMarkersOnDamage(castId);
+
       results.push({ castId: String(castId), name: record.name, finalAmount, traitLabel });
     } catch (e) {
       console.error(`[srd5e] applyDamageToTargets failed for cast ${castId}:`, e);
@@ -1085,19 +1727,22 @@ export async function applyDamageToTargets(amount, type, targetIds, options = {}
   return results;
 }
 
-export function getTraits(sd, actorType, items = []) {
+export function getTraits(sd, actorType, items = [], conditions = []) {
   // character: traits.{di,dr,dv} · npc: details.traits.{di,dr,dv}
   const base = actorType === 'npc' ? sd.details?.traits : sd.traits;
   const itemTraits = getItemTraits(items);
   const rageResistances = rageResistanceTypes(items);
-  if (!itemTraits && !rageResistances.length) return base;
+  const superiorDefenseResistances = superiorDefenseActive(sd.srd5eSuperiorDefense, conditions)
+    ? SUPERIOR_DEFENSE_RESISTANCES : [];
+  const petrified = conditions.includes('petrified') ? ['all'] : []; // SRD 5.2: Resistance to all damage
+  if (!itemTraits && !rageResistances.length && !superiorDefenseResistances.length && !petrified.length) return base;
   // Union actor-level traits with item-granted ones (resistance rings,
   // racial traits, class features...). Engine buffs are numeric-only
   // (effects.ts `add` does base + Number), so arrays can't ride a buff —
   // they resolve here, at damage time, instead.
   const out = {};
   for (const cat of ['di', 'dr', 'dv', 'ci']) {
-    const merged = [...(base?.[cat] || []), ...(itemTraits?.[cat] || []), ...(cat === 'dr' ? rageResistances : [])];
+    const merged = [...(base?.[cat] || []), ...(itemTraits?.[cat] || []), ...(cat === 'dr' ? [...rageResistances, ...superiorDefenseResistances, ...petrified] : [])];
     if (merged.length) out[cat] = [...new Set(merged.map((v) => String(v)))];
   }
   return out;
@@ -1113,7 +1758,7 @@ function parseCastRange(idata) {
 export async function toggleRage(actor, item) {
   if (!actor || !item?.id) return false;
   const data = item.system || item.data || {};
-  if (item.type !== 'feature' || data.classIdentifier !== 'barbarian' || data.identifier !== 'rage') return false;
+  if (item.type !== 'feature' || data.classIdentifier !== 'barbarian' || classFeatureIdentifier(data) !== 'rage') return false;
   if (data.rageActive) {
     await window.Loom.api.put(`/items/${item.id}`, { data: { ...data, rageActive: false, rageTurnState: null } });
     await postItemToChat(actor, item);
@@ -1222,7 +1867,7 @@ async function endActiveRage(actorId) {
     const rage = (actor?.items || []).find((entry) => {
       const data = entry.system || entry.data || {};
       return entry.type === 'feature' && data.classIdentifier === 'barbarian'
-        && data.identifier === 'rage' && data.rageActive === true;
+        && classFeatureIdentifier(data) === 'rage' && data.rageActive === true;
     });
     if (!rage) return false;
     const data = rage.system || rage.data || {};
@@ -1256,7 +1901,7 @@ export async function processRageCombatTurn(combat) {
       const rage = (actor?.items || []).find((entry) => {
         const data = entry.system || entry.data || {};
         return entry.type === 'feature' && data.classIdentifier === 'barbarian'
-          && data.identifier === 'rage' && data.rageActive === true
+          && classFeatureIdentifier(data) === 'rage' && data.rageActive === true
           && data.rageTurnState?.combatId === String(combat.id);
       });
       if (!rage) continue;
@@ -1272,6 +1917,129 @@ export async function processRageCombatTurn(combat) {
   }
 }
 
+const SELF_RESTORATION_LOCKS = new Set();
+
+/** Self-Restoration removes one chosen condition at the end of the Monk's turn. */
+export async function processMonkSelfRestorationTurn(combat) {
+  if (!window.Loom?.user?.isGM || !combat?.id || !Array.isArray(combat.combatants) || !combat.combatants.length) return false;
+  const currentIndex = Number(combat.currentTurn);
+  if (!Number.isInteger(currentIndex) || currentIndex < 0 || currentIndex >= combat.combatants.length) return false;
+  const previous = combat.combatants[(currentIndex - 1 + combat.combatants.length) % combat.combatants.length];
+  if (!previous?.id) return false;
+  try {
+    const cast = await window.Loom.api.get(`/cast/${encodeURIComponent(previous.id)}`);
+    if (!cast?.actorId) return false;
+    const actorId = String(cast.actorId);
+    const actor = await window.Loom.api.get(`/actors/${encodeURIComponent(actorId)}?populate=true`);
+    const monkLevel = Math.max(0, ...(actor?.items || []).filter((item) => item.type === 'class'
+      && (item.system || item.data || {}).classIdentifier === 'monk')
+      .map((item) => Number((item.system || item.data || {}).levels) || 0));
+    const feature = (actor?.items || []).some((item) => item.type === 'feature'
+      && (item.system || item.data || {}).classIdentifier === 'monk'
+      && classFeatureIdentifier((item.system || item.data || {})) === 'self-restoration');
+    if (actor?.type !== 'character' || monkLevel < 10 || !feature) return false;
+    const actorData = actor.systemData || {};
+    const turn = { combatId: String(combat.id), round: Number(combat.round), castId: String(previous.id) };
+    if (!Number.isInteger(turn.round) || selfRestorationTurnMatches(actorData.srd5eSelfRestorationTurn, turn)) return false;
+    const lockKey = `${actorId}:${turn.combatId}:${turn.round}:${turn.castId}`;
+    if (SELF_RESTORATION_LOCKS.has(lockKey)) return false;
+    SELF_RESTORATION_LOCKS.add(lockKey);
+    try {
+      const actorConditions = Array.isArray(actorData.conditions) ? actorData.conditions : [];
+      const worldId = window.Loom?.world?.id;
+      const list = worldId ? await window.Loom.api.get(`/cast?worldId=${encodeURIComponent(worldId)}`) : [cast];
+      const actorCasts = (Array.isArray(list) ? list : []).filter((target) => String(target.actorId || '') === actorId);
+      const markers = actorCasts.flatMap((target) => Array.isArray(target.statusMarkers) ? target.statusMarkers : []);
+      const eligible = selfRestorationConditions([...actorConditions, ...markers]);
+      if (!eligible.length) return false;
+      let selected = eligible.length === 1 ? eligible[0] : null;
+      if (eligible.length > 1) {
+        const conditionNames = { charmed: 'Charmed', frightened: 'Frightened', poisoned: 'Poisoned' };
+        const selection = await LoomDialog.wait({
+          window: { title: localizeClassFeature('SelfRestorationTitle') },
+          content: localizeClassFeature('SelfRestorationChoose'),
+          buttons: [
+            { action: 'cancel', label: localizeClassFeature('Cancel'), variant: 'ghost', callback: () => null },
+            ...eligible.map((condition) => ({
+              action: condition,
+              label: window.Loom?.i18n?.localize?.(`SRD5E.Conditions.${conditionNames[condition]}`) || condition,
+              variant: 'primary', callback: () => condition,
+            })),
+          ],
+        });
+        selected = selectSelfRestorationCondition(eligible, selection);
+      }
+      if (!selected) return false;
+      let changed = false;
+      for (const target of actorCasts) {
+        const targetMarkers = Array.isArray(target.statusMarkers) ? target.statusMarkers : [];
+        if (!targetMarkers.some((marker) => String(marker).toLowerCase() === selected)) continue;
+        await window.Loom.api.put(`/cast/${encodeURIComponent(target.id)}`, {
+          statusMarkers: targetMarkers.filter((marker) => String(marker).toLowerCase() !== selected),
+        });
+        changed = true;
+      }
+      if (changed || actorConditions.some((condition) => String(condition).toLowerCase() === selected)) {
+        await window.Loom.api.put(`/actors/${encodeURIComponent(actorId)}`, {
+          systemData: { ...actorData,
+            conditions: actorConditions.filter((condition) => String(condition).toLowerCase() !== selected),
+            srd5eSelfRestorationTurn: turn,
+          },
+        });
+        changed = true;
+      }
+      return changed;
+    } finally {
+      SELF_RESTORATION_LOCKS.delete(lockKey);
+    }
+  } catch (error) {
+    console.error('[srd5e] Could not apply Monk Self-Restoration at end of turn:', error);
+    return false;
+  }
+}
+
+/** Fighter Survivor: Heroic Rally heals the active linked Fighter at turn start. */
+export async function processFighterSurvivorTurn(combat) {
+  if (!window.Loom?.user?.isGM || !combat?.id || !Array.isArray(combat.combatants)) return false;
+  const index = Number(combat.currentTurn);
+  const combatant = Number.isInteger(index) ? combat.combatants[index] : null;
+  if (!combatant?.id) return false;
+  try {
+    const cast = await window.Loom.api.get(`/cast/${encodeURIComponent(combatant.id)}`);
+    if (!cast?.isLinked || !cast.actorId) return false;
+    const actorId = String(cast.actorId);
+    const actor = await window.Loom.api.get(`/actors/${encodeURIComponent(actorId)}?populate=true`);
+    if (actor?.type !== 'character') return false;
+    const items = actor.items || [];
+    const fighterLevel = Math.max(0, ...items.filter((item) => item.type === 'class'
+      && (item.system || item.data || {}).classIdentifier === 'fighter')
+      .map((item) => Number((item.system || item.data || {}).levels) || 0));
+    const hasSurvivor = fighterLevel >= 18 && items.some((item) => item.type === 'feature'
+      && (item.system || item.data || {}).classIdentifier === 'fighter'
+      && classFeatureIdentifier(item.system || item.data || {}) === 'survivor');
+    const sd = actor.systemData || {};
+    const hp = getHealthPool(sd, actor.type);
+    const healing = survivorHeroicRallyAmount({ currentHp: hp?.value, maxHp: hp?.effectiveMax ?? hp?.max,
+      constitutionModifier: sd.abilities?.con?.modifier, hasSurvivor });
+    if (!healing || !hp) return false;
+    const nextValue = Math.min(Number(hp.effectiveMax ?? hp.max) || 0, Number(hp.value) + healing);
+    if (nextValue <= Number(hp.value)) return false;
+    await window.Loom.api.put(`/actors/${encodeURIComponent(actorId)}`, {
+      systemData: { resources: { health: { ...hp, value: nextValue } } },
+    });
+    await window.Loom.chat.post({
+      speaker: window.Loom.chat.author({ actor }),
+      content: `Heroic Rally: ${nextValue - Number(hp.value)} HP regained`,
+      flags: { srd5e: { name: `${actor.name} — Heroic Rally`, amount: nextValue - Number(hp.value),
+        description: `<span>Survivor restored ${nextValue - Number(hp.value)} HP at the start of the turn.</span>` } },
+    });
+    return true;
+  } catch (error) {
+    console.error('[srd5e] Could not apply Fighter Survivor Heroic Rally:', error);
+    return false;
+  }
+}
+
 /** Stop using turn tracking when combat ends; Rage itself may continue outside combat. */
 export async function clearRageCombatTrackingOnEnd(event) {
   const worldId = event?.worldId;
@@ -1281,7 +2049,7 @@ export async function clearRageCombatTrackingOnEnd(event) {
     for (const actor of actors || []) {
       for (const rage of actor.items || []) {
         const data = rage.system || rage.data || {};
-        if (rage.type !== 'feature' || data.classIdentifier !== 'barbarian' || data.identifier !== 'rage'
+        if (rage.type !== 'feature' || data.classIdentifier !== 'barbarian' || classFeatureIdentifier(data) !== 'rage'
           || data.rageActive !== true || !data.rageTurnState) continue;
         await window.Loom.api.put(`/items/${encodeURIComponent(rage.id)}`, { data: { ...data, rageTurnState: null } });
       }
@@ -1312,10 +2080,371 @@ export async function extendRage(actor, item) {
   }
 }
 
+/** Re-roll a failed save under Fighter Indomitable and add Fighter level. */
+export async function useIndomitableSaveReroll(snapshot) {
+  const actorId = snapshot?.meta?.actorId;
+  const outcome = resolveD20TestOutcome(snapshot);
+  const checkBonus = Number(snapshot?.meta?.srd5eCheckBonus);
+  const dc = Number(snapshot?.meta?.dc);
+  if (!actorId || snapshot?.meta?.srd5eTestType !== 'saving-throw' || snapshot?.meta?.srd5eIndomitableReroll === true
+    || outcome?.outcome !== 'failure' || !Number.isFinite(checkBonus) || !Number.isFinite(dc)) return false;
+  const freshActor = await window.Loom.api.get(`/actors/${encodeURIComponent(actorId)}?populate=true`);
+  const fighterLevel = fighterClassLevel(freshActor?.items || []);
+  const feature = (freshActor?.items || []).find((item) => item.type === 'feature'
+    && (item.system || item.data || {}).classIdentifier === 'fighter'
+    && classFeatureIdentifier((item.system || item.data || {})) === 'indomitable');
+  if (freshActor?.type !== 'character' || fighterLevel < 9 || !feature) return false;
+  const data = feature.system || feature.data || {};
+  const uses = syncedFighterFeatureUses(data, fighterLevel);
+  if (!uses || (Number(uses.value) || 0) <= 0) return false;
+  const confirmed = await LoomDialog.wait({
+    window: { title: localizeClassFeature('IndomitableTitle') },
+    content: localizeClassFeature('IndomitablePrompt').replace('{level}', String(fighterLevel)),
+    width: 420,
+    buttons: [
+      { action: 'cancel', label: localizeClassFeature('Cancel'), variant: 'ghost', callback: () => false },
+      { action: 'use', label: localizeClassFeature('IndomitableUse'), variant: 'primary', callback: () => true },
+    ],
+  });
+  if (confirmed !== true) return false;
+  const latest = await window.Loom.api.get(`/items/${encodeURIComponent(feature.id)}`);
+  const latestData = latest?.system || latest?.data || {};
+  const latestUses = syncedFighterFeatureUses(latestData, fighterLevel);
+  if (!latestUses || (Number(latestUses.value) || 0) <= 0) return false;
+  const reroll = indomitableRerollPlan(snapshot, fighterLevel, true);
+  if (!reroll) return false;
+  const nextData = { ...latestData, uses: { ...latestUses, value: Number(latestUses.value) - 1 } };
+  await window.Loom.api.put(`/items/${encodeURIComponent(feature.id)}`, { data: nextData });
+  try {
+    window.Loom.dispatchRoll({ formula: reroll.formula, actorId, mode: snapshot.mode || 'public', meta: {
+      label: localizeClassFeature('Indomitable'), srd5eTestType: 'saving-throw',
+      srd5eAbilityKey: snapshot.meta.srd5eAbilityKey, srd5eCheckBonus: reroll.bonus + checkBonus,
+      srd5eIndomitableReroll: true, dc, ...(snapshot.meta.srd5eSave ? { srd5eSave: snapshot.meta.srd5eSave } : {}), srd5eIndomitableOriginalTotal: Number(snapshot.total),
+    } });
+    return true;
+  } catch (error) {
+    await window.Loom.api.put(`/items/${encodeURIComponent(feature.id)}`, { data: { ...latestData, uses: latestUses } }).catch(() => {});
+    throw error;
+  }
+}
+
+const TACTICAL_MIND_LOCKS = new Set();
+
+/** Replace the d20 on a public roll read from the original Loom chat message. */
+export async function useStrokeOfLuck(messageId) {
+  const snapshot = window.Loom?.messages?.get?.(String(messageId || ''))?.roll;
+  const actorId = snapshot?.meta?.actorId;
+  const plan = planStrokeOfLuck(snapshot);
+  const user = window.Loom?.user;
+  if (!plan || !actorId || !(user?.isGM || String(user?.character?.id || '') === String(actorId))) return false;
+  return withCombatEffectCastQueue(`stroke-of-luck:${actorId}`, async () => {
+    const actor = await window.Loom.api.get(`/actors/${encodeURIComponent(actorId)}?populate=true`);
+    const feature = ownedStrokeOfLuck(actor?.items || []);
+    if (!feature?.id) return false;
+    const data = feature.system || feature.data || {};
+    const uses = strokeOfLuckUses(feature);
+    if (!uses.value || data.strokeOfLuckMessageId === messageId) return false;
+    await window.Loom.api.put(`/items/${encodeURIComponent(feature.id)}`, { data: {
+      ...data, uses: { ...uses, value: 0 }, strokeOfLuckMessageId: messageId,
+    } });
+    try {
+      const { srd5eCombatEffectConsumption, srd5eStudiedAttackId, srd5eStrokeOfLuckAvailable, ...meta } = snapshot.meta;
+      await window.Loom.dispatchRoll({ actorId, mode: 'public', formula: String(plan.total), meta: {
+        ...meta, label: localizeClassFeature('StrokeOfLuck'), srd5eStrokeOfLuck: { modifier: plan.modifier },
+      } });
+      return true;
+    } catch (error) {
+      await window.Loom.api.put(`/items/${encodeURIComponent(feature.id)}`, { data }).catch(() => {});
+      throw error;
+    }
+  });
+}
+
+/** Tactical Mind: add 1d10 to a failed ability check; spend Second Wind only
+ * when the added roll turns that check into a success. */
+export async function useTacticalMind(snapshot) {
+  const actorId = snapshot?.meta?.actorId;
+  if (!actorId || snapshot?.meta?.srd5eTestType !== 'ability-check'
+    || snapshot?.meta?.srd5eTacticalMind === true) return false;
+  const lockKey = String(actorId);
+  if (TACTICAL_MIND_LOCKS.has(lockKey)) return false;
+  TACTICAL_MIND_LOCKS.add(lockKey);
+  try {
+  let dc = Number(snapshot?.meta?.dc);
+  if (!Number.isFinite(dc)) {
+    const label = localizeClassFeature('TacticalMindDcPrompt');
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.min = '1';
+    input.max = '40';
+    input.step = '1';
+    input.className = 'srdn-rest-hd-input';
+    input.setAttribute('aria-label', label);
+    const content = document.createElement('label');
+    content.textContent = label;
+    content.append(input);
+    const selectedDc = await LoomDialog.wait({
+      window: { title: localizeClassFeature('TacticalMind') }, content,
+      buttons: [
+        { action: 'cancel', label: localizeClassFeature('Cancel'), variant: 'ghost', callback: () => null },
+        { action: 'confirm', label: localizeClassFeature('TacticalMindUse'), variant: 'primary', callback: () => Number(input.value) },
+      ],
+    });
+    dc = Number(selectedDc);
+  }
+  if (!Number.isFinite(dc) || dc < 1 || dc > 40 || (Number(snapshot.total) || 0) >= dc) return false;
+  const actor = await window.Loom.api.get(`/actors/${encodeURIComponent(actorId)}?populate=true`);
+  const fighterLevel = fighterClassLevel(actor?.items || []);
+  const feature = (actor?.items || []).find((entry) => entry.type === 'feature'
+    && (entry.system || entry.data || {}).classIdentifier === 'fighter'
+    && classFeatureIdentifier((entry.system || entry.data || {})) === 'tactical-mind');
+  const secondWind = (actor?.items || []).find((entry) => entry.type === 'feature'
+    && (entry.system || entry.data || {}).classIdentifier === 'fighter'
+    && classFeatureIdentifier((entry.system || entry.data || {})) === 'second-wind');
+  if (actor?.type !== 'character' || fighterLevel < 2 || !feature || !secondWind) return false;
+  const confirmed = await LoomDialog.wait({
+    window: { title: feature.name }, content: feature.name,
+    buttons: [
+      { action: 'cancel', label: localizeClassFeature('Cancel'), variant: 'ghost', callback: () => false },
+      { action: 'use', label: feature.name, variant: 'primary', callback: () => true },
+    ],
+  });
+  if (confirmed !== true) return false;
+  const latest = await window.Loom.api.get(`/items/${encodeURIComponent(secondWind.id)}`);
+  const data = latest?.system || latest?.data || {};
+  const uses = syncedFighterFeatureUses(data, fighterLevel);
+  if (!uses || (Number(uses.value) || 0) <= 0) return false;
+  const die = evaluateDamageFormula('1d10');
+  const total = (Number(snapshot.total) || 0) + die;
+  const success = total >= dc;
+  if (success) {
+    await window.Loom.api.put(`/items/${encodeURIComponent(secondWind.id)}`, {
+      data: { ...data, uses: { ...uses, value: Number(uses.value) - 1 } },
+    });
+  }
+  window.Loom.dispatchRoll({ formula: `${die} + ${Number(snapshot.total) || 0}`, actorId,
+    mode: snapshot.mode || 'public', meta: {
+      label: feature.name, srd5eTestType: 'ability-check', srd5eAbilityKey: snapshot.meta.srd5eAbilityKey,
+      dc, srd5eTacticalMind: true, srd5eCheckBonus: total - die,
+      srd5eTacticalMindSpent: success,
+    } });
+  return true;
+  } finally {
+    TACTICAL_MIND_LOCKS.delete(lockKey);
+  }
+}
+
+const DISCIPLINED_SURVIVOR_LOCKS = new Set();
+
+/** Re-roll a failed saving throw by spending one Monk Focus Point. */
+export async function useDisciplinedSurvivor(snapshot) {
+  const actorId = snapshot?.meta?.actorId;
+  if (!actorId || snapshot?.meta?.srd5eTestType !== 'saving-throw'
+    || snapshot?.meta?.srd5eDisciplinedSurvivorReroll === true) return false;
+  const lockKey = String(actorId);
+  if (DISCIPLINED_SURVIVOR_LOCKS.has(lockKey)) return false;
+  DISCIPLINED_SURVIVOR_LOCKS.add(lockKey);
+  try {
+    const freshActor = await window.Loom.api.get(`/actors/${encodeURIComponent(actorId)}?populate=true`);
+    const monkLevel = Math.max(0, ...(freshActor?.items || []).filter((item) => item.type === 'class'
+      && (item.system || item.data || {}).classIdentifier === 'monk')
+      .map((item) => Number((item.system || item.data || {}).levels) || 0));
+    const feature = (freshActor?.items || []).find((item) => item.type === 'feature'
+      && (item.system || item.data || {}).classIdentifier === 'monk'
+      && classFeatureIdentifier((item.system || item.data || {})) === 'disciplined-survivor');
+    const focus = (freshActor?.items || []).find((item) => item.type === 'feature'
+      && (item.system || item.data || {}).classIdentifier === 'monk'
+      && classFeatureIdentifier((item.system || item.data || {})) === 'monks-focus');
+    if (freshActor?.type !== 'character' || monkLevel < 14 || !feature || !focus) return false;
+    const data = focus.system || focus.data || {};
+    const uses = syncMonkFocusUses(data.uses || {}, monkLevel);
+    if ((Number(uses.value) || 0) <= 0) return false;
+    let dc = Number(snapshot?.meta?.dc);
+    if (!Number.isFinite(dc)) {
+      const label = localizeClassFeature('DisciplinedSurvivorDcPrompt');
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.min = '1';
+      input.max = '40';
+      input.step = '1';
+      input.className = 'srdn-rest-hd-input';
+      input.setAttribute('aria-label', label);
+      const content = document.createElement('label');
+      content.textContent = label;
+      content.append(input);
+      const selectedDc = await LoomDialog.wait({
+        window: { title: localizeClassFeature('DisciplinedSurvivor') }, content,
+        buttons: [
+          { action: 'cancel', label: localizeClassFeature('Cancel'), variant: 'ghost', callback: () => null },
+          { action: 'confirm', label: localizeClassFeature('DisciplinedSurvivorUse'), variant: 'primary', callback: () => Number(input.value) },
+        ],
+      });
+      dc = Number(selectedDc);
+    }
+    if (!Number.isFinite(dc) || dc < 1 || dc > 40 || (Number(snapshot.total) || 0) >= dc) return false;
+    const confirmed = await LoomDialog.wait({
+      window: { title: localizeClassFeature('DisciplinedSurvivor') },
+      content: localizeClassFeature('DisciplinedSurvivorPrompt'),
+      buttons: [
+        { action: 'cancel', label: localizeClassFeature('Cancel'), variant: 'ghost', callback: () => false },
+        { action: 'use', label: localizeClassFeature('DisciplinedSurvivorUse'), variant: 'primary', callback: () => true },
+      ],
+    });
+    if (confirmed !== true) return false;
+    const latest = await window.Loom.api.get(`/items/${encodeURIComponent(focus.id)}`);
+    const latestData = latest?.system || latest?.data || {};
+    const latestUses = syncMonkFocusUses(latestData.uses || {}, monkLevel);
+    if ((Number(latestUses.value) || 0) <= 0) return false;
+    const checkBonus = Number(snapshot?.meta?.srd5eCheckBonus);
+    if (!Number.isFinite(checkBonus) || !Number.isFinite(dc)) return false;
+    const advantage = Number(snapshot.meta.srd5eRollAdvantage) || 0;
+    const die = advantage > 0 ? '2d20kh1' : advantage < 0 ? '2d20kl1' : '1d20';
+    const nextData = { ...latestData, uses: { ...latestUses, value: Number(latestUses.value) - 1 } };
+    await window.Loom.api.put(`/items/${encodeURIComponent(focus.id)}`, { data: nextData });
+    try {
+      window.Loom.dispatchRoll({ formula: checkBonus !== 0 ? `${die} + ${checkBonus}` : die, actorId,
+        mode: snapshot.mode || 'public', meta: {
+          label: localizeClassFeature('DisciplinedSurvivor'), srd5eTestType: 'saving-throw',
+          srd5eAbilityKey: snapshot.meta.srd5eAbilityKey, srd5eCheckBonus: checkBonus, dc,
+          ...(snapshot.meta.srd5eSave ? { srd5eSave: snapshot.meta.srd5eSave } : {}),
+          srd5eRollAdvantage: advantage, srd5eDisciplinedSurvivorReroll: true,
+        } });
+      return true;
+    } catch (error) {
+      await window.Loom.api.put(`/items/${encodeURIComponent(focus.id)}`, { data: { ...latestData, uses: latestUses } }).catch(() => {});
+      throw error;
+    }
+  } finally {
+    DISCIPLINED_SURVIVOR_LOCKS.delete(lockKey);
+  }
+}
+
+const LAY_ON_HANDS_LOCKS = new Set();
+const RESTORING_TOUCH_CONDITIONS = ['blinded', 'charmed', 'deafened', 'frightened', 'paralyzed', 'stunned'];
+
+async function removeLayOnHandsConditions(actorId, castId, conditions) {
+  const wanted = new Set(conditions);
+  if (actorId) {
+    const record = await window.Loom.api.get(`/actors/${encodeURIComponent(actorId)}`);
+    const data = record?.systemData || {};
+    const current = Array.isArray(data.conditions) ? data.conditions : [];
+    const next = current.filter((condition) => !wanted.has(String(condition).toLowerCase()));
+    if (next.length !== current.length) {
+      await window.Loom.api.put(`/actors/${encodeURIComponent(actorId)}`, { systemData: { ...data, conditions: next } });
+    }
+  }
+  let casts = [];
+  if (actorId && window.Loom?.world?.id) {
+    const list = await window.Loom.api.get(`/cast?worldId=${encodeURIComponent(window.Loom.world.id)}`);
+    casts = (Array.isArray(list) ? list : []).filter((cast) => String(cast.actorId || '') === String(actorId));
+  } else if (castId) {
+    const cast = await window.Loom.api.get(`/cast/${encodeURIComponent(castId)}`);
+    if (cast) casts = [cast];
+  }
+  for (const cast of casts) {
+    const markers = Array.isArray(cast.statusMarkers) ? cast.statusMarkers : [];
+    const next = markers.filter((marker) => !wanted.has(String(marker).toLowerCase()));
+    if (next.length !== markers.length) {
+      await window.Loom.api.put(`/cast/${encodeURIComponent(cast.id)}`, { statusMarkers: next });
+    }
+  }
+}
+
+/** Paladin Lay on Hands: pool-based healing and condition removal as a Bonus Action. */
+export async function useLayOnHands(actor, item) {
+  if (!actor?.id || !item?.id) return false;
+  const lockKey = `${actor.id}:${item.id}`;
+  if (LAY_ON_HANDS_LOCKS.has(lockKey)) return false;
+  LAY_ON_HANDS_LOCKS.add(lockKey);
+  try {
+    const paladinLevel = Math.max(0, ...(actor.items || []).filter((entry) => entry.type === 'class'
+      && (entry.system || entry.data || {}).classIdentifier === 'paladin')
+      .map((entry) => Number((entry.system || entry.data || {}).levels) || 0));
+    if (paladinLevel < 1) return false;
+    const freshItem = await window.Loom.api.get(`/items/${encodeURIComponent(item.id)}`);
+    const data = freshItem?.system || freshItem?.data || item.system || item.data || {};
+    const pool = syncLayOnHandsPool(data.uses || {}, paladinLevel);
+    const selectedTargets = window.Loom?.user?.targets || [];
+    if (selectedTargets.length > 1) {
+      window.Loom?.showToast?.(localizeClassFeature('LayOnHandsOneTarget'), 'warning');
+      return false;
+    }
+    const selected = selectedTargets[0];
+    const castId = selected ? String(typeof selected === 'string' ? selected : (selected.castId || selected.id || '')) : '';
+    const targetCast = castId ? await window.Loom.api.get(`/cast/${encodeURIComponent(castId)}`) : null;
+    if (castId && !targetCast) return false;
+    const targetActorId = targetCast?.isLinked && targetCast.actorId ? String(targetCast.actorId) : '';
+    const conditions = (targetActorId ? await getActorConditions(targetActorId)
+      : targetCast ? (targetCast.statusMarkers || []) : await getActorConditions(actor.id)).map((condition) => String(condition).toLowerCase());
+    const hasRestoringTouch = paladinLevel >= 14 && (actor.items || []).some((entry) => entry.type === 'feature'
+      && (entry.system || entry.data || {}).classIdentifier === 'paladin'
+      && classFeatureIdentifier(entry.system || entry.data || {}) === 'restoring-touch');
+    const removable = [...(conditions.includes('poisoned') ? ['poisoned'] : []),
+      ...(hasRestoringTouch ? RESTORING_TOUCH_CONDITIONS.filter((condition) => conditions.includes(condition)) : [])];
+    const healingInput = document.createElement('input');
+    healingInput.type = 'number';
+    healingInput.min = '0';
+    healingInput.max = String(pool.value);
+    healingInput.step = '1';
+    healingInput.value = '0';
+    healingInput.className = 'srdn-rest-hd-input';
+    const content = document.createElement('div');
+    const healingLabel = document.createElement('label');
+    healingLabel.textContent = localizeClassFeature('LayOnHandsHealingAmount');
+    healingLabel.append(healingInput);
+    content.append(healingLabel);
+    const conditionInputs = [];
+    for (const condition of removable) {
+      const label = document.createElement('label');
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.value = condition;
+      const conditionLabel = window.Loom?.i18n?.localize?.(`SRD5E.Conditions.${condition[0].toUpperCase()}${condition.slice(1)}`) || condition;
+      label.append(checkbox, document.createTextNode(` ${conditionLabel}`));
+      content.append(label);
+      conditionInputs.push(checkbox);
+    }
+    const choice = await LoomDialog.wait({
+      window: { title: localizeClassFeature('LayOnHands') }, content, width: 380,
+      buttons: [
+        { action: 'cancel', label: localizeClassFeature('Cancel'), variant: 'ghost', callback: () => null },
+        { action: 'use', label: localizeClassFeature('LayOnHandsUse'), variant: 'primary', callback: () => ({
+          healing: Number(healingInput.value), removeConditions: conditionInputs.filter((input) => input.checked).map((input) => input.value),
+        }) },
+      ],
+    });
+    if (!choice) return false;
+    const spend = resolveLayOnHandsSpend(pool.value, choice);
+    if (!spend.valid || spend.spent <= 0) {
+      window.Loom?.showToast?.(localizeClassFeature(spend.reason === 'insufficient-pool' ? 'LayOnHandsInsufficientPool' : 'LayOnHandsChooseEffect'), 'warning');
+      return false;
+    }
+    const nextUses = { ...pool, value: spend.remaining };
+    await window.Loom.api.put(`/items/${encodeURIComponent(item.id)}`, { data: { ...data, uses: nextUses } });
+    try {
+      if (spend.healing > 0) {
+        const results = targetCast
+          ? await applyHealToTargets(spend.healing, [castId])
+          : await applyHealToTargets(spend.healing, [], { actor });
+        if (!results.length) throw new Error('Lay on Hands healing could not be applied to the selected creature.');
+      }
+      if (spend.removedConditions.length) await removeLayOnHandsConditions(targetActorId || (!targetCast ? String(actor.id) : ''), castId, spend.removedConditions);
+      await postItemToChat(actor, item);
+      window.Loom?.itemUsed?.(actor.id, item.id);
+      return true;
+    } catch (error) {
+      await window.Loom.api.put(`/items/${encodeURIComponent(item.id)}`, { data: { ...data, uses: pool } }).catch(() => {});
+      throw error;
+    }
+  } finally {
+    LAY_ON_HANDS_LOCKS.delete(lockKey);
+  }
+}
+
 /**
  * Item-granted damage/condition traits (`bonuses.traits` on the item schema).
  * Only counts when the item is actually "active" on the actor: equipped
- * gear (weapon/armor with `equipped`), or permanent types whose bonus
+ * gear (weapon/armor/magic item with `equipped`), or permanent types whose bonus
  * applies from ownership alone (feature/race/class/subclass/background/
  * feat — same set `syncPermanentBonusEffect` listens to in effects.mjs).
  */
@@ -1325,9 +2454,19 @@ export function getItemTraits(items = []) {
   for (const item of items || []) {
     const idata = item?.system ?? item?.data ?? {};
     const active =
-      ((item?.type === 'weapon' || item?.type === 'armor') && !!idata.equipped) ||
+      (['weapon', 'armor', 'item'].includes(item?.type) && !!idata.equipped) ||
       ['feature', 'race', 'class', 'subclass', 'background', 'feat'].includes(item?.type);
     if (!active) continue;
+    const subclassResistance = item.type === 'feature' ? permanentResistance(idata) : null;
+    if (subclassResistance) {
+      out.dr.push(subclassResistance);
+      found = true;
+    }
+    const ancestryResistance = item.type === 'race' ? draconicAncestryDamage(idata) : null;
+    if (ancestryResistance) {
+      out.dr.push(ancestryResistance);
+      found = true;
+    }
     for (const cat of ['di', 'dr', 'dv', 'ci']) {
       for (const v of idata?.bonuses?.traits?.[cat] || []) {
         out[cat].push(String(v));
@@ -1396,7 +2535,8 @@ export async function applyHeal(actor, amount, options = {}) {
  */
 export async function applyHealToTargets(amount, targetIds, options = {}) {
   const targets = Array.isArray(targetIds) && targetIds.length
-    ? targetIds.map((id) => ({ id: String(id) }))
+    ? targetIds.map((target) => typeof target === 'string' ? { id: target }
+      : { id: String(target?.id || ''), ...(target?.isActor === true ? { isActor: true } : {}) })
     : (window.Loom?.user?.targets?.length ? window.Loom.user.targets : (options.actor ? [{ id: options.actor.id, isActor: true }] : []));
   if (!targets.length || amount <= 0) return [];
   const results = [];
@@ -1419,7 +2559,11 @@ export async function applyHealToTargets(amount, targetIds, options = {}) {
       const sd = record.systemData || {};
       const hp = getHealthPool(sd, record.type || 'character');
       if (!hp) continue;
-      const { newValue, actualHealing } = cappedHealingResult(hp.value, hp.effectiveMax ?? hp.max, amount);
+      const effectiveMax = Number(hp.effectiveMax ?? hp.max) || 0;
+      const resultMax = Number.isFinite(Number(options.maxHp))
+        ? Math.min(effectiveMax, Math.max(0, Number(options.maxHp))) : effectiveMax;
+      const healingCap = Math.max(0, resultMax - (Number(hp.value) || 0));
+      const { newValue, actualHealing } = cappedHealingResult(hp.value, effectiveMax, Math.min(amount, healingCap));
       const healUpdate = { 'system.resources.health.value': newValue, 'system.resources.knockedOut': false };
       let nextResources = { ...(sd.resources || {}), health: { ...hp, value: newValue }, knockedOut: false };
       if (newValue > 0 && (Number(hp.value) || 0) <= 0) {
@@ -1504,7 +2648,7 @@ export async function applyDamage(actor, amount, type = '', options = {}) {
   const hp = getHealthPool(sd, actor.type);
   if (!hp) return null;
 
-  const traits = getTraits(sd, actor.type, actor.items) || {};
+  const traits = getTraits(sd, actor.type, actor.items, await getActorConditions(actor.id)) || {};
   const t = (type || '').toLowerCase();
   // traits.{di,dr,dv} is a flat array on the schema (schema.mjs's
   // getDefaultData, and both sheets' `_traits` context read it the same
@@ -1554,7 +2698,7 @@ export async function applyDamage(actor, amount, type = '', options = {}) {
     ...knockedOutUpdate,
   };
   const concentration = resolveConcentrationAfterDamage({
-    finalDamage: finalAmount,
+    finalDamage: relentlessHunterKeeps(actor.items || [], spellNameById(actor.items || [], sd.resources?.concentratingOn)) ? 0 : finalAmount,
     hpAfter: newValue,
     resources: sd.resources,
   });
@@ -1630,9 +2774,9 @@ export async function rollConcentrationSave(actor, damage) {
     console.error('[srd5e] Could not register pending Concentration save:', error);
     return null;
   }
-  const saveRoll = await sdr5eRoll({
-    label: `${window.Loom?.i18n?.localize?.('SDR5E.ConcentrationSave.Title') || 'Concentration save'} (DC ${dc})`,
-    parts: [{ label: window.Loom?.i18n?.localize?.('SDR5E.ConcentrationSave.Constitution') || 'Constitution', value: Number(save.total) || 0 }],
+  const saveRoll = await srd5eRoll({
+    label: `${window.Loom?.i18n?.localize?.('SRD5E.ConcentrationSave.Title') || 'Concentration save'} (DC ${dc})`,
+    parts: [{ label: window.Loom?.i18n?.localize?.('SRD5E.ConcentrationSave.Constitution') || 'Constitution', value: Number(save.total) || 0 }],
     actor, advantage, dc, forcePublic: true,
     extraMeta: {
       srd5eAbilityKey: 'con', srd5eConcentrationSave: true,
@@ -1716,10 +2860,18 @@ export async function rollDeathSave(actor) {
   }
   if (sd.resources?.deathState === 'dead' || sd.resources?.deathState === 'stable') return null;
   const ds = sd.resources?.deathSaves || { successes: 0, failures: 0 };
-  const roll = 1 + Math.floor(Math.random() * 20);
+  const fighterLevel = Math.max(0, ...(actor.items || []).filter((item) => item.type === 'class'
+    && (item.system || item.data || {}).classIdentifier === 'fighter')
+    .map((item) => Number((item.system || item.data || {}).levels) || 0));
+  const hasSurvivor = fighterLevel >= 18 && (actor.items || []).some((item) => item.type === 'feature'
+    && (item.system || item.data || {}).classIdentifier === 'fighter'
+    && classFeatureIdentifier(item.system || item.data || {}) === 'survivor');
+  const naturalRoll = hasSurvivor ? Math.max(1 + Math.floor(Math.random() * 20), 1 + Math.floor(Math.random() * 20))
+    : 1 + Math.floor(Math.random() * 20);
+  const roll = survivorDeathSaveResult(naturalRoll, hasSurvivor).effectiveRoll;
   // SRD 5.2 (Death Saving Throws): a 10 or higher succeeds. Exhaustion reduces
   // D20 Tests (ability checks, attacks, saves), and a Death Saving Throw is not one of them.
-  const total = roll;
+  const total = roll + await auraOfProtectionBonus(actor.id);
 
   let successes = ds.successes || 0;
   let failures = ds.failures || 0;
@@ -1772,23 +2924,49 @@ export async function rollDeathSave(actor) {
     formula: String(total),
     actorId: actor.id,
     mode: 'public',
-    meta: { label: `Death Saving Throw — ${outcome}`, naturalRoll: roll },
+    meta: { label: `Death Saving Throw — ${outcome}`, naturalRoll, ...(hasSurvivor ? { srd5eSurvivor: true } : {}) },
   });
-  return { roll, total, successes, failures, outcome };
+  return { roll, naturalRoll, total, successes, failures, outcome };
 }
 
 /**
  * Which ability drives a weapon's attack/damage roll — melee uses STR, ranged
  * uses DEX, finesse weapons use whichever modifier is higher (SRD rule).
  */
-function weaponAbilityKey(sd, idata) {
+function weaponAbilityKey(sd, idata, items = []) {
   const abilities = sd.abilities || {};
+  if (isMonkWeapon(idata) && martialArtsDie(items)) return unarmedAbilityKey(sd, items);
   const isRanged = idata.rangeType === 'ranged';
   const isFinesse = (idata.properties || []).some((p) => String(p).toLowerCase().includes('finesse'));
   if (isFinesse) {
     return (abilities.dex?.modifier ?? 0) > (abilities.str?.modifier ?? 0) ? 'dex' : 'str';
   }
   return isRanged ? 'dex' : 'str';
+}
+
+function unarmedAbilityKey(sd, items = []) {
+  return martialArtsDie(items) && (sd.abilities?.dex?.modifier ?? 0) > (sd.abilities?.str?.modifier ?? 0) ? 'dex' : 'str';
+}
+
+/** Ask once on the Barbarian's first attack roll of the turn and persist the choice. */
+async function resolveRecklessAttackDecision(actor) {
+  const turn = activeSpellSlotTurn(window.Loom?.combat);
+  if (!actor?.id || !turn?.combatId || !turn?.castId) return false;
+  const barbarianLevel = Math.max(0, ...(actor.items || []).filter((entry) => entry.type === 'class'
+    && (entry.system || entry.data || {}).classIdentifier === 'barbarian')
+    .map((entry) => Number((entry.system || entry.data || {}).levels) || 0));
+  const feature = (actor.items || []).find((entry) => entry.type === 'feature'
+    && (entry.system || entry.data || {}).classIdentifier === 'barbarian'
+    && classFeatureIdentifier(entry.system || entry.data || {}) === 'reckless-attack');
+  if (barbarianLevel < 2 || !feature) return false;
+  const data = feature.system || feature.data || {};
+  if (recklessAttackTurnMatches(data.recklessAttackTurn, turn)) return data.recklessAttackTurn.active === true;
+  const active = typeof window.confirm === 'function' && window.confirm(localizeClassFeature('RecklessAttackPrompt'));
+  const turnIndex = Number(window.Loom?.combat?.currentTurn);
+  await window.Loom.api.put(`/items/${encodeURIComponent(feature.id)}`, { data: { ...data,
+    recklessAttackTurn: { combatId: turn.combatId, round: turn.round, castId: turn.castId,
+      turnIndex: Number.isInteger(turnIndex) ? turnIndex : -1, active: active === true } } });
+  return active === true;
 }
 
 /**
@@ -1804,7 +2982,9 @@ function weaponAbilityKey(sd, idata) {
 function isWeaponProficient(sd, item, idata) {
   const profs = sd.proficiencies?.weapons || [];
   if (!profs.length) return false;
-    return profs.some((entry) => weaponProficiencyMatches(entry, idata, item.name));
+    // A magic weapon has its own name; proficiency comes from the weapon it is made from.
+    const name = idata.magicWeapon ? weaponMasteryDefinitionForItem(item)?.name || item.name : item.name;
+    return profs.some((entry) => weaponProficiencyMatches(entry, idata, name));
 }
 
 const combatEffectWriteQueues = new Map();
@@ -1820,6 +3000,62 @@ async function withCombatEffectCastQueue(castId, operation) {
   } finally {
     if (combatEffectWriteQueues.get(id) === current) combatEffectWriteQueues.delete(id);
   }
+}
+
+function attackSequenceId(actorId, turn) {
+  return `${String(actorId)}:${turn.combatId}:${turn.round}:${turn.castId}:${Date.now()}:${Math.random().toString(36).slice(2, 8)}`;
+}
+
+async function reserveAttackActionRoll(actor, turn, maximum, nickExtraAttack = false) {
+  if (!actor?.id || !turn) return null;
+  return withCombatEffectCastQueue(actor.id, async () => {
+    const fresh = await window.Loom.api.get(`/actors/${encodeURIComponent(actor.id)}?populate=true`);
+    if (!fresh) return null;
+    const resources = fresh.systemData?.resources || {};
+    const current = resources.srd5eAttackAction || null;
+    const surgeGranted = sameSpellSlotTurn(resources.srd5eActionSurgeGrantedTurn, turn);
+    const surgeSpent = sameSpellSlotTurn(resources.srd5eActionSurgeExtraActionUsed, turn);
+    const sameTurn = sameSpellSlotTurn(current?.turn, turn);
+    const attacksAllowed = Math.max(
+      sameTurn ? (Math.trunc(Number(current.attacksAllowed)) || 0) : 0,
+      maximum * (surgeGranted ? 2 : 1) + (nickExtraAttack ? 1 : 0),
+    );
+    const previousTaken = sameTurn ? Math.max(0, Math.trunc(Number(current.attacksTaken)) || 0) : 0;
+    if (previousTaken >= attacksAllowed) return { valid: false, maximum: attacksAllowed };
+    const sequenceId = sameTurn && current.sequenceId
+      ? String(current.sequenceId) : attackSequenceId(actor.id, turn);
+    const attacksTaken = previousTaken + 1;
+    const state = { turn, sequenceId, attacksPerAction: maximum, attacksAllowed, attacksTaken };
+    await window.Loom.api.put(`/actors/${encodeURIComponent(actor.id)}`, { systemData: { resources: {
+      srd5eAttackAction: state,
+      ...(surgeGranted && !surgeSpent ? { srd5eActionSurgeExtraActionUsed: turn } : {}),
+    } } });
+    return { valid: true, state, previous: current, surgeSpent: surgeGranted && !surgeSpent };
+  });
+}
+
+async function actorOwnsActiveAttackTurn(actorId, turn) {
+  if (!actorId || !turn?.castId) return false;
+  try {
+    const cast = await window.Loom.api.get(`/cast/${encodeURIComponent(turn.castId)}`);
+    return String(cast?.actorId || cast?.id || '') === String(actorId);
+  } catch {
+    return false;
+  }
+}
+
+async function rollbackAttackActionRoll(actorId, reservation) {
+  if (!actorId || !reservation?.valid) return;
+  await withCombatEffectCastQueue(actorId, async () => {
+    const fresh = await window.Loom.api.get(`/actors/${encodeURIComponent(actorId)}`);
+    const current = fresh?.systemData?.resources?.srd5eAttackAction;
+    if (current?.sequenceId !== reservation.state.sequenceId
+      || Number(current.attacksTaken) !== Number(reservation.state.attacksTaken)) return;
+    await window.Loom.api.put(`/actors/${encodeURIComponent(actorId)}`, { systemData: { resources: {
+      srd5eAttackAction: reservation.previous,
+      ...(reservation.surgeSpent ? { srd5eActionSurgeExtraActionUsed: null } : {}),
+    } } });
+  }).catch(() => {});
 }
 
 async function combatEffectContextForCurrentActor(actorId) {
@@ -1871,8 +3107,57 @@ async function combatAttackEffectState(actorId, targetCastId = '') {
   return { source, effects };
 }
 
+const processedStudiedAttacks = new Set();
+
+/** Record Fighter Studied Attacks after a verified miss against one combatant. */
+export async function recordStudiedAttackMiss(roll) {
+  if (!window.Loom?.user?.isGM) return false;
+  const actorId = String(roll?.meta?.actorId || '');
+  const operationId = roll?.meta?.srd5eStudiedAttackId;
+  if (!actorId || typeof operationId !== 'string' || !operationId.startsWith('studied-attacks-')) return false;
+  const actor = await window.Loom.api.get(`/actors/${encodeURIComponent(actorId)}?populate=true`).catch(() => null);
+  const miss = studiedAttackMiss(roll, hasStudiedAttacks(actor?.items || []));
+  const attackTurn = roll?.meta?.srd5eAttackTurn;
+  if (!miss || !attackTurn || !sameSpellSlotTurn(activeSpellSlotTurn(window.Loom?.combat), attackTurn)) return false;
+  const source = await combatEffectContextForCurrentActor(actorId);
+  if (!source || source.context.combatId !== attackTurn.combatId
+    || source.context.appliedTurn.round !== attackTurn.round
+    || source.context.appliedTurn.castId !== attackTurn.castId) return false;
+  const targetCastId = miss.targetCastId;
+  const combatantIds = new Set((source.combat.combatants || []).map((entry) => String(entry?.id || '')));
+  if (!combatantIds.has(targetCastId) || !combatantIds.has(source.context.sourceCastId)) return false;
+  const record = createCombatEffectRecord({
+    id: operationId, type: 'studied-attacks',
+    sourceCastId: source.context.sourceCastId, targetCastId,
+    combatId: source.context.combatId, appliedTurn: source.context.appliedTurn,
+  });
+  if (!record) return false;
+  return withCombatEffectCastQueue(source.context.sourceCastId, async () => {
+    if (processedStudiedAttacks.has(operationId)) return false;
+    const cast = await window.Loom.api.get(`/cast/${encodeURIComponent(source.context.sourceCastId)}`);
+    if (!cast?.id || !sameCombatTurn(window.Loom?.combat, record.combatId, record.appliedTurn)) return false;
+    const records = normalizeCombatEffectRecords(cast.systemData?.srd5eCombatEffects);
+    const alreadyArmed = records.some((entry) => entry.type === 'studied-attacks'
+      && entry.combatId === record.combatId && entry.sourceCastId === record.sourceCastId
+      && entry.targetCastId === record.targetCastId);
+    if (!alreadyArmed) {
+      const update = appendCombatEffectRecord(records, record);
+      if (!update.valid) return false;
+      if (update.added) await writeCombatEffectRecords(source.context.sourceCastId, update.records);
+    }
+    processedStudiedAttacks.add(operationId);
+    if (processedStudiedAttacks.size > 512) {
+      processedStudiedAttacks.delete(processedStudiedAttacks.values().next().value);
+    }
+    return true;
+  }).catch((error) => {
+    console.error('[srd5e] Could not record Studied Attacks:', error);
+    return false;
+  });
+}
+
 function combatEffectConsumptionMeta(source, effects) {
-  const oneShot = (effects || []).filter((effect) => ['sap', 'vex'].includes(effect.type));
+  const oneShot = (effects || []).filter((effect) => ['sap', 'vex', 'studied-attacks'].includes(effect.type));
   if (!source || !oneShot.length) return {};
   return { srd5eCombatEffectConsumption: {
     combatId: source.context.combatId,
@@ -1968,7 +3253,8 @@ export async function applyWeaponSlow(actor, item, request) {
   const freshActor = await window.Loom.api.get(`/actors/${encodeURIComponent(actor.id)}?populate=true`);
   const freshItem = await window.Loom.api.get(`/items/${encodeURIComponent(item.id)}`);
   if (!(freshActor?.items || []).some((entry) => String(entry.id) === String(freshItem?.id))) return { applied: false, reason: 'weapon-not-owned' };
-  const mastery = weaponMasteryForAttack(freshActor.items || [], freshItem, freshActor.systemData?.proficiencies?.weapons || []);
+  const mastery = masteryForTacticalAttack(freshActor.items || [], freshItem,
+    freshActor.systemData?.proficiencies?.weapons || [], request.tacticalReplacement === true ? 'slow' : '');
   if (mastery?.property !== 'slow') return { applied: false, reason: 'mastery-changed' };
   const current = await combatEffectContextForCurrentActor(freshActor.id);
   if (!current || current.context.combatId !== String(context.combatId)
@@ -2019,7 +3305,12 @@ async function writeCombatEffectRecords(castId, records) {
 
 /** Consume only the exact one-shot effect IDs after a completed attack roll. */
 export async function consumeCombatEffectsAfterRoll(roll) {
-  const request = roll?.meta?.srd5eCombatEffectConsumption;
+  const own = await consumeCombatEffectRequest(roll?.meta?.srd5eCombatEffectConsumption);
+  const onTarget = await consumeCombatEffectRequest(roll?.meta?.srd5eTargetEffectConsumption);
+  return own || onTarget;
+}
+
+async function consumeCombatEffectRequest(request) {
   if (!window.Loom?.user?.isGM || !request?.combatId || !request?.castId || !Array.isArray(request.effectIds)) return false;
   return withCombatEffectCastQueue(request.castId, async () => {
     try {
@@ -2070,8 +3361,8 @@ export async function applyWeaponSap(actor, item, request) {
   const freshActor = await window.Loom.api.get(`/actors/${encodeURIComponent(actor.id)}?populate=true`);
   const freshItem = await window.Loom.api.get(`/items/${encodeURIComponent(item.id)}`);
   const ownsWeapon = (freshActor?.items || []).some((entry) => String(entry.id) === String(freshItem?.id));
-  const mastery = ownsWeapon
-    ? weaponMasteryForAttack(freshActor.items || [], freshItem, freshActor.systemData?.proficiencies?.weapons || []) : null;
+  const mastery = ownsWeapon ? masteryForTacticalAttack(freshActor.items || [], freshItem,
+    freshActor.systemData?.proficiencies?.weapons || [], request.tacticalReplacement === true ? 'sap' : '') : null;
   if (mastery?.property !== 'sap') return { applied: false, reason: 'mastery-changed' };
 
   const current = await combatEffectContextForCurrentActor(freshActor.id);
@@ -2127,6 +3418,12 @@ export async function processCombatEffectsTurn(combat) {
         });
         if (!transition.valid || JSON.stringify(storedRecords) === JSON.stringify(transition.records)) return false;
         await writeCombatEffectRecords(castId, transition.records);
+        const wasStunned = storedRecords.some((record) => record.type === 'stunned');
+        if (wasStunned && !transition.records.some((record) => record.type === 'stunned')) {
+          await window.Loom.api.put(`/cast/${encodeURIComponent(castId)}`, {
+            statusMarkers: (cast.statusMarkers || []).filter((marker) => String(marker).toLowerCase() !== 'stunned'),
+          });
+        }
         return true;
       } catch (error) {
         console.error(`[srd5e] Could not advance temporary combat effects for Cast ${castId}:`, error);
@@ -2151,6 +3448,11 @@ export async function clearCombatEffectsOnEnd(event) {
         const latest = await window.Loom.api.get(`/cast/${encodeURIComponent(cast.id)}`);
         if (!latest?.systemData?.srd5eCombatEffects?.length) return false;
         await writeCombatEffectRecords(cast.id, clearAllCombatEffectRecords());
+        if (latest.systemData.srd5eCombatEffects.some((record) => record?.type === 'stunned')) {
+          await window.Loom.api.put(`/cast/${encodeURIComponent(cast.id)}`, {
+            statusMarkers: (latest.statusMarkers || []).filter((marker) => String(marker).toLowerCase() !== 'stunned'),
+          });
+        }
         return true;
       });
     }
@@ -2163,11 +3465,11 @@ export async function clearCombatEffectsOnEnd(event) {
 }
 
 export async function rollWeaponAttack(actor, item, options = {}) {
-  if (!actor || !item) return null;
+  if (!actor || !item || warnMissingBaseWeapon(item)) return null;
   if (!canRollAtMostOneAttackTarget()) return null;
   const sd = actor.systemData;
   const idata = item.system || item.data || {};
-  const abilityKey = weaponAbilityKey(sd, idata);
+  const abilityKey = weaponAbilityKey(sd, idata, actor.items || []);
   const abilityMod = sd.abilities?.[abilityKey]?.modifier ?? 0;
   const prof = sd.attributes?.prof?.value ?? 0;
   const proficient = isWeaponProficient(sd, item, idata);
@@ -2178,7 +3480,12 @@ export async function rollWeaponAttack(actor, item, options = {}) {
     { label: 'Proficiency', value: proficient ? prof : 0 },
     { label: 'Item', value: Number(idata.attackBonus) || 0 },
     { label: isRanged ? 'Ranged' : 'Melee', value: attackTypeBonus },
+    { label: localizeClassFeature('FightingStyle'), value: fightingStyleAttackBonus(actor.items || [], idata) },
   ];
+  const sacredBonus = sacredWeaponAttackBonus(actor.items || [], item, Number(sd.abilities?.cha?.modifier) || 0);
+  if (sacredBonus) parts.push({ label: localizeClassFeature('SacredWeaponBonus'), value: sacredBonus });
+  const enchantment = await weaponEnchantment(actor, item);
+  if (enchantment) parts.push({ label: enchantment.name, value: Number(enchantment.attack) || 0 });
   const conditions = await getActorConditions(actor.id);
   const armorPenalty = (abilityKey === 'str' || abilityKey === 'dex') && !!sd.attributes?.armor?.penalty;
   const targets = await getTargetAcInfo();
@@ -2195,11 +3502,39 @@ export async function rollWeaponAttack(actor, item, options = {}) {
   const effectState = await combatAttackEffectState(actor.id, targets[0]?.castId || '');
   const sapCount = effectState.effects.filter((effect) => effect.type === 'sap').length;
   const vexCount = effectState.effects.filter((effect) => effect.type === 'vex').length;
+  const studiedCount = effectState.effects.filter((effect) => effect.type === 'studied-attacks').length;
+  const opening = targetOpening(targets, effectState.source?.context.sourceCastId);
+  if (opening.bonus) parts.push({ label: localizeClassFeature('BrutalStrikesundering'), value: opening.bonus });
   const situation = await resolveAttackSituation(actor, conditions, targets);
   if (situation === null) return null;
-  const advantage = applyWeaponAttackConditionModifiers(currentAdvantageMode(), conditions, isRanged,
-    sd.resources?.exhaustion ?? 0, armorPenalty, sapCount, vexCount, situation);
-  const mastery = weaponMasteryForAttack(actor.items || [], item, sd.proficiencies?.weapons || []);
+  let advantage = applyWeaponAttackConditionModifiers(currentAdvantageMode(), conditions, isRanged,
+    sd.resources?.exhaustion ?? 0, armorPenalty, sapCount, vexCount + studiedCount + opening.advantage,
+    { ...situation, blocksAttackAdvantage: targets[0]?.blocksAttackAdvantage });
+  if (!targets[0]?.blocksAttackAdvantage && targets[0]?.recklessAttackActive) advantage = recklessDefenseAdvantage(advantage, true);
+  const recklessActive = await resolveRecklessAttackDecision(actor);
+  const brutalStrike = recklessActive && abilityKey === 'str' && advantage >= 0 && targets.length === 1
+    ? await chooseBrutalStrike(actor) : null;
+  if (!targets[0]?.blocksAttackAdvantage && recklessActive && abilityKey === 'str') {
+    advantage = recklessAttackAdvantage(advantage, { hasFeature: true, attackAbility: abilityKey, isAttack: true });
+  }
+  if (!targets[0]?.blocksAttackAdvantage && preciseHunterApplies(actor, targets)) advantage = combineAdvantageSources(advantage, true, false);
+  const steadyAim = applySteadyAimAdvantage(actor, advantage, targets);
+  advantage = brutalStrike ? 0 : steadyAim.advantage;
+  const items = actor.items || [];
+  const weaponProficiencies = sd.proficiencies?.weapons || [];
+  let mastery = weaponMasteryForAttack(items, item, weaponProficiencies);
+  const masteryChoices = tacticalMasterChoices(items, mastery);
+  if (masteryChoices.length > 1 && !options.nickAttack && !options.cleaveAttack) {
+    const labels = { push: 'TacticalMasterPush', sap: 'TacticalMasterSap', slow: 'TacticalMasterSlow' };
+    const selected = await grappleSelect(localizeClassFeature('TacticalMaster'),
+      masteryChoices.map((property) => [property, property === mastery.property
+        ? localizeClassFeature('TacticalMasterKeep').replace('{property}', property)
+        : localizeClassFeature(labels[property])]),
+      localizeClassFeature('TacticalMaster'), 'ClassFeatures', mastery.property);
+    if (!selected) return null;
+    mastery = masteryForTacticalAttack(items, item, weaponProficiencies, selected);
+    if (!mastery) return null;
+  }
   const nickTurn = activeSpellSlotTurn(window.Loom?.combat);
   const weaponDefinition = weaponMasteryDefinitionForItem(item);
   const nickCandidates = options.attackAction === true && !options.nickAttack && idata.equipped === true
@@ -2222,10 +3557,49 @@ export async function rollWeaponAttack(actor, item, options = {}) {
   }
   const masteryDc = mastery?.property === 'topple' ? weaponMasterySaveDC(abilityMod, prof) : null;
   const attackRange = parseCastRange(idata);
-  return sdr5eRoll({ label: `Attack: ${item.name}`, parts, actor, advantage, extraMeta: {
-    isAttack: true, isRanged, srd5eAttackAction: options.attackAction === true, srd5eAttackAbility: abilityKey,
-    srd5eWeaponProperties: weaponDefinition?.properties || [],
+  const weaponProperties = Array.isArray(weaponDefinition?.properties) && weaponDefinition.properties.length
+    ? weaponDefinition.properties : Array.isArray(idata.properties) ? idata.properties.map((value) => String(value).toLowerCase()) : [];
+  const rogueLevel = rogueLevelFromItems(actor.items || []);
+  const sneakAttackFeature = (actor.items || []).some((entry) => {
+    const data = entry.system || entry.data || {};
+    return entry.type === 'feature' && data.classIdentifier === 'rogue' && classFeatureIdentifier(data) === 'sneak-attack';
+  });
+  const sneakAttackDice = sneakAttackFeature && (isRanged || weaponProperties.includes('finesse')) ? sneakAttackDiceAtLevel(rogueLevel) : 0;
+  const primalStrike = primalStrikeState(actor.items || []);
+  const divineStrike = divineStrikeState(actor.items || []);
+  const attackTurn = activeSpellSlotTurn(window.Loom?.combat);
+  const attackMaximum = attacksPerAttackAction(actor.items || []);
+  const isAttackAction = options.attackAction === true || !!options.nickAttack;
+  let attackReservation = null;
+  if (isAttackAction && attackTurn) {
+    if (!await actorOwnsActiveAttackTurn(actor.id, attackTurn)) {
+      window.Loom?.showToast?.(localizeClassFeature('ExtraAttackOwnTurn'), 'warning');
+      return null;
+    }
+    attackReservation = await reserveAttackActionRoll(actor, attackTurn, attackMaximum, !!options.nickAttack);
+    if (!attackReservation?.valid) {
+      window.Loom?.showToast?.(localizeClassFeature('ExtraAttackLimitReached'), 'warning');
+      return null;
+    }
+  }
+  const roll = await srd5eRoll({ label: `Attack: ${item.name}`, parts, actor, advantage, extraMeta: {
+    srd5eTestType: 'attack', isAttack: true, isRanged, srd5eAttackAction: isAttackAction, srd5eAttackAbility: abilityKey,
+    srd5eCriticalThreshold: fighterCriticalThreshold(actor.items || []),
+    srd5eWeaponProperties: weaponProperties,
+    ...(sneakAttackDice > 0 ? { srd5eSneakAttack: { dice: sneakAttackDice } } : {}),
+    ...(primalStrike ? { srd5ePrimalStrike: { dice: primalStrike.dice } } : {}),
+    ...(divineStrike ? { srd5eDivineStrike: { dice: divineStrike.dice } } : {}),
+    ...(brutalStrike ? { srd5eBrutalStrike: { dice: brutalStrike.dice, type: String(idata.damage?.type || '') } } : {}),
+    ...(isMonkWeapon(idata) && stunningStrikeReady(actor.items || []) ? { srd5eStunningStrike: true } : {}),
+    srd5eAttackTurn: attackTurn,
+    ...(attackReservation?.valid ? { srd5eAttackActionProgress: {
+      attacksPerAction: attackReservation.state.attacksPerAction,
+      maximum: attackReservation.state.attacksAllowed,
+      attacksTaken: attackReservation.state.attacksTaken,
+      remaining: Math.max(0, attackReservation.state.attacksAllowed - attackReservation.state.attacksTaken),
+    } } : {}),
     ...combatEffectConsumptionMeta(effectState.source, effectState.effects),
+    ...opening.meta,
     ...(mastery?.property === 'sap' && effectState.source ? {
       srd5eSapContext: effectState.source.context,
       srd5eSapOperationId: createCombatEffectOperationId(),
@@ -2259,12 +3633,16 @@ export async function rollWeaponAttack(actor, item, options = {}) {
     ...(targets.length ? { targets } : {}), actorId: actor.id, itemId: item.id,
     ...(attackRange ? { range: attackRange } : {}),
   } });
+  if (roll && steadyAim.record) await consumeSteadyAimRecord(actor, steadyAim.record);
+  if (roll && brutalStrike) await markClassFeatureTurn(brutalStrike.featureId, 'brutalStrikeLastTurn', attackTurn);
+  if (!roll && attackReservation?.valid) await rollbackAttackActionRoll(actor.id, attackReservation);
+  return roll;
 }
 
 function weaponMasteryActionFromMessage(messageId, property, expectedHit) {
   const message = window.Loom?.messages?.get?.(String(messageId || ''));
   const roll = message?.roll || message?.getFlag?.('srd5e', 'weaponMasteryAttackRoll');
-  return resolveWeaponMasteryAttack(roll, property, expectedHit);
+  return resolveWeaponMasteryAttack(resolvedStrokeOfLuckRoll(roll), property, expectedHit);
 }
 
 async function freshWeaponMasteryAction(messageId, property, expectedHit) {
@@ -2275,11 +3653,282 @@ async function freshWeaponMasteryAction(messageId, property, expectedHit) {
     window.Loom.api.get(`/items/${encodeURIComponent(action.itemId)}`),
   ]);
   if (!actor?.id || !item?.id || !(actor.items || []).some((entry) => String(entry.id) === String(item.id))) return null;
-  const mastery = weaponMasteryForAttack(actor.items || [], item, actor.systemData?.proficiencies?.weapons || []);
+  const mastery = masteryForTacticalAttack(actor.items || [], item, actor.systemData?.proficiencies?.weapons || [],
+    action.tacticalReplacement === true ? property : '');
   if (mastery?.property !== property) return null;
   const target = await window.Loom.api.get(`/cast/${encodeURIComponent(action.targetCastId)}`);
   if (!target?.id) return null;
   return { action, actor, item, target };
+}
+
+/** Roll one save for a token and return the outcome the table confirms: 'success', 'failure' or null (cancelled). */
+async function rollTargetSave(targetCast, ability, dc, title, extraMeta = {}) {
+  const targetRecord = targetCast.isLinked === true && targetCast.actorId
+    ? await window.Loom.api.get(`/actors/${targetCast.actorId}?populate=true`) : targetCast;
+  if (!targetRecord?.systemData) return null;
+  const { prepCharacter, prepNpc } = await import('./prepare-data.mjs');
+  if (targetRecord.type === 'npc') prepNpc(targetRecord.systemData);
+  else prepCharacter(targetRecord.systemData, targetRecord.items || []);
+  const save = targetRecord.systemData.saves?.[ability];
+  if (!save) {
+    window.Loom?.showToast?.(weaponMasteryText('SaveUnavailable'), 'warning');
+    return null;
+  }
+
+  const targetActorId = targetCast.isLinked === true ? targetCast.actorId : '';
+  const conditions = new Set([...(targetCast.statusMarkers || []), ...(targetActorId ? await getActorConditions(targetActorId) : [])]);
+  const targetData = targetRecord.systemData;
+  const saveState = getSaveConditionOutcome(ability, [...conditions], targetData.resources?.exhaustion || 0,
+    !!targetData.attributes?.armor?.penalty, { items: targetRecord.items || [] });
+  if (saveState.autoFail) return 'failure';
+  const coverBonus = await getSaveCoverBonus(ability, conditions);
+  if (coverBonus === null) return null;
+  const saveRoll = await srd5eRoll({
+    label: `${title} (${ability.toUpperCase()}, DC ${dc})`,
+    parts: [{ label: ability.toUpperCase(), value: (Number(save.total) || 0) + coverBonus }],
+    actor: targetRecord,
+    advantage: combineAdvantageSources(currentAdvantageMode(), saveState.advantage, saveState.disadvantage),
+    dc,
+    extraMeta: { srd5eTestType: 'saving-throw', ...extraMeta, srd5eAbilityKey: ability },
+  });
+  if (saveRoll === null) return null;
+  return grappleSelect(weaponMasteryText('AdjudicateSave'), [
+    ['success', weaponMasteryText('SaveSucceeded')], ['failure', weaponMasteryText('SaveFailed')],
+  ], weaponMasteryText('ApplyOutcome'), 'WeaponMastery');
+}
+
+const FORCED_SAVE_MARKERS = new Set(['stunned', 'poisoned', 'prone', 'unconscious', 'blinded', 'frightened', 'incapacitated']);
+const FORCED_SAVE_EFFECTS = new Set(['stunned', 'opening', 'hamstring', 'sundering']);
+
+function featureTurnRecord(turn) {
+  return { combatId: turn.combatId, round: turn.round, castId: turn.castId };
+}
+
+async function markClassFeatureTurn(featureId, field, turn) {
+  if (!featureId || !turn) return;
+  const feature = await window.Loom.api.get(`/items/${encodeURIComponent(featureId)}`);
+  if (feature) await window.Loom.api.put(`/items/${encodeURIComponent(featureId)}`, {
+    data: { ...(feature.system || feature.data || {}), [field]: featureTurnRecord(turn) },
+  });
+}
+
+/**
+ * Resolve a class feature that acts on a token: an optional save, then a condition and timed effects.
+ * request: { title, targetCastId, ability?, dc?, marker?|markers?, endsOnDamage?, damage?: { amount, type, half? }, effects?, successEffects?, context }
+ */
+export async function resolveForcedSave(request) {
+  const targetCastId = String(request?.targetCastId || '');
+  const target = targetCastId ? await window.Loom.api.get(`/cast/${encodeURIComponent(targetCastId)}`) : null;
+  if (!target?.id) return null;
+  if (!canCurrentUserManageActor(target)) {
+    window.Loom?.showToast?.(localizeClassFeature('ForcedSaveNeedsGM'), 'warning');
+    return null;
+  }
+  const outcome = request.ability
+    ? await rollTargetSave(target, request.ability, Number(request.dc), String(request.title || '')) : 'failure';
+  if (!outcome) return null;
+  const effects = ((outcome === 'failure' ? request.effects : request.successEffects) || []).filter((type) => FORCED_SAVE_EFFECTS.has(type));
+  const { context } = request;
+  if (effects.length && context?.sourceCastId && String(window.Loom?.combat?.id || '') === String(context.combatId)) {
+    await withCombatEffectCastQueue(targetCastId, async () => {
+      const latest = await window.Loom.api.get(`/cast/${encodeURIComponent(targetCastId)}`);
+      let records = normalizeCombatEffectRecords(latest?.systemData?.srd5eCombatEffects);
+      for (const type of effects) {
+        const record = createCombatEffectRecord({ id: createCombatEffectOperationId(type), type, targetCastId,
+          sourceCastId: context.sourceCastId, combatId: context.combatId, appliedTurn: context.appliedTurn });
+        const update = record ? appendCombatEffectRecord(records, record) : null;
+        if (update?.valid) records = update.records;
+      }
+      await writeCombatEffectRecords(targetCastId, records);
+    });
+  }
+  const damage = request.damage;
+  if (Number(damage?.amount) > 0 && (outcome === 'failure' || damage.half === true)) {
+    await applyDamageToTargets(Number(damage.amount), String(damage.type || ''), [targetCastId],
+      { saveAbility: request.ability, halfOnSuccessfulSave: damage.half === true, halfOnSave: outcome !== 'failure' });
+  }
+  const markers = (request.markers || [request.marker]).filter((marker) => FORCED_SAVE_MARKERS.has(marker));
+  if (outcome === 'failure' && markers.length) {
+    const latest = await window.Loom.api.get(`/cast/${encodeURIComponent(targetCastId)}`);
+    await window.Loom.api.put(`/cast/${encodeURIComponent(targetCastId)}`, {
+      statusMarkers: [...new Set([...(latest?.statusMarkers || []), ...markers])],
+      ...(request.endsOnDamage === true ? { systemData: { srd5eEndsOnDamage: markers } } : {}),
+    });
+  }
+  return outcome;
+}
+
+/** Resolve now when this user controls the target; otherwise leave a card button for the GM. */
+async function offerForcedSave(request) {
+  const target = await window.Loom.api.get(`/cast/${encodeURIComponent(request.targetCastId)}`);
+  if (canCurrentUserManageActor(target) && await resolveForcedSave(request)) return;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'srd5e-apply-dmg-btn';
+  button.setAttribute('data-srd5e-action', 'card-forced-save');
+  button.setAttribute('data-request', encodeURIComponent(JSON.stringify(request)));
+  button.textContent = localizeClassFeature('ForcedSaveResolve');
+  const description = `<div class="activation-card-buttons">${button.outerHTML}</div>`;
+  await window.Loom.chat.post({ content: description, flags: { srd5e: { name: `${request.title} — ${target?.name || ''}`, description } } });
+}
+
+/**
+ * Move a pushed token straight away from its attacker. request: { title, sourceCastId, targetCastId, feet }.
+ * Returns { done, manual }: manual means the map could not be used and the table moves the token.
+ */
+export async function resolveTokenPush(request) {
+  const { api } = window.Loom;
+  const target = await api.get(`/cast/${encodeURIComponent(String(request?.targetCastId || ''))}`);
+  if (!target?.id) return { done: false };
+  if (!canCurrentUserManageActor(target)) {
+    window.Loom?.showToast?.(localizeClassFeature('ForcedSaveNeedsGM'), 'warning');
+    return { done: false };
+  }
+  const [stage, casts, walls] = await Promise.all([
+    api.get(`/stages/${encodeURIComponent(target.stageId)}`).catch(() => null),
+    api.get(`/cast?stageId=${encodeURIComponent(target.stageId)}`).catch(() => null),
+    api.get(`/walls/stage/${encodeURIComponent(target.stageId)}`).catch(() => null),
+  ]);
+  const source = Array.isArray(casts) ? casts.find((cast) => String(cast.id) === String(request.sourceCastId)) : null;
+  const plan = Array.isArray(walls) && !target.locked
+    ? planTokenPush({ source, target, stage, walls, casts, feet: Number(request.feet) || 0 }) : null;
+  const say = (key, type) => window.Loom?.showToast?.(localizeClassFeature(key)
+    .replace('{target}', String(target.name || '')).replace('{distance}', pushDistanceLabel(plan ? plan.feet : Number(request.feet))), type);
+  if (!plan) {
+    say('TokenPushManual', 'info');
+    return { done: true, manual: true };
+  }
+  if (plan.feet > 0) await api.put(`/cast/${encodeURIComponent(target.id)}`, { x: plan.x, y: plan.y });
+  say(plan.blocked ? 'TokenPushBlocked' : 'TokenPushMoved', 'info');
+  return { done: true, manual: false, feet: plan.feet };
+}
+
+function pushDistanceLabel(feet) {
+  return localizeClassFeature('TokenPushDistance').replace('{feet}', String(feet))
+    .replace('{meters}', String(Math.round(feet * 3) / 10).replace('.', ','));
+}
+
+/** Push now when this user controls the target; otherwise leave a card button for the GM. */
+async function offerTokenPush(actor, targetCastId, feet, title) {
+  const target = await window.Loom.api.get(`/cast/${encodeURIComponent(targetCastId)}`);
+  if (!target?.id) return { done: false };
+  const casts = await window.Loom.api.get(`/cast?stageId=${encodeURIComponent(target.stageId)}`).catch(() => []);
+  const source = pushSourceCast(Array.isArray(casts) ? casts : [], actor.id, target, activeSpellSlotTurn(window.Loom?.combat)?.castId);
+  const request = { title, sourceCastId: String(source?.id || ''), targetCastId: String(target.id), feet };
+  if (canCurrentUserManageActor(target)) return resolveTokenPush(request);
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'srd5e-apply-dmg-btn';
+  button.setAttribute('data-srd5e-action', 'card-token-push');
+  button.setAttribute('data-request', encodeURIComponent(JSON.stringify(request)));
+  button.textContent = localizeClassFeature('TokenPushResolve').replace('{distance}', pushDistanceLabel(feet));
+  const description = `<div class="activation-card-buttons">${button.outerHTML}</div>`;
+  await window.Loom.chat.post({ content: description, flags: { srd5e: { name: `${title} — ${target.name || ''}`, description } } });
+  return { done: true, offered: true };
+}
+
+function stunningStrikeReady(items) {
+  const focus = classFeatureItem(items, 'monk', 'monks-focus');
+  return !!focus && ownsClassFeature(items, 'monk', 'stunning-strike', 5)
+    && syncMonkFocusUses((focus.system || focus.data || {}).uses || {}, classLevelOf(items, 'monk')).value > 0;
+}
+
+const CLASS_HIT_OPTION_LOCKS = new Set();
+async function withClassHitOption(actorId, attackTurn, callback) {
+  if (CLASS_HIT_OPTION_LOCKS.has(actorId)) return false;
+  CLASS_HIT_OPTION_LOCKS.add(actorId);
+  try {
+    const actor = await window.Loom.api.get(`/actors/${encodeURIComponent(actorId)}?populate=true`);
+    const source = await combatEffectContextForCurrentActor(actorId);
+    const used = !actor || !source || !sameSpellSlotTurn(attackTurn, activeSpellSlotTurn(window.Loom?.combat))
+      || await callback(actor, source.context) !== true;
+    if (used) window.Loom?.showToast?.(localizeClassFeature('HitOptionUnavailable'), 'warning');
+    return !used;
+  } finally {
+    CLASS_HIT_OPTION_LOCKS.delete(actorId);
+  }
+}
+
+/** Stunning Strike: once per turn, 1 Focus Point, Constitution save against the token that was hit. */
+export function useStunningStrike({ actorId, targetCastId, attackTurn }) {
+  return withClassHitOption(actorId, attackTurn, async (actor, context) => {
+    const items = actor.items || [];
+    const feature = classFeatureItem(items, 'monk', 'stunning-strike');
+    if (!stunningStrikeReady(items) || sameSpellSlotTurn((feature.system || feature.data || {}).stunningStrikeLastTurn, attackTurn)) return false;
+    const focus = classFeatureItem(items, 'monk', 'monks-focus');
+    const focusData = focus.system || focus.data || {};
+    const uses = syncMonkFocusUses(focusData.uses || {}, classLevelOf(items, 'monk'));
+    await window.Loom.api.put(`/items/${encodeURIComponent(focus.id)}`, { data: { ...focusData, uses: { ...uses, value: uses.value - 1 } } });
+    await markClassFeatureTurn(feature.id, 'stunningStrikeLastTurn', attackTurn);
+    await offerForcedSave({ title: localizeClassFeature('StunningStrike'), targetCastId, ability: 'con',
+      dc: await classSaveDC(actor, 'wis'),
+      marker: 'stunned', effects: ['stunned'], successEffects: ['opening'], context });
+    return true;
+  });
+}
+
+/** Brutal Strike is declared before the roll: it gives up Advantage on one attack per turn. */
+async function chooseBrutalStrike(actor) {
+  const state = brutalStrikeState(actor.items || []);
+  const turn = activeSpellSlotTurn(window.Loom?.combat);
+  if (!state || !turn || sameSpellSlotTurn(state.lastTurn, turn)) return null;
+  return await grappleConfirm(localizeClassFeature('BrutalStrike'), localizeClassFeature('BrutalStrikePrompt'),
+    localizeClassFeature('BrutalStrikeUse'), 'ClassFeatures') ? state : null;
+}
+
+export function applyBrutalStrike({ actorId, targetCastId, attackTurn, damageType, critical }) {
+  return withClassHitOption(actorId, attackTurn, async (actor, context) => {
+    const state = brutalStrikeState(actor.items || []);
+    const feature = classFeatureItem(actor.items || [], 'barbarian', 'brutal-strike');
+    if (!state || sameSpellSlotTurn((feature.system || feature.data || {}).brutalStrikeAppliedTurn, attackTurn)) return false;
+    const chosen = [];
+    while (chosen.length < state.maximum) {
+      const pick = await grappleSelect(localizeClassFeature('BrutalStrike'), [
+        ...(chosen.length ? [['none', localizeClassFeature('HitOptionNone')]] : []),
+        ...state.effects.filter((id) => !chosen.includes(id)).map((id) => [id, localizeClassFeature(`BrutalStrike${id}`)]),
+      ], localizeClassFeature('BrutalStrikeUse'), 'ClassFeatures');
+      if (!pick && !chosen.length) return false;
+      if (!pick || pick === 'none') break;
+      chosen.push(pick);
+    }
+    await markClassFeatureTurn(feature.id, 'brutalStrikeAppliedTurn', attackTurn);
+    const formula = damageRollFormula(`${state.dice}d10`, critical === true);
+    window.Loom.dispatchRoll({ formula, actorId, mode: 'public', meta: {
+      label: `${localizeClassFeature('BrutalStrike')}: ${chosen.map((id) => localizeClassFeature(`BrutalStrike${id}`)).join('; ')}`,
+      srd5eDamage: { type: damageType, critical: critical === true, melee: true, targetBound: true, targetId: targetCastId },
+    } });
+    const effects = chosen.filter((id) => FORCED_SAVE_EFFECTS.has(id));
+    if (effects.length) await offerForcedSave({ title: localizeClassFeature('BrutalStrike'), targetCastId, effects, context });
+    if (chosen.includes('forceful')) await offerTokenPush(actor, targetCastId, 15, localizeClassFeature('BrutalStrike'));
+    return true;
+  });
+}
+
+/** Ask which Cunning Strike effects replace Sneak Attack dice. Cancelling keeps every die. */
+export async function chooseCunningStrike(actor, sneakDice) {
+  const items = actor.items || [];
+  const { maximum } = cunningStrikeOptions(items, sneakDice);
+  let plan = { dice: sneakDice, effects: [] };
+  for (const chosen = []; chosen.length < maximum;) {
+    const options = cunningStrikeOptions(items, sneakDice).options.filter((option) => planCunningStrike(items, sneakDice, [...chosen, option.id]));
+    if (!options.length) break;
+    const pick = await grappleSelect(localizeClassFeature('CunningStrike'), [['none', localizeClassFeature('HitOptionNone')],
+      ...options.map((option) => [option.id, `${localizeClassFeature(`CunningStrike${option.id}`)} (-${option.cost}d6)`])],
+    localizeClassFeature('Confirm'), 'ClassFeatures');
+    if (!pick || pick === 'none') break;
+    chosen.push(pick);
+    plan = planCunningStrike(items, sneakDice, chosen);
+  }
+  return plan;
+}
+
+export async function resolveCunningStrike(actor, targetCastId, effects = []) {
+  const dc = await classSaveDC(actor, 'dex');
+  for (const effect of effects) {
+    const title = `${localizeClassFeature('CunningStrike')}: ${localizeClassFeature(`CunningStrike${effect.id}`)}`;
+    if (effect.ability) await offerForcedSave({ title, targetCastId, ability: effect.ability, dc, marker: effect.marker || '' });
+    else await window.Loom.chat.post({ speaker: window.Loom.chat.author({ actor }), content: title, flags: { srd5e: { name: title, description: title } } });
+  }
 }
 
 /** Roll the off-hand Nick attack as part of the captured Attack action, once per active turn. */
@@ -2348,7 +3997,7 @@ export async function rollWeaponNick(messageId, nickItemId) {
       return { rolled: true, targetCastId: String(targets[0].castId) };
     }
   } catch (error) {
-    console.error('[sdr5e] Nick attack could not be rolled:', error);
+    console.error('[srd5e] Nick attack could not be rolled:', error);
   }
   if (dispatched) {
     window.Loom?.showToast?.(weaponMasteryText('NickTrackingFailed'), 'warning');
@@ -2451,37 +4100,7 @@ export async function rollWeaponTopple(messageId) {
   const dc = Number(action.saveDC);
   if (!Number.isInteger(dc) || dc < 1 || dc > 40) return null;
 
-  const targetRecord = targetCast.isLinked === true && targetCast.actorId
-    ? await window.Loom.api.get(`/actors/${targetCast.actorId}?populate=true`) : targetCast;
-  if (!targetRecord?.systemData) return null;
-  const { prepCharacter, prepNpc } = await import('./prepare-data.mjs');
-  if (targetRecord.type === 'npc') prepNpc(targetRecord.systemData);
-  else prepCharacter(targetRecord.systemData, targetRecord.items || []);
-  const save = targetRecord.systemData.saves?.con;
-  if (!save) {
-    window.Loom?.showToast?.(weaponMasteryText('SaveUnavailable'), 'warning');
-    return null;
-  }
-
-  const targetActorId = targetCast.isLinked === true ? targetCast.actorId : '';
-  const conditions = new Set([...(targetCast.statusMarkers || []), ...(targetActorId ? await getActorConditions(targetActorId) : [])]);
-  const targetData = targetRecord.systemData;
-  const saveState = getSaveConditionOutcome('con', [...conditions], targetData.resources?.exhaustion || 0,
-    !!targetData.attributes?.armor?.penalty, { items: targetRecord.items || [] });
-  const coverBonus = await getSaveCoverBonus('con', conditions);
-  if (coverBonus === null) return null;
-  const saveRoll = await sdr5eRoll({
-    label: `${weaponMasteryText('SaveTitle')} (CON, DC ${dc})`,
-    parts: [{ label: weaponMasteryText('ConstitutionSave'), value: (Number(save.total) || 0) + coverBonus }],
-    actor: targetRecord,
-    advantage: combineAdvantageSources(currentAdvantageMode(), saveState.advantage, saveState.disadvantage),
-    dc,
-    extraMeta: { srd5eWeaponMasterySave: true, srd5eAbilityKey: 'con' },
-  });
-  if (saveRoll === null) return null;
-  const outcome = await grappleSelect(weaponMasteryText('AdjudicateSave'), [
-    ['success', weaponMasteryText('SaveSucceeded')], ['failure', weaponMasteryText('SaveFailed')],
-  ], weaponMasteryText('ApplyOutcome'), 'WeaponMastery');
+  const outcome = await rollTargetSave(targetCast, 'con', dc, weaponMasteryText('SaveTitle'), { srd5eWeaponMasterySave: true });
   if (!outcome) return null;
   if (outcome !== 'failure') return { outcome, applied: false, targetCastId: String(action.targetCastId) };
 
@@ -2504,7 +4123,7 @@ export async function rollWeaponGraze(messageId) {
   return applyDamageToTargets(action.abilityModifier, action.damageType, [action.targetCastId]);
 }
 
-/** Resolve SRD Push after a hit; token movement remains an explicit manual table action. */
+/** Resolve SRD Push after a hit: the attacker picks the distance and the target's token moves straight away. */
 export async function rollWeaponPush(messageId) {
   const resolved = await freshWeaponMasteryAction(messageId, 'push', true);
   if (!resolved) {
@@ -2524,21 +4143,21 @@ export async function rollWeaponPush(messageId) {
     weaponMasteryText('PushConfirmSizeTitle'), weaponMasteryText('PushConfirmSize'),
     weaponMasteryText('PushConfirmed'), 'WeaponMastery',
   )) return null;
-  const message = weaponMasteryText('PushManual')
-    .replaceAll('{target}', String(targetRecord.name || targetCast.name || weaponMasteryText('Target')));
-  window.Loom?.showToast?.(message, 'info');
-  return { manual: true, targetCastId: action.targetCastId, distanceFeet: 10, movementApplied: false };
+  const feet = Number(await grappleSelect(weaponMasteryText('PushTitle'), ['10', '5'].map((value) => [value, pushDistanceLabel(Number(value))]),
+    weaponMasteryText('PushConfirm'), 'WeaponMastery'));
+  if (!feet) return { done: false, cancelled: true };
+  return offerTokenPush(resolved.actor, action.targetCastId, feet, weaponMasteryText('PushTitle'));
 }
 
 function weaponMasteryText(key) {
-  return window.Loom?.i18n?.localize?.(`SDR5E.WeaponMastery.${key}`) || key;
+  return window.Loom?.i18n?.localize?.(`SRD5E.WeaponMastery.${key}`) || key;
 }
 
 export async function rollWeaponDamage(actor, item, options = {}) {
-  if (!actor || !item) return null;
+  if (!actor || !item || warnMissingBaseWeapon(item)) return null;
   const sd = actor.systemData;
   const idata = item.system || item.data || {};
-  const abilityKey = weaponAbilityKey(sd, idata);
+  const abilityKey = weaponAbilityKey(sd, idata, actor.items || []);
   const abilityMod = sd.abilities?.[abilityKey]?.modifier ?? 0;
 
   // SRD (Combat, "Two-Weapon Fighting"): ataque da mão secundária (bônus de
@@ -2549,16 +4168,28 @@ export async function rollWeaponDamage(actor, item, options = {}) {
   const hasTWFStyle = (actor.items || []).some((i) => {
     const fdata = i.system || i.data || {};
     return i.type === 'feature' && fdata.flags?.isTWF;
-  });
+  }) || hasFeat(actor.items || [], 'two-weapon-fighting');
   const effectiveMod = weaponMasteryDamageAbilityModifier(abilityMod, {
     cleaveAttack: options.cleaveAttack === true, offHand: isOffHand, twoWeaponFightingStyle: hasTWFStyle,
   });
 
-  const formula = idata.damage?.formula || '1d4';
-  const rageBonus = rageDamageBonusForAttack(actor.items, options.attackAbility, options.rageEligible, options.targetCount);
-  const flatBonus = effectiveMod + rageBonus;
-  const rollFormula = flatBonus !== 0 ? `${formula} ${flatBonus > 0 ? '+' : '-'} ${Math.abs(flatBonus)}` : formula;
-  const type = idata.damage?.type || '';
+  const formula = isMonkWeapon(idata) ? martialWeaponFormula(idata.damage?.formula || '1d4', martialArtsDie(actor.items || []))
+    : idata.damage?.formula || '1d4';
+  const rageBonus = rageDamageBonusForAttack(actor.items, options.attackAbility, options.rageEligible, options.targetCount, idata.rangeType !== 'ranged');
+  const sneakAttackDice = Math.max(0, Math.trunc(Number(options.sneakAttackDice) || 0));
+  const damageDiceFormula = sneakAttackDice > 0 ? `${formula} + ${sneakAttackDice}d6` : formula;
+  const masteryProperties = weaponMasteryDefinitionForItem(item)?.properties;
+  const styleBonus = fightingStyleDamageBonus(actor.items || [], item, (masteryProperties?.length ? masteryProperties
+    : Array.isArray(idata.properties) ? idata.properties : []).map((value) => String(value).toLowerCase()));
+  const enchantment = await weaponEnchantment(actor, item);
+  const flatBonus = effectiveMod + rageBonus + styleBonus + (Number(idata.magicWeapon?.bonus) || 0) + (Number(enchantment?.damage) || 0);
+  const rollFormula = flatBonus !== 0 ? `${damageDiceFormula} ${flatBonus > 0 ? '+' : '-'} ${Math.abs(flatBonus)}` : damageDiceFormula;
+  let type = idata.damage?.type || '';
+  if (activeSacredWeapon(actor.items || [], item)) {
+    const damageType = await chooseSacredWeaponDamageType(type);
+    if (!damageType) return null;
+    type = damageType;
+  }
   const typeSuffix = type ? ` (${type})` : '';
   // Handout 30: Alt segurado na hora do clique = crítico (dados em dobro,
   // SRD Combat.md "Critical Hits"). Sem estado compartilhado com o attack
@@ -2567,20 +4198,93 @@ export async function rollWeaponDamage(actor, item, options = {}) {
   // Keep the actual dice in the server roll so the resolved card can be
   // rerolled with Heroic Inspiration and the same result can drive Apply
   // Damage. The ruleset's local damage formulas support only additive terms.
-  const finalFormula = damageRollFormula(rollFormula, critical);
-  window.Loom.dispatchRoll({
-    formula: finalFormula,
-    actorId: actor.id,
-    mode: 'public',
-    meta: { label: `Damage: ${item.name}${rageBonus ? ` (${localizeClassFeature('RageDamageBonus').replace('{amount}', String(rageBonus))})` : ''}${critical ? ' (Critical!)' : ''}${typeSuffix}`, ...(rageBonus ? { rageDamageBonus: rageBonus } : {}), srd5eDamage: {
-      type, critical,
-      melee: idata.rangeType !== 'ranged',
+  const frenzyClaim = await claimFrenzyDamage(actor, options);
+  const frenzyDiceFormula = frenzyClaim?.dice ? `${rollFormula} + ${frenzyClaim.dice}d6` : rollFormula;
+  const riders = resolveClassHitRiders({
+    items: actor.items || [], hit: options.targetBound === true && !!options.targetId, critical,
+    weaponType: weaponMasteryDefinitionForItem(item)?.rangeType || idata.rangeType,
+  });
+  const targetCastId = options.targetId || window.Loom.user?.targets?.[0]?.id;
+  const creatureType = targetCastId && idata.magicWeapon?.extra?.some(({ vs }) => vs) ? await creatureTypeOf(targetCastId) : '';
+  riders.push(...magicWeaponRiders(idata, type, creatureType, critical));
+  if (enchantment?.dice) riders.push({ dice: damageRollFormula(enchantment.dice, critical), damageType: enchantment.damageType });
+  const { formula: finalFormula, components } = applyClassHitRiders(damageRollFormula(frenzyDiceFormula, critical), type, riders);
+  try {
+    window.Loom.dispatchRoll({
+      formula: finalFormula,
+      actorId: actor.id,
+      mode: 'public',
+      meta: { label: `Damage: ${item.name}${sneakAttackDice ? ` + Sneak Attack (${sneakAttackDice}d6)` : ''}${rageBonus ? ` (${localizeClassFeature('RageDamageBonus').replace('{amount}', String(rageBonus))})` : ''}${frenzyClaim?.dice ? ` + Frenzy (${frenzyClaim.dice}d6)` : ''}${critical ? ' (Critical!)' : ''}${typeSuffix}`, ...(rageBonus ? { rageDamageBonus: rageBonus } : {}), ...(sneakAttackDice ? { sneakAttackDice } : {}), ...(frenzyClaim?.dice ? { frenzyDamageDice: frenzyClaim.dice } : {}), srd5eDamage: {
+      type, critical, ...(components ? { components } : {}),
+      melee: idata.rangeType !== 'ranged', attack: true,
       ...(options.targetBound === true && options.targetId ? { targetBound: true, targetId: String(options.targetId) } : {}),
       ...(options.vexRequest && typeof options.vexRequest === 'object' ? { vexRequest: options.vexRequest } : {}),
       ...(options.slowRequest && typeof options.slowRequest === 'object' ? { slowRequest: options.slowRequest } : {}),
     } },
-  });
+    });
+  } catch (error) {
+    if (frenzyClaim) await rollbackFrenzyDamage(actor, frenzyClaim);
+    throw error;
+  }
   return { pending: true, formula: finalFormula };
+}
+
+function magicItemText(key) {
+  return window.Loom?.i18n?.localize?.(`SRD5E.MagicItem.${key}`) || key;
+}
+
+function warnMissingBaseWeapon(item) {
+  if (!needsBaseWeapon(item.system || item.data || {})) return false;
+  window.Loom?.showToast?.(magicItemText('EquipFirst'), 'warning');
+  return true;
+}
+
+/** Asks what a generic magic item needs before it works (base weapon, damage type). Returns { name, data }, or null when cancelled. */
+export async function resolveMagicItemChoice(item) {
+  let data = item.system || item.data || {};
+  let { name } = item;
+  if (needsBaseWeapon(data)) {
+    const picked = await grappleSelect(magicItemText('ChooseWeapon'),
+      SRD_WEAPON_MASTERY_OPTIONS.map((option) => [option.name, option.name]), magicItemText('Confirm'));
+    if (!picked) return null;
+    const base = (await searchCompendiumEntries('weapon', picked, true))
+      .find((entry) => entry.name === picked && entry.data?.damage?.formula && !entry.data.magicWeapon);
+    if (!base) {
+      window.Loom?.showToast?.(magicItemText('WeaponNotFound'), 'error');
+      return null;
+    }
+    data = magicWeaponData(data, base.data);
+    name = `${name} (${picked})`;
+  }
+  if (needsResistanceChoice(data)) {
+    const picked = await grappleSelect(magicItemText('ChooseResistance'),
+      data.resistanceChoices.map((type) => [type, type]), magicItemText('Confirm'));
+    if (!picked) return null;
+    data = { ...data, bonuses: { ...data.bonuses, traits: { ...data.bonuses?.traits, dr: [picked] } } };
+    name = `${name} (${picked})`;
+  }
+  return { name, data };
+}
+
+async function chooseSacredWeaponDamageType(normalType = '') {
+  const options = [...new Set([String(normalType || '').toLowerCase(), 'radiant'].filter(Boolean))];
+  if (options.length < 2) return 'radiant';
+  const select = document.createElement('select');
+  select.className = 'srdn-spell-slot-select';
+  for (const type of options) {
+    const option = document.createElement('option');
+    option.value = type;
+    option.textContent = type === 'radiant' ? localizeClassFeature('SacredWeaponRadiant')
+      : localizeClassFeature('SacredWeaponNormal').replace('{type}', type);
+    select.append(option);
+  }
+  return LoomDialog.wait({
+    window: { title: localizeClassFeature('SacredWeaponTitle') }, content: select,
+    buttons: [
+      { action: 'cancel', label: localizeClassFeature('Cancel'), variant: 'ghost', callback: () => null },
+      { action: 'roll', label: localizeClassFeature('Confirm'), variant: 'primary', callback: () => select.value },
+    ],
+  });
 }
 
 /**
@@ -2593,10 +4297,10 @@ export async function rollUnarmedStrike(actor) {
   if (!actor) return null;
   if (!canRollAtMostOneAttackTarget()) return null;
   const sd = actor.systemData;
-  const strMod = sd.abilities?.str?.modifier ?? 0;
+  const abilityKey = unarmedAbilityKey(sd, actor.items || []);
   const prof = sd.attributes?.prof?.value ?? 0;
   const parts = [
-    { label: 'STR', value: strMod },
+    { label: abilityKey.toUpperCase(), value: sd.abilities?.[abilityKey]?.modifier ?? 0 },
     { label: 'Proficiency', value: prof },
     { label: 'Melee', value: Number(sd.attributes?.meleeBonus) || 0 },
   ];
@@ -2608,23 +4312,37 @@ export async function rollUnarmedStrike(actor) {
   const effectState = await combatAttackEffectState(actor.id, targets[0]?.castId || '');
   const sapCount = effectState.effects.filter((effect) => effect.type === 'sap').length;
   const vexCount = effectState.effects.filter((effect) => effect.type === 'vex').length;
+  const studiedCount = effectState.effects.filter((effect) => effect.type === 'studied-attacks').length;
+  const opening = targetOpening(targets, effectState.source?.context.sourceCastId);
+  if (opening.bonus) parts.push({ label: localizeClassFeature('BrutalStrikesundering'), value: opening.bonus });
   const situation = await resolveAttackSituation(actor, conditions, targets);
   if (situation === null) return null;
   const advantage = applyWeaponAttackConditionModifiers(currentAdvantageMode(), conditions, false,
-    sd.resources?.exhaustion ?? 0, armorPenalty, sapCount, vexCount, situation);
-  return sdr5eRoll({ label: 'Attack: Unarmed Strike', parts, actor, advantage, extraMeta: {
-    isAttack: true, isUnarmed: true, srd5eAttackAbility: 'str', actorId: actor.id,
+    sd.resources?.exhaustion ?? 0, armorPenalty, sapCount, vexCount + studiedCount + opening.advantage,
+    { ...situation, blocksAttackAdvantage: targets[0]?.blocksAttackAdvantage });
+  const recklessActive = await resolveRecklessAttackDecision(actor);
+  const finalAdvantage = recklessActive && abilityKey === 'str' && !targets[0]?.blocksAttackAdvantage
+    ? recklessAttackAdvantage(advantage, { hasFeature: true, attackAbility: 'str', isAttack: true }) : advantage;
+  const steadyAim = applySteadyAimAdvantage(actor, finalAdvantage, targets);
+  const roll = await srd5eRoll({ label: 'Attack: Unarmed Strike', parts, actor, advantage: steadyAim.advantage, extraMeta: {
+    srd5eTestType: 'attack', isAttack: true, isUnarmed: true, srd5eAttackAbility: abilityKey, actorId: actor.id,
+    ...(stunningStrikeReady(actor.items || []) ? { srd5eStunningStrike: true } : {}),
+    srd5eCriticalThreshold: fighterCriticalThreshold(actor.items || []),
+    srd5eAttackTurn: activeSpellSlotTurn(window.Loom?.combat),
     ...combatEffectConsumptionMeta(effectState.source, effectState.effects),
+    ...opening.meta,
     ...(targets.length ? { targets } : {}),
   } });
+  if (roll && steadyAim.record) await consumeSteadyAimRecord(actor, steadyAim.record);
+  return roll;
 }
 
 function grappleText(key) {
-  return window.Loom?.i18n?.localize?.(`SDR5E.Grapple.${key}`) || key;
+  return window.Loom?.i18n?.localize?.(`SRD5E.Grapple.${key}`) || key;
 }
 
 function shoveText(key) {
-  return window.Loom?.i18n?.localize?.(`SDR5E.Shove.${key}`) || key;
+  return window.Loom?.i18n?.localize?.(`SRD5E.Shove.${key}`) || key;
 }
 
 function actorSize(actor) {
@@ -2636,7 +4354,7 @@ function actorSize(actor) {
 async function grappleConfirm(title, message, confirmLabel, namespace = 'Grapple') {
   const content = document.createElement('p');
   content.textContent = message;
-  const text = (key) => window.Loom?.i18n?.localize?.(`SDR5E.${namespace}.${key}`) || key;
+  const text = (key) => window.Loom?.i18n?.localize?.(`SRD5E.${namespace}.${key}`) || key;
   return await LoomDialog.wait({
     window: { title }, content,
     buttons: [
@@ -2648,7 +4366,7 @@ async function grappleConfirm(title, message, confirmLabel, namespace = 'Grapple
 
 async function grappleSelect(title, options, confirmLabel, namespace = 'Grapple', defaultValue = null) {
   const select = document.createElement('select');
-  select.className = 'sdrn-spell-slot-select';
+  select.className = 'srdn-spell-slot-select';
   for (const [value, label] of options) {
     const option = document.createElement('option');
     option.value = value;
@@ -2656,7 +4374,7 @@ async function grappleSelect(title, options, confirmLabel, namespace = 'Grapple'
     select.append(option);
   }
   if (defaultValue && options.some(([value]) => value === defaultValue)) select.value = defaultValue;
-  const text = (key) => window.Loom?.i18n?.localize?.(`SDR5E.${namespace}.${key}`) || key;
+  const text = (key) => window.Loom?.i18n?.localize?.(`SRD5E.${namespace}.${key}`) || key;
   return LoomDialog.wait({
     window: { title }, content: select,
     buttons: [
@@ -2742,15 +4460,17 @@ export async function rollUnarmedGrapple(actor) {
     const escapeConditions = new Set([...(targetCast.statusMarkers || []), ...(targetActorId ? await getActorConditions(targetActorId) : [])]);
     const escapeAbility = ability === 'athletics' ? 'str' : 'dex';
     const armorPenalty = !!targetRecord.systemData.attributes?.armor?.penalty;
+    const escapeItems = targetRecord.items || await getRecordItems(targetCast.isLinked === true, targetCast);
     const advantage = applyAbilityCheckConditionModifiers(
       currentAdvantageMode(), [...escapeConditions], targetRecord.systemData.resources?.exhaustion || 0,
       armorPenalty && (escapeAbility === 'str' || escapeAbility === 'dex'),
+      hasPowerfulBuild(escapeItems),
     );
-    const escapeRoll = await sdr5eRoll({
+    const escapeRoll = await srd5eRoll({
       label: `${grappleText('EscapeTitle')} (DC ${existingGrapple.escapeDC})`,
       parts: [{ label: grappleText(ability === 'athletics' ? 'Athletics' : 'Acrobatics'), value: Number(skill?.total) || 0 }],
       actor: targetRecord, advantage, dc: existingGrapple.escapeDC,
-      extraMeta: { srd5eGrappleEscape: true, srd5eAbilityKey: ability === 'athletics' ? 'str' : 'dex' },
+    extraMeta: { srd5eTestType: 'ability-check', srd5eGrappleEscape: true, srd5eAbilityKey: ability === 'athletics' ? 'str' : 'dex' },
     });
     if (escapeRoll === null) return null;
     const outcome = await grappleSelect(grappleText('AdjudicateEscape'), [
@@ -2804,11 +4524,11 @@ export async function rollUnarmedGrapple(actor) {
     outcome = 'failure';
   } else {
     const advantage = combineAdvantageSources(currentAdvantageMode(), saveOutcome.advantage, saveOutcome.disadvantage);
-      const saveRoll = await sdr5eRoll({
+      const saveRoll = await srd5eRoll({
       label: `${grappleText('TargetSave')} (${ability.toUpperCase()})`,
       parts: [{ label: ability.toUpperCase(), value: (Number(save.total) || 0) + coverBonus }],
       actor: targetRecord, advantage, dc: escapeDC,
-      extraMeta: { srd5eGrappleSave: true, srd5eAbilityKey: ability },
+      extraMeta: { srd5eTestType: 'saving-throw', srd5eGrappleSave: true, srd5eAbilityKey: ability },
     });
       if (saveRoll === null) return null;
     outcome = await grappleSelect(grappleText('AdjudicateSave'), [
@@ -2873,11 +4593,11 @@ export async function rollUnarmedShove(actor) {
     outcome = 'failure';
   } else {
     const advantage = combineAdvantageSources(currentAdvantageMode(), saveOutcome.advantage, saveOutcome.disadvantage);
-    const saveRoll = await sdr5eRoll({
+    const saveRoll = await srd5eRoll({
       label: `${shoveText('TargetSave')} (${ability.toUpperCase()})`,
       parts: [{ label: ability.toUpperCase(), value: (Number(save.total) || 0) + coverBonus }],
       actor: targetRecord, advantage, dc,
-      extraMeta: { srd5eShoveSave: true, srd5eAbilityKey: ability },
+      extraMeta: { srd5eTestType: 'saving-throw', srd5eShoveSave: true, srd5eAbilityKey: ability },
     });
     if (saveRoll === null) return null;
     outcome = await grappleSelect(shoveText('AdjudicateSave'), [
@@ -2899,25 +4619,40 @@ export async function rollUnarmedShove(actor) {
 
   const shoveResult = resolveShoveOutcome(outcome, effect);
   if (!shoveResult.valid) return { outcome, dc, effect, applied: false };
-  window.Loom?.showToast?.(shoveText('PushManual'), 'info');
-  return { outcome, dc, effect, applied: false, manualMovement: true };
+  const push = await offerTokenPush(actor, targetCast.id, 5, shoveText('PushTitle'));
+  return { outcome, dc, effect, applied: push.done && !push.manual && !push.offered, manualMovement: push.manual === true };
 }
 
 export async function rollUnarmedDamage(actor, options = {}) {
   if (!actor) return null;
   const sd = actor.systemData;
-  const strMod = sd.abilities?.str?.modifier ?? 0;
+  const abilityMod = sd.abilities?.[unarmedAbilityKey(sd, actor.items || [])]?.modifier ?? 0;
+  const martialDie = largerDie(martialArtsDie(actor.items || []), unarmedFightingDie(actor.items || []));
+  const damageType = resolveUnarmedStrikeDamageType(actor.items || [], options.damageType);
   const rageBonus = rageDamageBonusForAttack(actor.items, options.attackAbility, options.rageEligible, options.targetCount);
-  const total = Math.max(0, 1 + strMod + rageBonus);
-  window.Loom.dispatchRoll({
-    formula: String(total),
+  const total = martialDie ? addFlatBonus(`1${martialDie}`, abilityMod + rageBonus) : String(Math.max(0, 1 + abilityMod + rageBonus));
+  const frenzyClaim = await claimFrenzyDamage(actor, { ...options, meleeAttack: true });
+  const critical = options.critical === true;
+  const riders = resolveClassHitRiders({
+    items: actor.items || [], hit: options.targetBound === true && !!options.targetId,
+    weaponType: 'unarmed', critical,
+  });
+  const baseFormula = damageRollFormula(frenzyClaim?.dice ? `${total} + ${frenzyClaim.dice}d6` : total, critical);
+  const { formula, components } = applyClassHitRiders(baseFormula, damageType, riders);
+  try {
+    window.Loom.dispatchRoll({
+    formula,
     actorId: actor.id,
     mode: 'public',
-    meta: { label: `Damage: Unarmed Strike${rageBonus ? ` (${localizeClassFeature('RageDamageBonus').replace('{amount}', String(rageBonus))})` : ''}${options.critical ? ' (Critical!)' : ''} (bludgeoning)`, ...(rageBonus ? { rageDamageBonus: rageBonus } : {}), srd5eDamage: {
-      amount: total, type: 'bludgeoning', melee: true,
+    meta: { label: `Damage: Unarmed Strike${rageBonus ? ` (${localizeClassFeature('RageDamageBonus').replace('{amount}', String(rageBonus))})` : ''}${frenzyClaim?.dice ? ` + Frenzy (${frenzyClaim.dice}d6)` : ''}${options.critical ? ' (Critical!)' : ''} (${damageType})`, ...(rageBonus ? { rageDamageBonus: rageBonus } : {}), ...(frenzyClaim?.dice ? { frenzyDamageDice: frenzyClaim.dice } : {}), srd5eDamage: {
+      type: damageType, melee: true, attack: true, critical, ...(components ? { components } : {}),
       ...(options.targetBound === true && options.targetId ? { targetBound: true, targetId: String(options.targetId) } : {}),
     } },
-  });
+    });
+  } catch (error) {
+    if (frenzyClaim) await rollbackFrenzyDamage(actor, frenzyClaim);
+    throw error;
+  }
   return total;
 }
 
@@ -2977,32 +4712,132 @@ export async function spendHitDie(actor, poolId = '') {
   return { healAmount, newValue };
 }
 
+/** Rays or darts of this casting; an item's cantrip uses the lowest caster level, like its damage. */
+function projectilesOf(actor, item, idata, options) {
+  return spellProjectiles(idata, {
+    characterLevel: idata.itemCast ? 1 : Number(actor.systemData?.details?.level) || 1,
+    slotLevel: resolveSpellSlotLevel(actor, item, options),
+  });
+}
+
+/** Ask how many rays or darts go to each selected target. Returns [{ target, count }], or null when cancelled. */
+async function allocateProjectiles(item, { count, attack }) {
+  const targets = window.Loom?.user?.targets || [];
+  if (targets.length < 2 && !attack) return [{ target: targets[0] || null, count }];
+  const rows = targets.length ? targets : [null];
+  let counts = spreadProjectiles(count, rows.length);
+  for (;;) {
+    const content = document.createElement('div');
+    const hint = document.createElement('p');
+    hint.textContent = localizeSpellDamage(attack ? 'RaysHint' : 'DartsHint', '{count} to split between the targets.').replace('{count}', String(count));
+    content.append(hint);
+    const inputs = rows.map((target, index) => {
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      Object.assign(input, { type: 'number', min: '0', max: String(count), value: String(counts[index]) });
+      label.append(input, ` ${target ? target.name || target.id : localizeSpellDamage('NoTarget', 'No target selected')}`);
+      const row = document.createElement('div');
+      row.append(label);
+      content.append(row);
+      return input;
+    });
+    const chosen = await LoomDialog.wait({
+      window: { title: item.name }, content,
+      buttons: [
+        { action: 'cancel', label: localizeSpell('Cancel'), variant: 'ghost', callback: () => null },
+        { action: 'roll', label: localizeSpellDamage('RollProjectiles', 'Roll'), variant: 'primary',
+          callback: () => inputs.map((input) => Math.max(0, Math.floor(Number(input.value) || 0))) },
+      ],
+    });
+    if (!Array.isArray(chosen)) return null;
+    counts = chosen;
+    const total = counts.reduce((sum, value) => sum + value, 0);
+    // Rays may be sent one at a time (see a result, then choose again); darts strike together, so all are placed.
+    if (total <= count && (attack ? total > 0 : total === count)) {
+      return rows.map((target, index) => ({ target, count: counts[index] })).filter((entry) => entry.count > 0);
+    }
+    window.Loom?.showToast?.(localizeSpellDamage('ProjectileTotal', 'This casting has {count}.').replace('{count}', String(count)), 'warning');
+  }
+}
+
+/** SRD 5.2 Eldritch Blast and Scorching Ray: one separate attack roll for each ray, at the same target or at several. */
 export async function rollSpellAttack(actor, item, options = {}) {
   if (!actor || !item) return null;
-  if (!canRollAtMostOneAttackTarget()) return null;
-  const idata = item.system || item.data || {};
-  const spellStats = spellcastingStats(actor.systemData, idata, actor.items || []);
+  const idata = withPtSpellMechanics(item.system || item.data || {});
+  const projectiles = projectilesOf(actor, item, idata, options);
+  if (!projectiles?.attack) return canRollAtMostOneAttackTarget() ? rollOneSpellAttack(actor, item, options) : null;
+  const plan = await allocateProjectiles(item, projectiles);
+  if (!plan) return null;
+  const total = plan.reduce((sum, entry) => sum + entry.count, 0);
+  const spent = new Set();
+  let index = 0;
+  let last = null;
+  for (const { target, count } of plan) {
+    // Cover and position are asked once per target, not once per ray.
+    const targets = await getTargetAcInfo(target ? [target] : []);
+    if (targets === null) return last;
+    const known = {};
+    for (let ray = 0; ray < count; ray++) {
+      index += 1;
+      const roll = await rollOneSpellAttack(actor, item, { ...options, targets: structuredClone(targets), known, spent, suffix: total > 1 ? ` (${index}/${total})` : '' });
+      if (!roll) return last;
+      last = roll;
+    }
+  }
+  return last;
+}
+
+async function rollOneSpellAttack(actor, item, options = {}) {
+  const idata = withPtSpellMechanics(item.system || item.data || {});
+  // Advantage and penalties that last for one attack roll are used up by the first ray they apply to.
+  const spent = options.spent || new Set();
+  const spellStats = spellcastingStats(actor.systemData, idata, actor.items || [], window.Loom?.combat);
   const parts = [{ label: 'Spellcasting', value: spellStats.attackBonus }];
   const conditions = await getActorConditions(actor.id);
-  const targets = await getTargetAcInfo();
+  const targets = options.targets || await getTargetAcInfo();
   if (targets === null) return null;
   if (await charmerBlocksAttack(actor, conditions, targets)) return null;
   const effectState = await combatAttackEffectState(actor.id, targets[0]?.castId || '');
+  effectState.effects = effectState.effects.filter((effect) => !spent.has(effect.id));
+  for (const target of targets) target.combatEffects = (target.combatEffects || []).filter((effect) => !spent.has(effect.id));
   const sapCount = effectState.effects.filter((effect) => effect.type === 'sap').length;
   const vexCount = effectState.effects.filter((effect) => effect.type === 'vex').length;
-  const situation = await resolveAttackSituation(actor, conditions, targets);
+  const studiedCount = effectState.effects.filter((effect) => effect.type === 'studied-attacks').length;
+  const opening = targetOpening(targets, effectState.source?.context.sourceCastId);
+  if (opening.bonus) parts.push({ label: localizeClassFeature('BrutalStrikesundering'), value: opening.bonus });
+  const innateSorceryAdvantage = innateSorceryApplies(idata, actor.items || [], window.Loom?.combat) ? 1 : 0;
+  const situation = options.known?.situation || await resolveAttackSituation(actor, conditions, targets);
   if (situation === null) return null;
-  const advantage = applyWeaponAttackConditionModifiers(currentAdvantageMode(), conditions, false,
-    actor.systemData?.resources?.exhaustion ?? 0, false, sapCount, vexCount, situation);
+  if (options.known) options.known.situation = situation;
+  let advantage = applyWeaponAttackConditionModifiers(currentAdvantageMode(), conditions, false,
+    actor.systemData?.resources?.exhaustion ?? 0, false, sapCount, vexCount + studiedCount + opening.advantage + innateSorceryAdvantage,
+    { ...situation, blocksAttackAdvantage: targets[0]?.blocksAttackAdvantage });
+  if (!targets[0]?.blocksAttackAdvantage && targets[0]?.recklessAttackActive) advantage = recklessDefenseAdvantage(advantage, true);
+  const recklessActive = spellStats.ability === 'str' && await resolveRecklessAttackDecision(actor);
+  if (!targets[0]?.blocksAttackAdvantage && recklessActive) advantage = recklessAttackAdvantage(advantage, { hasFeature: true, attackAbility: 'str', isAttack: true });
+  if (!targets[0]?.blocksAttackAdvantage && preciseHunterApplies(actor, targets)) advantage = combineAdvantageSources(advantage, true, false);
+  const steadyAim = spent.has('steady-aim') ? { advantage, record: null } : applySteadyAimAdvantage(actor, advantage, targets);
+  advantage = steadyAim.advantage;
   const castSlotLevel = options.castAtLevel ?? options.slotLevel;
   const spellRange = parseCastRange(idata);
-  return sdr5eRoll({ label: `Spell Attack: ${item.name}`, parts, actor, advantage, extraMeta: {
-    isAttack: true, ...(targets.length ? { targets } : {}), actorId: actor.id, itemId: item.id, isSpell: true,
+  const roll = await srd5eRoll({ label: `Spell Attack: ${item.name}${options.suffix || ''}`, parts, actor, advantage, extraMeta: {
+    srd5eTestType: 'attack', isAttack: true, ...(targets.length ? { targets } : {}), actorId: actor.id, itemId: item.id,
+    isSpell: true, srd5eAttackAbility: spellStats.ability,
+    srd5eAttackTurn: activeSpellSlotTurn(window.Loom?.combat),
     ...(idata.itemCast ? { itemSpell: idata.itemCast } : {}),
+    ...(hasPotentCantrip(actor.items || [], idata) && idata.damage?.formula ? { srd5ePotentCantrip: true } : {}),
     ...(spellRange ? { range: spellRange } : {}),
     ...(castSlotLevel != null ? { castSlotLevel: Number(castSlotLevel) } : {}),
     ...combatEffectConsumptionMeta(effectState.source, effectState.effects),
+    ...opening.meta,
   } });
+  if (roll) {
+    for (const effect of effectState.effects) if (['sap', 'vex', 'studied-attacks'].includes(effect.type)) spent.add(effect.id);
+    for (const id of opening.meta.srd5eTargetEffectConsumption?.effectIds || []) spent.add(id);
+    if (steadyAim.record) spent.add('steady-aim');
+  }
+  if (roll && steadyAim.record) await consumeSteadyAimRecord(actor, steadyAim.record);
+  return roll;
 }
 
 /**
@@ -3021,10 +4856,9 @@ export const SPELL_DAMAGE_TYPE_CHOICES = Object.freeze({
 });
 
 /** Caster picks the damage type for a choice-based spell; resolves null on cancel. */
-async function chooseSpellDamageType(item) {
-  const allowed = SPELL_DAMAGE_TYPE_CHOICES[item.name] || [];
+async function chooseSpellDamageType(item, allowed = SPELL_DAMAGE_TYPE_CHOICES[item.name] || []) {
   const select = document.createElement('select');
-  select.className = 'sdrn-spell-slot-select';
+  select.className = 'srdn-spell-slot-select';
   for (const type of allowed) {
     const option = document.createElement('option');
     option.value = type;
@@ -3032,7 +4866,7 @@ async function chooseSpellDamageType(item) {
     select.append(option);
   }
   const result = await LoomDialog.wait({
-    window: { title: `${window.Loom?.i18n?.localize?.('SDR5E.Spell.DamageTypeChoose') || 'Choose damage type'} — ${item.name}` },
+    window: { title: `${window.Loom?.i18n?.localize?.('SRD5E.Spell.DamageTypeChoose') || 'Choose damage type'} — ${item.name}` },
     content: select,
     buttons: [
       { action: 'cancel', label: localizeSpell('Cancel'), variant: 'ghost', callback: () => null },
@@ -3047,8 +4881,8 @@ async function chooseSpellDamageType(item) {
 const lastSpellCastSlotLevel = new Map();
 
 function localizeSpellDamage(key, fallback) {
-  const text = window.Loom?.i18n?.localize?.(`SDR5E.Spell.${key}`);
-  return text && text !== `SDR5E.Spell.${key}` ? text : fallback;
+  const text = window.Loom?.i18n?.localize?.(`SRD5E.Spell.${key}`);
+  return text && text !== `SRD5E.Spell.${key}` ? text : fallback;
 }
 
 /**
@@ -3189,40 +5023,95 @@ function resolveComponentDamageOutcome(components, traits, threshold, halfOnSave
 
 export async function rollSpellDamage(actor, item, options = {}) {
   if (!actor || !item) return null;
-  const idata = item.system || item.data || {};
+  const idata = withPtSpellMechanics(item.system || item.data || {});
   // SRD "Spells Cast from Items": lowest caster level, so an item's cantrip does not scale.
   const characterLevel = idata.itemCast ? 1 : Number(actor.systemData?.details?.level) || 1;
   const slotLevel = resolveSpellSlotLevel(actor, item, options);
-  const formula = resolveSpellDamageFormula(idata, { characterLevel, slotLevel });
+  const multiType = hasSpellDamageComponents(idata);
+  const potentBonus = multiType ? 0 : potentSpellcastingBonus(actor.items || [], idata,
+    actor.systemData?.abilities?.wis?.modifier);
+  const improvedPotentTempHp = potentBonus ? improvedPotentSpellcastingTempHp(actor.items || [], idata,
+    actor.systemData?.abilities?.wis?.modifier) : 0;
+  const heldDice = await delayedBlastDice(actor, item);
+  if (heldDice === null) return null;
+  const spellFormula = resolveSpellDamageFormula(idata, { characterLevel, slotLevel });
+  const baseFormula = foeSlayerFormula(actor.items || [], item.name, spellFormula && heldDice ? `${spellFormula}+${heldDice}d6` : spellFormula);
+  const abilityBonus = baseFormula && spellDamageAddsAbility(idata)
+    ? abilityModifierOf(actor.systemData, spellcastingStats(actor.systemData || {}, idata, actor.items || [], window.Loom?.combat).ability) : 0;
+  const formula = addFlatBonus(baseFormula && potentBonus ? `${baseFormula} + ${potentBonus}` : baseFormula, abilityBonus);
   if (!formula) {
     globalThis.Loom?.showToast?.(`No damage formula configured for ${item.name || 'this spell'}.`, 'info');
     return null;
   }
   // Multi-type spells carry one type per component (Flame Strike: fire + radiant); the single
   // top-level damage.type is only the first component and is not used for them.
-  const multiType = hasSpellDamageComponents(idata);
   let type = multiType ? '' : (idata.damage?.type || '');
-  if (!multiType && !type && SPELL_DAMAGE_TYPE_CHOICES[item.name]) {
-    type = await chooseSpellDamageType(item);
+  const typeChoices = SPELL_DAMAGE_TYPE_CHOICES[item.name] || idata.damage?.typeChoices;
+  if (!multiType && !type && typeChoices) {
+    type = await chooseSpellDamageType(item, typeChoices);
     if (!type) return null;
   }
+  const saveInfo = getSpellSaveInfo(withSummarisedSpellSave(item.name, idata));
+  const isAttack = isSpellAttackItem(idata);
   const critical = await resolveAutomaticCritical(options, typeof options.critical === 'boolean' ? options.critical : isCriticalHeld());
   const components = multiType ? resolveSpellDamageComponents(idata, { slotLevel, critical }) : null;
-  const finalFormula = components ? components.map((c) => c.formula).join('+') : damageRollFormula(formula, critical);
+  let featureBonuses = spellDamageFeatureBonuses(actor.items || [], idata, components ? components.map((c) => c.type) : [type],
+    { cha: abilityModifierOf(actor.systemData, 'cha'), int: abilityModifierOf(actor.systemData, 'int') });
+  const projectiles = projectilesOf(actor, item, idata, { castAtLevel: slotLevel });
+  // SRD: these features add to one damage roll of the spell, so with several rays the player says which one.
+  if (projectiles?.attack && featureBonuses.some((bonus) => bonus.once)) {
+    const names = featureBonuses.filter((bonus) => bonus.once).map((bonus) => `${bonus.label} +${bonus.value}`).join(', ');
+    if (!await grappleConfirm(item.name, localizeSpellDamage('OnceBonusPrompt', 'Add {bonus} to this ray? It applies to one damage roll of the spell.').replace('{bonus}', names),
+      localizeSpellDamage('OnceBonusAdd', 'Add'), 'Cover')) featureBonuses = featureBonuses.filter((bonus) => !bonus.once);
+  }
+  const darts = projectiles && !projectiles.attack && options.targetBound !== true ? await allocateProjectiles(item, projectiles) : undefined;
+  if (darts === null) return null;
+  const featureBonus = featureBonuses.reduce((sum, bonus) => sum + bonus.value, 0);
+  if (components) components[0].formula = addFlatBonus(components[0].formula, featureBonus);
+  let finalFormula = components ? components.map((c) => c.formula).join('+') : damageRollFormula(addFlatBonus(formula, featureBonus), critical);
+  const potentCantrip = hasPotentCantrip(actor.items || [], idata);
+  const saveEffect = saveInfo ? spellSaveDamageEffect(withSummarisedSpellSave(item.name, idata)) : 'none';
+  // Attack + save spells (Ice Knife): the save only avoids the components after the attack's own damage.
+  const saveNegates = potentCantrip || saveEffect !== 'negates' ? '' : !isAttack ? 'all' : components?.length > 1 ? 'extra' : '';
+  const saveAffectsDamage = saveEffect !== 'none' && (!isAttack || saveNegates === 'extra');
+  const overchannelled = await claimOverchannel(actor, idata, slotLevel);
+  if (overchannelled) {
+    finalFormula = maximizeFormula(finalFormula);
+    for (const component of components || []) component.formula = maximizeFormula(component.formula);
+  }
   const typeSuffix = components
     ? ` (${components.map((c) => c.type).filter(Boolean).join(' + ')})`
     : (type ? ` (${type})` : '');
-  window.Loom.dispatchRoll({
-    formula: finalFormula,
+  // An unlinked token has its own Hit Points, so the drain heals that token and not its base actor.
+  const drainCast = spellDrainsHalf(idata)
+    ? (await combatEffectContextForCurrentActor(actor.id))?.cast || await getAttackerCast(actor.id) : null;
+  const drain = !spellDrainsHalf(idata) ? null
+    : drainCast && drainCast.isLinked !== true ? { id: String(drainCast.id) } : { id: String(actor.id), isActor: true };
+  // Darts strike together: one roll per target for all of its darts. The feature bonus goes to the first one only.
+  const rolls = darts ? darts.map(({ target, count }, index) => {
+    const all = addFlatBonus(repeatFormula(formula, count), index ? 0 : featureBonus);
+    return { formula: overchannelled ? maximizeFormula(all) : damageRollFormula(all, critical), count, targetId: String(target?.id || target || '') };
+  }) : [{ formula: finalFormula, targetId: options.targetBound === true && options.targetId ? String(options.targetId) : '' }];
+  for (const [index, entry] of rolls.entries()) window.Loom.dispatchRoll({
+    formula: entry.formula,
     actorId: actor.id,
     mode: 'public',
-    meta: { label: `Spell Damage: ${item.name}${critical ? ' (Critical!)' : ''}${typeSuffix}`, srd5eDamage: {
+    meta: { label: `Spell Damage: ${item.name}${potentBonus ? ` (+${potentBonus} Potent Spellcasting)` : ''}${entry.count ? ` ×${entry.count}` : ''}${(index ? [] : featureBonuses).map((bonus) => ` (${bonus.value > 0 ? '+' : ''}${bonus.value} ${bonus.label})`).join('')}${overchannelled ? ` (${localizeClassFeature('Overchannel')})` : ''}${critical ? ' (Critical!)' : ''}${typeSuffix}`,
+      ...(options.halfOnSave === true ? { isHalfOnSave: true } : {}),
+      ...(potentBonus ? { potentSpellcastingBonus: potentBonus } : {}), srd5eDamage: {
       type, critical,
+      ...(saveAffectsDamage ? { saveAbility: saveInfo.ability } : {}),
+      ...(saveAffectsDamage && (saveEffect === 'half' || potentCantrip) ? { halfOnSuccessfulSave: true } : {}),
+      ...(saveNegates ? { saveNegates } : {}),
+      ...((isAttack || (options.targetBound === true && options.targetId)) && options.halfOnSave !== true ? { attack: true } : {}),
+      ...(improvedPotentTempHp > 0 ? { improvedPotentSpellcastingTempHp: improvedPotentTempHp, sourceActorId: String(actor.id) } : {}),
       ...(components ? { components } : {}),
-      ...(options.targetBound === true && options.targetId ? { targetBound: true, targetId: String(options.targetId) } : {}),
+      ...(saveAffectsDamage && options.saveSource ? { saveSource: String(options.saveSource) } : {}),
+      ...(drain ? { drain } : {}),
+      ...(entry.targetId ? { targetBound: true, targetId: entry.targetId } : {}),
     } },
   });
-  return { pending: true, formula: finalFormula };
+  return { pending: true, formula: rolls[0].formula };
 }
 
 /**
@@ -3246,7 +5135,7 @@ export async function rollSpellTriggeredDamage(actor, item, index, options = {})
   let modifierNote = '';
   if (entry.addSpellcastingModifier === true) {
     const sd = actor.systemData || {};
-    const { ability } = spellcastingStats(sd, idata, actor.items || []);
+    const { ability } = spellcastingStats(sd, idata, actor.items || [], window.Loom?.combat);
     const abilityData = sd.abilities?.[ability] || {};
     const modifier = Number.isFinite(Number(abilityData.modifier))
       ? Number(abilityData.modifier) : Math.floor(((Number(abilityData.value) || 10) - 10) / 2);
@@ -3308,15 +5197,18 @@ export async function rollWishStress(actor, item, options = {}) {
  */
 export async function rollSpellHealing(actor, item, options = {}) {
   if (!actor || !item) return null;
-  const idata = item.system || item.data || {};
+  const idata = withPtSpellMechanics(item.system || item.data || {});
   const slotLevel = resolveSpellSlotLevel(actor, item, options);
   const sd = actor.systemData || {};
-  const spellStats = spellcastingStats(sd, idata, actor.items || []);
+  const spellStats = spellcastingStats(sd, idata, actor.items || [], window.Loom?.combat);
   const abilityData = sd.abilities?.[spellStats.ability] || {};
   const abilityMod = Number.isFinite(Number(abilityData.modifier))
     ? Number(abilityData.modifier)
     : Math.floor(((Number(abilityData.value) || 10) - 10) / 2);
-  const formula = resolveSpellHealingFormula({ ...idata, name: item.name }, { slotLevel, abilityMod });
+  const baseFormula = resolveSpellHealingFormula({ ...idata, name: item.name }, { slotLevel, abilityMod });
+  const { formula, casterHealing } = baseFormula
+    ? clericHealing(actor.items || [], baseFormula, { slotLevel: Number(idata.spellLevel) > 0 ? slotLevel : 0, itemCast: !!idata.itemCast })
+    : { formula: null, casterHealing: 0 };
   if (!formula) {
     globalThis.Loom?.showToast?.(`No healing formula configured for ${item.name || 'this spell'}.`, 'info');
     return null;
@@ -3331,6 +5223,7 @@ export async function rollSpellHealing(actor, item, options = {}) {
       label: `Healing: ${item.name}`,
       srd5eHeal: {
         targetBound: !!boundTargetId,
+        ...(casterHealing ? { casterHealing, casterActorId: String(actor.id) } : {}),
         ...(boundTargetId ? { targetId: String(boundTargetId) } : {}),
       },
     },
@@ -3338,31 +5231,85 @@ export async function rollSpellHealing(actor, item, options = {}) {
   return { pending: true, formula };
 }
 
-export async function rollActorSave(record, ability, dc, targetName = '') {
-  const sd = record.systemData || {};
+export async function rollActorSave(record, ability, dc, targetName = '', cast = null, fromSpell = false, { source = '', ignoresCover = false } = {}) {
+  const sd = record.type === 'character' ? await preparedCharacterData(record) : record.systemData || {};
   const save = sd.saves?.[ability];
-  const mod = Number(save?.total ?? sd.abilities?.[ability]?.modifier ?? 0);
+  let mod = Number(save?.total ?? sd.abilities?.[ability]?.modifier ?? 0) + await auraOfProtectionBonus(record.actorId || record.id)
+    + (Number(sd.resources?.exhaustion) > 0 ? exhaustionD20Penalty(sd.resources.exhaustion) : 0);
   const name = targetName || record.name || 'Target';
   const ablLabel = ABILITY_LABELS[ability] || ability.toUpperCase();
-  const formula = mod !== 0 ? `1d20 ${mod > 0 ? '+' : '-'} ${Math.abs(mod)}` : '1d20';
+  const items = record.items || [];
+  // An unlinked token keeps its own conditions; the base actor's would leak in from its other tokens.
+  const conditions = cast && cast.isLinked !== true ? cast.statusMarkers || []
+    : [...new Set([...(cast?.statusMarkers || []), ...await getActorConditions(record.id)])];
+  const saveState = getSaveConditionOutcome(ability, conditions, sd.resources?.exhaustion, !!sd.attributes?.armor?.penalty,
+    { items, dangerSense: hasDangerSense(items) });
+  const saveLink = source && cast?.id ? { source, castId: String(cast.id) } : {};
+  if (saveState.autoFail) {
+    return window.Loom.chat.post({
+      speaker: window.Loom.chat.author({ actor: record }),
+      content: `Save: ${ablLabel} — automatic failure`,
+      flags: { srd5e: { name: `${name} — Save: ${ablLabel}`, description: '<span style="color:#ef4444">Automatic failure (condition)</span>',
+        ...(saveLink.source ? { failedSave: { ...saveLink, dc } } : {}) } },
+    });
+  }
+  const coverBonus = ignoresCover ? 0 : await getSaveCoverBonus(ability, conditions, name);
+  if (coverBonus === null) return null;
+  mod += coverBonus;
+  const dodgeActive = ability === 'dex' && dodgeRecordCanAffect({
+    record: sd.srd5eDodgeRecord, currentTurn: activeSpellSlotTurn(window.Loom?.combat), conditions,
+    walkSpeed: Number(sd.attributes?.movement?.effective?.walk ?? sd.attributes?.movement?.walk ?? 0),
+  });
+  const advantage = resolveAdvantageSources(Number(!!saveState.advantage) + Number(dodgeActive)
+    + Number(fromSpell && hasItemAdvantage(items, 'spell-saves')), Number(!!saveState.disadvantage));
+  const die = advantage > 0 ? '2d20kh1' : advantage < 0 ? '2d20kl1' : '1d20';
+  const formula = mod !== 0 ? `${die} ${mod > 0 ? '+' : '-'} ${Math.abs(mod)}` : die;
+  const inspiration = await activeBardicInspiration(record.id);
+  const monkLevel = Math.max(0, ...(items || []).filter((item) => item.type === 'class'
+    && (item.system || item.data || {}).classIdentifier === 'monk')
+    .map((item) => Number((item.system || item.data || {}).levels) || 0));
+  const disciplined = monkLevel >= 14 && (items || []).some((item) => item.type === 'feature'
+    && (item.system || item.data || {}).classIdentifier === 'monk'
+    && classFeatureIdentifier((item.system || item.data || {})) === 'disciplined-survivor');
+  const focus = (items || []).find((item) => item.type === 'feature'
+    && (item.system || item.data || {}).classIdentifier === 'monk'
+    && classFeatureIdentifier((item.system || item.data || {})) === 'monks-focus');
+  const focusUses = focus && monkLevel >= 2 ? syncMonkFocusUses((focus.system || focus.data || {}).uses || {}, monkLevel) : null;
+  const fighterLevel = fighterClassLevel(items);
+  const indomitable = (items || []).find((item) => item.type === 'feature'
+    && (item.system || item.data || {}).classIdentifier === 'fighter'
+    && classFeatureIdentifier((item.system || item.data || {})) === 'indomitable');
+  const indomitableUses = indomitable ? syncedFighterFeatureUses(indomitable.system || indomitable.data || {}, fighterLevel) : null;
+  const stroke = ownedStrokeOfLuck(items);
   return window.Loom.dispatchRoll({
     formula,
     actorId: record.id,
     mode: 'public',
     meta: {
       label: `${name} \u2014 Save: ${ablLabel}`,
-      srd5eSave: { ability, dc },
+      actorId: record.id,
+      srd5eTestType: 'saving-throw',
+      srd5eAbilityKey: ability,
+      srd5eRollAdvantage: advantage,
+      srd5eCheckBonus: mod,
+      ...(fighterLevel >= 9 && indomitable && (Number(indomitableUses?.value) || 0) > 0
+        ? { srd5eIndomitableAvailable: true } : {}),
+      ...(disciplined && (Number(focusUses?.value) || 0) > 0 ? { srd5eDisciplinedSurvivorAvailable: true } : {}),
+      ...(stroke && strokeOfLuckUses(stroke).value > 0 ? { srd5eStrokeOfLuckAvailable: true } : {}),
+      ...(inspiration ? { srd5eBardicInspiration: { effectId: inspiration.id, die: inspiration.die } } : {}),
+      srd5eSave: { ability, dc, ...saveLink },
       dc,
     },
   });
 }
 
-export async function rollSpellSave(ability, dc) {
+export async function rollSpellSave(ability, dc, fromSpell = false, options = {}) {
   const targets = window.Loom?.user?.targets || [];
   if (!targets.length) {
     const char = window.Loom?.user?.character;
     if (char) {
-      return rollActorSave(char, ability, dc);
+      const actor = await window.Loom.api.get(`/actors/${encodeURIComponent(char.id)}?populate=true`);
+      return rollActorSave(actor || char, ability, dc, '', null, fromSpell, options);
     }
     window.Loom?.showToast?.('Select target tokens to roll saving throw.', 'info');
     return null;
@@ -3374,9 +5321,9 @@ export async function rollSpellSave(ability, dc) {
       const cast = await window.Loom.api.get(`/cast/${castId}`);
       if (!cast) continue;
       const isLinked = cast.isLinked === true;
-      const record = isLinked && cast.actorId ? await window.Loom.api.get(`/actors/${cast.actorId}`) : cast;
+      const record = isLinked && cast.actorId ? await window.Loom.api.get(`/actors/${cast.actorId}?populate=true`) : cast;
       if (!record) continue;
-      await rollActorSave(record, ability, dc, cast.name || record.name);
+      await rollActorSave(record, ability, dc, cast.name || record.name, cast, fromSpell, options);
     } catch (e) {
       console.error('[srd5e] rollSpellSave failed for cast:', e);
     }
@@ -3386,7 +5333,7 @@ export async function rollSpellSave(ability, dc) {
 export async function castSpell(actor, item, options = {}) {
   if (!actor || !item) return null;
   const sd = actor.systemData;
-  const idata = item.system || item.data || {};
+  const idata = withPtSpellMechanics(item.system || item.data || {});
   if (!canCastSpellsDuringRage(actor.items || [])) {
     globalThis.Loom?.showToast?.(localizeClassFeature('RageCannotCastSpells'), 'warning');
     return null;
@@ -3397,13 +5344,13 @@ export async function castSpell(actor, item, options = {}) {
     .map((entry) => Number((entry.system || entry.data || {}).levels) || 0));
   const spellMasteryFeature = wizardLevel >= 18 ? (actor.items || []).find((entry) => entry.type === 'feature'
     && (entry.system || entry.data || {}).classIdentifier === 'wizard'
-    && (entry.system || entry.data || {}).identifier === 'spell-mastery') : null;
+    && classFeatureIdentifier((entry.system || entry.data || {})) === 'spell-mastery') : null;
   const spellMasteryData = spellMasteryFeature?.system || spellMasteryFeature?.data || {};
   const spellMasteryIds = [spellMasteryData.levelOneSpellId, spellMasteryData.levelTwoSpellId].filter(Boolean).map(String);
   const isSpellMasterySpell = spellMasteryIds.includes(String(item.id)) && Number(level) > 0;
   const signatureFeature = wizardLevel >= 20 ? (actor.items || []).find((entry) => entry.type === 'feature'
     && (entry.system || entry.data || {}).classIdentifier === 'wizard'
-    && (entry.system || entry.data || {}).identifier === 'signature-spells') : null;
+    && classFeatureIdentifier((entry.system || entry.data || {})) === 'signature-spells') : null;
   const signatureData = signatureFeature?.system || signatureFeature?.data || {};
   const isSignatureSpell = Number(level) === 3 && canUseWizardSignatureSpell(signatureData, item.id);
   const castModes = wizardSpellCastOptions({ ...idata, ...((isSpellMasterySpell || isSignatureSpell) ? { prepared: true } : {}) }, wizardLevel);
@@ -3418,7 +5365,7 @@ export async function castSpell(actor, item, options = {}) {
   const isMysticArcanum = Number(idata.mysticArcanumCircle) > 0
     && Number(idata.mysticArcanumCircle) === Number(level)
     && idata.sourceClassIdentifier === 'warlock';
-  const spellStats = spellcastingStats(sd, idata, actor.items || []);
+  const spellStats = spellcastingStats(sd, idata, actor.items || [], window.Loom?.combat);
 
   if (sd.attributes?.armor?.canCastSpells === false) {
     globalThis.Loom?.showToast?.('Wearing armor you are not proficient with — you can\'t cast spells.', 'warning');
@@ -3443,6 +5390,7 @@ export async function castSpell(actor, item, options = {}) {
   let featureFreeCastSource = item;
   let signatureFreeCast = false;
   let wizardSpellMasteryFreeCast = false;
+  let naturalRecoveryFreeCast = false;
   let selectedSlot = null;
   let spellSlotTurn = null;
   let spellSlotTurnOverride = false;
@@ -3450,12 +5398,12 @@ export async function castSpell(actor, item, options = {}) {
   const hasAvailableSlot = Object.entries(sd.resources?.spellSlots || {}).some(([slotLevel, slot]) => Number(slotLevel) >= level && (Number(slot?.value) || 0) > 0)
     || (sd.resources?.pactMagic && !sd.resources.pactMagic.needsReview
       && Number(sd.resources.pactMagic.spellLevel) >= level && (Number(sd.resources.pactMagic.value) || 0) > 0);
-  const isRangerFavoredEnemySpell = String(item.name || '').trim().toLocaleLowerCase() === "hunter's mark"
+  const isRangerFavoredEnemySpell = isHuntersMark(item.name)
     && Array.isArray(idata.classes) && idata.classes.includes('ranger');
   const rangerFeature = isRangerFavoredEnemySpell
     ? (actor.items || []).find((entry) => entry.type === 'feature'
       && (entry.system || entry.data || {}).classIdentifier === 'ranger'
-      && (entry.system || entry.data || {}).identifier === 'favored-enemy')
+      && classFeatureIdentifier((entry.system || entry.data || {})) === 'favored-enemy')
     : null;
   const rangerFeatureUses = rangerFeature?.system?.uses || rangerFeature?.data?.uses;
   const hasRangerFavoredEnemyUses = Number(rangerFeatureUses?.max) > 0 && Number(rangerFeatureUses?.value) > 0;
@@ -3487,6 +5435,13 @@ export async function castSpell(actor, item, options = {}) {
         wizardSpellMasteryFreeCast = isSpellMasterySpell;
       }
     }
+  }
+
+  if (!isFreeScroll && !isFreeRitual && !featureFreeCast && !options.castAtLevel && naturalRecoveryCastAvailable(actor, item)) {
+    const mode = hasAvailableSlot ? await chooseFeatureSpellCastMode(item, 'NaturalRecoveryFreeCast') : 'free';
+    if (!mode) return null;
+    naturalRecoveryFreeCast = mode === 'free';
+    featureFreeCast = naturalRecoveryFreeCast;
   }
 
   if (level > 0 && !isMysticArcanum && !isFreeRitual && !isFreeScroll && !featureFreeCast) {
@@ -3522,10 +5477,31 @@ export async function castSpell(actor, item, options = {}) {
     }
   }
 
+  // Spells cast from a magic item use the level the item gives (options.itemCastLevel), never a slot.
+  const castLevel = selectedSlot ? Number(selectedSlot.level) : Number(options.itemCastLevel ?? level) || 0;
+  const targetLimit = spellTargetLimit(idata, castLevel);
+  const marked = targetIds();
+  if (targetLimit !== null && marked.length > targetLimit && !await grappleConfirm(item.name,
+    localizeSpellDamage('TooManyTargets', '{marked} targets marked, but this casting reaches {limit}. Cast anyway? Its effect goes to the first {limit}.')
+      .replaceAll('{limit}', String(targetLimit)).replace('{marked}', String(marked.length)), localizeSpell('Cast'), 'Spellcasting')) return null;
+
+  // Effects must have their Loom templates before any use or slot is spent.
+  if (!await itemEffectsReady(item)) return null;
+
   // Validate the complete cast before spending any use or slot.
-  if (isFreeScroll || (featureFreeCast && !signatureFreeCast && !wizardSpellMasteryFreeCast) || isMysticArcanum) {
+  if (isFreeScroll || (featureFreeCast && !signatureFreeCast && !wizardSpellMasteryFreeCast && !naturalRecoveryFreeCast) || isMysticArcanum) {
     const usable = await consumeUse(actor, featureFreeCast ? featureFreeCastSource : item);
     if (!usable) return null;
+  }
+  if (naturalRecoveryFreeCast) {
+    const latest = await window.Loom.api.get(`/actors/${encodeURIComponent(actor.id)}?populate=true`);
+    if (!naturalRecoveryCastAvailable(latest, item)) {
+      globalThis.Loom?.showToast?.(localizeSpell('NoEligibleSlots'), 'warning');
+      return null;
+    }
+    await window.Loom.api.put(`/actors/${encodeURIComponent(actor.id)}`, {
+      flags: { ...latest.flags, srd5e: { ...latest.flags?.srd5e, naturalRecoveryCastUsed: true } },
+    });
   }
   if (signatureFreeCast && signatureFeature?.id) {
     const latestUses = signatureData.signatureSpellUses || {};
@@ -3561,6 +5537,7 @@ export async function castSpell(actor, item, options = {}) {
   // it. Every other spell (durationRounds === 0, i.e. every spell until a
   // GM fills those fields in) is unaffected — same as before this existed.
   if (idata.concentration) {
+    const concentrationId = createCombatEffectOperationId('concentration');
     const previousOrigin = sd.resources?.concentratingOn;
     if (previousOrigin) await removeItemEffects({ id: previousOrigin });
     const changes = bonusesToChanges(idata.bonuses);
@@ -3570,39 +5547,47 @@ export async function castSpell(actor, item, options = {}) {
     await actor.update({
       'system.resources.concentrating': true,
       'system.resources.concentratingOn': item.id,
-      'system.resources.concentrationId': createCombatEffectOperationId('concentration'),
+      'system.resources.concentrationId': concentrationId,
+      // shortcut: a player recasting the same spell on the same target waits for the GM client to clear the old effect.
+      ...(isDelayedBlast(item.name) ? { 'system.resources.delayedBlast': { spellId: String(item.id), concentrationId, dice: 0, turns: [] } } : {}),
       'system.resources.concentrationSaveAttemptId': '',
       'system.resources.concentrationSaveAttemptIds': [],
     });
+    if (isHuntersMark(item.name)) await markHuntersTarget(actor);
+    await endConcentrationEffects({ id: actor.id, systemData: { resources: { ...sd.resources, concentrating: true, concentrationId } } });
   }
 
   // Apply Active Effects declared on the spell (Loom.effects.apply native architecture)
   if (Array.isArray(idata.effects) && idata.effects.length) {
-    const targetCastId = options.targetCastId || window.Loom?.canvas?.activeTarget?.id || null;
-    const targetActorId = targetCastId ? null : (options.targetActorId || (String(idata.range || '').toLowerCase() === 'self' ? actor.id : null));
-    await applySpellOrItemEffects(actor, item, { targetCastId, targetActorId });
+    const selfOnly = /^(?:self|pessoal)\b/i.test(String(idata.range || ''));
+    const castIds = options.targetCastId ? [options.targetCastId] : selfOnly ? [] : marked.slice(0, targetLimit ?? undefined);
+    if (options.targetActorId) await applySpellOrItemEffects(actor, item, { targetActorId: options.targetActorId, castLevel });
+    else if (!effectNeedsFailedSave(idata)) {
+      for (const targetCastId of castIds) await applySpellOrItemEffects(actor, item, { targetCastId, castLevel });
+      if (!castIds.length && effectDefaultsToCaster(idata, castLevel)) await applySpellOrItemEffects(actor, item, { targetActorId: actor.id, castLevel });
+    }
   }
 
   const castKey = `${actor.id}:${item.id}`;
-  // Spells cast from a magic item use the level the item gives (options.itemCastLevel), never a slot.
-  const castLevel = selectedSlot ? Number(selectedSlot.level) : Number(options.itemCastLevel ?? level) || 0;
   if (selectedSlot || options.itemCastLevel != null) lastSpellCastSlotLevel.set(castKey, castLevel);
   else lastSpellCastSlotLevel.delete(castKey);
 
   const dc = spellStats.dc;
   const attack = spellStats.attackBonus;
-  const saveInfo = getSpellSaveInfo(idata, spellStats);
+  const saveInfo = getSpellSaveInfo(withSummarisedSpellSave(item.name, idata), spellStats);
   const parts = [`Level ${castLevel === 0 ? 'Cantrip' : castLevel}`];
   if (selectedSlot) parts.push(`${selectedSlot.pool === 'pact' ? localizeSpell('PactMagic') : localizeSpell('Spellcasting')} slot level ${selectedSlot.level}`);
   if (idata.concentration) parts.push('Concentration');
   if (isFreeRitual) parts.push(localizeSpell('RitualCastNotice'));
   if (idata.itemCast) parts.push(`${localizeItemSpell('CastFromItem', 'Cast from')} ${idata.itemCast.source || ''}`.trim());
   parts.push(`Save DC ${dc}`, `Attack ${attack >= 0 ? '+' : ''}${attack}`);
+  const gain = upcastNote(idata, item.name, castLevel);
+  if (gain) parts.push(gain);
 
   const castRange = parseCastRange(idata);
   window.Loom?.itemUsed?.(actor.id, idata.itemCast?.sourceItemId || item.id, castRange ? { range: castRange } : undefined);
 
-  return window.Loom.chat.post({
+  const card = await window.Loom.chat.post({
     speaker: window.Loom.chat.author({ actor }),
     content: `Casts ${item.name}`,
     flags: {
@@ -3619,6 +5604,7 @@ export async function castSpell(actor, item, options = {}) {
         saveDC: saveInfo?.dc ?? dc,
 
         saveAbility: saveInfo?.ability ?? '',
+        ...(spellSaveIgnoresCover(idata) ? { saveIgnoresCover: true } : {}),
 
         isHalfOnSave: saveInfo?.isHalfOnSave ?? false,
 
@@ -3631,7 +5617,10 @@ export async function castSpell(actor, item, options = {}) {
           combatId: spellSlotTurn.combatId, round: spellSlotTurn.round, castId: spellSlotTurn.castId,
           userId: String(window.Loom?.user?.id || ''), spellId: String(item.id),
         } } : {}),
-        hasDamage: !!idata.damage?.formula,
+        // The bonus dice of Elemental Weapon go on the weapon, not on a damage roll of the spell.
+        hasDamage: !!idata.damage?.formula && !weaponSpellBonus(item.name, castLevel),
+        // The effect waits for the saves: the card applies it to the targets that failed.
+        hasSaveEffect: !!idata.effects?.length && effectNeedsFailedSave(idata),
         // Optional stress button (Wish): the card draws it only when the spell defines damage.stress.
         hasWishStress: !!idata.damage?.stress?.formula,
         // Labels of the spell's triggered damage entries; the card draws one button per index.
@@ -3640,6 +5629,119 @@ export async function castSpell(actor, item, options = {}) {
       },
     },
   });
+  const tempHp = spellTempHpFormula(idata, castLevel);
+  if (tempHp) await applyTempHp(actor, evaluateDamageFormula(tempHp));
+  const weaponBonus = weaponSpellBonus(item.name, castLevel);
+  if (weaponBonus) await enchantWeapon(actor, item, weaponBonus);
+  return card;
+}
+
+function targetIds() {
+  return (window.Loom?.user?.targets || []).map((target) => String(target?.castId || target?.id || target || '')).filter(Boolean);
+}
+
+/** Card button of Hold Person, Bane and the like: put the effect on the marked targets that failed the save. */
+export async function applySpellEffectToFailedSaves(actor, item, { castAtLevel, saveSource = '' } = {}) {
+  const idata = withPtSpellMechanics(item.system || item.data || {});
+  const castLevel = Number(castAtLevel) || Number(idata.spellLevel) || 0;
+  if (!targetIds().length) {
+    window.Loom?.showToast?.(localizeSpellDamage('EffectNeedsTargets', 'Mark the targets that rolled the save first.'), 'warning');
+    return false;
+  }
+  const saved = await chooseSavedTargets(saveSource);
+  if (saved === null) return false;
+  const failed = targetIds().filter((id) => !(saved || []).includes(id));
+  const limit = spellTargetLimit(idata, castLevel);
+  if (limit !== null && failed.length > limit) {
+    window.Loom?.showToast?.(localizeSpellDamage('EffectTooMany', 'This casting reaches {limit} target(s).').replace('{limit}', String(limit)), 'warning');
+    return false;
+  }
+  for (const targetCastId of failed) await applySpellOrItemEffects(actor, item, { targetCastId, castLevel });
+  return failed.length > 0;
+}
+
+/** Delayed Blast Fireball gains 1d6 when its caster's turn ends. */
+export async function processDelayedBlastTurn(combat) {
+  if (!window.Loom?.user?.isGM) return false;
+  const turn = endedTurn(combat);
+  if (!turn) return false;
+  const { api } = window.Loom;
+  const cast = await api.get(`/cast/${encodeURIComponent(turn.castId)}`).catch(() => null);
+  const actor = cast?.actorId ? await api.get(`/actors/${encodeURIComponent(cast.actorId)}`).catch(() => null) : null;
+  const next = delayedBlastAfterTurn(actor?.systemData?.resources, turn);
+  if (!next) return false;
+  await api.put(`/actors/${encodeURIComponent(actor.id)}`, { systemData: { resources: { delayedBlast: next } } });
+  window.Loom?.showToast?.(localizeSpellDamage('DelayedBlastGrew', 'Delayed Blast Fireball: +{dice}d6 stored.').replace('{dice}', String(next.dice)), 'info');
+  return true;
+}
+
+/** Extra d6 of Delayed Blast Fireball: counted in combat, asked outside it. null when cancelled. */
+async function delayedBlastDice(actor, item) {
+  if (!isDelayedBlast(item.name)) return 0;
+  const state = actor.systemData?.resources?.delayedBlast;
+  const counted = String(state?.spellId) === String(item.id) ? Number(state.dice) || 0 : 0;
+  if (counted || activeSpellSlotTurn(window.Loom?.combat)) return counted;
+  const chosen = await grappleSelect(item.name, Array.from({ length: 11 }, (_, turns) => [String(turns),
+    localizeSpellDamage('DelayedBlastTurns', '{turns} turn(s) held (+{turns}d6)').replaceAll('{turns}', String(turns))]), localizeSpell('Cast'), 'Spellcasting');
+  return chosen === null ? null : Number(chosen) || 0;
+}
+
+/** The part of a higher slot that no roll shows, for the cast card: extra targets, or the spell's own sentence. */
+function upcastNote(idata, name, castLevel) {
+  const gain = upcastGain(idata, castLevel);
+  if (!gain) return '';
+  if (gain.targets) return localizeSpellDamage('UpcastTargets', '+{count} target(s) from the higher slot').replace('{count}', String(gain.targets));
+  const base = Number(idata.spellLevel);
+  const rolls = (slotLevel) => [resolveSpellDamageFormula(idata, { slotLevel }), resolveSpellHealingFormula({ ...idata, name }, { slotLevel }),
+    spellProjectiles(idata, { slotLevel })?.count, spellTempHpFormula(idata, slotLevel)].join('|');
+  if (rolls(base) !== rolls(castLevel)) return '';
+  const text = document.createElement('span');
+  text.textContent = gain.text;
+  return `${localizeSpellDamage('UpcastText', 'Higher slot')}: ${text.innerHTML}`;
+}
+
+/** Magic Weapon and Elemental Weapon: put the bonus on a nonmagical weapon of the caster or of a target this user controls. */
+async function enchantWeapon(actor, spell, bonus) {
+  const { api } = window.Loom;
+  const dataOf = (entry) => entry?.system || entry?.data || {};
+  const text = (key) => window.Loom?.i18n?.localize?.(`SRD5E.Spell.${key}`) || key;
+  const spellItem = await api.get(`/items/${encodeURIComponent(spell.id)}`).catch(() => null);
+  const previous = dataOf(spellItem).enchantedWeaponId;
+  if (previous) {
+    const weapon = await api.get(`/items/${encodeURIComponent(previous)}`).catch(() => null);
+    if (weapon) await api.put(`/items/${encodeURIComponent(previous)}`, { data: { ...dataOf(weapon), spellEnchantment: null } });
+  }
+  const owners = [await api.get(`/actors/${encodeURIComponent(actor.id)}?populate=true`)];
+  for (const target of window.Loom?.user?.targets || []) {
+    const cast = await api.get(`/cast/${encodeURIComponent(target.castId || target.id)}`).catch(() => null);
+    if (!cast?.actorId || owners.some((owner) => String(owner?.id) === String(cast.actorId))) continue;
+    const owner = await api.get(`/actors/${encodeURIComponent(cast.actorId)}?populate=true`).catch(() => null);
+    if (owner && canCurrentUserManageActor(owner)) owners.push(owner);
+  }
+  const weapons = owners.flatMap((owner) => (owner?.items || []).filter((entry) => entry.type === 'weapon'
+    && !dataOf(entry).magicWeapon && !(Number(dataOf(entry).attackBonus) > 0)).map((entry) => ({ owner, entry })));
+  if (!weapons.length) {
+    window.Loom?.showToast?.(text('EnchantNoWeapon'), 'warning');
+    return;
+  }
+  const chosen = await grappleSelect(spell.name, weapons.map(({ owner, entry }) => [String(entry.id), `${entry.name} — ${owner.name}`]), text('EnchantConfirm'), 'Spellcasting');
+  const weapon = weapons.find(({ entry }) => String(entry.id) === String(chosen))?.entry;
+  if (!weapon) return;
+  const damageType = bonus.dice ? await chooseSpellDamageType(spell, ELEMENTAL_WEAPON_TYPES) : '';
+  if (bonus.dice && !damageType) return;
+  await api.put(`/items/${encodeURIComponent(weapon.id)}`, { data: { ...dataOf(weapon), spellEnchantment: {
+    ...bonus, damageType: String(damageType).toLowerCase(), name: spell.name, spellId: String(spell.id), casterId: String(actor.id) } } });
+  if (spellItem) await api.put(`/items/${encodeURIComponent(spell.id)}`, { data: { ...dataOf(spellItem), enchantedWeaponId: String(weapon.id) } });
+  window.Loom?.showToast?.(text('EnchantDone').replace('{weapon}', weapon.name).replace('{bonus}', String(bonus.attack)), 'success');
+}
+
+/** The spell bonus active on a weapon; Concentration is the caster's, who may be another character. */
+async function weaponEnchantment(actor, weapon) {
+  const state = (weapon?.system || weapon?.data || {}).spellEnchantment;
+  if (!state?.spellId) return null;
+  const caster = !state.concentration || String(state.casterId) === String(actor.id) ? actor
+    : await window.Loom.api.get(`/actors/${encodeURIComponent(state.casterId)}`).catch(() => null);
+  return activeWeaponEnchantment(caster, weapon);
 }
 
 export async function toggleInspiration(actor) {
@@ -3678,7 +5780,7 @@ export async function setExhaustion(actor, level) {
  * Posts an item's description as a chat card — real dnd5e has this
  * on every item (click the icon in the inventory list; the card shows name,
  * type, description and attunement/equipped/proficiency pills, e.g. "Belt
- * of Frost Giant Strength"). Nothing in SDR5E did this before — items were
+ * of Frost Giant Strength"). Nothing in SRD5E did this before — items were
  * only viewable by opening their sheet. Pure chat/UI automation, no dice.
  */
 export async function postItemToChat(actor, item) {
@@ -3700,10 +5802,10 @@ export async function postItemToChat(actor, item) {
   // `flags.<x>.{name,img,description}` off an info card — no `subtitle`
   // field exists, so it has to fold into `description` instead or it's
   // silently dropped (found by reading the actual renderer, not assumed).
-  const subtitleHtml = `<div class="sdr5e-item-chat-subtitle">${subtitleParts.join(' — ')}</div>`;
-  const description = idata.description ? `<div class="sdr5e-item-chat-desc">${idata.description}</div>` : '';
+  const subtitleHtml = `<div class="srd5e-item-chat-subtitle">${subtitleParts.join(' — ')}</div>`;
+  const description = idata.description ? `<div class="srd5e-item-chat-desc">${idata.description}</div>` : '';
   const pillsHtml = pills.length
-    ? `<div class="sdr5e-item-chat-pills">${pills.map((p) => `<span>${p}</span>`).join('')}</div>` : '';
+    ? `<div class="srd5e-item-chat-pills">${pills.map((p) => `<span>${p}</span>`).join('')}</div>` : '';
 
   return window.Loom.chat.post({
     speaker: window.Loom.chat.author({ actor }),
@@ -3739,7 +5841,7 @@ export async function spendClassResource(actor, cost) {
     return false;
   }
   await window.Loom.api.put(`/actors/${actor.id}`, {
-    systemData: { resources: { primary: { value: Math.max(0, pool.value - cost) } } },
+    systemData: { resources: { primary: { ...pool, value: Math.max(0, pool.value - cost) } } },
   });
   return true;
 }
@@ -3757,9 +5859,12 @@ export async function spendClassResource(actor, cost) {
  * Surge uses even if the stored row was written at level 2. Other items are
  * returned unchanged.
  */
-function itemWithFighterUsesSynced(actor, item) {
+function itemWithClassUsesSynced(actor, item) {
   const idata = item?.system || item?.data || {};
-  const synced = syncedFighterFeatureUses(idata, fighterClassLevel(actor?.items || []));
+  const items = actor?.items || [];
+  const synced = syncedFighterFeatureUses(idata, fighterClassLevel(items))
+    || (item?.type === 'feature' ? syncedClassUsePool(idata, items)
+      || autoFeatureUses(idata, items, (key) => abilityModifierOf(actor?.systemData, key)) : null);
   if (!synced) return item;
   const next = { ...idata, uses: synced };
   return { ...item, system: next, data: next };
@@ -3767,7 +5872,7 @@ function itemWithFighterUsesSynced(actor, item) {
 
 export async function consumeUse(actor, rawItem) {
   if (!rawItem) return true;
-  const item = itemWithFighterUsesSynced(actor, rawItem);
+  const item = itemWithClassUsesSynced(actor, rawItem);
   const idata = item.system || item.data || {};
   const uses = idata.uses;
   const max = Number(uses?.max) || 0;
@@ -3782,7 +5887,7 @@ export async function consumeUse(actor, rawItem) {
   // SRD 5.2 Action Surge (Fighter 17+): one use per turn. Same turn identity
   // as the spell-slot per-turn rule; no active combat turn means no turn limit.
   const turn = idata.classIdentifier === 'fighter'
-    && fighterFeatureOncePerTurn(idata.identifier, fighterClassLevel(actor?.items || []))
+    && fighterFeatureOncePerTurn(classFeatureIdentifier(idata), fighterClassLevel(actor?.items || []))
     ? activeSpellSlotTurn(window.Loom?.combat)
     : null;
   if (turn && sameSpellSlotTurn(uses.turnSpent, turn)) {
@@ -3830,14 +5935,818 @@ export async function rollRecharge(actor, item) {
  * builds for a plain "post to chat" click, so an activated feature shows
  * up the same way in the log.
  */
+const MONK_FLURRY_LOCKS = new Set();
+const PRESERVE_LIFE_LOCKS = new Set();
+const CLASS_RESOURCE_EXCHANGE_LOCKS = new Set();
+
+function applySteadyAimAdvantage(actor, advantage, targets = []) {
+  const currentTurn = activeSpellSlotTurn(window.Loom?.combat);
+  const record = actor?.systemData?.srd5eSteadyAim;
+  const effect = consumeSteadyAim({ aimTurn: record, attackTurn: currentTurn, isAttackRoll: true });
+  if (!effect) return { advantage, record: null };
+  if (targets?.[0]?.blocksAttackAdvantage) return { advantage, record: effect.turn };
+  return {
+    advantage: resolveAdvantageSources(Math.max(0, Number(advantage) || 0) + 1,
+      Math.max(0, -(Number(advantage) || 0))),
+    record: effect.turn,
+  };
+}
+
+async function consumeSteadyAimRecord(actor, turn) {
+  if (!actor?.id || !turn) return false;
+  try {
+    const fresh = await window.Loom.api.get(`/actors/${encodeURIComponent(actor.id)}`);
+    if (!sameSpellSlotTurn(fresh?.systemData?.srd5eSteadyAim, turn)) return false;
+    await window.Loom.api.put(`/actors/${encodeURIComponent(actor.id)}`, { systemData: { srd5eSteadyAim: null } });
+    return true;
+  } catch (error) {
+    console.error('[srd5e] Steady Aim use could not be recorded:', error);
+    return false;
+  }
+}
+
+async function activateSteadyAim(actor, item) {
+  if (!actor?.id || item?.type !== 'feature') return false;
+  const rogueLevel = Math.max(0, ...(actor.items || []).filter((entry) => entry.type === 'class'
+    && (entry.system || entry.data || {}).classIdentifier === 'rogue')
+    .map((entry) => Number((entry.system || entry.data || {}).levels) || 0));
+  const currentTurn = activeSpellSlotTurn(window.Loom?.combat);
+  const movedContent = document.createElement('p');
+  movedContent.textContent = localizeClassFeature('SteadyAimConfirm');
+  const confirmed = await LoomDialog.wait({
+    window: { title: localizeClassFeature('SteadyAimConfirmTitle') }, content: movedContent,
+    buttons: [
+      { action: 'cancel', label: 'Cancel', variant: 'ghost', callback: () => false },
+      { action: 'use', label: localizeClassFeature('SteadyAimUse'), variant: 'primary', callback: () => true },
+    ],
+  });
+  if (confirmed !== true || !currentTurn || !await actorOwnsActiveAttackTurn(actor.id, currentTurn)) return false;
+  const eligible = steadyAimEligible({ feature: item, rogueLevel, currentTurn,
+    movedThisTurn: false, aimTurn: actor.systemData?.srd5eSteadyAimUsedTurn });
+  if (!eligible) {
+    window.Loom?.showToast?.(localizeClassFeature('SteadyAimUnavailable'), 'warning');
+    return false;
+  }
+  const record = steadyAimRecord(currentTurn);
+  if (!record) return false;
+  await window.Loom.api.put(`/actors/${encodeURIComponent(actor.id)}`, { systemData: {
+    srd5eSteadyAim: record, srd5eSteadyAimUsedTurn: record,
+  } });
+  window.Loom?.showToast?.(localizeClassFeature('SteadyAimActive'), 'info');
+  return true;
+}
+
+/** Spend one Focus Point and roll the strikes granted by Flurry of Blows. */
+export async function useMonkFlurryOfBlows(actor, item) {
+  if (!actor?.id || item?.type !== 'feature') return false;
+  const data = item.system || item.data || {};
+  if (data.classIdentifier !== 'monk' || data.identifier !== 'flurry-of-blows') return false;
+  const strikeCount = flurryOfBlowsStrikeCount(actor.items || []);
+  const focus = (actor.items || []).find((entry) => entry.type === 'feature'
+    && (entry.system || entry.data || {}).classIdentifier === 'monk'
+    && classFeatureIdentifier((entry.system || entry.data || {})) === 'monks-focus');
+  if (!strikeCount || !focus) return false;
+  const lockKey = String(actor.id);
+  if (MONK_FLURRY_LOCKS.has(lockKey)) return false;
+  MONK_FLURRY_LOCKS.add(lockKey);
+  try {
+    const focusData = focus.system || focus.data || {};
+    const monkLevel = Math.max(0, ...(actor.items || []).filter((entry) => entry.type === 'class'
+      && (entry.system || entry.data || {}).classIdentifier === 'monk')
+      .map((entry) => Number((entry.system || entry.data || {}).levels) || 0));
+    const uses = syncMonkFocusUses(focusData.uses || {}, monkLevel);
+    if (uses.value < 1) {
+      window.Loom?.showToast?.(localizeClassFeature('MonkFocusNoPoints'), 'warning');
+      return false;
+    }
+    const nextUses = { ...uses, value: uses.value - 1 };
+    await window.Loom.api.put(`/items/${encodeURIComponent(focus.id)}`, { data: { ...focusData, uses: nextUses } });
+    let rolled = 0;
+    try {
+      for (let index = 0; index < strikeCount; index += 1) {
+        if (await rollUnarmedStrike(actor) === null) break;
+        rolled += 1;
+      }
+    } catch (error) {
+      if (rolled === 0) await window.Loom.api.put(`/items/${encodeURIComponent(focus.id)}`, { data: { ...focusData, uses } }).catch(() => {});
+      throw error;
+    }
+    if (rolled === 0) {
+      await window.Loom.api.put(`/items/${encodeURIComponent(focus.id)}`, { data: { ...focusData, uses } }).catch(() => {});
+      return false;
+    }
+    return true;
+  } finally {
+    MONK_FLURRY_LOCKS.delete(lockKey);
+  }
+}
+
+async function activateInnateSorcery(actor, item) {
+  if (!actor.id || !item.id) return false;
+  return withCombatEffectCastQueue(`innate-sorcery:${actor.id}`, async () => {
+    const fresh = await window.Loom.api.get(`/actors/${encodeURIComponent(actor.id)}?populate=true`);
+    const items = fresh?.items || [];
+    const feature = innateSorceryFeature(items);
+    if (!feature || String(feature.id) !== String(item.id)) return false;
+    const data = feature.system || feature.data || {};
+    const uses = syncedClassUsePool(data, items);
+    const combat = window.Loom?.combat;
+    if (innateSorceryActive(items, combat)) {
+      window.Loom?.showToast?.(localizeClassFeature('InnateSorceryActive'), 'info');
+      return false;
+    }
+    if (!uses?.value) {
+      window.Loom?.showToast?.(localizeClassFeature('InnateSorceryNoUses'), 'warning');
+      return false;
+    }
+    const turn = activeSpellSlotTurn(combat);
+    if (turn && !await actorOwnsActiveAttackTurn(actor.id, turn)) {
+      window.Loom?.showToast?.(localizeClassFeature('InnateSorceryOwnTurn'), 'warning');
+      return false;
+    }
+    await window.Loom.api.put(`/items/${encodeURIComponent(feature.id)}`, { data: {
+      ...data, uses: { ...uses, value: uses.value - 1 }, innateSorcery: innateSorceryActivation(combat),
+    } });
+    await postItemToChat(fresh, feature).catch((error) => console.warn('[srd5e] Could not post Innate Sorcery to chat:', error));
+    return true;
+  });
+}
+
+async function usePreserveLife(actor, item) {
+  const lockKey = String(actor?.id || '');
+  if (!lockKey || PRESERVE_LIFE_LOCKS.has(lockKey)) return false;
+  PRESERVE_LIFE_LOCKS.add(lockKey);
+  try {
+    const clericLevel = Math.max(0, ...(actor.items || []).filter((entry) => entry.type === 'class'
+      && (entry.system || entry.data || {}).classIdentifier === 'cleric')
+      .map((entry) => Number((entry.system || entry.data || {}).levels) || 0));
+    const channelDivinity = (actor.items || []).find((entry) => entry.type === 'feature'
+      && (entry.system || entry.data || {}).classIdentifier === 'cleric'
+      && classFeatureIdentifier(entry.system || entry.data || {}) === 'channel-divinity');
+    if (clericLevel < 3 || !channelDivinity) return false;
+    const channelData = channelDivinity.system || channelDivinity.data || {};
+    const channelUses = syncedClassUsePool(channelData, actor.items || []);
+    if (!channelUses || Number(channelUses.value) <= 0) {
+      window.Loom?.showToast?.(localizeClassFeature('PreserveLifeNoUses'), 'warning');
+      return false;
+    }
+
+    const selected = Array.isArray(window.Loom?.user?.targets) ? window.Loom.user.targets : [];
+    const targetRows = [];
+    const seen = new Set();
+    const seenActors = new Set();
+    let selfSelected = false;
+    for (const selectedTarget of selected) {
+      const castId = typeof selectedTarget === 'string' ? selectedTarget
+        : String(selectedTarget?.castId || selectedTarget?.id || '');
+      if (!castId || seen.has(castId)) continue;
+      seen.add(castId);
+      try {
+        const cast = await window.Loom.api.get(`/cast/${encodeURIComponent(castId)}`);
+        if (!cast) continue;
+        const linkedActorId = cast.isLinked === true ? String(cast.actorId || '') : '';
+        if (linkedActorId && seenActors.has(linkedActorId)) continue;
+        if (linkedActorId) seenActors.add(linkedActorId);
+        if (linkedActorId === String(actor.id)) selfSelected = true;
+        const record = cast.isLinked === true && cast.actorId
+          ? await window.Loom.api.get(`/actors/${encodeURIComponent(cast.actorId)}`) : cast;
+        const health = getHealthPool(record?.systemData || {}, record?.type || 'character');
+        const targetMax = Number(health?.effectiveMax ?? health?.max) || 0;
+        if (!health || targetMax <= 0 || Number(health.value) >= targetMax / 2) continue;
+        targetRows.push({ id: castId, name: String(cast.name || record?.name || 'Creature'),
+          current: Number(health.value) || 0, max: targetMax,
+          target: { id: castId } });
+      } catch (error) {
+        console.warn('[srd5e] Preserve Life could not read a selected target:', error);
+      }
+    }
+    if (!selfSelected) {
+      const health = getHealthPool(actor.systemData || {}, actor.type || 'character');
+      const selfMax = Number(health?.effectiveMax ?? health?.max) || 0;
+      if (health && selfMax > 0 && Number(health.value) < selfMax / 2) targetRows.push({
+        id: String(actor.id), name: String(actor.name || 'Self'), current: Number(health.value) || 0,
+        max: selfMax, target: { id: String(actor.id), isActor: true },
+      });
+    }
+    if (!targetRows.length) {
+      window.Loom?.showToast?.(localizeClassFeature('PreserveLifeSelectTargets'), 'warning');
+      return false;
+    }
+
+    const budget = clericLevel * 5;
+    const dialog = document.createElement('div');
+    const explanation = document.createElement('p');
+    explanation.textContent = localizeClassFeature('PreserveLifeBudget').replace('{budget}', String(budget));
+    dialog.append(explanation);
+    const controls = [];
+    let remaining = budget;
+    for (const target of targetRows) {
+      const cap = Math.max(0, Math.floor(target.max / 2) - target.current);
+      const label = document.createElement('label');
+      label.textContent = `${target.name} (${target.current}/${target.max} HP, up to ${cap}) `;
+      const input = document.createElement('input');
+      input.type = 'number'; input.min = '0'; input.max = String(cap); input.step = '1';
+      input.value = String(Math.min(cap, remaining)); input.className = 'srdn-rest-hd-input';
+      remaining = Math.max(0, remaining - Number(input.value));
+      label.append(input); dialog.append(label); controls.push({ target, input });
+    }
+    const selectedAmounts = await LoomDialog.wait({
+      window: { title: localizeClassFeature('PreserveLife') }, content: dialog, width: 390,
+      buttons: [
+        { action: 'cancel', label: localizeClassFeature('Cancel'), variant: 'ghost', callback: () => null },
+        { action: 'heal', label: localizeClassFeature('PreserveLifeApply'), variant: 'primary', callback: () => controls.map(({ target, input }) => ({
+          target, requested: Math.max(0, Math.trunc(Number(input.value) || 0)),
+        })) },
+      ],
+    });
+    if (!selectedAmounts) return false;
+    const plan = planPreserveLife(clericLevel, targetRows.map((target) => ({ ...target,
+      requested: selectedAmounts.find((entry) => entry.target.id === target.id)?.requested ?? 0,
+    })));
+    if (!plan.spent) return false;
+
+    if (!await consumeUse(actor, channelDivinity)) return false;
+    let applied = 0;
+    for (const allocation of plan.allocations) {
+      const target = targetRows.find((entry) => entry.id === allocation.id);
+      if (!target) continue;
+      const results = await applyHealToTargets(allocation.amount, [target.target], { maxHp: Math.floor(target.max / 2) });
+      applied += results.reduce((sum, result) => sum + (Number(result.actualHealing) || 0), 0);
+    }
+    if (applied > 0) {
+      await postItemToChat(actor, item);
+      window.Loom?.itemUsed?.(actor.id, item.id);
+      return true;
+    }
+    window.Loom?.showToast?.(localizeClassFeature('PreserveLifeFailed'), 'warning');
+    return false;
+  } finally {
+    PRESERVE_LIFE_LOCKS.delete(lockKey);
+  }
+}
+
+function classResourceExchangeDialog(title, modes, slotLevels, note = '', pools = [], fixedLevelByMode = {}) {
+  const content = document.createElement('div');
+  if (note) {
+    const hint = document.createElement('p'); hint.textContent = note; content.append(hint);
+  }
+  const modeLabel = document.createElement('label');
+  modeLabel.textContent = localizeClassFeature('ResourceExchangeDirection');
+  const mode = document.createElement('select'); mode.className = 'srdn-rest-hd-input';
+  for (const [value, label] of modes) {
+    const option = document.createElement('option'); option.value = value; option.textContent = label; mode.append(option);
+  }
+  modeLabel.append(mode); content.append(modeLabel);
+  const levelLabel = document.createElement('label');
+  levelLabel.textContent = localizeClassFeature('ResourceExchangeSlotLevel');
+  const level = document.createElement('select'); level.className = 'srdn-rest-hd-input';
+  for (const value of slotLevels) {
+    const option = document.createElement('option'); option.value = String(value); option.textContent = String(value); level.append(option);
+  }
+  levelLabel.append(level); content.append(levelLabel);
+  const updateLevelControl = () => {
+    const fixedLevel = fixedLevelByMode[mode.value];
+    level.disabled = Number.isFinite(Number(fixedLevel));
+    if (level.disabled) level.value = String(fixedLevel);
+  };
+  mode.addEventListener('change', updateLevelControl);
+  updateLevelControl();
+  let pool = null;
+  let poolLabel = null;
+  if (pools.length) {
+    poolLabel = document.createElement('label');
+    poolLabel.textContent = localizeClassFeature('ResourceExchangePool');
+    pool = document.createElement('select'); pool.className = 'srdn-rest-hd-input';
+    for (const [value, label] of pools) {
+      const option = document.createElement('option'); option.value = value; option.textContent = label; pool.append(option);
+    }
+    poolLabel.append(pool); content.append(poolLabel);
+    const updatePoolControl = () => { poolLabel.hidden = mode.value !== 'slot-to-points'; };
+    mode.addEventListener('change', updatePoolControl);
+    updatePoolControl();
+  }
+  return LoomDialog.wait({
+    window: { title }, content, width: 360,
+    buttons: [
+      { action: 'cancel', label: localizeClassFeature('Cancel'), variant: 'ghost', callback: () => null },
+      { action: 'confirm', label: localizeClassFeature('ResourceExchangeApply'), variant: 'primary', callback: () => ({
+        direction: mode.value, spellLevel: Number(level.value), ...(pool ? { pool: pool.value } : {}),
+      }) },
+    ],
+  });
+}
+
+async function withClassResourceExchangeLock(actor, callback) {
+  const key = String(actor?.id || '');
+  if (!key || CLASS_RESOURCE_EXCHANGE_LOCKS.has(key)) return false;
+  CLASS_RESOURCE_EXCHANGE_LOCKS.add(key);
+  try { return await callback(); }
+  finally { CLASS_RESOURCE_EXCHANGE_LOCKS.delete(key); }
+}
+
+async function useFontOfMagic(actor, item) {
+  if (!actor?.id || item?.type !== 'feature') return false;
+  return withClassResourceExchangeLock(actor, async () => {
+  const resources = actor.systemData?.resources || {};
+  const levels = [...new Set([...Object.keys(resources.spellSlots || {}).map(Number), 1, 2, 3, 4, 5])]
+    .filter((level) => level >= 1 && level <= 5).sort((a, b) => a - b);
+  const choice = await classResourceExchangeDialog(localizeClassFeature('FontOfMagic'), [
+    ['slot-to-points', localizeClassFeature('FontOfMagicConvertToPoints')],
+    ['points-to-slot', localizeClassFeature('FontOfMagicCreateSlot')],
+  ], levels, localizeClassFeature('FontOfMagicActionNote'), [
+    ['spell', localizeClassFeature('ResourceExchangeNormalSlots')],
+    ...((resources.pactMagic && !resources.pactMagic.needsReview && Number(resources.pactMagic.value) > 0)
+      ? [['pact', localizeClassFeature('ResourceExchangePactSlots')]] : []),
+  ]);
+  if (!choice) return false;
+  const fresh = await window.Loom.api.get(`/actors/${encodeURIComponent(actor.id)}?populate=true`);
+  if (!fresh) return false;
+  syncSorceryPoints(fresh.systemData?.resources, fresh.items || []);
+  const result = exchangeFontOfMagic({ items: fresh.items || [], resources: fresh.systemData?.resources || {},
+    direction: choice.direction, spellLevel: choice.spellLevel, pool: choice.pool || 'spell' });
+  if (!result.eligible) {
+    window.Loom?.showToast?.(localizeClassFeature(result.reason === 'resource-not-sorcery-points'
+      ? 'FontOfMagicResourceUnavailable' : 'ResourceExchangeUnavailable'), 'warning');
+    return false;
+  }
+  const nextResources = { ...(fresh.systemData?.resources || {}), ...result.patch };
+  await window.Loom.api.put(`/actors/${encodeURIComponent(actor.id)}`, { systemData: { resources: nextResources } });
+  await postItemToChat(fresh, item);
+  return true;
+  });
+}
+
+async function useWildResurgence(actor, item) {
+  if (!actor?.id || item?.type !== 'feature') return false;
+  return withClassResourceExchangeLock(actor, async () => {
+  const resources = actor.systemData?.resources || {};
+  const wildShape = (actor.items || []).find((entry) => entry.type === 'feature'
+    && (entry.system || entry.data || {}).classIdentifier === 'druid'
+    && classFeatureIdentifier(entry.system || entry.data || {}) === 'wild-shape');
+  if (!wildShape) return false;
+  const turn = activeSpellSlotTurn(window.Loom?.combat);
+  const usedThisTurn = !!turn && sameSpellSlotTurn(actor.systemData?.srd5eWildResurgenceTurn, turn);
+  const usedSlotToRecover = actor.flags?.srd5e?.wildResurgenceUsed === true;
+  const choices = [
+    ['slot-to-shape', localizeClassFeature('WildResurgenceRestoreShape')],
+    ['shape-to-slot', localizeClassFeature('WildResurgenceRestoreSlot')],
+  ];
+  const levels = [...new Set(Object.keys(resources.spellSlots || {}).map(Number).filter((level) => level > 0))].sort((a, b) => a - b);
+  if (!levels.length) return false;
+  const choice = await classResourceExchangeDialog(localizeClassFeature('WildResurgence'), choices, levels,
+    localizeClassFeature('WildResurgenceActionNote'), [], { 'shape-to-slot': 1 });
+  if (!choice) return false;
+  const fresh = await window.Loom.api.get(`/actors/${encodeURIComponent(actor.id)}?populate=true`);
+  if (!fresh) return false;
+  const currentShape = (fresh.items || []).find((entry) => String(entry.id) === String(wildShape.id));
+  const currentData = currentShape?.system || currentShape?.data || {};
+  const currentUses = syncedClassUsePool(currentData, fresh.items || []);
+  const currentTurn = activeSpellSlotTurn(window.Loom?.combat);
+  if (choice.direction === 'slot-to-shape' && (!currentTurn || !await actorOwnsActiveAttackTurn(actor.id, currentTurn))) {
+    window.Loom?.showToast?.(localizeClassFeature('WildResurgenceOwnTurn'), 'warning');
+    return false;
+  }
+  const plan = exchangeWildResurgence({ items: fresh.items || [], wildShapeFeature: { ...currentShape,
+    system: { ...currentData, uses: currentUses || currentData.uses } }, resources: fresh.systemData?.resources || {},
+    direction: choice.direction, spellLevel: choice.spellLevel,
+    usedThisTurn: !!currentTurn && sameSpellSlotTurn(fresh.systemData?.srd5eWildResurgenceTurn, currentTurn),
+    usedSlotToRecover: fresh.flags?.srd5e?.wildResurgenceUsed === true,
+  });
+  if (!plan.eligible) {
+    window.Loom?.showToast?.(localizeClassFeature('WildResurgenceUnavailable'), 'warning');
+    return false;
+  }
+  const oldUses = currentData.uses || {};
+  await window.Loom.api.put(`/items/${encodeURIComponent(currentShape.id)}`, {
+    data: { ...currentData, uses: plan.patch.wildShapeUses },
+  });
+  try {
+    await window.Loom.api.put(`/actors/${encodeURIComponent(actor.id)}`, {
+      systemData: {
+        resources: { ...(fresh.systemData?.resources || {}), spellSlots: plan.patch.spellSlots },
+        ...(choice.direction === 'slot-to-shape' ? { srd5eWildResurgenceTurn: currentTurn } : {}),
+      },
+      ...(choice.direction === 'shape-to-slot' ? { flags: { ...(fresh.flags || {}), srd5e: {
+        ...(fresh.flags?.srd5e || {}), wildResurgenceUsed: true,
+      } } } : {}),
+    });
+  } catch (error) {
+    await window.Loom.api.put(`/items/${encodeURIComponent(currentShape.id)}`, {
+      data: { ...currentData, uses: oldUses },
+    }).catch(() => {});
+    throw error;
+  }
+  await postItemToChat(fresh, item);
+  return true;
+  });
+}
+
+async function useSacredWeapon(actor, item) {
+  if (!actor?.id || item?.type !== 'feature') return false;
+  const existingData = item.system || item.data || {};
+  if (Number(existingData.sacredWeapon?.expiresAt) > Date.now()) {
+    const content = document.createElement('p'); content.textContent = localizeClassFeature('SacredWeaponEndPrompt');
+    const confirmed = await LoomDialog.wait({
+      window: { title: localizeClassFeature('SacredWeaponTitle') }, content,
+      buttons: [
+        { action: 'keep', label: localizeClassFeature('Cancel'), variant: 'ghost', callback: () => false },
+        { action: 'end', label: localizeClassFeature('SacredWeaponEnd'), variant: 'primary', callback: () => true },
+      ],
+    });
+    if (confirmed !== true) return false;
+    await window.Loom.api.put(`/items/${encodeURIComponent(item.id)}`, { data: { ...existingData, sacredWeapon: null } });
+    return true;
+  }
+  const channelDivinity = (actor.items || []).find((entry) => entry.type === 'feature'
+    && (entry.system || entry.data || {}).classIdentifier === 'paladin'
+    && classFeatureIdentifier(entry.system || entry.data || {}) === 'channel-divinity');
+  const weapons = (actor.items || []).filter((entry) => entry.type === 'weapon'
+    && (entry.system || entry.data || {}).equipped === true);
+  if (!channelDivinity || !weapons.length) {
+    window.Loom?.showToast?.(localizeClassFeature('SacredWeaponUnavailable'), 'warning');
+    return false;
+  }
+  const content = document.createElement('div');
+  const prompt = document.createElement('p'); prompt.textContent = localizeClassFeature('SacredWeaponConfirm'); content.append(prompt);
+  let weapon = weapons[0];
+  if (weapons.length > 1) {
+    const select = document.createElement('select'); select.className = 'srdn-rest-hd-input';
+    for (const candidate of weapons) {
+      const option = document.createElement('option'); option.value = String(candidate.id); option.textContent = String(candidate.name || candidate.id); select.append(option);
+    }
+    content.append(select);
+    const choice = await LoomDialog.wait({
+      window: { title: localizeClassFeature('SacredWeaponTitle') }, content, width: 360,
+      buttons: [
+        { action: 'cancel', label: localizeClassFeature('Cancel'), variant: 'ghost', callback: () => null },
+        { action: 'use', label: localizeClassFeature('SacredWeaponUse'), variant: 'primary', callback: () => select.value },
+      ],
+    });
+    if (!choice) return false;
+    weapon = weapons.find((candidate) => String(candidate.id) === String(choice));
+  } else {
+    const confirmed = await LoomDialog.wait({
+      window: { title: localizeClassFeature('SacredWeaponTitle') }, content,
+      buttons: [
+        { action: 'cancel', label: localizeClassFeature('Cancel'), variant: 'ghost', callback: () => false },
+        { action: 'use', label: localizeClassFeature('SacredWeaponUse'), variant: 'primary', callback: () => true },
+      ],
+    });
+    if (confirmed !== true) return false;
+  }
+  const record = sacredWeaponActivation({ items: actor.items || [], feature: item, weapon });
+  if (!record.valid || !weapon) return false;
+  const channelData = channelDivinity.system || channelDivinity.data || {};
+  const uses = syncedClassUsePool(channelData, actor.items || []);
+  if (!uses?.value || !await consumeUse(actor, channelDivinity)) return false;
+  try {
+    const featureData = item.system || item.data || {};
+    await window.Loom.api.put(`/items/${encodeURIComponent(item.id)}`, {
+      data: { ...featureData, sacredWeapon: record.state },
+    });
+  } catch (error) {
+    await window.Loom.api.put(`/items/${encodeURIComponent(channelDivinity.id)}`, {
+      data: { ...channelData, uses },
+    }).catch(() => {});
+    throw error;
+  }
+  await postItemToChat(actor, item);
+  window.Loom?.itemUsed?.(actor.id, item.id);
+  return true;
+}
+
+const spellNameById = (items, id) => (id ? items.find((entry) => String(entry.id) === String(id))?.name || '' : '');
+
+/** Conditions such as Turned end as soon as the creature takes damage. */
+async function endMarkersOnDamage(castId) {
+  const cast = await window.Loom.api.get(`/cast/${encodeURIComponent(castId)}`);
+  const ending = cast?.systemData?.srd5eEndsOnDamage;
+  if (!Array.isArray(ending) || !ending.length) return;
+  await window.Loom.api.put(`/cast/${encodeURIComponent(castId)}`, {
+    statusMarkers: (cast.statusMarkers || []).filter((marker) => !ending.includes(marker)), systemData: { srd5eEndsOnDamage: [] },
+  });
+}
+
+const selectedCastIds = () => [...new Set((window.Loom?.user?.targets || [])
+  .map((target) => String(typeof target === 'string' ? target : target?.castId || target?.id || '')).filter(Boolean))];
+
+function preciseHunterApplies(actor, targets) {
+  const mark = actor.systemData?.srd5eHuntersMarkTarget;
+  return !!mark && targets.length === 1 && String(targets[0].castId) === String(mark)
+    && ownsClassFeature(actor.items || [], 'ranger', 'precise-hunter', 17)
+    && isHuntersMark(spellNameById(actor.items || [], actor.systemData?.resources?.concentratingOn));
+}
+
+/** Remembers which token carries Hunter's Mark; also used when the mark moves. */
+async function markHuntersTarget(actor) {
+  const targets = selectedCastIds();
+  if (targets.length !== 1) return false;
+  await window.Loom.api.put(`/actors/${encodeURIComponent(actor.id)}`, { systemData: { srd5eHuntersMarkTarget: targets[0] } });
+  return true;
+}
+
+/** An armed Overchannel is spent on the next damaging Wizard spell of levels 1-5. */
+async function claimOverchannel(actor, spell, slotLevel) {
+  const feature = classFeatureItem(actor.items || [], 'wizard', 'overchannel');
+  const isWizardSpell = spell.sourceClassIdentifier ? spell.sourceClassIdentifier === 'wizard' : (spell.classes || []).includes('wizard');
+  if (!feature || !(Number(spell.spellLevel) > 0) || slotLevel > 5 || spell.itemCast || !isWizardSpell) return false;
+  const latest = await window.Loom.api.get(`/items/${encodeURIComponent(feature.id)}`);
+  const data = latest?.system || latest?.data || {};
+  if (data.overchannelArmed !== true) return false;
+  const previous = Number(data.overchannelUses) || 0;
+  await window.Loom.api.put(`/items/${encodeURIComponent(feature.id)}`, { data: { ...data, overchannelArmed: false, overchannelUses: previous + 1 } });
+  const recoil = overchannelRecoil(previous, slotLevel);
+  // No damage type: this damage ignores Resistance and Immunity.
+  if (recoil) window.Loom.dispatchRoll({ formula: recoil, actorId: actor.id, mode: 'public', meta: {
+    label: localizeClassFeature('OverchannelRecoil'), srd5eDamage: { type: '', critical: false } } });
+  return true;
+}
+
+function selfInterventionUses(actor) {
+  const items = actor.items || [];
+  const valueOf = (item) => {
+    const synced = item ? itemWithClassUsesSynced(actor, item) : null;
+    return Number((synced?.system || synced?.data || {}).uses?.value) || 0;
+  };
+  return { bardicUses: valueOf(classFeatureItem(items, 'bard', 'bardic-inspiration')),
+    luckUses: valueOf(classFeatureItem(items, 'warlock', 'dark-ones-own-luck')) };
+}
+
+const SELF_INTERVENTION_LOCKS = new Set();
+/** Peerless Skill and Dark One's Own Luck: add a die to the roller's own failed D20 Test. */
+export async function useSelfIntervention(snapshot, id) {
+  const actorId = snapshot?.meta?.actorId || snapshot?.actorId;
+  const known = resolveD20TestOutcome(snapshot);
+  if (!actorId || SELF_INTERVENTION_LOCKS.has(actorId) || known?.outcome === 'success') return false;
+  SELF_INTERVENTION_LOCKS.add(actorId);
+  try {
+    const actor = await window.Loom.api.get(`/actors/${encodeURIComponent(actorId)}?populate=true`);
+    const testType = snapshot.meta?.isAttack === true ? 'attack' : snapshot.meta?.srd5eTestType;
+    if (!actor || !selfInterventions(actor.items || [], testType, selfInterventionUses(actor)).includes(id)) return false;
+    const peerless = id === 'peerless-skill';
+    const pool = peerless ? classFeatureItem(actor.items, 'bard', 'bardic-inspiration') : classFeatureItem(actor.items, 'warlock', 'dark-ones-own-luck');
+    const die = peerless ? bardicInspirationDieAtLevel(classLevelOf(actor.items, 'bard')) : 'd10';
+    const bonus = evaluateDamageFormula(`1${die}`);
+    const title = localizeClassFeature(peerless ? 'PeerlessSkill' : 'DarkOnesOwnLuck');
+    let outcome = applyD20Intervention(snapshot, bonus)?.outcome;
+    if (!outcome || outcome === 'unknown') {
+      const total = (Number(snapshot.total) || 0) + bonus;
+      outcome = await grappleConfirm(title, localizeClassFeature('SelfInterventionAsk').replace('{total}', String(total)),
+        localizeClassFeature('TestSuccess'), 'ClassFeatures') ? 'success' : 'failure';
+    }
+    // Peerless Skill keeps the Bardic Inspiration use when the test still fails.
+    if ((!peerless || outcome === 'success') && !await consumeUse(actor, pool)) return false;
+    window.Loom.dispatchRoll({ formula: String(bonus), actorId, mode: snapshot.mode || 'public',
+      meta: { label: `${title} (${die})`, actorId, srd5eBardicIntervention: { requestId: crypto.randomUUID(), snapshot, die, title } } });
+    return true;
+  } finally {
+    SELF_INTERVENTION_LOCKS.delete(actorId);
+  }
+}
+
+const CLASS_POWER_LOCKS = new Set();
+async function useClassPower(actor, item, id) {
+  if (!actor.id || CLASS_POWER_LOCKS.has(actor.id)) return false;
+  CLASS_POWER_LOCKS.add(actor.id);
+  try {
+    const data = item.system || item.data || {};
+    if (!await CLASS_POWERS[id]({ actor, item, data, items: actor.items || [], mod: (key) => abilityModifierOf(actor.systemData, key) })) return false;
+    await postItemToChat(actor, item);
+    window.Loom?.itemUsed?.(actor.id, item.id);
+    return true;
+  } finally {
+    CLASS_POWER_LOCKS.delete(actor.id);
+  }
+}
+
+function requireTargets(maximum = Infinity) {
+  const targets = selectedCastIds();
+  if (targets.length && targets.length <= maximum) return targets;
+  window.Loom?.showToast?.(localizeClassFeature('PowerSelectTargets').replace('{max}', maximum === Infinity ? '∞' : String(maximum)), 'warning');
+  return null;
+}
+
+function rollPowerAmount(actor, label, formula) {
+  const amount = evaluateDamageFormula(formula);
+  window.Loom.dispatchRoll({ formula: String(amount), actorId: actor.id, mode: 'public', meta: { label: `${label} (${formula})` } });
+  return amount;
+}
+
+const putFeature = (item, data) => window.Loom.api.put(`/items/${encodeURIComponent(item.id)}`, { data });
+
+async function creatureTypeOf(castId) {
+  const cast = await window.Loom.api.get(`/cast/${encodeURIComponent(castId)}`);
+  const record = cast?.isLinked === true && cast.actorId ? await window.Loom.api.get(`/actors/${encodeURIComponent(cast.actorId)}`) : cast;
+  const details = record?.systemData?.details || {};
+  return String(details.creatureType || details.type?.value || (typeof details.type === 'string' ? details.type : '')).toLowerCase();
+}
+
+async function useClericChannelDivinity({ actor, item, items, mod }) {
+  const level = classLevelOf(items, 'cleric');
+  const choice = await grappleSelect(item.name, [
+    ['heal', localizeClassFeature('DivineSparkHeal')], ['radiant', localizeClassFeature('DivineSparkRadiant')],
+    ['necrotic', localizeClassFeature('DivineSparkNecrotic')], ['turn', localizeClassFeature('TurnUndead')],
+    ['other', localizeClassFeature('ChannelDivinityOther')],
+  ], localizeClassFeature('Confirm'), 'ClassFeatures', 'heal');
+  if (!choice) return false;
+  if (choice === 'other') return await consumeUse(actor, item);
+  let targets = requireTargets(choice === 'turn' ? Infinity : 1);
+  if (!targets) return false;
+  if (choice === 'turn') {
+    // A creature with no recorded type stays in: the GM can still decide.
+    const types = await Promise.all(targets.map(creatureTypeOf));
+    targets = targets.filter((_, index) => !types[index] || /undead|morto/.test(types[index]));
+    if (!targets.length) {
+      window.Loom?.showToast?.(localizeClassFeature('TurnUndeadNone'), 'warning');
+      return false;
+    }
+  }
+  if (!await consumeUse(actor, item)) return false;
+  const dc = await classSaveDC(actor, 'wis');
+  if (choice === 'turn') {
+    const sear = ownsClassFeature(items, 'cleric', 'sear-undead', 5)
+      ? rollPowerAmount(actor, localizeClassFeature('SearUndead'), `${Math.max(1, mod('wis'))}d8`) : 0;
+    for (const targetCastId of targets) await offerForcedSave({ title: localizeClassFeature('TurnUndead'), targetCastId, ability: 'wis', dc,
+      markers: ['frightened', 'incapacitated'], endsOnDamage: true, ...(sear ? { damage: { amount: sear, type: 'radiant' } } : {}) });
+    return true;
+  }
+  const amount = rollPowerAmount(actor, localizeClassFeature('DivineSpark'), addFlatBonus(`${divineSparkDice(level)}d8`, mod('wis')));
+  if (choice === 'heal') await applyHealToTargets(amount, targets);
+  else await offerForcedSave({ title: localizeClassFeature('DivineSpark'), targetCastId: targets[0], ability: 'con', dc,
+    damage: { amount, type: choice, half: true } });
+  return true;
+}
+
+const CLASS_POWERS = {
+  'channel-divinity': useClericChannelDivinity,
+  'abjure-foes': async ({ actor, items, mod }) => {
+    const targets = requireTargets(Math.max(1, mod('cha')));
+    const channel = classFeatureItem(items, 'paladin', 'channel-divinity');
+    if (!targets || !channel || !await consumeUse(actor, channel)) return false;
+    const dc = await classSaveDC(actor, 'cha');
+    for (const targetCastId of targets) await offerForcedSave({ title: localizeClassFeature('AbjureFoes'), targetCastId, ability: 'wis', dc,
+      markers: ['frightened'], endsOnDamage: true });
+    return true;
+  },
+  'cutting-words': async ({ actor, items }) => {
+    const bardic = classFeatureItem(items, 'bard', 'bardic-inspiration');
+    const combat = window.Loom?.combat;
+    const spent = actor.systemData?.resources?.srd5eReactionSpent || null;
+    if (!bardic) return false;
+    if (!reactionReady(spent, combat)) {
+      window.Loom?.showToast?.(localizeClassFeature('PowerNoReaction'), 'warning');
+      return false;
+    }
+    if (!await consumeUse(actor, bardic)) return false;
+    const record = spendReaction(spent, combat, actor.id, findTokenIdForActor(actor.id));
+    if (record) await window.Loom.api.put(`/actors/${encodeURIComponent(actor.id)}`, { systemData: { resources: { srd5eReactionSpent: record } } });
+    rollPowerAmount(actor, localizeClassFeature('CuttingWordsSubtract'), `1${bardicInspirationDieAtLevel(classLevelOf(items, 'bard'))}`);
+    return true;
+  },
+  'dark-ones-blessing': async ({ actor, items, mod }) =>
+    await applyTempHp(actor, Math.max(1, mod('cha') + classLevelOf(items, 'warlock'))) !== null,
+  'fiendish-resilience': async ({ item, data }) => {
+    const types = ['acid', 'bludgeoning', 'cold', 'fire', 'lightning', 'necrotic', 'piercing', 'poison', 'psychic', 'radiant', 'slashing', 'thunder'];
+    const type = await grappleSelect(item.name, types.map((value) => [value, window.Loom?.i18n?.localize?.(`SRD5E.Damage.${value[0].toUpperCase()}${value.slice(1)}`) || value]),
+      localizeClassFeature('Confirm'), 'ClassFeatures', data.bonuses?.traits?.dr?.[0]);
+    if (!types.includes(type)) return false;
+    await putFeature(item, { ...data, bonuses: { ...(data.bonuses || {}), traits: { ...(data.bonuses?.traits || {}), dr: [type] } } });
+    return true;
+  },
+  'hurl-through-hell': async ({ actor, item }) => {
+    const targets = requireTargets(1);
+    if (!targets) return false;
+    const synced = itemWithClassUsesSynced(actor, item);
+    const pact = actor.systemData?.resources?.pactMagic;
+    if (Number((synced.system || synced.data).uses?.value) <= 0 && Number(pact?.value) > 0 && !pact.needsReview) {
+      if (!await grappleConfirm(item.name, localizeClassFeature('PowerSpendPactSlot'), localizeClassFeature('Confirm'), 'ClassFeatures')) return false;
+      await window.Loom.api.put(`/actors/${encodeURIComponent(actor.id)}`, { systemData: { resources: { pactMagic: { ...pact, value: Number(pact.value) - 1 } } } });
+    } else if (!await consumeUse(actor, item)) return false;
+    const fiend = /fiend|infero|ínfero/.test(await creatureTypeOf(targets[0]));
+    const amount = fiend ? 0 : rollPowerAmount(actor, item.name, '8d10');
+    await offerForcedSave({ title: item.name, targetCastId: targets[0], ability: 'cha', dc: await classSaveDC(actor, 'cha'),
+      markers: ['incapacitated'], damage: { amount, type: 'psychic' } });
+    return true;
+  },
+  overchannel: async ({ item, data }) => {
+    const armed = data.overchannelArmed === true;
+    if (!armed && Number(data.overchannelUses) > 0 && !await grappleConfirm(item.name,
+      localizeClassFeature('OverchannelWarning').replace('{dice}', `${Number(data.overchannelUses) + 1}d12`), localizeClassFeature('Confirm'), 'ClassFeatures')) return false;
+    await putFeature(item, { ...data, overchannelArmed: !armed });
+    window.Loom?.showToast?.(localizeClassFeature(armed ? 'OverchannelOff' : 'OverchannelOn'), 'info');
+    return !armed;
+  },
+  'precise-hunter': async ({ actor }) => {
+    if (!requireTargets(1) || !await markHuntersTarget(actor)) return false;
+    window.Loom?.showToast?.(localizeClassFeature('PreciseHunterMarked'), 'info');
+    return true;
+  },
+  metamagic: async ({ actor, item, items }) => {
+    const known = new Set(items.filter((entry) => entry.type === 'feature').flatMap((entry) => (entry.system || entry.data || {}).selectedMetamagic || []));
+    const options = METAMAGIC_OPTIONS.filter((option) => !known.size || known.has(option.identifier));
+    const chosen = await grappleSelect(item.name, options.map((option) => [option.identifier,
+      `${localizeClassFeature(`Metamagic.${option.identifier}`)} (${METAMAGIC_COSTS[option.identifier] || 1})`]), localizeClassFeature('Confirm'), 'ClassFeatures');
+    const option = options.find((entry) => entry.identifier === chosen);
+    if (!option) return false;
+    const cost = METAMAGIC_COSTS[option.identifier] || 1;
+    if (!isSorceryPointsResourceLabel(actor.systemData?.resources?.primary?.label)) {
+      window.Loom?.showToast?.(localizeClassFeature('FontOfMagicResourceUnavailable'), 'warning');
+      return false;
+    }
+    if (!await spendClassResource(actor, cost)) return false;
+    await window.Loom.chat.post({ speaker: window.Loom.chat.author({ actor }), content: option.name, flags: { srd5e: {
+      name: `${actor.name} — ${localizeClassFeature(`Metamagic.${option.identifier}`)}`, description: `<p>${localizeClassFeature(`MetamagicText.${option.identifier}`)}</p>` } } });
+    return true;
+  },
+};
+
 export async function activateFeature(actor, item) {
   if (!actor || !item) return false;
+  syncSorceryPoints(actor.systemData?.resources, actor.items || []);
   const idata = item.system || item.data || {};
-  if (item.type === 'feature' && idata.classIdentifier === 'barbarian' && idata.identifier === 'rage') {
+  const powerId = classPowerId(item, actor.items || []);
+  if (powerId) return useClassPower(actor, item, powerId);
+  if (item.type === 'feature' && isInnateSorcery(idata)) return activateInnateSorcery(actor, item);
+  if (item.type === 'feature' && idata.classIdentifier === 'sorcerer'
+    && classFeatureIdentifier(idata) === 'font-of-magic') return useFontOfMagic(actor, item);
+  if (item.type === 'feature' && idata.classIdentifier === 'druid'
+    && classFeatureIdentifier(idata) === 'wild-resurgence') return useWildResurgence(actor, item);
+  if (item.type === 'feature' && idata.classIdentifier === 'paladin'
+    && classFeatureIdentifier(idata) === 'sacred-weapon') return useSacredWeapon(actor, item);
+  if (item.type === 'feature' && idata.classIdentifier === 'cleric'
+    && classFeatureIdentifier(idata) === 'preserve-life') return usePreserveLife(actor, item);
+  if (item.type === 'feature' && idata.classIdentifier === 'rogue'
+    && classFeatureIdentifier(idata) === 'steady-aim') return activateSteadyAim(actor, item);
+  if (item.type === 'feature' && isClassUsePool(idata) && !syncedClassUsePool(idata, actor.items || [])) return false;
+  if (!await itemEffectsReady(item)) return false;
+  if (item.type === 'feature' && idata.classIdentifier === 'barbarian' && classFeatureIdentifier(idata) === 'rage') {
     return toggleRage(actor, item);
   }
+  if (item.type === 'feature' && idata.classIdentifier === 'monk' && idata.identifier === 'flurry-of-blows') {
+    return useMonkFlurryOfBlows(actor, item);
+  }
+  if (item.type === 'feature' && idata.classIdentifier === 'ranger' && classFeatureIdentifier(idata) === 'tireless') {
+    const rangerLevel = Math.max(0, ...(actor.items || []).filter((entry) => entry.type === 'class'
+      && (entry.system || entry.data || {}).classIdentifier === 'ranger')
+      .map((entry) => Number((entry.system || entry.data || {}).levels) || 0));
+    if (rangerLevel < 10) return false;
+    const wisdomModifier = Number(actor.systemData?.abilities?.wis?.modifier) || 0;
+    const uses = syncTirelessUses(idata.uses || {}, wisdomModifier);
+    if (uses.value <= 0) {
+      window.Loom?.showToast?.(localizeClassFeature('TirelessNoUses'), 'warning');
+      return false;
+    }
+    const roll = 1 + Math.floor(Math.random() * 8);
+    const amount = tirelessTemporaryHitPoints(roll, wisdomModifier);
+    const nextUses = { ...uses, value: uses.value - 1 };
+    await window.Loom.api.put(`/items/${encodeURIComponent(item.id)}`, { data: { ...idata, uses: nextUses } });
+    try {
+      const applied = await applyTempHp(actor, amount);
+      if (applied === null) {
+        await window.Loom.api.put(`/items/${encodeURIComponent(item.id)}`, { data: { ...idata, uses } });
+        return false;
+      }
+      return true;
+    } catch (error) {
+      await window.Loom.api.put(`/items/${encodeURIComponent(item.id)}`, { data: { ...idata, uses } }).catch(() => {});
+      throw error;
+    }
+  }
+  if (item.type === 'feature' && idata.classIdentifier === 'monk' && classFeatureIdentifier(idata) === 'wholeness-of-body') {
+    const lockKey = `${actor.id}:wholeness-of-body`;
+    if (UNCANNY_METABOLISM_LOCKS.has(lockKey)) return false;
+    UNCANNY_METABOLISM_LOCKS.add(lockKey);
+    try {
+    const monkLevel = Math.max(0, ...(actor.items || []).filter((entry) => entry.type === 'class'
+      && (entry.system || entry.data || {}).classIdentifier === 'monk')
+      .map((entry) => Number((entry.system || entry.data || {}).levels) || 0));
+    if (monkLevel < 6) return false;
+    const wisdomModifier = Number(actor.systemData?.abilities?.wis?.modifier) || 0;
+    const uses = syncWholenessUses(idata.uses || {}, wisdomModifier);
+    if (uses.value <= 0) {
+      window.Loom?.showToast?.(localizeClassFeature('WholenessOfBodyNoUses'), 'warning');
+      return false;
+    }
+    const nextUses = { ...uses, value: uses.value - 1 };
+    await window.Loom.api.put(`/items/${encodeURIComponent(item.id)}`, { data: { ...idata, uses: nextUses } });
+    try {
+      const formula = `1${martialArtsDieAtLevel(monkLevel)} + ${wisdomModifier}`;
+      window.Loom.dispatchRoll({ formula, actorId: actor.id, mode: 'public', meta: {
+        label: localizeClassFeature('WholenessOfBody'),
+        srd5eHeal: { targetActorId: String(actor.id) },
+      } });
+      await postItemToChat(actor, item);
+      return true;
+    } catch (error) {
+      await window.Loom.api.put(`/items/${encodeURIComponent(item.id)}`, { data: { ...idata, uses } }).catch(() => {});
+      throw error;
+    }
+    } finally {
+      UNCANNY_METABOLISM_LOCKS.delete(lockKey);
+    }
+  }
 
-  const costResult = await executeFeatureResourceCosts(actor, itemWithFighterUsesSynced(actor, item), { consumeUse, spendClassResource });
+  const costResult = await executeFeatureResourceCosts(actor, itemWithClassUsesSynced(actor, item), { consumeUse, spendClassResource });
   if (!costResult.valid) {
     const message = costResult.reason === 'uses-depleted'
       ? `${item.name}: no uses remaining.`
@@ -3854,10 +6763,17 @@ export async function activateFeature(actor, item) {
   // same automation for free). Same average-roll convention as spendHitDie
   // (die/2 rounded up) — dispatchRoll is fire-and-forget, see that
   // function's comment for why the mechanical amount doesn't wait on it.
-  if (idata.selfHeal?.die) {
-    const level = Number(actor.systemData?.details?.level) || 1;
-    const bonus = idata.selfHeal.addLevel ? level : 0;
-    const formula = bonus !== 0 ? `1${idata.selfHeal.die} + ${bonus}` : `1${idata.selfHeal.die}`;
+  const selfHeal = idata.selfHeal ?? (idata.classIdentifier === 'fighter'
+    && classFeatureIdentifier(idata) === 'second-wind' ? { die: 'd10', addLevel: true } : null);
+  if (selfHeal?.die) {
+    const classLevel = idata.classIdentifier
+      ? Math.max(0, ...(actor.items || []).filter((entry) => entry.type === 'class'
+        && (entry.system || entry.data || {}).classIdentifier === idata.classIdentifier)
+        .map((entry) => Number((entry.system || entry.data || {}).levels) || 0))
+      : Number(actor.systemData?.details?.level) || 1;
+    const level = classLevel || Number(actor.systemData?.details?.level) || 1;
+    const bonus = selfHeal.addLevel ? level : 0;
+    const formula = bonus !== 0 ? `1${selfHeal.die} + ${bonus}` : `1${selfHeal.die}`;
     const amount = evaluateDamageFormula(formula);
     window.Loom?.dispatchRoll?.({ formula: String(amount), actorId: actor.id, mode: 'public', meta: { label: `${item.name}: ${amount}` } });
     await applyHeal(actor, amount, { label: item.name });
@@ -3873,12 +6789,180 @@ export async function activateFeature(actor, item) {
   return true;
 }
 
+const BARDIC_GRANT_LOCKS = new Set();
+const PENDING_BARDIC_GRANTS = new Map();
+
+/** Font of Inspiration: spend a spell slot of any level to restore one use. */
+export async function recoverBardicInspiration(actor, item) {
+  if (!actor?.id || !item?.id) return false;
+  const lockKey = `${actor.id}:${item.id}:font`;
+  if (BARDIC_GRANT_LOCKS.has(lockKey)) return false;
+  BARDIC_GRANT_LOCKS.add(lockKey);
+  try {
+    const freshActor = await window.Loom.api.get(`/actors/${encodeURIComponent(actor.id)}?populate=true`);
+    const bardLevel = Math.max(0, ...(freshActor?.items || []).filter((entry) => entry.type === 'class'
+      && (entry.system || entry.data || {}).classIdentifier === 'bard')
+      .map((entry) => Number((entry.system || entry.data || {}).levels) || 0));
+    const freshItem = await window.Loom.api.get(`/items/${encodeURIComponent(item.id)}`);
+    const data = freshItem?.system || freshItem?.data || {};
+    const uses = data.uses || {};
+    const current = Number(uses.value) || 0;
+    const max = Number(uses.max) || 0;
+    if (bardLevel < 5 || data.identifier !== 'bardic-inspiration' || current >= max) return false;
+    const resources = freshActor.systemData?.resources || {};
+    const options = Object.entries(resources.spellSlots || {}).filter(([, slot]) => (Number(slot?.value) || 0) > 0)
+      .map(([level, slot]) => ({ level, pool: 'spell', value: Number(slot.value) }));
+    const pact = resources.pactMagic;
+    if (pact && !pact.needsReview && (Number(pact.value) || 0) > 0) {
+      options.push({ level: String(pact.spellLevel), pool: 'pact', value: Number(pact.value) });
+    }
+    if (!options.length) return false;
+    let choice = options[0];
+    if (options.length > 1) {
+      const result = await LoomDialog.wait({
+        window: { title: localizeClassFeature('BardicFontUseTitle') },
+        content: localizeClassFeature('BardicFontUsePrompt'),
+        width: 440,
+        buttons: [
+          { action: 'cancel', label: localizeClassFeature('Cancel'), variant: 'ghost', callback: () => null },
+          ...options.map((option) => ({ action: `${option.pool}-${option.level}`, label: `${option.pool === 'pact' ? 'Pact' : 'Level'} ${option.level}`, variant: 'primary', callback: () => option })),
+        ],
+      });
+      if (!result) return false;
+      choice = result;
+    }
+    const nextResources = { ...resources };
+    if (choice.pool === 'pact') {
+      nextResources.pactMagic = { ...pact, value: choice.value - 1 };
+    } else {
+      const slot = resources.spellSlots?.[choice.level];
+      nextResources.spellSlots = { ...(resources.spellSlots || {}), [choice.level]: { ...slot, value: choice.value - 1 } };
+    }
+    await window.Loom.api.put(`/actors/${encodeURIComponent(actor.id)}`, { systemData: { resources: nextResources } });
+    try {
+      await window.Loom.api.put(`/items/${encodeURIComponent(item.id)}`, {
+        data: { ...data, uses: { ...uses, value: Math.min(max, current + 1) } },
+      });
+    } catch (error) {
+      await window.Loom.api.put(`/actors/${encodeURIComponent(actor.id)}`, { systemData: { resources } }).catch(() => {});
+      throw error;
+    }
+    await postItemToChat(actor, item);
+    return true;
+  } catch (error) {
+    console.warn('[srd5e] Font of Inspiration recovery failed:', error);
+    window.Loom?.showToast?.(error.message || 'Font of Inspiration could not restore a use.', 'warning');
+    return false;
+  } finally {
+    BARDIC_GRANT_LOCKS.delete(lockKey);
+  }
+}
+
+/** Grant one Bardic Inspiration die to exactly one selected cast. */
+export async function grantBardicInspiration(actor, item, targetCastId) {
+  if (!actor?.id || !item?.id || !targetCastId) return false;
+  const data = item.system || item.data || {};
+  if (item.type !== 'feature' || data.classIdentifier !== 'bard' || data.identifier !== 'bardic-inspiration') return false;
+  const lockKey = `${actor.id}:${item.id}`;
+  if (BARDIC_GRANT_LOCKS.has(lockKey)) return false;
+  BARDIC_GRANT_LOCKS.add(lockKey);
+  let refundUse = false;
+  try {
+    const target = await window.Loom.api.get(`/cast/${encodeURIComponent(targetCastId)}`);
+    if (!target?.id || String(target.actorId || target.id) === String(actor.id)) return false;
+    const eligible = await LoomDialog.wait({
+      window: { title: localizeClassFeature('BardicInspirationUse') },
+      content: localizeClassFeature('BardicInspirationEligibilityConfirm'),
+      width: 440,
+      buttons: [
+        { action: 'cancel', label: localizeClassFeature('Cancel'), variant: 'ghost', callback: () => false },
+        { action: 'confirm', label: localizeClassFeature('Confirm'), variant: 'primary', callback: () => true },
+      ],
+    });
+    if (eligible !== true) return false;
+    const fresh = await window.Loom.api.get(`/items/${encodeURIComponent(item.id)}`);
+    const freshData = fresh?.system || fresh?.data || {};
+    if (freshData.identifier !== 'bardic-inspiration' || Number(freshData.uses?.value) <= 0) return false;
+    const die = String(freshData.bardicInspirationDie || 'd6').toLowerCase();
+    if (!/^d(?:6|8|10|12)$/.test(die)) return false;
+    const { templates } = await ensureItemEffectTemplates(fresh);
+    const template = templates.find((entry) => !entry.disabled && entry.tags?.includes('bardic-inspiration') && entry.tags.includes(die));
+    if (!template) throw new Error('Bardic Inspiration template unavailable.');
+    const uses = freshData.uses;
+    const nextData = { ...freshData, uses: { ...uses, value: Number(uses.value) - 1 } };
+    await window.Loom.api.put(`/items/${encodeURIComponent(item.id)}`, { data: nextData });
+    refundUse = true;
+    const result = await window.Loom.effects.apply({ templateId: template.id, targetCastId: target.id });
+    if (result.status === 'pending' && result.requestId) {
+      const requestId = String(result.requestId);
+      const pending = { itemId: item.id, actorId: actor.id, castId: target.id, templateId: template.id };
+      PENDING_BARDIC_GRANTS.set(requestId, pending);
+      try { globalThis.localStorage?.setItem(`srd5e:bardic-pending:${requestId}`, JSON.stringify(pending)); } catch {}
+      return true;
+    }
+    if (result.status !== 'applied') throw new Error(result.error || result.status || 'Bardic Inspiration was not applied.');
+    refundUse = false;
+    await postItemToChat(actor, item).catch((error) => console.warn('[srd5e] Could not post Bardic Inspiration:', error));
+    return true;
+  } catch (error) {
+    console.warn('[srd5e] Bardic Inspiration grant failed:', error);
+    if (refundUse) {
+      const latest = await window.Loom.api.get(`/items/${encodeURIComponent(item.id)}`).catch(() => null);
+      const latestData = latest?.system || latest?.data;
+      if (latestData?.uses) await window.Loom.api.put(`/items/${encodeURIComponent(item.id)}`, { data: { ...latestData,
+        uses: { ...latestData.uses, value: Math.min(Number(latestData.uses.max) || 0, (Number(latestData.uses.value) || 0) + 1) } } })
+        .catch((error) => console.warn('[srd5e] Bardic Inspiration refund failed:', error));
+    }
+    window.Loom?.showToast?.(error.message || 'Bardic Inspiration could not be granted.', 'warning');
+    return false;
+  } finally {
+    BARDIC_GRANT_LOCKS.delete(lockKey);
+  }
+}
+
+export async function settleBardicGrantDenied(requestId) {
+  const key = `srd5e:bardic-pending:${String(requestId)}`;
+  let pending = PENDING_BARDIC_GRANTS.get(String(requestId));
+  if (!pending) {
+    try { pending = JSON.parse(globalThis.localStorage?.getItem(key) || 'null'); } catch { pending = null; }
+  }
+  if (!pending) return false;
+  PENDING_BARDIC_GRANTS.delete(String(requestId));
+  try { globalThis.localStorage?.removeItem(key); } catch {}
+  const item = await window.Loom.api.get(`/items/${encodeURIComponent(pending.itemId)}`).catch(() => null);
+  const data = item?.system || item?.data;
+  if (!data?.uses) return false;
+  await window.Loom.api.put(`/items/${encodeURIComponent(pending.itemId)}`, { data: { ...data,
+    uses: { ...data.uses, value: Math.min(Number(data.uses.max) || 0, (Number(data.uses.value) || 0) + 1) } } });
+  window.Loom?.showToast?.('Bardic Inspiration was denied; the use was restored.', 'warning');
+  return true;
+}
+
+export function settleBardicGrantApplied(event) {
+  const effect = event?.data || event;
+  const castId = effect?.castId || effect?.targetCastId;
+  if (!castId || !effect?.templateId) return false;
+  let settled = false;
+  for (const [requestId, pending] of PENDING_BARDIC_GRANTS) {
+    if (String(pending.castId) !== String(castId) || String(pending.templateId) !== String(effect.templateId)) continue;
+    PENDING_BARDIC_GRANTS.delete(requestId);
+    try { globalThis.localStorage?.removeItem(`srd5e:bardic-pending:${requestId}`); } catch {}
+    settled = true;
+  }
+  return settled;
+}
+
 export async function useConsumable(actor, item) {
   if (!actor || !item) return null;
   const idata = item.system || item.data || {};
   if (hasItemSpellcasting(idata)) return useSpellItem(actor, item);
-  const actionCost = normalizeItemActionCost(idata.actionCost);
-  const localizeItemUse = (key) => window.Loom?.i18n?.localize?.(`SDR5E.ItemUse.${key}`) || key;
+  const healingFormula = consumableHealingFormula(idata);
+  const actionCost = normalizeItemActionCost(idata.actionCost ?? (idata.identifier === 'pocao-de-cura' ? 'bonus_action' : null));
+  const localizeItemUse = (key) => window.Loom?.i18n?.localize?.(`SRD5E.ItemUse.${key}`) || key;
+  if ((idata.healing?.formulasByRarity || idata.identifier === 'pocao-de-cura') && !healingFormula) {
+    window.Loom?.showToast?.(localizeItemUse('HealingPotionRarityInvalid'), 'warning');
+    return null;
+  }
   const dialogContent = document.createElement('p');
   const costLabel = localizeItemUse(ITEM_ACTION_COST_LABEL_KEYS[actionCost]);
   const dialogTitle = localizeItemUse('UseItemTitle').replace('{item}', item.name);
@@ -3887,16 +6971,29 @@ export async function useConsumable(actor, item) {
     : localizeItemUse('KnownCostConfirmation').replace('{item}', item.name).replace('{cost}', costLabel);
   const reminderKey = itemActionReminderKey(actionCost);
   if (reminderKey) dialogContent.textContent += ` ${localizeItemUse(reminderKey)}`;
+  const healingPotion = healingFormula && (idata.healing?.formulasByRarity || [
+    'potion-of-healing', 'potion-of-greater-healing', 'potion-of-superior-healing',
+    'potion-of-supreme-healing', 'pocao-de-cura',
+  ].includes(idata.identifier));
+  const targets = window.Loom?.user?.targets || [];
+  const target = healingPotion && targets.length === 1 ? targets[0] : null;
+  const recipientId = typeof target === 'string' ? target : target?.castId || target?.id;
+  if (recipientId) dialogContent.textContent += ` ${localizeItemUse('HealingPotionRange')}`;
   const confirmed = await LoomDialog.wait({
     window: { title: dialogTitle },
     content: dialogContent,
     width: 420,
     buttons: [
       { action: 'cancel', label: localizeItemUse('Cancel'), variant: 'ghost', callback: () => null },
-      { action: 'confirm', label: localizeItemUse('Continue'), variant: 'primary', callback: () => true },
+      { action: 'confirm', label: localizeItemUse(healingPotion ? 'HealingPotionDrink' : 'Continue'), variant: 'primary', callback: () => true },
+      ...(recipientId ? [{
+        action: 'administer', label: localizeItemUse('HealingPotionAdminister'),
+        variant: 'primary', callback: () => 'administer',
+      }] : []),
     ],
   });
-  if (confirmed !== true) return null;
+  if (confirmed !== true && confirmed !== 'administer') return null;
+  if (!await itemEffectsReady(item)) return null;
   // 1) uses
   const uses = idata.uses;
   const max = Number(uses?.max) || 0;
@@ -3905,12 +7002,16 @@ export async function useConsumable(actor, item) {
     if (!ok) return null;
   }
   // 2) healing
-  if (idata.healing?.formula) {
+  if (healingFormula) {
     const total = idata.identifier === 'potion-of-healing'
       ? rollPotionOfHealing()
-      : evaluateDamageFormula(idata.healing.formula);
-    await applyHeal(actor, total);
-    window.Loom.dispatchRoll({ formula: String(total), actorId: actor.id, mode: 'public', meta: { label: `Healing: ${item.name}` } });
+      : evaluateDamageFormula(healingFormula);
+    const administer = confirmed === 'administer';
+    if (!administer) await applyHeal(actor, total);
+    window.Loom.dispatchRoll({
+      formula: String(total), actorId: actor.id, mode: 'public',
+      meta: { label: `Healing: ${item.name}`, ...(administer ? { srd5eHeal: { targetBound: true, targetId: String(recipientId) } } : {}) },
+    });
   }
   // 3) damage
   if (idata.damage?.formula) {
@@ -3943,8 +7044,8 @@ export async function useConsumable(actor, item) {
 }
 
 function localizeItemSpell(key, fallback) {
-  const text = window.Loom?.i18n?.localize?.(`SDR5E.ItemSpell.${key}`);
-  return text && text !== `SDR5E.ItemSpell.${key}` ? text : fallback;
+  const text = window.Loom?.i18n?.localize?.(`SRD5E.ItemSpell.${key}`);
+  return text && text !== `SRD5E.ItemSpell.${key}` ? text : fallback;
 }
 
 /** Spell entry from the compendium by exact name (the item casts it, not the actor's spell list). */
@@ -3992,7 +7093,7 @@ async function chooseItemSpell(item, idata) {
   const options = itemSpellOptions(idata);
   const content = document.createElement('div');
   const select = document.createElement('select');
-  select.className = 'sdrn-spell-slot-select';
+  select.className = 'srdn-spell-slot-select';
   for (const { index, spell, reason } of options) {
     const option = document.createElement('option');
     option.value = String(index);
@@ -4040,7 +7141,7 @@ async function chooseScrollSpell(level) {
     .sort((a, b) => String(a.name).localeCompare(String(b.name)));
   if (!entries.length) return null;
   const select = document.createElement('select');
-  select.className = 'sdrn-spell-slot-select';
+  select.className = 'srdn-spell-slot-select';
   for (const entry of entries) {
     const option = document.createElement('option');
     option.value = entry.name;
@@ -4080,6 +7181,7 @@ async function consumeOneItem(item, idata) {
 export async function useSpellItem(actor, item) {
   if (!actor || !item) return null;
   let idata = item.system || item.data || {};
+  if (!await itemEffectsReady(item)) return null;
   const save = async (data) => {
     await window.Loom.api.put(`/items/${item.id}`, { data });
     idata = data;
@@ -4182,7 +7284,7 @@ export async function useHealersKit(actor, item) {
   pendingHealersKitUses.add(useKey);
   try {
   const idata = item.system || item.data || {};
-  const localizeItemUse = (key) => window.Loom?.i18n?.localize?.(`SDR5E.ItemUse.${key}`) || key;
+  const localizeItemUse = (key) => window.Loom?.i18n?.localize?.(`SRD5E.ItemUse.${key}`) || key;
   const storedMax = Number(idata.uses?.max) || 0;
   const hasStoredCount = idata.uses?.value !== null && idata.uses?.value !== undefined && Number.isInteger(Number(idata.uses.value));
   const asksForRemainingUses = storedMax !== HEALERS_KIT_USES || !hasStoredCount;

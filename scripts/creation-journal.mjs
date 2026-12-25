@@ -1,6 +1,6 @@
 /** Client-local checkpointing for the ruleset's multi-request character creation. */
 export const CREATION_JOURNAL_VERSION = 1;
-const PREFIX = 'sdr5e.character-creation.';
+const PREFIX = 'srd5e.character-creation.';
 
 function storageOrDefault(storage) {
   return storage ?? globalThis.localStorage;

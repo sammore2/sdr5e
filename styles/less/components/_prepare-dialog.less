@@ -1,37 +1,37 @@
 // Long Rest "prepare spells" dialog: spells grouped by level, one row per spell with its icon.
-.sdrn-prep-dialog {
+.srdn-prep-dialog {
   max-height: 65vh;
   overflow-y: auto;
   padding-right: 4px;
 }
-.sdrn-prep-dialog fieldset {
+.srdn-prep-dialog fieldset {
   margin: 0 0 10px;
   padding: 10px 12px 12px;
   border: 1px solid rgba(201, 161, 90, 0.3);
   border-radius: 8px;
 }
-.sdrn-prep-dialog legend {
+.srdn-prep-dialog legend {
   padding: 0 6px;
   font-family: 'Cinzel', serif;
   font-weight: 700;
   letter-spacing: 0.04em;
   color: #f0d59e;
 }
-.sdrn-prep-dialog .sdrn-prep-hint {
+.srdn-prep-dialog .srdn-prep-hint {
   margin: 0 0 6px;
   font-size: 12px;
   line-height: 1.4;
   color: #a89a80;
 }
-.sdrn-prep-dialog .sdrn-prep-counter {
+.srdn-prep-dialog .srdn-prep-counter {
   margin: 0 0 4px;
   font-weight: 700;
   color: #e8e0d0;
 }
-.sdrn-prep-dialog .sdrn-prep-counter.is-full {
+.srdn-prep-dialog .srdn-prep-counter.is-full {
   color: #f0d59e;
 }
-.sdrn-prep-dialog h4 {
+.srdn-prep-dialog h4 {
   margin: 10px 0 6px;
   padding-bottom: 3px;
   font-size: 11px;
@@ -40,12 +40,12 @@
   color: #b8923a;
   border-bottom: 1px solid rgba(201, 161, 90, 0.2);
 }
-.sdrn-prep-dialog .sdrn-prep-list {
+.srdn-prep-dialog .srdn-prep-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
 }
-.sdrn-prep-dialog .sdrn-prep-row {
+.srdn-prep-dialog .srdn-prep-row {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -56,23 +56,23 @@
   border-radius: 6px;
   cursor: pointer;
 }
-.sdrn-prep-dialog .sdrn-prep-row:hover {
+.srdn-prep-dialog .srdn-prep-row:hover {
   border-color: rgba(201, 161, 90, 0.35);
 }
-.sdrn-prep-dialog .sdrn-prep-row:has(input:checked) {
+.srdn-prep-dialog .srdn-prep-row:has(input:checked) {
   background: rgba(212, 175, 55, 0.12);
   border-color: rgba(212, 175, 55, 0.6);
 }
-.sdrn-prep-dialog .sdrn-prep-row:has(input:disabled:not(:checked)) {
+.srdn-prep-dialog .srdn-prep-row:has(input:disabled:not(:checked)) {
   opacity: 0.45;
   cursor: default;
 }
-.sdrn-prep-dialog .sdrn-prep-row input {
+.srdn-prep-dialog .srdn-prep-row input {
   flex: none;
   margin: 0;
   accent-color: #c9a15a;
 }
-.sdrn-prep-dialog .sdrn-prep-icon {
+.srdn-prep-dialog .srdn-prep-icon {
   flex: none;
   width: 28px;
   height: 28px;
@@ -80,14 +80,14 @@
   border-radius: 4px;
   object-fit: cover;
 }
-.sdrn-prep-dialog i.sdrn-prep-icon {
+.srdn-prep-dialog i.srdn-prep-icon {
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 13px;
   color: #b8923a;
 }
-.sdrn-prep-dialog .sdrn-prep-name {
+.srdn-prep-dialog .srdn-prep-name {
   font-size: 13px;
   line-height: 1.2;
   color: #e8e0d0;

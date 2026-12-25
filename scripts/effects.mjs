@@ -1,5 +1,5 @@
 // ══════════════════════════════════════════════════════════════════════════
-// SDR5E — scripts/effects.mjs
+// SRD5E — scripts/effects.mjs
 // Component Version: 0.1.0
 //
 // Equivalent to the original ActiveEffectHelper/EffectAutomation, but built on
@@ -118,8 +118,8 @@ export async function removeItemEffects(item, actorId = null) {
   try {
     const buffs = await fx.forItem(item.id);
     for (const buff of buffs || []) {
-      // Only delete applied copies (those having actorId or matching target), keep template unless item has no owner
-      if (buff.actorId || !targetId) {
+      // Only applied copies go. The templates go too when the item itself was deleted, never when Concentration ends.
+      if (buff.actorId || (!targetId && item.type)) {
         await fx.delete(buff.id);
       }
     }
@@ -154,10 +154,44 @@ export async function syncEquippedEffect(item) {
   }
 }
 
+/** Weapons, armor and any magic item whose bonus only counts while it is worn or held. */
+export function isEquippable(type, idata = {}) {
+  return type === 'weapon' || type === 'armor' || (type === 'item'
+    && (idata.grantsAdvantage?.length || idata.resistanceChoices?.length
+      || (idata.effects || []).some?.((effect) => effect?.requiresEquipped)
+      || Object.values(idata.bonuses?.traits || {}).some((list) => list?.length)));
+}
+
 /** Tipos sem toggle "Equipado" — o bônus é permanente assim que o
  * personagem possui o item, então o gatilho certo é `item.created`/
  * `item.deleted`, não `item.updated`. */
 const PERMANENT_BONUS_TYPES = ['feature', 'background', 'race', 'class', 'subclass', 'feat'];
+
+function itemEffectTemplateFields(definition, item) {
+  return {
+    name: definition.name,
+    icon: definition.icon || item.imgUrl || '',
+    description: definition.description || '',
+    durationUnit: definition.durationUnit || 'permanent',
+    duration: typeof definition.duration === 'number' ? definition.duration : -1,
+    expireOn: definition.expireOn || 'turn-end',
+    conditionId: definition.conditionId || '',
+    statuses: Array.isArray(definition.statuses) ? definition.statuses : [],
+    tags: Array.isArray(definition.tags) ? definition.tags : [],
+    removeOnCombatEnd: !!definition.removeOnCombatEnd,
+    transfer: !!definition.transfer,
+    requiresEquipped: !!definition.requiresEquipped,
+    showIcon: definition.showIcon || 'auto',
+    phase: definition.phase || 'base',
+    changes: Array.isArray(definition.changes) ? definition.changes : [],
+    actions: Array.isArray(definition.actions) ? definition.actions : [],
+    expiryAction: definition.expiryAction || 'delete',
+    light: definition.light || null,
+    senses: definition.senses || null,
+    visual: definition.visual || {},
+    animation: definition.animation || null,
+  };
+}
 
 /**
  * Applies a temporary, duration-based effect.
@@ -196,6 +230,13 @@ export async function syncPermanentBonusEffect(item) {
   await applyItemEffect({ id: item.actorId }, item);
 }
 
+/** Same name first; the condition only matches a renamed effect, never another slot level of the same one. */
+function findEffectTemplate(templates, definition) {
+  return templates.find((entry) => entry.name === definition.name)
+    || (definition.conditionId && !definition.slotLevel
+      ? templates.find((entry) => entry.conditionId === definition.conditionId) : undefined);
+}
+
 /** Sincroniza os templates declarados em `item.data.effects` criando os buffs de modelo (sem actorId). */
 export async function syncItemEffectTemplates(item) {
   if (!item?.id) return [];
@@ -204,6 +245,7 @@ export async function syncItemEffectTemplates(item) {
   if (!effectDefs.length) return [];
 
   const fx = getEffectsApi();
+  const canCreateTemplates = globalThis.Loom?.user?.isGM === true;
   let existing = [];
   try {
     existing = await fx.forItem(item.id);
@@ -213,27 +255,25 @@ export async function syncItemEffectTemplates(item) {
 
   const createdOrExisting = [];
   for (const def of effectDefs) {
-    const found = (existing || []).find((b) => !b.actorId && !b.castId && (b.name === def.name || (def.conditionId && b.conditionId === def.conditionId)));
+    const found = findEffectTemplate((existing || []).filter((b) => !b.actorId && !b.castId), def);
     if (found) {
+      if (canCreateTemplates && found.id) {
+        try {
+          await fx.update(found.id, itemEffectTemplateFields(def, item));
+        } catch (err) {
+          console.warn(`[srd5e] Failed to update effect template "${def.name}" for item ${item.id}:`, err);
+          continue;
+        }
+      }
       createdOrExisting.push(found);
     } else {
+      // Loom.effects.create is Assistant-GM/GM only. A player who first uses
+      // a spell/item must never create (or pretend to create) its template.
+      // The GM's item.created/item.updated listener normally provisions it.
+      if (!canCreateTemplates) continue;
       try {
-        const buff = await fx.create({
-          itemId: item.id,
-          name: def.name,
-          icon: def.icon || item.imgUrl || '',
-          description: def.description || '',
-          durationUnit: def.durationUnit || 'permanent',
-          duration: typeof def.duration === 'number' ? def.duration : -1,
-          expireOn: def.expireOn || 'turn-end',
-          conditionId: def.conditionId || '',
-          tags: Array.isArray(def.tags) ? def.tags : [],
-          removeOnCombatEnd: !!def.removeOnCombatEnd,
-          transfer: !!def.transfer,
-          changes: Array.isArray(def.changes) ? def.changes : [],
-          visual: def.visual || {},
-        });
-        createdOrExisting.push(buff);
+        const buff = await fx.create({ itemId: item.id, ...itemEffectTemplateFields(def, item) });
+        if (buff?.id) createdOrExisting.push(buff);
       } catch (err) {
         console.warn(`[srd5e] Failed to create effect template "${def.name}" for item ${item.id}:`, err);
       }
@@ -242,10 +282,46 @@ export async function syncItemEffectTemplates(item) {
   return createdOrExisting;
 }
 
+/**
+ * Ensures every declared item effect has a persisted Loom template before a
+ * cast/charge is spent. Template creation is intentionally restricted to a
+ * GM client; players can only consume templates already provisioned by the
+ * GM's item.created/item.updated hook.
+ */
+export async function ensureItemEffectTemplates(item) {
+  if (!item?.id) return { ready: false, templates: [], missing: ['item'] };
+  const definitions = Array.isArray((item.system || item.data || {}).effects)
+    ? (item.system || item.data || {}).effects : [];
+  if (!definitions.length) return { ready: true, templates: [], missing: [] };
+
+  if (globalThis.Loom?.user?.isGM === true) await syncItemEffectTemplates(item);
+  let templates = [];
+  try {
+    const all = await getEffectsApi().forItem(item.id);
+    templates = (all || []).filter((entry) => !entry.actorId && !entry.castId);
+  } catch {
+    return { ready: false, templates: [], missing: definitions.map((entry) => String(entry.name || 'unnamed effect')) };
+  }
+
+  const matched = [];
+  const missing = [];
+  for (const definition of definitions) {
+    const template = findEffectTemplate(templates, definition);
+    if (!template?.id) missing.push(String(definition.name || 'unnamed effect'));
+    else matched.push(template);
+  }
+  return { ready: missing.length === 0, templates: matched, missing };
+}
+
 /** Aplica os templates de efeito de uma magia ou item nos alvos designados ou no conjurador. */
-export async function applySpellOrItemEffects(actor, item, { targetCastId, targetActorId } = {}) {
+export async function applySpellOrItemEffects(actor, item, { targetCastId, targetActorId, castLevel } = {}) {
   if (!item?.id) return [];
-  const templates = await syncItemEffectTemplates(item);
+  const ensured = await ensureItemEffectTemplates(item);
+  if (!ensured.ready) return [];
+  // An effect that grows with the slot (Aid) declares one definition per slotLevel; only the cast one applies.
+  const otherLevels = new Set(((item.system || item.data || {}).effects || [])
+    .filter((definition) => definition.slotLevel && Number(definition.slotLevel) !== Number(castLevel)).map((definition) => definition.name));
+  const templates = ensured.templates.filter((template) => !otherLevels.has(template.name));
   if (!templates.length) return [];
 
   const fx = getEffectsApi();
@@ -285,10 +361,20 @@ export async function applySpellOrItemEffects(actor, item, { targetCastId, targe
           durationUnit: template.durationUnit,
           expireOn: template.expireOn,
           conditionId: template.conditionId,
+          statuses: template.statuses,
           tags: template.tags,
           removeOnCombatEnd: template.removeOnCombatEnd,
+          transfer: template.transfer,
+          requiresEquipped: template.requiresEquipped,
+          showIcon: template.showIcon,
+          phase: template.phase,
           changes: template.changes,
+          actions: template.actions,
+          expiryAction: template.expiryAction,
+          light: template.light,
+          senses: template.senses,
           visual: template.visual,
+          animation: template.animation,
         });
         results.push({ template, res: { status: 'applied', effect: copy } });
       }

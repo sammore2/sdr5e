@@ -3,7 +3,7 @@ export const MULTICLASS_ADVANCEMENT_JOURNAL_VERSION = 1;
 
 const ITEM_OPERATION_KINDS = new Set(['create-item', 'update-item', 'delete-item']);
 const OPERATION_KINDS = new Set([...ITEM_OPERATION_KINDS, 'update-actor']);
-const PREFIX = 'sdr5e.multiclass-advancement.';
+const PREFIX = 'srd5e.multiclass-advancement.';
 
 export function multiclassAdvancementJournalKey(worldId, actorId) {
   if (!worldId || !actorId) throw new TypeError('World and actor identifiers are required.');
@@ -103,10 +103,10 @@ export function createMulticlassAdvancementJournal({
     if (operation.kind === 'update-actor') {
       payload.flags = {
         ...(payload.flags || {}),
-        sdr5e: { ...(payload.flags?.sdr5e || {}), multiclassProgressionOperationId: operationId },
+        srd5e: { ...(payload.flags?.srd5e || {}), multiclassProgressionOperationId: operationId },
       };
     } else if (!isDelete) {
-      payload.data = { ...payload.data, sdr5eProgressionOperationId: operationId };
+      payload.data = { ...payload.data, srd5eProgressionOperationId: operationId };
     }
     return {
       ...structuredClone(operation),
@@ -144,7 +144,7 @@ export function reconcileMulticlassAdvancementJournal(journal, { actor, items = 
   for (const operation of next.operations) {
     if (operation.status !== 'in-flight' && operation.status !== 'unknown') continue;
     if (operation.kind === 'update-actor') {
-      const marker = actor.flags?.sdr5e?.multiclassProgressionOperationId;
+      const marker = actor.flags?.srd5e?.multiclassProgressionOperationId;
       if (marker === operation.operationId) {
         operation.status = 'complete';
         operation.remoteId = actor.id;
@@ -164,7 +164,7 @@ export function reconcileMulticlassAdvancementJournal(journal, { actor, items = 
       }
       continue;
     }
-    const matches = items.filter((item) => (item.system || item.data || {}).sdr5eProgressionOperationId === operation.operationId);
+    const matches = items.filter((item) => (item.system || item.data || {}).srd5eProgressionOperationId === operation.operationId);
     if (matches.length === 1) {
       operation.status = 'complete';
       operation.remoteId = matches[0].id || null;

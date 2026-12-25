@@ -66,6 +66,7 @@ export function inspectHeroicInspirationReroll(roll, termIndex, dieIndex) {
         classIdentifier: String(roll.meta.srd5eWeaponMastery.classIdentifier || ''),
         weaponIdentifier: String(roll.meta.srd5eWeaponMastery.weaponIdentifier || ''),
         property: String(roll.meta.srd5eWeaponMastery.property || ''),
+        ...(roll.meta.srd5eWeaponMastery.tacticalReplacement === true ? { tacticalReplacement: true } : {}),
         ...(roll.meta.srd5eWeaponMastery.abilityKey ? { abilityKey: String(roll.meta.srd5eWeaponMastery.abilityKey) } : {}),
         ...(Number.isFinite(Number(roll.meta.srd5eWeaponMastery.abilityModifier)) ? { abilityModifier: Number(roll.meta.srd5eWeaponMastery.abilityModifier) } : {}),
         ...(Number.isFinite(Number(roll.meta.srd5eWeaponMastery.proficiencyBonus)) ? { proficiencyBonus: Number(roll.meta.srd5eWeaponMastery.proficiencyBonus) } : {}),
@@ -111,12 +112,16 @@ export function inspectHeroicInspirationReroll(roll, termIndex, dieIndex) {
       ...(roll.meta.srd5eAbilityKey ? { srd5eAbilityKey: String(roll.meta.srd5eAbilityKey) } : {}),
       ...(Number.isFinite(Number(roll.meta.srd5eIndomitableMightScore)) ? { srd5eIndomitableMightScore: Number(roll.meta.srd5eIndomitableMightScore) } : {}),
       ...(roll.meta.itemId ? { itemId: String(roll.meta.itemId) } : {}),
+      ...(roll.meta.isHalfOnSave === true ? { isHalfOnSave: true } : {}),
+      ...(roll.meta.srd5eSave ? { srd5eSave: roll.meta.srd5eSave } : {}),
       ...(roll.meta.srd5eDamage ? { srd5eDamage: {
         type: String(roll.meta.srd5eDamage.type || ''),
         ...(Array.isArray(roll.meta.srd5eDamage.components) ? { components: roll.meta.srd5eDamage.components.map((c) => ({
           type: String(c?.type || ''), formula: String(c?.formula || ''),
         })) } : {}),
         critical: !!roll.meta.srd5eDamage.critical,
+        ...Object.fromEntries(['saveAbility', 'saveNegates', 'halfOnSuccessfulSave', 'attack', 'melee', 'improvedPotentSpellcastingTempHp', 'sourceActorId', 'saveSource', 'drain']
+          .filter((key) => roll.meta.srd5eDamage[key]).map((key) => [key, roll.meta.srd5eDamage[key]])),
         ...(roll.meta.srd5eDamage.targetBound === true ? { targetBound: true, targetId: String(roll.meta.srd5eDamage.targetId || '') } : {}),
         ...(roll.meta.srd5eDamage.vexRequest && typeof roll.meta.srd5eDamage.vexRequest === 'object'
           ? { vexRequest: roll.meta.srd5eDamage.vexRequest } : {}),

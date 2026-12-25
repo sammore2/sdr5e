@@ -1,8 +1,8 @@
 // Ability band & Header Main layout for NPC sheet
-html .sdrn-npc-root.sdrn-npc-root {
+html .srdn-npc-root.srdn-npc-root {
 
-  .sdrn-npc-stage-header,
-  .sdrn-npc-header-main {
+  .srdn-npc-stage-header,
+  .srdn-npc-header-main {
     flex: 0 0 auto;
     display: flex;
     flex-direction: column;
@@ -14,7 +14,7 @@ html .sdrn-npc-root.sdrn-npc-root {
   }
 
   // Linha 1: Título e Top Cluster (Descansos, XP, Prof, CR Medalhão)
-  .sdrn-npc-title-row {
+  .srdn-npc-title-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -25,7 +25,7 @@ html .sdrn-npc-root.sdrn-npc-root {
     row-gap: 6px;
   }
 
-  .sdrn-npc-name-input {
+  .srdn-npc-name-input {
     flex: 1 1 auto;
     field-sizing: content; // the field grows with the name
     min-width: 140px;
@@ -34,7 +34,7 @@ html .sdrn-npc-root.sdrn-npc-root {
     border: none !important;
     border-bottom: 1px solid rgba(201, 161, 90, 0.3) !important;
     color: #ffffff !important;
-    font-family: var(--sdrn-font-display, 'Cinzel', Georgia, serif) !important;
+    font-family: var(--srdn-font-display, 'Cinzel', Georgia, serif) !important;
     font-size: 22px !important;
     font-weight: 700 !important;
     letter-spacing: 0.5px;
@@ -44,11 +44,11 @@ html .sdrn-npc-root.sdrn-npc-root {
     text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
   }
 
-  .sdrn-npc-name-input:focus {
-    border-bottom-color: var(--sdrn-gold, #c99738) !important;
+  .srdn-npc-name-input:focus {
+    border-bottom-color: var(--srdn-gold, #c99738) !important;
   }
 
-  .sdrn-npc-top-cluster {
+  .srdn-npc-top-cluster {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -56,7 +56,7 @@ html .sdrn-npc-root.sdrn-npc-root {
     margin-left: auto;
   }
 
-  .sdrn-rest-btns {
+  .srdn-rest-btns {
     display: flex;
     align-items: center;
     gap: 2px;
@@ -66,7 +66,7 @@ html .sdrn-npc-root.sdrn-npc-root {
     border: 1px solid rgba(201, 161, 90, 0.3);
   }
 
-  .sdrn-rest-btn {
+  .srdn-rest-btn {
     width: 24px;
     height: 24px;
     border-radius: 3px;
@@ -88,7 +88,7 @@ html .sdrn-npc-root.sdrn-npc-root {
     }
   }
 
-  .sdrn-npc-xp-badge {
+  .srdn-npc-xp-badge {
     display: inline-flex;
     align-items: center;
     gap: 3px;
@@ -99,13 +99,13 @@ html .sdrn-npc-root.sdrn-npc-root {
     height: 24px;
     box-sizing: border-box;
 
-    .sdrn-xp-lbl {
+    .srdn-xp-lbl {
       font-size: 9px;
       font-weight: 700;
       color: #b8923a;
     }
 
-    .sdrn-xp-input {
+    .srdn-xp-input {
       width: 44px !important;
       background: transparent !important;
       border: none !important;
@@ -121,7 +121,7 @@ html .sdrn-npc-root.sdrn-npc-root {
     }
   }
 
-  .sdrn-npc-prof-badge {
+  .srdn-npc-prof-badge {
     display: inline-flex;
     align-items: center;
     gap: 3px;
@@ -132,13 +132,13 @@ html .sdrn-npc-root.sdrn-npc-root {
     height: 24px;
     box-sizing: border-box;
 
-    .sdrn-prof-lbl {
+    .srdn-prof-lbl {
       font-size: 9px;
       font-weight: 700;
       color: #b8923a;
     }
 
-    .sdrn-prof-input {
+    .srdn-prof-input {
       width: 24px !important;
       background: transparent !important;
       border: none !important;
@@ -154,7 +154,7 @@ html .sdrn-npc-root.sdrn-npc-root {
     }
   }
 
-  .sdrn-npc-cr-medallion {
+  .srdn-npc-cr-medallion {
     width: 34px;
     height: 36px;
     background: #1a1612;
@@ -169,19 +169,19 @@ html .sdrn-npc-root.sdrn-npc-root {
     padding: 1px 0;
     box-sizing: border-box;
 
-    .sdrn-cr-lbl {
+    .srdn-cr-lbl {
       font-size: 7px;
       font-weight: 800;
       color: #b8923a;
       line-height: 1;
     }
 
-    .sdrn-cr-input {
+    .srdn-cr-input {
       width: 28px !important;
       background: transparent !important;
       border: none !important;
       color: #ffd276 !important;
-      font-family: var(--sdrn-font-display, 'Cinzel', Georgia, serif) !important;
+      font-family: var(--srdn-font-display, 'Cinzel', Georgia, serif) !important;
       font-size: 14px !important;
       font-weight: 900 !important;
       text-align: center !important;
@@ -195,7 +195,7 @@ html .sdrn-npc-root.sdrn-npc-root {
   }
 
   // Linha 2: Metadados (Tamanho, Tipo, Alinhamento)
-  .sdrn-npc-meta-row {
+  .srdn-npc-meta-row {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -203,15 +203,15 @@ html .sdrn-npc-root.sdrn-npc-root {
     min-height: 22px;
   }
 
-  .sdrn-npc-meta-sub {
+  .srdn-npc-meta-sub {
     display: flex;
     align-items: center;
     gap: 6px;
     font-size: 11px;
-    color: var(--sdrn-text-muted, #94a3b8);
+    color: var(--srdn-text-muted, #94a3b8);
   }
 
-  .sdrn-npc-size-select {
+  .srdn-npc-size-select {
     height: 24px !important;
     min-height: 24px !important;
     line-height: 22px !important;
@@ -239,7 +239,7 @@ html .sdrn-npc-root.sdrn-npc-root {
     }
   }
 
-  .sdrn-npc-meta-field {
+  .srdn-npc-meta-field {
     background: transparent !important;
     border: none !important;
     border-bottom: 1px dashed rgba(255, 255, 255, 0.25) !important;
@@ -250,20 +250,20 @@ html .sdrn-npc-root.sdrn-npc-root {
     max-width: 110px;
   }
 
-  .sdrn-meta-dot {
+  .srdn-meta-dot {
     color: rgba(201, 161, 90, 0.5);
     font-size: 9px;
   }
 
   // Linha 3: Ribbon dos 6 Atributos D&D
-  .sdrn-npc-abilities-ribbon {
+  .srdn-npc-abilities-ribbon {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 5px;
     width: 100%;
   }
 
-  .sdrn-ability-pill-card {
+  .srdn-ability-pill-card {
     display: flex !important;
     flex-direction: column;
     align-items: center;
@@ -284,15 +284,15 @@ html .sdrn-npc-root.sdrn-npc-root {
     }
   }
 
-  .sdrn-ability-pill-abbr {
+  .srdn-ability-pill-abbr {
     font-size: 9px;
     font-weight: 800;
-    color: var(--sdrn-gold, #c99738);
+    color: var(--srdn-gold, #c99738);
     letter-spacing: 0.5px;
     text-transform: uppercase;
   }
 
-  .sdrn-ability-pill-mod {
+  .srdn-ability-pill-mod {
     width: 100% !important;
     padding: 0 !important;
     border: none !important;
@@ -309,13 +309,13 @@ html .sdrn-npc-root.sdrn-npc-root {
     }
   }
 
-  .sdrn-ability-pill-score-wrap {
+  .srdn-ability-pill-score-wrap {
     width: 100%;
     display: flex;
     justify-content: center;
   }
 
-  .sdrn-ability-pill-score {
+  .srdn-ability-pill-score {
     width: 26px !important;
     background: rgba(0, 0, 0, 0.4) !important;
     border: 1px solid rgba(255, 255, 255, 0.1) !important;
@@ -331,7 +331,7 @@ html .sdrn-npc-root.sdrn-npc-root {
     appearance: textfield;
   }
 
-  .sdrn-save-shield {
+  .srdn-save-shield {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -355,25 +355,25 @@ html .sdrn-npc-root.sdrn-npc-root {
     &.is-prof {
       border-color: #c99738 !important;
       color: #ffd276 !important;
-      .sdrn-save-disc {
+      .srdn-save-disc {
         background: #c99738 !important;
       }
     }
   }
 
-  .sdrn-save-disc {
+  .srdn-save-disc {
     width: 5px;
     height: 5px;
     border-radius: 50%;
     border: 1px solid #c99738;
   }
 
-  .sdrn-save-val {
+  .srdn-save-val {
     font-weight: 800;
   }
 
   // Linha 4: Cartão de Resumo de Criatura
-  .sdrn-npc-summary-card {
+  .srdn-npc-summary-card {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -384,7 +384,7 @@ html .sdrn-npc-root.sdrn-npc-root {
     margin-top: 2px;
   }
 
-  .sdrn-summary-badges {
+  .srdn-summary-badges {
     display: flex;
     align-items: center;
     gap: 6px;
@@ -392,15 +392,15 @@ html .sdrn-npc-root.sdrn-npc-root {
     color: #cbd5e1;
   }
 
-  .sdrn-summary-icon {
-    color: var(--sdrn-gold, #c99738);
+  .srdn-summary-icon {
+    color: var(--srdn-gold, #c99738);
     font-size: 12px;
   }
 
-  .sdrn-summary-cr-pill {
+  .srdn-summary-cr-pill {
     font-size: 9px;
     font-weight: 800;
-    color: var(--sdrn-gold, #c99738);
+    color: var(--srdn-gold, #c99738);
     text-transform: uppercase;
     background: rgba(201, 161, 90, 0.15);
     padding: 1px 6px;

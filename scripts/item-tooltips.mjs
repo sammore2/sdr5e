@@ -9,23 +9,23 @@ const localize = (key, fallback = '') => {
 };
 
 const TYPE_KEYS = {
-  weapon: 'SDR5E.Shop.CatWeapon',
-  armor: 'SDR5E.Shop.CatArmor',
-  consumable: 'SDR5E.Shop.CatConsumable',
-  tool: 'SDR5E.Shop.CatTool',
-  item: 'SDR5E.Shop.CatItem',
-  container: 'SDR5E.Shop.CatContainer',
-  loot: 'SDR5E.Shop.CatLoot',
+  weapon: 'SRD5E.Shop.CatWeapon',
+  armor: 'SRD5E.Shop.CatArmor',
+  consumable: 'SRD5E.Shop.CatConsumable',
+  tool: 'SRD5E.Shop.CatTool',
+  item: 'SRD5E.Shop.CatItem',
+  container: 'SRD5E.Shop.CatContainer',
+  loot: 'SRD5E.Shop.CatLoot',
 };
 
 const formatPrice = (price) => {
   if (!price || typeof price !== 'object') return '';
   const parts = [
     ['pp', 'PP'],
-    ['gp', localize('SDR5E.Shop.CoinGp', 'GP')],
+    ['gp', localize('SRD5E.Shop.CoinGp', 'GP')],
     ['ep', 'EP'],
-    ['sp', localize('SDR5E.Shop.CoinSp', 'SP')],
-    ['cp', localize('SDR5E.Shop.CoinCp', 'CP')],
+    ['sp', localize('SRD5E.Shop.CoinSp', 'SP')],
+    ['cp', localize('SRD5E.Shop.CoinCp', 'CP')],
   ]
     .filter(([k]) => Number(price[k]) > 0)
     .map(([k, label]) => `${Math.floor(Number(price[k]))} ${label}`);
@@ -52,18 +52,18 @@ const formatDescription = (raw) => {
 export function renderItemTooltipCard({ name, imgUrl, typeLabel, rarity, weight, price, magical, description }) {
   if (!name) return null;
   const imgHtml = imgUrl
-    ? `<img class="sdrn-shop-tip__img" src="${escapeHtml(imgUrl)}" alt="" />`
-    : '<i class="sdrn-shop-tip__img fas fa-box"></i>';
+    ? `<img class="srdn-shop-tip__img" src="${escapeHtml(imgUrl)}" alt="" />`
+    : '<i class="srdn-shop-tip__img fas fa-box"></i>';
   const rarityKey = String(rarity || '').trim().toLowerCase().replace(/\s+/g, '-');
   const meta = [typeLabel, rarity, weight > 0 ? `${weight} lb.` : '', price].filter(Boolean);
   const metaHtml = meta.map((part) => `<span>${escapeHtml(part)}</span>`).join('');
   const { html: formattedDesc, length } = formatDescription(description);
   const sizeClass = length > 1000 ? ' is-columns' : length > 450 ? ' is-wide' : '';
-  const descHtml = formattedDesc ? `<div class="sdrn-shop-tip__desc">${formattedDesc}</div>` : '';
-  return `<div class="sdrn-shop-tip${magical ? ' is-magical' : ''}${sizeClass}"${rarityKey ? ` data-rarity="${escapeHtml(rarityKey)}"` : ''}>`
-    + `<div class="sdrn-shop-tip__head">${imgHtml}<div class="sdrn-shop-tip__title-wrap">`
-    + `<div class="sdrn-shop-tip__title">${escapeHtml(name)}</div>`
-    + (metaHtml ? `<div class="sdrn-shop-tip__meta">${metaHtml}</div>` : '')
+  const descHtml = formattedDesc ? `<div class="srdn-shop-tip__desc">${formattedDesc}</div>` : '';
+  return `<div class="srdn-shop-tip${magical ? ' is-magical' : ''}${sizeClass}"${rarityKey ? ` data-rarity="${escapeHtml(rarityKey)}"` : ''}>`
+    + `<div class="srdn-shop-tip__head">${imgHtml}<div class="srdn-shop-tip__title-wrap">`
+    + `<div class="srdn-shop-tip__title">${escapeHtml(name)}</div>`
+    + (metaHtml ? `<div class="srdn-shop-tip__meta">${metaHtml}</div>` : '')
     + `</div></div>${descHtml}</div>`;
 }
 
@@ -89,7 +89,7 @@ export function registerItemTooltips() {
   if (registered || typeof window === 'undefined' || !window.Loom?.tooltips?.register) return;
   registered = true;
 
-  window.Loom.tooltips.register('sdr5e-card', async ({ el }) => {
+  window.Loom.tooltips.register('srd5e-card', async ({ el }) => {
     const id = el?.dataset?.tooltipId;
     if (!id) return null;
     try {
@@ -113,11 +113,11 @@ export function registerItemTooltips() {
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
     const anchor = target.closest(
-      '[data-action="open-item"][data-id], .sdrn-item-row[data-drag-item-id], .cp-entry-row, [data-drag="true"][data-item-id], [data-entity-type="item"][data-id]'
+      '[data-action="open-item"][data-id], .srdn-item-row[data-drag-item-id], .cp-entry-row, [data-drag="true"][data-item-id], [data-entity-type="item"][data-id]'
     );
     if (!anchor || anchor.dataset.tooltipType) return;
     if (
-      anchor.matches('.sdrn-item-row')
+      anchor.matches('.srdn-item-row')
       && target.closest('button:not([data-action="open-item"]), input, select')
     ) return;
 
@@ -128,7 +128,7 @@ export function registerItemTooltips() {
 
     const id = anchor.dataset.entryId ?? anchor.dataset.itemId ?? anchor.dataset.dragItemId ?? anchor.dataset.id;
     if (!id) return;
-    anchor.dataset.tooltipType = 'sdr5e-card';
+    anchor.dataset.tooltipType = 'srd5e-card';
     anchor.dataset.tooltipId = id;
     if (source) {
       anchor.dataset.tooltipSource = source;

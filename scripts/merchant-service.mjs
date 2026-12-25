@@ -7,12 +7,12 @@
 // and the buyer is always that actor, so a player can only spend their own character's money.
 import { api, LoomHooks } from '/_loom/sdk/index.js';
 import {
-  MERCHANT_ITEM_TYPES, merchantConfig, planPurchase, planSale, unitBuyCp, unitSellCp, formatCp,
+  MERCHANT_ITEM_TYPES, merchantConfig, planPurchase, planSale, moneyOf, moneyPatch, unitBuyCp, unitSellCp, formatCp,
 } from './merchant.mjs';
 
 const RESPONSE_TIMEOUT_MS = 15000;
 const localize = (key) => window.Loom?.i18n?.localize?.(key) || key;
-const coinLabels = () => ({ gp: localize('SDR5E.Shop.CoinGp'), sp: localize('SDR5E.Shop.CoinSp'), cp: localize('SDR5E.Shop.CoinCp') });
+const coinLabels = () => ({ gp: localize('SRD5E.Shop.CoinGp'), sp: localize('SRD5E.Shop.CoinSp'), cp: localize('SRD5E.Shop.CoinCp') });
 const dataOf = (item) => item?.system || item?.data || {};
 const parse = (value) => (typeof value === 'string' ? (() => { try { return JSON.parse(value); } catch { return {}; } })() : (value || {}));
 
@@ -78,7 +78,7 @@ async function runSteps(steps) {
   }
 }
 
-const putCurrency = (actor, currency) => api.put(`/actors/${actor.id}`, { systemData: { currency } });
+const putCurrency = (actor, currency) => api.put(`/actors/${actor.id}`, { systemData: moneyPatch(actor, currency) });
 const putQuantity = (item, quantity) => api.put(`/items/${item.id}`, { data: { ...dataOf(item), quantity } });
 
 async function executePurchase(merchant, buyer, request) {
@@ -87,8 +87,8 @@ async function executePurchase(merchant, buyer, request) {
   const { item } = plan;
   let created = null;
   await runSteps([
-    { run: () => putCurrency(buyer, plan.buyerCurrency), undo: () => putCurrency(buyer, buyer.systemData.currency) },
-    { run: () => putCurrency(merchant, plan.merchantCurrency), undo: () => putCurrency(merchant, merchant.systemData.currency) },
+    { run: () => putCurrency(buyer, plan.buyerCurrency), undo: () => putCurrency(buyer, moneyOf(buyer)) },
+    { run: () => putCurrency(merchant, plan.merchantCurrency), undo: () => putCurrency(merchant, moneyOf(merchant)) },
     { run: () => putQuantity(item, plan.stockQuantity), undo: () => putQuantity(item, dataOf(item).quantity) },
     plan.buyerStack
       ? { run: () => putQuantity(plan.buyerStack, (Number(dataOf(plan.buyerStack).quantity) || 1) + plan.quantity) }
@@ -101,7 +101,7 @@ async function executePurchase(merchant, buyer, request) {
         },
       },
   ]);
-  await postTradeCard(merchant, 'SDR5E.Shop.BoughtCard', { actor: buyer.name, item: item.name, quantity: plan.quantity, price: formatCp(plan.cost, coinLabels()) });
+  await postTradeCard(merchant, 'SRD5E.Shop.BoughtCard', { actor: buyer.name, item: item.name, quantity: plan.quantity, price: formatCp(plan.cost, coinLabels()) });
   return { ok: true, createdId: created?.id || null, cost: plan.cost };
 }
 
@@ -110,8 +110,8 @@ async function executeSale(merchant, seller, request) {
   if (!plan.ok) return plan;
   const { item } = plan;
   await runSteps([
-    { run: () => putCurrency(merchant, plan.merchantCurrency), undo: () => putCurrency(merchant, merchant.systemData.currency) },
-    { run: () => putCurrency(seller, plan.sellerCurrency), undo: () => putCurrency(seller, seller.systemData.currency) },
+    { run: () => putCurrency(merchant, plan.merchantCurrency), undo: () => putCurrency(merchant, moneyOf(merchant)) },
+    { run: () => putCurrency(seller, plan.sellerCurrency), undo: () => putCurrency(seller, moneyOf(seller)) },
     plan.merchantStack
       ? { run: () => putQuantity(plan.merchantStack, (Number(dataOf(plan.merchantStack).quantity) || 0) + plan.quantity),
         undo: () => putQuantity(plan.merchantStack, dataOf(plan.merchantStack).quantity) }
@@ -123,7 +123,7 @@ async function executeSale(merchant, seller, request) {
       ? { run: () => putQuantity(item, plan.sellerQuantity) }
       : { run: () => api.delete(`/items/${item.id}`) },
   ]);
-  await postTradeCard(merchant, 'SDR5E.Shop.SoldCard', { actor: seller.name, item: item.name, quantity: plan.quantity, price: formatCp(plan.cost, coinLabels()) });
+  await postTradeCard(merchant, 'SRD5E.Shop.SoldCard', { actor: seller.name, item: item.name, quantity: plan.quantity, price: formatCp(plan.cost, coinLabels()) });
   return { ok: true, cost: plan.cost };
 }
 
@@ -199,9 +199,9 @@ const merchantList = () => {
 /** Opens the shop window of a merchant. */
 export async function openShop(merchantId, merchantName = '') {
   if (!merchantId) return;
-  const { Sdr5eShopWindow } = await import('./shop-window.mjs');
+  const { Srd5eShopWindow } = await import('./shop-window.mjs');
   const { windowManager } = await import('/_loom/sdk/index.js');
-  void windowManager.open(`sdr5e-shop-${merchantId}`, Sdr5eShopWindow, { merchantId, merchantName });
+  void windowManager.open(`srd5e-shop-${merchantId}`, Srd5eShopWindow, { merchantId, merchantName });
 }
 
 /** Floats a clickable purse over every merchant's token, in 2D and 3D, for everyone. */
@@ -212,7 +212,7 @@ function syncMerchantMarkers() {
   for (const id of markedIds) if (!list.some((entry) => entry.id === id)) markers.set(MARKER_KEY, id, null);
   for (const entry of list) {
     markers.set(MARKER_KEY, entry.id, {
-      glyph: '💰', color: '#f0d59e', title: `${localize('SDR5E.Shop.Title')}: ${entry.name || ''}`,
+      glyph: '💰', color: '#f0d59e', title: `${localize('SRD5E.Shop.Title')}: ${entry.name || ''}`,
       onClick: () => void openShop(entry.id, entry.name),
     });
   }
@@ -231,12 +231,12 @@ export async function setMerchantListed(actor, enabled) {
 /** GM: posts a card with an "Open shop" button every player can click. */
 export async function announceShop(merchant) {
   const name = String(merchant?.name || '').replace(/[<>&"]/g, '');
-  const button = `<div class="activation-card-buttons"><button type="button" class="sdr5e-apply-dmg-btn" data-srd5e-action="open-shop" data-merchant-id="${merchant.id}" data-merchant-name="${name}"><i class="fas fa-store"></i> ${localize('SDR5E.Shop.OpenShop')}</button></div>`;
+  const button = `<div class="activation-card-buttons"><button type="button" class="srd5e-apply-dmg-btn" data-srd5e-action="open-shop" data-merchant-id="${merchant.id}" data-merchant-name="${name}"><i class="fas fa-store"></i> ${localize('SRD5E.Shop.OpenShop')}</button></div>`;
   await window.Loom?.chat?.post?.({
     speaker: window.Loom.chat.author?.({ actor: merchant }) || { alias: name },
     content: '',
-    flags: { srd5e: { name: localize('SDR5E.Shop.AnnounceTitle'), isItemCard: true,
-      description: `<p>${localize('SDR5E.Shop.AnnounceText').replace('{name}', name)}</p>${button}` } },
+    flags: { srd5e: { name: localize('SRD5E.Shop.AnnounceTitle'), isItemCard: true,
+      description: `<p>${localize('SRD5E.Shop.AnnounceText').replace('{name}', name)}</p>${button}` } },
   });
 }
 

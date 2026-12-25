@@ -60,31 +60,31 @@ export function readyActionView(speed, value = [], localize = (key) => key) {
     ...record,
     index,
     description: record.responseType === 'action'
-      ? localize('SDR5E.ReadyAction.ActionRecord').replace('{trigger}', record.trigger).replace('{response}', record.response)
+      ? localize('SRD5E.ReadyAction.ActionRecord').replace('{trigger}', record.trigger).replace('{response}', record.response)
       : record.responseType === 'spell'
-        ? localize('SDR5E.ReadyAction.SpellRecord').replace('{trigger}', record.trigger).replace('{spell}', record.spellName)
-        : localize('SDR5E.ReadyAction.MovementRecord').replace('{trigger}', record.trigger).replace('{distance}', String(record.distance)),
+        ? localize('SRD5E.ReadyAction.SpellRecord').replace('{trigger}', record.trigger).replace('{spell}', record.spellName)
+        : localize('SRD5E.ReadyAction.MovementRecord').replace('{trigger}', record.trigger).replace('{distance}', String(record.distance)),
   }));
   return {
     speed: Number(speed) || 0,
     records,
     canRecord: records.length === 0,
-    title: localize('SDR5E.ReadyAction.Title'),
-    note: localize('SDR5E.ReadyAction.Note'),
-    spellNote: localize('SDR5E.ReadyAction.SpellManualNote'),
-    triggerLabel: localize('SDR5E.ReadyAction.Trigger'),
-    responseTypeLabel: localize('SDR5E.ReadyAction.ResponseType'),
-    responseActionLabel: localize('SDR5E.ReadyAction.ResponseAction'),
-    spellNameLabel: localize('SDR5E.ReadyAction.SpellName'),
-    responseMovementLabel: localize('SDR5E.ReadyAction.ResponseMovement'),
-    distanceLabel: localize('SDR5E.ReadyAction.Distance'),
-    recordLabel: localize('SDR5E.ReadyAction.Record'),
-    removeLabel: localize('SDR5E.ReadyAction.Remove'),
-    clearLabel: localize('SDR5E.ReadyAction.Clear'),
+    title: localize('SRD5E.ReadyAction.Title'),
+    note: localize('SRD5E.ReadyAction.Note'),
+    spellNote: localize('SRD5E.ReadyAction.SpellManualNote'),
+    triggerLabel: localize('SRD5E.ReadyAction.Trigger'),
+    responseTypeLabel: localize('SRD5E.ReadyAction.ResponseType'),
+    responseActionLabel: localize('SRD5E.ReadyAction.ResponseAction'),
+    spellNameLabel: localize('SRD5E.ReadyAction.SpellName'),
+    responseMovementLabel: localize('SRD5E.ReadyAction.ResponseMovement'),
+    distanceLabel: localize('SRD5E.ReadyAction.Distance'),
+    recordLabel: localize('SRD5E.ReadyAction.Record'),
+    removeLabel: localize('SRD5E.ReadyAction.Remove'),
+    clearLabel: localize('SRD5E.ReadyAction.Clear'),
     responseOptions: [
-      { value: 'action', label: localize('SDR5E.ReadyAction.Action') },
-      { value: 'movement', label: localize('SDR5E.ReadyAction.Movement') },
-      { value: 'spell', label: localize('SDR5E.ReadyAction.Spell') },
+      { value: 'action', label: localize('SRD5E.ReadyAction.Action') },
+      { value: 'movement', label: localize('SRD5E.ReadyAction.Movement') },
+      { value: 'spell', label: localize('SRD5E.ReadyAction.Spell') },
     ],
   };
 }

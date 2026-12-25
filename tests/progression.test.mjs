@@ -27,22 +27,34 @@ import { CORE_ACTION_FIXED_DC, CORE_ACTION_SKILL_OPTIONS, coreActionActivityView
 import { addConcentrationSaveAttempt, concentrationSaveDc, pendingConcentrationSaveAttempts, replaceConcentrationSaveAttempt, restoreConcentrationSaveAttempt as restoreConcentrationAttempt, resolveConcentrationAfterConditionUpdate, resolveConcentrationAfterDamage, resolveConcentrationEnd, resolveConcentrationSaveRoll } from '../scripts/concentration-mechanics.mjs';
 import { reconcileUnconsciousMarkers } from '../scripts/unconscious-condition-mechanics.mjs';
 import { resolveArcaneRecovery } from '../scripts/arcane-recovery.mjs';
-import { jackOfAllTradesSkillBonus, unarmoredDefenseBaseAC } from '../scripts/class-feature-mechanics.mjs';
+import { applyClassCapstoneAbilityScores, jackOfAllTradesSkillBonus, unarmoredDefenseBaseAC } from '../scripts/class-feature-mechanics.mjs';
 import { resolveWizardScholarChoice, WIZARD_SCHOLAR_SKILLS } from '../scripts/wizard-scholar.mjs';
 import { canUseWizardSignatureSpell, resetWizardSignatureSpellUses, resolveWizardMemorizeSpellChoice, resolveWizardSignatureSpellChoices, resolveWizardSpellMasteryChoices, resolveWizardSpellMasteryReplacement, wizardSpellCastOptions } from '../scripts/wizard-spell-mechanics.mjs';
 import { createClassLevelUpJournal, createWizardLevelUpJournal } from '../scripts/wizard-levelup-journal.mjs';
-import { resolveWeaponMasteryAttack, resolveWeaponMasteryChoices, resolveWeaponMasteryFeatureData, resolveWeaponMasteryReplacement, SRD_WEAPON_MASTERY_OPTIONS, weaponMasteryCountAtLevel, weaponMasteryForAttack, weaponMasteryRestCandidates, weaponMasterySaveDC, weaponMasteryToppleAction, weaponMasteryGrazeAction, weaponMasteryPushAction, weaponMasteryPushTargetSizeEligible, weaponMasterySapAction, weaponMasteryVexAction, weaponMasterySlowAction, weaponMasterySlowDamageRequest, weaponMasteryCleaveAction, weaponMasteryCleaveTurnAvailable, weaponMasteryDamageAbilityModifier } from '../scripts/weapon-mastery.mjs';
+import { resolveWeaponMasteryAttack, resolveWeaponMasteryChoices, resolveWeaponMasteryFeatureData, resolveWeaponMasteryReplacement, SRD_WEAPON_MASTERY_OPTIONS, weaponMasteryCountAtLevel, weaponMasteryDefinitionForItem, weaponMasteryForAttack, weaponMasteryRestCandidates, weaponMasterySaveDC, weaponMasteryToppleAction, weaponMasteryGrazeAction, weaponMasteryPushAction, weaponMasteryPushTargetSizeEligible, weaponMasterySapAction, weaponMasteryVexAction, weaponMasterySlowAction, weaponMasterySlowDamageRequest, weaponMasteryCleaveAction, weaponMasteryCleaveTurnAvailable, weaponMasteryDamageAbilityModifier } from '../scripts/weapon-mastery.mjs';
 import { clericDivineOrderSkillBonus, resolveClericDivineOrderChoice } from '../scripts/divine-order.mjs';
 import { bardicInspirationDieAtLevel, bardicInspirationUses, resolveSuperiorInspirationRecovery, superiorInspirationUsesAfterInitiative, syncBardicInspiration } from '../scripts/bardic-inspiration.mjs';
 import { resolveBardExpertiseProgression, resolveExpertiseChoices } from '../scripts/expertise-mechanics.mjs';
 import { rangerFavoredEnemyUsesAtLevel, resolveRangerFavoredEnemySpell, syncRangerFavoredEnemyUses } from '../scripts/ranger-favored-enemy.mjs';
+import { syncTirelessUses, tirelessTemporaryHitPoints, tirelessUses } from '../scripts/ranger-feature-mechanics.mjs';
 import { monkFocusPointsAtLevel, syncMonkFocusUses } from '../scripts/monk-focus.mjs';
+import { resolveSneakAttackEligibility, sneakAttackDiceAtLevel } from '../scripts/sneak-attack.mjs';
+import { hasRemarkableAthlete, indomitableRerollPlan, remarkableAthleteStrengthAthleticsApplies, survivorDeathSaveResult, survivorHeroicRallyAmount } from '../scripts/fighter-feature-mechanics.mjs';
+import { recklessAttackAdvantage, recklessAttackEligible, recklessAttackTurnMatches, recklessDefenseAdvantage, recklessDefenseWindowOpen } from '../scripts/reckless-attack.mjs';
+import { fighterFeatureUsesAtLevel, syncedFighterFeatureUses } from '../scripts/class-feature-mechanics.mjs';
+import { resolveLayOnHandsPoisonRemoval, resolveLayOnHandsSpend, syncLayOnHandsPool } from '../scripts/lay-on-hands.mjs';
+import { hasEmpoweredStrikes, resolveUnarmedStrikeDamageType } from '../scripts/empowered-strikes.mjs';
+import { flurryOfBlowsStrikeCount, hasMonkFeature, martialArtsDieAtLevel, monkBonusActionPlan, resolvePerfectFocusRecovery, selfRestorationConditions, selectSelfRestorationCondition, selfRestorationTurnMatches, SUPERIOR_DEFENSE_RESISTANCES, superiorDefenseActive, syncWholenessUses, uncannyMetabolismAvailable, wholenessOfBodyHealing } from '../scripts/monk-feature-mechanics.mjs';
+import { isSorceryPointsResourceLabel, resolveSorcerousRestoration, syncSorceryPoints } from '../scripts/sorcerous-restoration.mjs';
+import { resolveMagicalCunning } from '../scripts/magical-cunning.mjs';
+import { frenzyDamageDice } from '../scripts/frenzy.mjs';
+import { divineStrikeState, improvedPotentSpellcastingTempHp, potentSpellcastingBonus, primalStrikeState, resolveDivineStrike, resolvePrimalStrike } from '../scripts/druid-primal-strike.mjs';
 import { advanceCombatEffectRecords, appendCombatEffectRecord, clearAllCombatEffectRecords, clearCombatEffectRecords, combatEffectContextForActor, combatEffectOwnerCastId, combatEffectRecordsForActiveCombat, combatEffectsForAttack, combatSpeedPenaltyFeet, consumeCombatEffectRecords, createCombatEffectRecord } from '../scripts/combat-effects.mjs';
 
 const fullCompendiumDescriptions = (() => {
   const db = new DatabaseSync(fileURLToPath(new URL('../packs/journal.sqlite', import.meta.url)), { readOnly: true });
   try {
-    const row = db.prepare("SELECT data FROM entries WHERE name = 'SDR5E — Complete Compendium Texts'").get();
+    const row = db.prepare("SELECT data FROM entries WHERE name = 'SRD5E — Complete Compendium Texts'").get();
     return new Map((JSON.parse(row?.data || '{}').pages || []).map((page) => [page.name, page.content]));
   } finally {
     db.close();
@@ -75,6 +87,83 @@ test("Monk's Focus pool follows Monk levels and recovers on a Short or Long Rest
   assert.equal(restoredFeatureUses(pool, 'long'), 2);
 });
 
+test('Second Wind uses scale at Fighter levels 1, 4 and 10 and preserve spent uses on level-up', () => {
+  assert.deepEqual([0, 1, 3, 4, 9, 10, 20].map((level) => fighterFeatureUsesAtLevel('second-wind', level)), [0, 2, 2, 3, 3, 4, 4]);
+  assert.deepEqual(syncedFighterFeatureUses({ classIdentifier: 'fighter', identifier: 'second-wind', uses: { max: 2, value: 1 } }, 4), {
+    max: 3, value: 2,
+  });
+});
+
+test('Lay on Hands pool scales by Paladin level, preserves spent points, and costs five per removed condition', () => {
+  assert.deepEqual(syncLayOnHandsPool({}, 3), { max: 15, value: 15, recovery: 'lr' });
+  assert.deepEqual(syncLayOnHandsPool({ max: 10, value: 4 }, 3), { max: 15, value: 9, recovery: 'lr' });
+  assert.deepEqual(resolveLayOnHandsSpend(12, { healing: 7, removeConditions: ['poisoned'] }), {
+    valid: true, healing: 7, removedConditions: ['poisoned'], spent: 12, remaining: 0,
+  });
+  assert.deepEqual(resolveLayOnHandsSpend(9, { healing: 5, removeConditions: ['poisoned'] }), {
+    valid: false, reason: 'insufficient-pool', available: 9,
+  });
+  assert.deepEqual(resolveLayOnHandsPoisonRemoval(5, true), {
+    valid: true, healing: 0, removedConditions: ['poisoned'], spent: 5, remaining: 0,
+  });
+});
+
+test('Monk bonus-action plans separate free actions, Focus costs, and Heightened Focus benefits', () => {
+  const monkItems = [
+    { type: 'class', system: { classIdentifier: 'monk', levels: 10 } },
+    ...['patient-defense', 'step-of-the-wind', 'heightened-focus'].map((identifier) => ({
+      type: 'feature', system: { classIdentifier: 'monk', identifier },
+    })),
+  ];
+  assert.deepEqual(monkBonusActionPlan('patient-defense', false, monkItems), {
+    valid: true, actions: ['disengage'], focusCost: 0, temporaryHitPoints: null,
+  });
+  assert.deepEqual(monkBonusActionPlan('patient-defense', true, monkItems), {
+    valid: true, actions: ['disengage', 'dodge'], focusCost: 1, temporaryHitPoints: '2d8',
+  });
+  assert.deepEqual(monkBonusActionPlan('step-of-the-wind', false, monkItems), {
+    valid: true, actions: ['dash'], focusCost: 0, jumpDistanceMultiplier: 1, canMoveCompanion: true,
+  });
+  assert.deepEqual(monkBonusActionPlan('step-of-the-wind', true, monkItems), {
+    valid: true, actions: ['disengage', 'dash'], focusCost: 1, jumpDistanceMultiplier: 2, canMoveCompanion: true,
+  });
+  assert.equal(monkBonusActionPlan('patient-defense', true, [
+    { type: 'class', system: { classIdentifier: 'monk', levels: 5 } },
+    { type: 'feature', system: { classIdentifier: 'monk', identifier: 'patient-defense' } },
+  ]).temporaryHitPoints, null);
+});
+
+test('Superior Defense grants every resistance except Force until time expires or Incapacitated applies', () => {
+  const state = { active: true, expiresAt: 10_000 };
+  assert.equal(superiorDefenseActive(state, [], 9_999), true);
+  assert.equal(superiorDefenseActive(state, [], 10_000), false);
+  assert.equal(superiorDefenseActive(state, ['stunned'], 9_000), false);
+  assert.equal(SUPERIOR_DEFENSE_RESISTANCES.includes('force'), false);
+  assert.equal(SUPERIOR_DEFENSE_RESISTANCES.length, 12);
+});
+
+test('Monk Self-Restoration clears only Charmed, Frightened and Poisoned conditions', () => {
+  assert.deepEqual(selfRestorationConditions(['poisoned', 'charmed', 'grappled', 'frightened', 'Poisoned']), [
+    'poisoned', 'charmed', 'frightened',
+  ]);
+  assert.deepEqual(selfRestorationConditions(['stunned', 'unconscious']), []);
+  assert.equal(selectSelfRestorationCondition(['poisoned']), 'poisoned');
+  assert.equal(selectSelfRestorationCondition(['poisoned', 'charmed']), null);
+  assert.equal(selectSelfRestorationCondition(['poisoned', 'charmed'], 'charmed'), 'charmed');
+  assert.equal(selectSelfRestorationCondition(['poisoned', 'charmed'], 'grappled'), null);
+  const turn = { combatId: 'combat-1', round: 3, castId: 'cast-1' };
+  assert.equal(selfRestorationTurnMatches(turn, turn), true);
+  assert.equal(selfRestorationTurnMatches(turn, { ...turn, round: 4 }), false);
+});
+
+test('Perfect Focus restores Focus to 4 at Initiative unless Uncanny Metabolism was used', () => {
+  assert.deepEqual(resolvePerfectFocusRecovery({ monkLevel: 15, hasFeature: true, focusValue: 2, maxFocus: 15 }), {
+    eligible: true, current: 2, restored: 2, value: 4,
+  });
+  assert.equal(resolvePerfectFocusRecovery({ monkLevel: 15, hasFeature: true, focusValue: 4, maxFocus: 15 }).eligible, false);
+  assert.equal(resolvePerfectFocusRecovery({ monkLevel: 15, hasFeature: true, focusValue: 2, maxFocus: 15, usedUncannyMetabolism: true }).eligible, false);
+});
+
 test("Monk's level-2 feature pack now uses the SRD 5.2 Focus and Uncanny Metabolism records", () => {
   const db = new DatabaseSync('packs/features.sqlite', { readOnly: true });
   try {
@@ -87,6 +176,7 @@ test("Monk's level-2 feature pack now uses the SRD 5.2 Focus and Uncanny Metabol
     assert.equal(byId.get('monks-focus')?.data.source, 'SRD 5.2 (CC-BY-4.0)');
     assert.deepEqual(byId.get('monks-focus')?.data.uses, { value: 2, max: 2, recovery: 'sr' });
     assert.equal(byId.get('uncanny-metabolism')?.data.uses.recovery, 'lr');
+    assert.equal(byId.get('uncanny-metabolism')?.data.mechanicsSupport.status, 'assisted');
     for (const identifier of ['flurry-of-blows', 'patient-defense', 'step-of-the-wind']) {
       assert.equal(byId.get(identifier)?.data.source, 'SRD 5.2 (CC-BY-4.0)');
     }
@@ -95,11 +185,15 @@ test("Monk's level-2 feature pack now uses the SRD 5.2 Focus and Uncanny Metabol
       .filter((entry) => entry.data.classIdentifier === 'monk');
     const laterNames = new Set(laterRows.map(({ name }) => name));
     for (const name of ['Deflect Attacks', 'Empowered Strikes', 'Acrobatic Movement', 'Heightened Focus',
-      'Self-Restoration', 'Deflect Energy', 'Disciplined Survivor', 'Perfect Focus', 'Superior Defense', 'Body and Mind']) {
+      'Self-Restoration', 'Deflect Energy', 'Disciplined Survivor', 'Perfect Focus', 'Superior Defense', 'Body and Mind', 'Wholeness of Body']) {
       assert.equal(laterNames.has(name), true, `${name} should be represented as a current class feature`);
       const feature = laterRows.find((entry) => entry.name === name);
       assert.equal(feature.data.source, 'SRD 5.2 (CC-BY-4.0)');
-      assert.equal(feature.data.mechanicsSupport.status, 'manual');
+      const expectedStatus = ['Disciplined Survivor', 'Self-Restoration', 'Perfect Focus'].includes(name) ? 'assisted'
+      : ['Body and Mind'].includes(name) ? 'automatic'
+        : ['Patient Defense', 'Step of the Wind'].includes(name) ? 'partial'
+          : ['Empowered Strikes', 'Wholeness of Body', 'Superior Defense'].includes(name) ? 'assisted' : 'manual';
+      assert.equal(feature.data.mechanicsSupport.status, expectedStatus);
     }
   } finally {
     db.close();
@@ -148,7 +242,9 @@ test('Bard table gaps have source-verified level records and explicit automation
     assert.deepEqual(features.get('srd52-bard-expertise-9').data.mechanicsSupport.automated,
       ['ordinary-level-up-choice', 'high-level-character-creation', 'multiclass-class-level-up']);
     assert.ok(features.get('srd52-bard-expertise-2').data.mechanicsSupport.manualNoticeKey);
-    assert.equal(features.get('srd52-bard-countercharm').data.mechanicsSupport.status, 'manual');
+    assert.equal(features.get('srd52-bard-countercharm').data.mechanicsSupport.status, 'assisted');
+    assert.deepEqual(features.get('srd52-bard-countercharm').data.mechanicsSupport.manual,
+      ['confirm-save-applies-charmed-or-frightened', 'confirm-within-30-feet-and-target-can-hear', 'reaction-use-outside-tracked-combat']);
     assert.equal(features.get('srd52-bard-superior-inspiration').data.mechanicsSupport.status, 'assisted');
     assert.equal(features.get('srd52-bard-words-of-creation').data.mechanicsSupport.status, 'manual');
     assert.ok(features.get('srd52-bard-words-of-creation').data.mechanicsSupport.manualNoticeKey);
@@ -630,8 +726,8 @@ test('Wizard level-up journal stages spell, feature, class, and actor writes wit
   assert.equal(journal.operations.at(-1).payload.systemData.details.level, 2);
   assert.equal(journal.operations.at(-1).payload.systemData.abilities.int.value, 18);
   assert.equal(actor.systemData.details.level, 1, 'building the journal does not mutate its actor snapshot');
-  assert.match(journal.operations[0].payload.data.sdr5eProgressionOperationId, /^tx-wiz-2:scholar$/);
-  assert.equal(journal.operations.at(-1).payload.flags.sdr5e.multiclassProgressionOperationId, 'tx-wiz-2:character-progression');
+  assert.match(journal.operations[0].payload.data.srd5eProgressionOperationId, /^tx-wiz-2:scholar$/);
+  assert.equal(journal.operations.at(-1).payload.flags.srd5e.multiclassProgressionOperationId, 'tx-wiz-2:character-progression');
   assert.deepEqual(journal.operations.at(-1).payload.flags.custom, { retained: true });
   assert.throws(() => createWizardLevelUpJournal({ worldId: 'world-1', actor,
     transactionId: 'tx', classItem: { id: 'class-1' }, classData: {}, actorPatch: {},
@@ -730,6 +826,24 @@ test('AC preparation applies Unarmored Defense as a base formula while preservin
   const armoredData = actor();
   prepArmorAndDA(armoredData, [barbarian, bodyArmor]);
   assert.equal(armoredData.attributes.da.value, 27, 'body armor disables Unarmored Defense and uses ordinary AC');
+});
+
+test('Sorcery Points follow the Sorcerer level without touching another resource', () => {
+  const sorcerer = (levels) => [{ type: 'class', data: { classIdentifier: 'sorcerer', levels } }];
+  const synced = (primary, items) => { const resources = { primary }; syncSorceryPoints(resources, items); return resources.primary; };
+  const empty = { value: 0, max: 0, label: 'Resource', reset: 'long' };
+  assert.deepEqual(synced(empty, sorcerer(5)), { value: 5, max: 5, label: 'Sorcery Points', reset: 'long' });
+  assert.deepEqual(synced(empty, sorcerer(1)), empty, 'Font of Magic starts at level 2');
+  const spent = { value: 2, max: 5, label: 'Pontos de Feitiçaria', reset: 'long' };
+  assert.deepEqual(synced(spent, sorcerer(5)), spent, 'spent points stay spent');
+  assert.equal(synced(spent, sorcerer(6)).value, 3, 'a new level adds its point only');
+  const ki = { value: 1, max: 4, label: 'Ki', reset: 'short' };
+  assert.deepEqual(synced(ki, sorcerer(5)), ki);
+});
+
+test('The Club is a Light weapon and the localized Sling keeps its mastery', () => {
+  assert.ok(weaponMasteryDefinitionForItem({ data: { identifier: 'clava' } }).properties.includes('light'));
+  assert.equal(weaponMasteryDefinitionForItem({ data: { identifier: 'funda' } }).mastery, 'slow');
 });
 
 test('Arcane Recovery respects Wizard level, expended slots, and the combined-level cap', () => {
@@ -843,7 +957,8 @@ import { appendHelpRecord, createHelpRecord, helpActionView, helpProficiencyOpti
 import { composeInfluenceAdvantage, INFLUENCE_CHECK_OPTIONS, influenceFormView, resolveInfluenceAdjudication } from '../scripts/influence-mechanics.mjs';
 import { applyDamageTraits, resolveDamageConsequences } from '../scripts/damage-mechanics.mjs';
 import { CLASS_PROFICIENCIES, MULTICLASS_PROFICIENCIES, classProficiencyChoiceContext, multiclassProficiencyChoiceContext, weaponProficiencyMatches } from '../scripts/class-proficiencies.mjs';
-import { attackRollIsCritical } from '../scripts/critical-mechanics.mjs';
+import { attackRollIsCritical, fighterCriticalThreshold } from '../scripts/critical-mechanics.mjs';
+import { resolveAttackAgainstTarget } from '../scripts/attack-target-mechanics.mjs';
 const { extractClassFeatureDescriptions, formatClassFeatureTrace, traceClassFeatures } = hasSrdReference('classes.md') ? await import('../.dev/review/class-feature-coverage.mjs') : {};
 import { CURRENT_CLASS_FEATURE_IDENTITIES, isCurrentClassFeatureIdentity } from '../scripts/class-feature-source-contract.mjs';
 import { canCastSpellsDuringRage, canEnterRage, createRageCombatState, heavyArmorRageEndTriggered, incapacitatedRageEndTriggered, rageDamageBonusAtLevel, rageDamageBonusForAttack, rageResistanceTypes, rageStrengthAdvantage, rageUsesAtLevel, resolveRageCombatTurn, resolveRageExtension, restoredFeatureUses, syncRageUses } from '../scripts/rage-mechanics.mjs';
@@ -851,7 +966,7 @@ import { addDashMovementBonus, addMovementSegment, BARBARIAN_FAST_MOVEMENT_BONUS
 import { clearHeroicInspirationReroll, getHeroicInspirationReroll, inspectHeroicInspirationReroll, registerHeroicInspirationReroll, resolveHeroicInspirationReroll } from '../scripts/inspiration-mechanics.mjs';
 import { damageRollFormula } from '../scripts/damage-formula.mjs';
 import { fixedHigherLevelHitDieValue, hitDieCommitPatch, hitDieHealing, multiclassEntryHitDicePatch, multiclassLevelHitPointGain } from '../scripts/hit-die-mechanics.mjs';
-import { applyPrimalChampion, dangerSenseApplies, hasDangerSense, hasFeralInstinct, hasIndomitableMight, indomitableMightReplacement, resolveAdvantageSources } from '../scripts/class-feature-mechanics.mjs';
+import { applyPrimalChampion, dangerSenseApplies, feralInstinctPreventsSurprise, hasDangerSense, hasFeralInstinct, hasIndomitableMight, indomitableMightReplacement, resolveAdvantageSources } from '../scripts/class-feature-mechanics.mjs';
 import { composeAbilityCheckConditionModifiers, composeAttackConditionModifiers, conditionsForSingleTarget } from '../scripts/advantage-mechanics.mjs';
 import { circleLandAlwaysPreparedSpellNames, planSubclassSpellGrantReconciliation, planSubclassSpellGrantWrites, resolveCircleLandAlwaysPreparedSpells, resolveSubclassAlwaysPreparedSpells, subclassAlwaysPreparedSpellNames, subclassSpellGrantItemData } from '../scripts/subclass-spell-grants.mjs';
 
@@ -862,6 +977,87 @@ test('critical damage eligibility follows the kept natural 20 on the matching at
   assert.equal(attackRollIsCritical(attack), true);
   assert.equal(attackRollIsCritical({ ...attack, meta: { isAttack: false } }), false);
   assert.equal(attackRollIsCritical({ meta: { isAttack: true }, terms: [{ kind: 'dice', faces: 20, rolls: [19] }] }), false);
+});
+
+test('Champion Improved and Superior Critical change weapon critical range and still require a hit on 18 or 19', () => {
+  const improved = [
+    { type: 'class', system: { classIdentifier: 'fighter', levels: 3 } },
+    { type: 'feature', system: { classIdentifier: 'fighter', identifier: 'improved-critical' } },
+  ];
+  assert.equal(fighterCriticalThreshold(improved), 19);
+  const critical19 = { meta: { isAttack: true, srd5eCriticalThreshold: 19 }, total: 24,
+    terms: [{ kind: 'dice', faces: 20, rolls: [19] }] };
+  assert.equal(attackRollIsCritical(critical19), true);
+  assert.equal(resolveAttackAgainstTarget(critical19, 24).critical, true);
+  assert.equal(resolveAttackAgainstTarget({ ...critical19, total: 23 }, 24).critical, false);
+  const superior = [...improved, { type: 'class', system: { classIdentifier: 'fighter', levels: 15 } },
+    { type: 'feature', system: { classIdentifier: 'fighter', identifier: 'superior-critical' } }];
+  assert.equal(fighterCriticalThreshold(superior), 18);
+  assert.equal(attackRollIsCritical({ ...critical19, meta: { ...critical19.meta, srd5eCriticalThreshold: 18 },
+    terms: [{ kind: 'dice', faces: 20, rolls: [18] }] }), true);
+});
+
+test('Remarkable Athlete grants initiative and Strength (Athletics) advantage only', () => {
+  const feature = [{ type: 'feature', system: { classIdentifier: 'fighter', identifier: 'remarkable-athlete' } }];
+  assert.equal(hasRemarkableAthlete(feature), true);
+  assert.equal(remarkableAthleteStrengthAthleticsApplies(feature, 'athletics', 'str'), true);
+  assert.equal(remarkableAthleteStrengthAthleticsApplies(feature, 'athletics', 'dex'), false);
+  assert.equal(remarkableAthleteStrengthAthleticsApplies(feature, 'acrobatics', 'str'), false);
+});
+
+test('Primal Strike follows the selected Elemental Fury option, scales at 15, and is once per turn', () => {
+  const turn = { combatId: 'combat-d', round: 2, castId: 'cast-d' };
+  const items = [
+    { type: 'class', system: { classIdentifier: 'druid', levels: 7 } },
+    { id: 'elemental-fury', type: 'feature', system: { classIdentifier: 'druid', identifier: 'elemental-fury', selectedOption: 'primal-strike' } },
+  ];
+  const state = primalStrikeState(items);
+  assert.equal(state.dice, 1);
+  assert.deepEqual(resolvePrimalStrike({ state, hit: true, weaponAttack: true, attackTurn: turn, currentTurn: turn, damageType: 'fire' }), {
+    eligible: true, dice: 1, damageType: 'fire', reason: '',
+  });
+  assert.equal(resolvePrimalStrike({ state: { ...state, lastTurn: turn }, hit: true, weaponAttack: true,
+    attackTurn: turn, currentTurn: turn, damageType: 'cold' }).eligible, false);
+  assert.equal(resolvePrimalStrike({ state, hit: true, weaponAttack: false,
+    attackTurn: turn, currentTurn: turn, damageType: 'cold' }).eligible, false);
+  assert.equal(primalStrikeState([...items, { type: 'class', system: { classIdentifier: 'druid', levels: 15 } },
+    { type: 'feature', system: { classIdentifier: 'druid', identifier: 'improved-elemental-fury' } }]).dice, 2);
+});
+
+test('Potent Spellcasting adds Wisdom once only to the chosen Cleric or Druid cantrip', () => {
+  const cleric = [{ type: 'feature', system: { classIdentifier: 'cleric', identifier: 'blessed-strikes', selectedOption: 'potent-spellcasting' } }];
+  const druid = [{ type: 'feature', system: { classIdentifier: 'druid', identifier: 'elemental-fury', selectedOption: 'potent-spellcasting' } }];
+  assert.equal(potentSpellcastingBonus(cleric, { spellLevel: 0, sourceClassIdentifier: 'cleric' }, 4), 4);
+  assert.equal(potentSpellcastingBonus(druid, { spellLevel: 0, sourceClassIdentifier: 'druid' }, 3), 3);
+  assert.equal(potentSpellcastingBonus(cleric, { spellLevel: 0, sourceClassIdentifier: 'druid' }, 4), 0);
+  assert.equal(potentSpellcastingBonus(cleric, { spellLevel: 1, sourceClassIdentifier: 'cleric' }, 4), 0);
+  assert.equal(potentSpellcastingBonus(cleric, { spellLevel: 0, sourceClassIdentifier: 'cleric', itemCast: { name: 'wand' } }, 4), 0);
+});
+
+test('Divine Strike is once per turn, allows its two damage types, and improves to 2d8 at Cleric 14', () => {
+  const turn = { combatId: 'combat-cleric', round: 4, castId: 'cast-cleric' };
+  const items = [
+    { type: 'class', system: { classIdentifier: 'cleric', levels: 7 } },
+    { id: 'blessed-strikes', type: 'feature', system: { classIdentifier: 'cleric', identifier: 'blessed-strikes', selectedOption: 'divine-strike' } },
+  ];
+  const state = divineStrikeState(items);
+  assert.equal(state.dice, 1);
+  assert.equal(resolveDivineStrike({ state, hit: true, weaponAttack: true, attackTurn: turn, currentTurn: turn, damageType: 'radiant' }).eligible, true);
+  assert.equal(resolveDivineStrike({ state: { ...state, lastTurn: turn }, hit: true, weaponAttack: true,
+    attackTurn: turn, currentTurn: turn, damageType: 'necrotic' }).eligible, false);
+  assert.equal(divineStrikeState([...items, { type: 'class', system: { classIdentifier: 'cleric', levels: 14 } },
+    { type: 'feature', system: { classIdentifier: 'cleric', identifier: 'improved-blessed-strikes' } }]).dice, 2);
+});
+
+test('Improved Potent Spellcasting grants twice Wisdom in temporary HP only for a Cleric cantrip', () => {
+  const items = [
+    { type: 'feature', system: { classIdentifier: 'cleric', identifier: 'blessed-strikes', selectedOption: 'potent-spellcasting' } },
+    { type: 'feature', system: { classIdentifier: 'cleric', identifier: 'improved-blessed-strikes' } },
+  ];
+  assert.equal(improvedPotentSpellcastingTempHp(items, { spellLevel: 0, sourceClassIdentifier: 'cleric' }, 4), 8);
+  assert.equal(improvedPotentSpellcastingTempHp(items, { spellLevel: 1, sourceClassIdentifier: 'cleric' }, 4), 0);
+  assert.equal(improvedPotentSpellcastingTempHp(items, { spellLevel: 0, sourceClassIdentifier: 'druid' }, 4), 0);
+  assert.equal(improvedPotentSpellcastingTempHp(items.slice(1), { spellLevel: 0, sourceClassIdentifier: 'cleric' }, 4), 0);
 });
 
 test('Heroic Inspiration rerolls one supported die and recomputes kept results before accepting the new total', () => {
@@ -1007,6 +1203,10 @@ test('condition-derived d20 modifiers fail closed when fear or target context is
   assert.equal(composeAttackConditionModifiers(0, [], false, false, ['invisible']), 0, 'Invisible needs per-opponent visibility');
   assert.equal(composeAttackConditionModifiers(0, [], false, false, ['restrained']), 1);
   assert.equal(composeAttackConditionModifiers(0, [], false, false, ['blinded']), 1);
+  assert.equal(composeAttackConditionModifiers(0, [], false, false, [], 0, 0, { targetDodging: true }), -1,
+    'a Dodging target imposes disadvantage when it can see the attacker');
+  assert.equal(composeAttackConditionModifiers(1, [], false, false, [], 0, 0, { targetDodging: true }), 0,
+    'Dodge disadvantage cancels with an independent source of advantage');
   assert.equal(composeAttackConditionModifiers(0, [], false, false, [], 1), -1, 'Sap adds disadvantage before source cancellation');
   assert.equal(composeAttackConditionModifiers(1, [], false, false, [], 2), 0, 'advantage cancels any number of disadvantage sources');
   assert.equal(composeAttackConditionModifiers(-1, [], false, false, ['blinded']), 0, 'advantage and disadvantage cancel');
@@ -1040,6 +1240,10 @@ test('Barbarian Feral Instinct is gated by its granted level-7 feature identity'
   assert.equal(hasFeralInstinct([{ type: 'feature', name: 'Feral Instinct', system: { classIdentifier: 'barbarian', levelGained: 7, identifier: 'feral-instinct' } }]), true);
   assert.equal(hasFeralInstinct([{ type: 'feature', name: 'Feral Instinct', system: { classIdentifier: 'barbarian', levelGained: 6, identifier: 'feral-instinct' } }]), false);
   assert.equal(hasFeralInstinct([{ type: 'feature', name: 'Feral Instinct', system: { classIdentifier: 'ranger', levelGained: 7, identifier: 'feral-instinct' } }]), false);
+  const feral = [{ type: 'feature', name: 'Feral Instinct', system: { classIdentifier: 'barbarian', levelGained: 7, identifier: 'feral-instinct' } }];
+  assert.equal(feralInstinctPreventsSurprise(feral), true);
+  assert.equal(feralInstinctPreventsSurprise(feral, ['stunned']), false);
+  assert.equal(feralInstinctPreventsSurprise([], []), false);
   assert.equal(resolveAdvantageSources(1, 0), 1);
   assert.equal(resolveAdvantageSources(1, 1), 0);
 });
@@ -1093,6 +1297,7 @@ test('Barbarian Rage uses follow the SRD table and recover one use on a short re
   assert.deepEqual([1, 8, 9, 15, 16, 20].map(rageDamageBonusAtLevel), [2, 2, 3, 3, 4, 4]);
   const ragingItems = [rage, { type: 'class', system: { classIdentifier: 'barbarian', levels: 9 } }];
   assert.equal(rageDamageBonusForAttack(ragingItems, 'str', true, 1), 3);
+  assert.equal(rageDamageBonusForAttack(ragingItems, 'str', true, 1, false), 0);
   assert.equal(rageDamageBonusForAttack(ragingItems, 'dex', true, 1), 0);
   assert.equal(rageDamageBonusForAttack(ragingItems, 'str', false, 1), 0);
   assert.equal(rageDamageBonusForAttack(ragingItems, 'str', true, 2), 0);
@@ -1175,7 +1380,7 @@ test('Rage pack metadata follows the local SRD 5.2 source and marks unimplemente
       'end-on-heavy-armor', 'end-on-incapacitated', 'combat-next-turn-duration', 'combat-turn-extension',
       'persistent-rage-ten-minute-duration',
     ],
-    manualNoticeKey: 'SDR5E.ClassFeatures.RageManualEffects',
+    manualNoticeKey: 'SRD5E.ClassFeatures.RageManualEffects',
   });
 });
 
@@ -1610,7 +1815,7 @@ test('multiclass Level Up planner composes preflight, proficiency, HP, Hit Dice,
   assert.equal(plan.proficiencies.valid, true);
   assert.deepEqual(plan.preview.characterLevel, { current: 4, next: 5 });
   assert.deepEqual(plan.preview.proficiencyBonus, { current: 2, next: 3 });
-  assert.deepEqual(plan.preview.hitPoints, { gain: 7, current: 22, maximum: 30, afterLevelUp: { current: 29, maximum: 37 } });
+  assert.deepEqual(plan.preview.hitPoints, { gain: 7, current: 22, maximum: 30, afterLevelUp: { current: 29, rawMaximum: 37, maximum: 37 } });
   assert.deepEqual(plan.preview.hitDice, {
     value: 4, max: 5,
     pools: {
@@ -1949,7 +2154,7 @@ test('Bard multiclass Level Up validates and journals first-level class spells w
   assert.equal(bardicInspiration.uses.value, 2);
   assert.equal(bardicInspiration.uses.recovery, 'lr');
   assert.equal(bardicInspiration.bardicInspirationDie, 'd6');
-  assert.equal(bardicInspiration.mechanicsSupport.manualNoticeKey, 'SDR5E.ClassFeatures.BardicInspirationManual');
+  assert.equal(bardicInspiration.mechanicsSupport.manualNoticeKey, 'SRD5E.ClassFeatures.BardicInspirationManual');
 });
 
 test('Rogue multiclass entry resolves Expertise, Cant, language, and eligible weapon masteries', () => {
@@ -2360,8 +2565,8 @@ test('ability increase handler enforces one +2 or two distinct +1 choices and cu
 
 test('background mechanics map every local SRD record and validate score, skill, and tool choices', () => {
   const translations = { 'GamingSetChoice.three-dragon-ante': 'Três Dragões' };
-  assert.equal(backgroundToolOptionLabel('Gaming Set: Three-Dragon Ante', (key) => translations[key] || `SDR5E.CharacterWizard.${key}`), 'Três Dragões');
-  assert.equal(backgroundToolOptionLabel('Gaming Set: instrumento-musical', (key) => `SDR5E.CharacterWizard.${key}`), 'Instrumento Musical');
+  assert.equal(backgroundToolOptionLabel('Gaming Set: Three-Dragon Ante', (key) => translations[key] || `SRD5E.CharacterWizard.${key}`), 'Três Dragões');
+  assert.equal(backgroundToolOptionLabel('Gaming Set: instrumento-musical', (key) => `SRD5E.CharacterWizard.${key}`), 'Instrumento Musical');
   const db = new DatabaseSync(fileURLToPath(new URL('../packs/backgrounds.sqlite', import.meta.url)), { readOnly: true });
   try {
     const entries = db.prepare('select id, name, data from entries').all();
@@ -3033,8 +3238,8 @@ test('Hide, Search, Study, and Influence use only their literal SRD skill and ab
   assert.equal(view.length, 3);
   assert.equal(view.find((activity) => activity.action === 'hide').skillOptions[0].selected, true);
   assert.equal(view.find((activity) => activity.action === 'hide').disabled, false);
-  assert.equal(view.find((activity) => activity.action === 'search').contextLabel, 'SDR5E.CoreActions.ContextLabel');
-  assert.equal(view.find((activity) => activity.action === 'study').contextPlaceholder, 'SDR5E.CoreActions.ContextPlaceholder');
+  assert.equal(view.find((activity) => activity.action === 'search').contextLabel, 'SRD5E.CoreActions.ContextLabel');
+  assert.equal(view.find((activity) => activity.action === 'study').contextPlaceholder, 'SRD5E.CoreActions.ContextPlaceholder');
   assert.equal(view.find((activity) => activity.action === 'hide').contextLabel, '');
 });
 
@@ -3100,7 +3305,7 @@ test('Help action records both SRD modes and restricts ability-check help to the
   assert.equal(createHelpRecord({ mode: 'attack', allyName: 'Ari' }, actor).reason, 'invalid-target');
   const records = appendHelpRecord([], ability.record);
   assert.deepEqual(appendHelpRecord(records, { mode: 'invalid' }), records);
-  assert.equal(helpActionView(actor, records, (key) => key === 'SDR5E.HelpAction.AbilityRecord' ? 'Help {ally} with {proficiency}' : key).records[0].description.includes('Ari'), true);
+  assert.equal(helpActionView(actor, records, (key) => key === 'SRD5E.HelpAction.AbilityRecord' ? 'Help {ally} with {proficiency}' : key).records[0].description.includes('Ari'), true);
   assert.deepEqual(removeHelpRecord(records, 0), []);
   assert.deepEqual(normalizeHelpRecords([{ mode: 'ability', allyName: ' ', proficiencyKind: 'skill', proficiencyKey: 'stealth' }]), []);
 });
@@ -3690,6 +3895,175 @@ test('character creation calculates first-level and higher-level hit points from
   assert.equal(startingHitPoints('d6', 1, 0, { maxAtFirstLevel: false }), 4);
   assert.equal(startingHitPoints('d6', 5, -4), 6);
   assert.throws(() => startingHitPoints('d8', 0, 0), RangeError);
+});
+
+test('Sneak Attack eligibility follows hit, weapon, advantage or ally, and once-per-turn requirements', () => {
+  const turn = { combatId: 'combat-a', round: 2, castId: 'rogue-cast' };
+  const base = { hit: true, hasFeature: true, rogueLevel: 5, finesse: true, attackTurn: turn, currentTurn: turn };
+  assert.equal(sneakAttackDiceAtLevel(1), 1);
+  assert.equal(sneakAttackDiceAtLevel(5), 3);
+  assert.equal(sneakAttackDiceAtLevel(20), 10);
+  assert.deepEqual(resolveSneakAttackEligibility({ ...base, rolledAdvantage: 1 }), { eligible: true, reason: '', dice: 3 });
+  assert.equal(resolveSneakAttackEligibility({ ...base, rolledAdvantage: 0 }).reason, 'ally-confirmation-required');
+  assert.equal(resolveSneakAttackEligibility({ ...base, rolledAdvantage: 0, allyConditionConfirmed: true }).eligible, true);
+  assert.equal(resolveSneakAttackEligibility({ ...base, rolledAdvantage: -1, allyConditionConfirmed: true }).reason, 'disadvantage');
+  assert.equal(resolveSneakAttackEligibility({ ...base, finesse: false }).reason, 'weapon-ineligible');
+  assert.equal(resolveSneakAttackEligibility({ ...base, hit: false }).reason, 'attack-missed');
+  assert.equal(resolveSneakAttackEligibility({ ...base, lastUsedTurn: turn }).reason, 'already-used-this-turn');
+});
+
+test('level-20 class features apply only their documented ability-score increases up to 25', () => {
+  assert.deepEqual(applyClassCapstoneAbilityScores({ str: 18, con: 17, dex: 12, wis: 10 }, 'barbarian', 20),
+    { str: 22, con: 21, dex: 12, wis: 10 });
+  assert.deepEqual(applyClassCapstoneAbilityScores({ str: 10, con: 10, dex: 19, wis: 18 }, 'monk', 20),
+    { str: 10, con: 10, dex: 23, wis: 22 });
+  assert.deepEqual(applyClassCapstoneAbilityScores({ str: 10, con: 10, dex: 24, wis: 25 }, 'monk', 20),
+    { str: 10, con: 10, dex: 25, wis: 25 });
+  assert.deepEqual(applyClassCapstoneAbilityScores({ str: 10, con: 10, dex: 10, wis: 10 }, 'monk', 19),
+    { str: 10, con: 10, dex: 10, wis: 10 });
+});
+
+test('Empowered Strikes offers Force damage only to a Monk who has reached level 6 and gained the feature', () => {
+  const feature = { type: 'feature', system: { classIdentifier: 'monk', identifier: 'empowered-strikes' } };
+  const monk = (levels) => [{ type: 'class', system: { classIdentifier: 'monk', levels } }, feature];
+  assert.equal(hasEmpoweredStrikes(monk(5)), false);
+  assert.equal(hasEmpoweredStrikes(monk(6)), true);
+  assert.equal(resolveUnarmedStrikeDamageType(monk(6), 'force'), 'force');
+  assert.equal(resolveUnarmedStrikeDamageType(monk(5), 'force'), 'bludgeoning');
+  assert.equal(resolveUnarmedStrikeDamageType(monk(6), 'fire'), 'bludgeoning');
+});
+
+test('Wholeness of Body scales uses and Martial Arts die, preserves spent uses, and heals at least 1 HP', () => {
+  const items = [
+    { type: 'class', system: { classIdentifier: 'monk', levels: 6 } },
+    { type: 'feature', system: { classIdentifier: 'monk', identifier: 'wholeness-of-body' } },
+  ];
+  assert.equal(hasMonkFeature(items, 'wholeness-of-body', 6), true);
+  assert.equal(martialArtsDieAtLevel(4), 'd6');
+  assert.equal(martialArtsDieAtLevel(5), 'd8');
+  assert.equal(martialArtsDieAtLevel(11), 'd10');
+  assert.equal(martialArtsDieAtLevel(17), 'd12');
+  assert.deepEqual(syncWholenessUses({}, 3), { max: 3, value: 3, recovery: 'lr' });
+  assert.deepEqual(syncWholenessUses({ max: 2, value: 1 }, 4), { max: 4, value: 3, recovery: 'lr' });
+  assert.deepEqual(syncWholenessUses({ max: 4, value: 1 }, 2, true), { max: 2, value: 2, recovery: 'lr' });
+  assert.equal(wholenessOfBodyHealing(1, -3), 1);
+  assert.equal(wholenessOfBodyHealing(8, 3), 11);
+});
+
+test('Ranger Tireless uses scale with Wisdom, grants 1d8 plus Wisdom Temporary HP, and restores its pool on Long Rest', () => {
+  assert.equal(tirelessUses(-2), 1);
+  assert.equal(tirelessUses(3), 3);
+  assert.deepEqual(syncTirelessUses({}, 3), { max: 3, value: 3, recovery: 'lr' });
+  assert.deepEqual(syncTirelessUses({ max: 2, value: 1 }, 4), { max: 4, value: 3, recovery: 'lr' });
+  assert.deepEqual(syncTirelessUses({ max: 3, value: 1 }, 4, true), { max: 4, value: 4, recovery: 'lr' });
+  assert.equal(tirelessTemporaryHitPoints(1, -3), 1);
+  assert.equal(tirelessTemporaryHitPoints(8, 3), 11);
+});
+
+test('Uncanny Metabolism is available only with Monk 2, the feature, Focus pool and an unspent daily use', () => {
+  const items = [
+    { type: 'class', system: { classIdentifier: 'monk', levels: 2 } },
+    { type: 'feature', system: { classIdentifier: 'monk', identifier: 'monks-focus' } },
+    { type: 'feature', system: { classIdentifier: 'monk', identifier: 'uncanny-metabolism', uses: { max: 1, value: 1 } } },
+  ];
+  assert.equal(uncannyMetabolismAvailable(items), true);
+  assert.equal(uncannyMetabolismAvailable(items.map((item) => item.system?.identifier === 'uncanny-metabolism'
+    ? { ...item, system: { ...item.system, uses: { max: 1, value: 0 } } } : item)), false);
+  assert.equal(uncannyMetabolismAvailable(items.filter((item) => item.system?.identifier !== 'monks-focus')), false);
+});
+
+test('Fighter Indomitable rerolls only a failed save and adds Fighter level to the new roll', () => {
+  const snapshot = { total: 9, mode: 'public', terms: [{ kind: 'dice', faces: 20, rolls: [7], dropped: [false] }],
+    meta: { srd5eTestType: 'saving-throw', srd5eAbilityKey: 'wis', dc: 12, srd5eCheckBonus: 2, srd5eRollAdvantage: 0 } };
+  assert.deepEqual(indomitableRerollPlan(snapshot, 9, true), {
+    formula: '1d20 + 11', bonus: 9,
+    outcome: { type: 'saving-throw', outcome: 'failure', total: 9, dc: 12 },
+  });
+  assert.equal(indomitableRerollPlan({ ...snapshot, total: 12 }, 9, true), null);
+  assert.equal(indomitableRerollPlan(snapshot, 8, true), null);
+  assert.equal(indomitableRerollPlan(snapshot, 9, false), null);
+  assert.equal(indomitableRerollPlan({ ...snapshot, meta: { ...snapshot.meta, srd5eRollAdvantage: 1 } }, 9, true).formula,
+    '2d20kh1 + 11');
+});
+
+test('Fighter Survivor grants Heroic Rally only while Bloodied and Defy Death treats 18-20 as 20', () => {
+  assert.deepEqual(survivorDeathSaveResult(18, true), { naturalRoll: 18, effectiveRoll: 20 });
+  assert.deepEqual(survivorDeathSaveResult(20, false), { naturalRoll: 20, effectiveRoll: 20 });
+  assert.equal(survivorDeathSaveResult(17, true).effectiveRoll, 17);
+  assert.equal(survivorHeroicRallyAmount({ currentHp: 8, maxHp: 20, constitutionModifier: 3, hasSurvivor: true }), 8);
+  assert.equal(survivorHeroicRallyAmount({ currentHp: 11, maxHp: 20, constitutionModifier: 3, hasSurvivor: true }), 0);
+  assert.equal(survivorHeroicRallyAmount({ currentHp: 0, maxHp: 20, constitutionModifier: 3, hasSurvivor: true }), 0);
+  assert.equal(survivorHeroicRallyAmount({ currentHp: 8, maxHp: 20, constitutionModifier: 3, hasSurvivor: false }), 0);
+});
+
+test('Reckless Attack offers Strength melee Advantage and exposes its defensive window until the Barbarian acts again', () => {
+  const eligible = { hasFeature: true, attackAbility: 'str', isAttack: true };
+  assert.equal(recklessAttackEligible(eligible), true);
+  assert.equal(recklessAttackAdvantage(0, eligible), 1);
+  assert.equal(recklessAttackAdvantage(-1, eligible), 0);
+  assert.equal(recklessAttackEligible({ ...eligible, attackAbility: 'dex' }), false);
+  assert.equal(recklessDefenseAdvantage(-1, true), 0);
+  assert.equal(recklessDefenseAdvantage(0, true), 1);
+  const state = { active: true, combatId: 'c1', round: 3, castId: 'barbarian-cast', turnIndex: 2 };
+  assert.equal(recklessAttackTurnMatches(state, { combatId: 'c1', round: 3, castId: 'barbarian-cast' }), true);
+  assert.equal(recklessDefenseWindowOpen(state, { id: 'c1', round: 3, currentTurn: 4, combatants: [{}, {}, { id: 'barbarian-cast' }] }), true);
+  assert.equal(recklessDefenseWindowOpen(state, { id: 'c1', round: 4, currentTurn: 1, combatants: [{}, {}, { id: 'barbarian-cast' }] }), true);
+  assert.equal(recklessDefenseWindowOpen(state, { id: 'c1', round: 4, currentTurn: 2, combatants: [{}, {}, { id: 'barbarian-cast' }] }), false);
+  assert.equal(recklessDefenseWindowOpen(state, { id: 'c1', round: 5, currentTurn: 0, combatants: [{}, {}, { id: 'barbarian-cast' }] }), false);
+});
+
+test('Flurry of Blows uses two strikes, or three after Monk Heightened Focus at level 10', () => {
+  const base = [
+    { type: 'class', system: { classIdentifier: 'monk', levels: 2 } },
+    { type: 'feature', system: { classIdentifier: 'monk', identifier: 'flurry-of-blows' } },
+  ];
+  assert.equal(flurryOfBlowsStrikeCount(base), 2);
+  assert.equal(flurryOfBlowsStrikeCount([{ ...base[0], system: { classIdentifier: 'monk', levels: 9 } }, base[1]]), 2);
+  assert.equal(flurryOfBlowsStrikeCount([
+    { ...base[0], system: { classIdentifier: 'monk', levels: 10 } }, base[1],
+    { type: 'feature', system: { classIdentifier: 'monk', identifier: 'heightened-focus' } },
+  ]), 3);
+  assert.equal(flurryOfBlowsStrikeCount([base[0]]), 0);
+});
+
+test('Sorcerous Restoration recovers up to half the Sorcerer level once between Long Rests', () => {
+  assert.deepEqual(resolveSorcerousRestoration({ hasFeature: true, sorcererLevel: 5, current: 1, maximum: 5 }),
+    { eligible: true, current: 1, maximum: 5, restored: 2, value: 3, reason: '' });
+  assert.equal(resolveSorcerousRestoration({ hasFeature: true, sorcererLevel: 20, current: 9, maximum: 10 }).restored, 1);
+  assert.equal(resolveSorcerousRestoration({ hasFeature: true, sorcererLevel: 4, current: 0, maximum: 4 }).eligible, false);
+  assert.equal(resolveSorcerousRestoration({ hasFeature: true, sorcererLevel: 10, current: 2, maximum: 10, used: true }).eligible, false);
+  assert.equal(resolveSorcerousRestoration({ hasFeature: false, sorcererLevel: 10, current: 2, maximum: 10 }).eligible, false);
+});
+
+test('Sorcerous Restoration only recognizes the actual Sorcery Points resource in English and Portuguese', () => {
+  assert.equal(isSorceryPointsResourceLabel('Sorcery Points'), true);
+  assert.equal(isSorceryPointsResourceLabel('Pontos de Feitiçaria'), true);
+  assert.equal(isSorceryPointsResourceLabel('Ki'), false);
+  assert.equal(isSorceryPointsResourceLabel('Resource'), false);
+});
+
+test('Magical Cunning restores up to half the Pact Magic slots, or all with Eldritch Master', () => {
+  assert.deepEqual(resolveMagicalCunning({ hasFeature: true, warlockLevel: 5, current: 0, maximum: 2 }), {
+    eligible: true, current: 0, maximum: 2, restored: 1, value: 1, reason: '',
+  });
+  assert.equal(resolveMagicalCunning({ hasFeature: true, warlockLevel: 9, current: 0, maximum: 2 }).restored, 1);
+  assert.equal(resolveMagicalCunning({ hasFeature: true, hasEldritchMaster: true, warlockLevel: 20, current: 0, maximum: 4 }).restored, 4);
+  assert.equal(resolveMagicalCunning({ hasFeature: true, warlockLevel: 2, current: 2, maximum: 2 }).eligible, false);
+  assert.equal(resolveMagicalCunning({ hasFeature: true, warlockLevel: 2, current: 0, maximum: 2, used: true }).eligible, false);
+});
+
+test('Frenzy adds Rage Damage Bonus d6s to the first valid hit after Reckless Attack per exact turn', () => {
+  const turn = { combatId: 'combat-a', round: 3, castId: 'cast-a' };
+  const base = { hasFeature: true, raging: true, recklessAttack: true, strengthAttack: true,
+    hit: true, targetCount: 1, attackTurn: turn, currentTurn: turn, rageBonus: 3 };
+  assert.equal(frenzyDamageDice(base), 3);
+  assert.equal(frenzyDamageDice({ ...base, lastTurn: turn }), 0);
+  assert.equal(frenzyDamageDice({ ...base, currentTurn: { ...turn, castId: 'cast-b' } }), 0);
+  assert.equal(frenzyDamageDice({ ...base, hit: false }), 0);
+  assert.equal(frenzyDamageDice({ ...base, attackTurn: { ...turn, combatId: 'other' } }), 0);
+  assert.equal(frenzyDamageDice({ ...base, targetCount: 2 }), 0);
+  assert.equal(frenzyDamageDice({ ...base, recklessAttack: false }), 0);
+  assert.equal(damageRollFormula('1d8 + 3d6 + 2', true), '2d8 + 6d6 + 2');
 });
 
 

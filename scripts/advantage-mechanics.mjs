@@ -21,6 +21,7 @@ export function composeAbilityCheckConditionModifiers(explicitMode, selfConditio
  * - `grappledAgainstOther`: the attacker is Grappled and the target is not its grappler (Disadvantage).
  * - `targetProneWithin5ft`: true = attacker within 5 ft of a Prone target (Advantage),
  *   false = farther away (Disadvantage), undefined = not asked (no effect).
+ * - `targetDodging`: the Dodging target can see the attacker (Disadvantage).
  * - `attackerInvisibleSeen`: the attacker is Invisible. true = the target can see it
  *   (no Advantage), false = it cannot (Advantage), undefined = not asked (no effect).
  * - `targetInvisibleSeen`: the target is Invisible. true = the attacker can see it
@@ -36,6 +37,7 @@ export function composeAttackConditionModifiers(explicitMode, selfConditions = [
     + (situational.grappledAgainstOther === true ? 1 : 0)
     + (situational.targetProneWithin5ft === false ? 1 : 0)
     + (situational.targetInvisibleSeen === false ? 1 : 0)
+    + (situational.targetDodging === true ? 1 : 0)
     + Math.max(0, Math.floor(Number(extraDisadvantageSources) || 0));
   const advantage = (explicitMode === 1 ? 1 : 0)
     + Math.max(0, Math.floor(Number(extraAdvantageSources) || 0))
@@ -51,7 +53,7 @@ export function composeAttackConditionModifiers(explicitMode, selfConditions = [
   // compatibility; range type alone does not decide the Prone rule, which
   // depends on distance (see `situational`).
   void isRanged;
-  return resolveAdvantageSources(advantage, disadvantage);
+  return resolveAdvantageSources(situational.blocksAttackAdvantage === true ? 0 : advantage, disadvantage);
 }
 
 /**
@@ -76,4 +78,10 @@ export function invisibleSituationModifiers(attackerConditions, targetConditions
   const advantage = attacker.includes('invisible') && targetSeesAttacker === false ? 1 : 0;
   const disadvantage = target.includes('invisible') && attackerSeesTarget === false ? 1 : 0;
   return { advantage, disadvantage };
+}
+
+/** Feral Senses removes only the unseen-target attack penalty within blindsight range and without Total Cover. */
+export function feralSensesPerceivesTarget({ hasFeature = false, attackerSeesTarget = false,
+  withinRange = false, totalCover = false } = {}) {
+  return hasFeature === true && attackerSeesTarget !== true && withinRange === true && totalCover !== true;
 }

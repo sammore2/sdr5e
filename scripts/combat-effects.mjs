@@ -2,6 +2,11 @@ const EFFECT_EXPIRY = Object.freeze({
   sap: 'source-next-turn-start',
   slow: 'source-next-turn-start',
   vex: 'source-next-turn-end',
+  'studied-attacks': 'source-next-turn-end',
+  stunned: 'source-next-turn-start',
+  opening: 'source-next-turn-start',
+  hamstring: 'source-next-turn-start',
+  sundering: 'source-next-turn-start',
 });
 
 const EFFECT_TYPES = Object.freeze(Object.keys(EFFECT_EXPIRY));
@@ -67,7 +72,7 @@ function normalizeRecord(value) {
 export function combatEffectOwnerCastId(effect) {
   const record = normalizeRecord(effect);
   if (!record) return '';
-  return record.type === 'vex' ? record.sourceCastId : record.targetCastId;
+  return ['vex', 'studied-attacks'].includes(record.type) ? record.sourceCastId : record.targetCastId;
 }
 
 /** Build one typed effect record from a completed, single-target weapon hit. */
@@ -163,16 +168,27 @@ export function combatEffectsForAttack(records, { combatId, sourceCastId, target
   if (!combat || !source) return [];
   return normalizeCombatEffectRecords(records).filter((record) => record.combatId === combat
     && ((record.type === 'sap' && record.targetCastId === source)
-      || (record.type === 'vex' && record.sourceCastId === source && record.targetCastId === target)));
+      || (['vex', 'studied-attacks'].includes(record.type)
+        && record.sourceCastId === source && record.targetCastId === target)));
 }
 
-/** Multiple Slow hits still cap the affected Cast's speed reduction at 10 feet. */
+/** Records on a target that change the next attack made against it. */
+export function combatEffectsAgainstTarget(records, { combatId, targetCastId, attackerCastId = '' } = {}) {
+  const combat = asId(combatId);
+  const target = asId(targetCastId);
+  if (!combat || !target) return [];
+  return normalizeCombatEffectRecords(records).filter((record) => record.combatId === combat && record.targetCastId === target
+    && (record.type === 'opening' || (record.type === 'sundering' && record.sourceCastId !== asId(attackerCastId))));
+}
+
+/** Slow caps at 10 feet and Hamstring Blow at 15 however many times each hits; the two add up. */
 export function combatSpeedPenaltyFeet(records, combatId, castId) {
   const combat = asId(combatId);
   const target = asId(castId);
   if (!combat || !target) return 0;
-  return normalizeCombatEffectRecords(records).some((record) => record.type === 'slow'
-    && record.combatId === combat && record.targetCastId === target) ? 10 : 0;
+  const active = (type) => normalizeCombatEffectRecords(records).some((record) => record.type === type
+    && record.combatId === combat && record.targetCastId === target);
+  return (active('slow') ? 10 : 0) + (active('hamstring') ? 15 : 0);
 }
 
 /** Consume only after a server-resolved attack event; canceled dialogs never call this. */

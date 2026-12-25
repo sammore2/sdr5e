@@ -1,5 +1,5 @@
 // ══════════════════════════════════════════════════════════════════════════
-// SDR5E — scripts/item-sheet.mjs
+// SRD5E — scripts/item-sheet.mjs
 // Component Version: 0.1.0
 //
 // Item sheet — header (icon/name/rarity/weight/price), Description/Details
@@ -15,7 +15,7 @@ import { ITEM_TYPE_ICON } from './config.mjs';
 import { setPathValue, getItemType } from './utils.mjs';
 import { ITEM_SHEET_SCHEMAS } from './sheet-schemas.mjs';
 
-export class Sdr5eItemSheet extends LoomHandlebarsMixin(LoomItemSheet) {
+export class Srd5eItemSheet extends LoomHandlebarsMixin(LoomItemSheet) {
   static DEFAULT_OPTIONS = { position: { width: 380, height: 460 } };
   _formSaveTimer;
 
@@ -31,7 +31,7 @@ export class Sdr5eItemSheet extends LoomHandlebarsMixin(LoomItemSheet) {
       title: (props.title && props.title !== 'undefined') ? props.title : 'Item',
       showFooter: false,
       resizable: true,
-      classes: ['sdrn-sheet', 'sdrn-item-sheet'],
+      classes: ['srdn-sheet', 'srdn-item-sheet'],
     });
   }
 
@@ -62,7 +62,7 @@ export class Sdr5eItemSheet extends LoomHandlebarsMixin(LoomItemSheet) {
     const root = this.element;
     if (!root) return;
     const tab = this._activeItemTab || 'description';
-    root.querySelectorAll('.sdrn-item-tab-btn').forEach((btn) => {
+    root.querySelectorAll('.srdn-item-tab-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.tab === tab);
     });
     root.querySelectorAll('[data-item-tab-content]').forEach((panel) => {
@@ -267,7 +267,7 @@ export class Sdr5eItemSheet extends LoomHandlebarsMixin(LoomItemSheet) {
       .filter((f) => !skipInDetails.has(f.key))
       .map((f) => ({
         key: f.key,
-        label: f.labelKey ? (window.Loom?.i18n?.localize?.(`SDR5E.ItemUse.${f.labelKey}`) || f.labelKey) : f.label,
+        label: f.labelKey ? (window.Loom?.i18n?.localize?.(`SRD5E.ItemUse.${f.labelKey}`) || f.labelKey) : f.label,
         type: f.type,
         isTextarea: f.type === 'textarea',
         isBoolean: f.type === 'boolean',
@@ -275,7 +275,7 @@ export class Sdr5eItemSheet extends LoomHandlebarsMixin(LoomItemSheet) {
         isSelect: f.type === 'select',
         options: f.options?.map((o) => ({
           ...o,
-          label: o.labelKey ? (window.Loom?.i18n?.localize?.(`SDR5E.ItemUse.${o.labelKey}`) || o.labelKey) : o.label,
+          label: o.labelKey ? (window.Loom?.i18n?.localize?.(`SRD5E.ItemUse.${o.labelKey}`) || o.labelKey) : o.label,
           selected: o.value === getVal(f.key),
         })),
         value: f.type === 'csv' ? (getVal(f.key) || []).join(', ') : getVal(f.key),

@@ -1,46 +1,46 @@
-<div class="sdrn-root sdrn-item-root">
+<div class="srdn-root srdn-item-root">
 
-  <div class="sdrn-item-container">
+  <div class="srdn-item-container">
 
     <!-- Header do Item com Ícone Flutuante e Chips ReUI -->
-    <header class="sdrn-item-header-v3">
-      <div class="sdrn-item-icon-col">
-        <button type="button" class="sdrn-item-icon-picker" data-action="pick-icon" title="Click to change item icon">
+    <header class="srdn-item-header-v3">
+      <div class="srdn-item-icon-col">
+        <button type="button" class="srdn-item-icon-picker" data-action="pick-icon" title="Click to change item icon">
           {{#if imgUrl}}
-          <img src="{{imgUrl}}" alt="" class="sdrn-item-icon-img" />
+          <img src="{{imgUrl}}" alt="" class="srdn-item-icon-img" />
           {{else}}
-          <span class="sdrn-item-icon-symbol">{{icon}}</span>
+          <span class="srdn-item-icon-symbol">{{icon}}</span>
           {{/if}}
-          <div class="sdrn-item-icon-overlay"><i class="fas fa-camera"></i></div>
+          <div class="srdn-item-icon-overlay"><i class="fas fa-camera"></i></div>
         </button>
       </div>
 
-      <div class="sdrn-item-header-main">
-        <input type="text" class="sdrn-name-input sdrn-item-name-input" name="name" value="{{name}}" placeholder="Item Name" />
+      <div class="srdn-item-header-main">
+        <input type="text" class="srdn-name-input srdn-item-name-input" name="name" value="{{name}}" placeholder="Item Name" />
 
         <!-- Metric Chips no Estilo ReUI / VTT legado v3 -->
-        <div class="sdrn-item-metric-chips">
-          <div class="sdrn-metric-chip rarity" title="Item Rarity">
-            <span class="sdrn-chip-label">RARITY</span>
-            <input type="text" name="sd:rarity" value="{{rarity}}" placeholder="Common" class="sdrn-chip-input" />
+        <div class="srdn-item-metric-chips">
+          <div class="srdn-metric-chip rarity" title="Item Rarity">
+            <span class="srdn-chip-label">RARITY</span>
+            <input type="text" name="sd:rarity" value="{{rarity}}" placeholder="Common" class="srdn-chip-input" />
           </div>
 
-          <div class="sdrn-metric-chip weight" title="Weight in pounds">
-            <span class="sdrn-chip-label"><i class="fas fa-weight-hanging"></i> WT</span>
-            <input type="number" name="sd:weight" value="{{weight}}" step="0.1" placeholder="0" class="sdrn-chip-input" />
-            <span class="sdrn-chip-unit">lb</span>
+          <div class="srdn-metric-chip weight" title="Weight in pounds">
+            <span class="srdn-chip-label"><i class="fas fa-weight-hanging"></i> WT</span>
+            <input type="number" name="sd:weight" value="{{weight}}" step="0.1" placeholder="0" class="srdn-chip-input" />
+            <span class="srdn-chip-unit">lb</span>
           </div>
 
-          <div class="sdrn-metric-chip price" title="Price in Gold Pieces">
-            <span class="sdrn-chip-label"><i class="fas fa-coins"></i> VAL</span>
-            <input type="number" name="sd:price.gp" value="{{priceGp}}" placeholder="0" class="sdrn-chip-input" />
-            <span class="sdrn-chip-unit">gp</span>
+          <div class="srdn-metric-chip price" title="Price in Gold Pieces">
+            <span class="srdn-chip-label"><i class="fas fa-coins"></i> VAL</span>
+            <input type="number" name="sd:price.gp" value="{{priceGp}}" placeholder="0" class="srdn-chip-input" />
+            <span class="srdn-chip-unit">gp</span>
           </div>
 
           {{#if hasQuantity}}
-          <div class="sdrn-metric-chip qty" title="Quantity">
-            <span class="sdrn-chip-label"><i class="fas fa-layer-group"></i> QTY</span>
-            <input type="number" name="sd:quantity" value="{{quantity}}" min="1" class="sdrn-chip-input" />
+          <div class="srdn-metric-chip qty" title="Quantity">
+            <span class="srdn-chip-label"><i class="fas fa-layer-group"></i> QTY</span>
+            <input type="number" name="sd:quantity" value="{{quantity}}" min="1" class="srdn-chip-input" />
           </div>
           {{/if}}
         </div>
@@ -48,64 +48,64 @@
     </header>
 
     <!-- Sub-Abas de Navegação -->
-    <nav class="sdrn-item-tabs">
-      <button type="button" class="sdrn-item-tab-btn active" data-action="item-tab" data-tab="description">
+    <nav class="srdn-item-tabs">
+      <button type="button" class="srdn-item-tab-btn active" data-action="item-tab" data-tab="description">
         <i class="fas fa-file-alt"></i> DESCRIPTION
       </button>
-      <button type="button" class="sdrn-item-tab-btn" data-action="item-tab" data-tab="details">
+      <button type="button" class="srdn-item-tab-btn" data-action="item-tab" data-tab="details">
         <i class="fas fa-sliders-h"></i> PROPERTIES &amp; DETAILS
       </button>
-      <button type="button" class="sdrn-item-tab-btn" data-action="item-tab" data-tab="effects">
+      <button type="button" class="srdn-item-tab-btn" data-action="item-tab" data-tab="effects">
         <i class="fas fa-sparkles"></i> EFFECTS ({{effectsCount}})
       </button>
     </nav>
 
     <!-- Conteúdo das Abas -->
-    <div class="sdrn-item-body">
+    <div class="srdn-item-body">
 
       <!-- Aba 1: Descrição e Tags -->
-      <div data-item-tab-content="description" class="sdrn-item-tab-panel">
-        <div class="sdrn-card-block">
-          <div class="sdrn-box-title"><i class="fas fa-scroll"></i> ITEM DESCRIPTION &amp; EFFECTS</div>
-          <textarea class="sdrn-dark-textarea" name="sd:description" rows="9" placeholder="Detailed magical properties, lore, activation triggers, restrictions, or combat features...">{{description}}</textarea>
+      <div data-item-tab-content="description" class="srdn-item-tab-panel">
+        <div class="srdn-card-block">
+          <div class="srdn-box-title"><i class="fas fa-scroll"></i> ITEM DESCRIPTION &amp; EFFECTS</div>
+          <textarea class="srdn-dark-textarea" name="sd:description" rows="9" placeholder="Detailed magical properties, lore, activation triggers, restrictions, or combat features...">{{description}}</textarea>
         </div>
 
-        <div class="sdrn-item-tags-wrap">
-          <span class="sdrn-tags-label"><i class="fas fa-tags"></i> TAGS:</span>
-          <div class="sdrn-item-tags-list">
+        <div class="srdn-item-tags-wrap">
+          <span class="srdn-tags-label"><i class="fas fa-tags"></i> TAGS:</span>
+          <div class="srdn-item-tags-list">
             {{#each tags}}
-            <span class="sdrn-tag sdrn-item-tag">{{this}}</span>
+            <span class="srdn-tag srdn-item-tag">{{this}}</span>
             {{else}}
-            <span class="sdrn-empty-tag">No tags</span>
+            <span class="srdn-empty-tag">No tags</span>
             {{/each}}
           </div>
         </div>
       </div>
 
       <!-- Aba 2: Campos de Detalhes e Regras Dinâmicas -->
-      <div data-item-tab-content="details" class="sdrn-item-tab-panel" style="display:none">
-        <div class="sdrn-card-block">
-          <div class="sdrn-box-title"><i class="fas fa-cogs"></i> TECHNICAL SPECIFICATIONS</div>
-          <div class="sdrn-item-fields-grid">
+      <div data-item-tab-content="details" class="srdn-item-tab-panel" style="display:none">
+        <div class="srdn-card-block">
+          <div class="srdn-box-title"><i class="fas fa-cogs"></i> TECHNICAL SPECIFICATIONS</div>
+          <div class="srdn-item-fields-grid">
             {{#each fields}}
-            <div class="sdrn-item-field-row sdrn-field-{{type}}">
-              <label class="sdrn-field-label">{{label}}</label>
-              <div class="sdrn-field-control">
+            <div class="srdn-item-field-row srdn-field-{{type}}">
+              <label class="srdn-field-label">{{label}}</label>
+              <div class="srdn-field-control">
                 {{#if isTextarea}}
-                <textarea class="sdrn-dark-textarea" name="sd:{{key}}" rows="3">{{value}}</textarea>
+                <textarea class="srdn-dark-textarea" name="sd:{{key}}" rows="3">{{value}}</textarea>
                 {{else if isBoolean}}
-                <label class="sdrn-switch">
+                <label class="srdn-switch">
                   <input type="checkbox" name="sd:{{key}}" {{#if value}}checked{{/if}} />
-                  <span class="sdrn-switch-slider"></span>
+                  <span class="srdn-switch-slider"></span>
                 </label>
                 {{else if isNumber}}
-                <input class="sdrn-reui-input" type="number" name="sd:{{key}}" value="{{value}}" />
+                <input class="srdn-reui-input" type="number" name="sd:{{key}}" value="{{value}}" />
                 {{else if isSelect}}
-                <select class="sdrn-reui-select" name="sd:{{key}}">
+                <select class="srdn-reui-select" name="sd:{{key}}">
                   {{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
                 </select>
                 {{else}}
-                <input class="sdrn-reui-input" type="text" name="sd:{{key}}" value="{{value}}" />
+                <input class="srdn-reui-input" type="text" name="sd:{{key}}" value="{{value}}" />
                 {{/if}}
               </div>
             </div>
@@ -115,37 +115,37 @@
       </div>
 
       <!-- Aba 3: Efeitos Ativos (Active Effects) -->
-      <div data-item-tab-content="effects" class="sdrn-item-tab-panel" style="display:none">
-        <div class="sdrn-card-block">
-          <div class="sdrn-box-title" style="display:flex; justify-content:space-between; align-items:center;">
+      <div data-item-tab-content="effects" class="srdn-item-tab-panel" style="display:none">
+        <div class="srdn-card-block">
+          <div class="srdn-box-title" style="display:flex; justify-content:space-between; align-items:center;">
             <span><i class="fas fa-magic"></i> ACTIVE EFFECTS &amp; BUFFS</span>
-            <button type="button" class="sdrn-item-roll-btn" data-action="create-effect" title="Add a new Active Effect to this item">
+            <button type="button" class="srdn-item-roll-btn" data-action="create-effect" title="Add a new Active Effect to this item">
               <i class="fas fa-plus"></i> Add Effect
             </button>
           </div>
-          <div class="sdrn-item-effects-list">
+          <div class="srdn-item-effects-list">
             {{#each effects}}
-            <div class="sdrn-effect-row" style="display:flex; align-items:center; justify-content:space-between; padding:8px; margin-bottom:6px; background:#1b1915; border:1px solid #332d24; border-radius:4px;">
-              <div class="sdrn-effect-info" style="display:flex; align-items:center; gap:8px;">
+            <div class="srdn-effect-row" style="display:flex; align-items:center; justify-content:space-between; padding:8px; margin-bottom:6px; background:#1b1915; border:1px solid #332d24; border-radius:4px;">
+              <div class="srdn-effect-info" style="display:flex; align-items:center; gap:8px;">
                 {{#if icon}}<img src="{{icon}}" alt="" style="width:28px; height:28px; border-radius:3px; object-fit:contain; background:#111;" />{{/if}}
                 <div>
                   <div style="font-weight:700; color:#e0c068;">{{name}}</div>
                   <div style="font-size:11px; color:#a09880;">{{durationLabel}}{{#if changesSummary}} • {{changesSummary}}{{/if}}</div>
                 </div>
               </div>
-              <div class="sdrn-effect-actions" style="display:flex; gap:6px;">
-                <button type="button" class="sdrn-item-roll-btn" data-action="open-effect-config" data-id="{{id}}" data-index="{{@index}}" title="Open Loom Advanced Effect Config">
+              <div class="srdn-effect-actions" style="display:flex; gap:6px;">
+                <button type="button" class="srdn-item-roll-btn" data-action="open-effect-config" data-id="{{id}}" data-index="{{@index}}" title="Open Loom Advanced Effect Config">
                   <i class="fas fa-sliders-h"></i> Config
                 </button>
-                <button type="button" class="sdrn-item-roll-btn" data-action="delete-effect" data-id="{{id}}" data-index="{{@index}}" title="Remove this effect" style="color:#d9534f; border-color:#d9534f40;">
+                <button type="button" class="srdn-item-roll-btn" data-action="delete-effect" data-id="{{id}}" data-index="{{@index}}" title="Remove this effect" style="color:#d9534f; border-color:#d9534f40;">
                   <i class="fas fa-trash"></i>
                 </button>
               </div>
             </div>
             {{else}}
-            <div class="sdrn-empty" style="padding:16px; text-align:center; color:#888;">
+            <div class="srdn-empty" style="padding:16px; text-align:center; color:#888;">
               <p>No active effects configured for this item.</p>
-              <button type="button" class="sdrn-item-roll-btn" data-action="create-effect" style="margin-top:8px;">
+              <button type="button" class="srdn-item-roll-btn" data-action="create-effect" style="margin-top:8px;">
                 <i class="fas fa-plus"></i> Create Effect
               </button>
             </div>

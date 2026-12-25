@@ -1,126 +1,149 @@
-<div class="sdrn-root sdrn-group-root">
+<div class="srdn-root srdn-group-root">
 
-  <div class="sdrn-group-container">
+  <div class="srdn-group-container">
 
     <!-- Header do Grupo / Party com Heráldica e Status -->
-    <header class="sdrn-group-header">
-      <div class="sdrn-group-header-top">
-        <button type="button" class="sdrn-group-crest" data-action="pick-portrait" title="Click to change party crest / avatar">
+    <header class="srdn-group-header">
+      <div class="srdn-group-header-top">
+        <button type="button" class="srdn-group-crest" data-action="pick-portrait" title="Click to change party crest / avatar">
           {{#if avatarUrl}}
-          <img src="{{avatarUrl}}" alt="{{name}}" class="sdrn-group-crest-img" />
+          <img src="{{avatarUrl}}" alt="{{name}}" class="srdn-group-crest-img" />
           {{else if img}}
-          <img src="{{img}}" alt="{{name}}" class="sdrn-group-crest-img" />
+          <img src="{{img}}" alt="{{name}}" class="srdn-group-crest-img" />
           {{else}}
           <i class="fas fa-shield-alt"></i>
           {{/if}}
-          <span class="sdrn-crest-edit-overlay"><i class="fas fa-camera"></i></span>
+          <span class="srdn-crest-edit-overlay"><i class="fas fa-camera"></i></span>
         </button>
-        <div class="sdrn-group-identity">
-          <div class="sdrn-group-title-row">
-            <input type="text" class="sdrn-group-name-input" name="name" value="{{name}}" placeholder="Party Name" autocomplete="off" />
+        <div class="srdn-group-identity">
+          <div class="srdn-group-title-row">
+            <input type="text" class="srdn-group-name-input" name="name" value="{{name}}" placeholder="Party Name" autocomplete="off" />
             {{#if _isPrimary}}
-            <span class="sdrn-primary-badge" title="Designated as the primary adventuring party"><i class="fas fa-star"></i> PRIMARY PARTY</span>
+            <span class="srdn-primary-badge" title="Designated as the primary adventuring party"><i class="fas fa-star"></i> PRIMARY PARTY</span>
             {{else}}
-            <button type="button" class="sdrn-set-primary-btn" data-action="set-primary-party" title="Set as primary party for encounter budgeting">Set Primary</button>
+            <button type="button" class="srdn-set-primary-btn" data-action="set-primary-party" title="Set as primary party for encounter budgeting">Set Primary</button>
             {{/if}}
           </div>
-          <div class="sdrn-group-meta-row">
-            <span class="sdrn-group-subtitle">ADVENTURING COMPANY &bull; {{_members.length}} ACTIVE MEMBERS</span>
+          <div class="srdn-group-meta-row">
+            <span class="srdn-group-subtitle">ADVENTURING COMPANY &bull; {{_members.length}} ACTIVE MEMBERS</span>
           </div>
         </div>
       </div>
 
-      <div class="sdrn-group-header-actions">
-        <button type="button" class="sdrn-group-action-btn rest" data-action="short-rest-all" title="Short Rest (All Members)">
+      <div class="srdn-group-header-actions">
+        <button type="button" class="srdn-group-action-btn rest" data-action="short-rest-all" title="Short Rest (All Members)">
           <i class="fas fa-utensils"></i> <span>Short Rest</span>
         </button>
-        <button type="button" class="sdrn-group-action-btn rest" data-action="long-rest-all" title="Long Rest (All Members)">
+        <button type="button" class="srdn-group-action-btn rest" data-action="long-rest-all" title="Long Rest (All Members)">
           <i class="fas fa-campground"></i> <span>Long Rest</span>
         </button>
         {{#if _canAwardXP}}
-        <button type="button" class="sdrn-group-action-btn award award-xp" data-action="award-xp" title="{{localize 'SDR5E.GroupXP.AwardTitle'}}">
-          <i class="fas fa-star"></i> <span>{{localize "SDR5E.GroupXP.AwardButton"}}</span>
+        <button type="button" class="srdn-group-action-btn award award-xp" data-action="award-xp" title="{{localize 'SRD5E.GroupXP.AwardTitle'}}">
+          <i class="fas fa-star"></i> <span>{{localize "SRD5E.GroupXP.AwardButton"}}</span>
         </button>
         {{/if}}
-        <button type="button" class="sdrn-group-action-btn award" data-action="award" title="{{localize 'SDR5E.GroupXP.TreasureTitle'}}">
-          <i class="fas fa-coins"></i> <span>{{localize "SDR5E.GroupXP.TreasureButton"}}</span>
+        <button type="button" class="srdn-group-action-btn award" data-action="award" title="{{localize 'SRD5E.GroupXP.TreasureTitle'}}">
+          <i class="fas fa-coins"></i> <span>{{localize "SRD5E.GroupXP.TreasureButton"}}</span>
         </button>
       </div>
     </header>
 
     <!-- Cofre Coletivo (Vault) em 5 Moedas Metálicas -->
-    <section class="sdrn-group-vault-section">
-      <div class="sdrn-section-title"><i class="fas fa-coins"></i> PARTY VAULT &amp; TREASURY</div>
-      <div class="sdrn-currency-grid">
-        <div class="sdrn-coin-slot pp" title="Platinum Pieces">
-          <span class="sdrn-coin-icon"><i class="fas fa-gem"></i> PP</span>
+    <section class="srdn-group-vault-section">
+      <div class="srdn-section-title"><i class="fas fa-coins"></i> PARTY VAULT &amp; TREASURY</div>
+      <div class="srdn-currency-grid">
+        <div class="srdn-coin-slot pp" title="Platinum Pieces">
+          <span class="srdn-coin-icon"><i class="fas fa-gem"></i> PP</span>
           <input type="number" name="sd:currency.pp" value="{{_currency.pp}}" min="0" />
         </div>
-        <div class="sdrn-coin-slot gp" title="Gold Pieces">
-          <span class="sdrn-coin-icon"><i class="fas fa-circle"></i> GP</span>
+        <div class="srdn-coin-slot gp" title="Gold Pieces">
+          <span class="srdn-coin-icon"><i class="fas fa-circle"></i> GP</span>
           <input type="number" name="sd:currency.gp" value="{{_currency.gp}}" min="0" />
         </div>
-        <div class="sdrn-coin-slot ep" title="Electrum Pieces">
-          <span class="sdrn-coin-icon"><i class="fas fa-shield-alt"></i> EP</span>
+        <div class="srdn-coin-slot ep" title="Electrum Pieces">
+          <span class="srdn-coin-icon"><i class="fas fa-shield-alt"></i> EP</span>
           <input type="number" name="sd:currency.ep" value="{{_currency.ep}}" min="0" />
         </div>
-        <div class="sdrn-coin-slot sp" title="Silver Pieces">
-          <span class="sdrn-coin-icon"><i class="fas fa-moon"></i> SP</span>
+        <div class="srdn-coin-slot sp" title="Silver Pieces">
+          <span class="srdn-coin-icon"><i class="fas fa-moon"></i> SP</span>
           <input type="number" name="sd:currency.sp" value="{{_currency.sp}}" min="0" />
         </div>
-        <div class="sdrn-coin-slot cp" title="Copper Pieces">
-          <span class="sdrn-coin-icon"><i class="fas fa-cookie"></i> CP</span>
+        <div class="srdn-coin-slot cp" title="Copper Pieces">
+          <span class="srdn-coin-icon"><i class="fas fa-cookie"></i> CP</span>
           <input type="number" name="sd:currency.cp" value="{{_currency.cp}}" min="0" />
         </div>
       </div>
     </section>
 
+    <!-- Items the group holds in common; loot sent to the group lands here -->
+    <section class="srdn-group-items-section">
+      <div class="srdn-section-title"><i class="fas fa-box-open"></i> {{localize "SRD5E.Loot.GroupItems"}} ({{_items.length}})</div>
+      <div class="srdn-group-members-grid">
+        {{#each _items}}
+        <div class="srdn-group-member-card">
+          <div class="srdn-member-avatar-wrap">
+            {{#if img}}<img src="{{img}}" alt="" class="srdn-member-avatar-img" />{{else}}<div class="srdn-member-avatar-placeholder"><i class="fas fa-box"></i></div>{{/if}}
+          </div>
+          <div class="srdn-member-details">
+            <span class="srdn-member-name-btn">{{name}} x{{quantity}}</span>
+            <select data-give-item="{{id}}" aria-label="{{localize 'SRD5E.Loot.GiveTo'}}">
+              <option value="">{{localize "SRD5E.Loot.GiveTo"}}</option>
+              {{#each ../_receivers}}<option value="{{id}}">{{name}}</option>{{/each}}
+            </select>
+          </div>
+        </div>
+        {{else}}
+        <span class="srdn-empty">{{localize "SRD5E.Loot.GroupEmpty"}}</span>
+        {{/each}}
+      </div>
+    </section>
+
     <!-- Lista de Membros da Party -->
-    <section class="sdrn-group-members-section">
-      <div class="sdrn-box-header">
-        <div class="sdrn-section-title"><i class="fas fa-users"></i> COMPANIONS &amp; ALLIES ({{_members.length}})</div>
+    <section class="srdn-group-members-section">
+      <div class="srdn-box-header">
+        <div class="srdn-section-title"><i class="fas fa-users"></i> COMPANIONS &amp; ALLIES ({{_members.length}})</div>
       </div>
 
-      <div class="sdrn-group-members-grid">
+      <div class="srdn-group-members-grid">
         {{#each _members}}
-        <div class="sdrn-group-member-card {{#if missing}}missing{{/if}}">
+        <div class="srdn-group-member-card {{#if missing}}missing{{/if}}">
           {{#if missing}}
-          <div class="sdrn-member-missing-info">
-            <span class="sdrn-empty">Member removed ({{id}})</span>
+          <div class="srdn-member-missing-info">
+            <span class="srdn-empty">Member removed ({{id}})</span>
           </div>
-          <button type="button" class="sdrn-card-remove-btn" data-action="remove-member" data-id="{{id}}" title="Remove from group">
+          <button type="button" class="srdn-card-remove-btn" data-action="remove-member" data-id="{{id}}" title="Remove from group">
             <i class="fas fa-times"></i>
           </button>
           {{else}}
-          <div class="sdrn-member-avatar-wrap">
+          <div class="srdn-member-avatar-wrap">
             {{#if img}}
-            <img src="{{img}}" alt="{{name}}" class="sdrn-member-avatar-img" />
+            <img src="{{img}}" alt="{{name}}" class="srdn-member-avatar-img" />
             {{else}}
-            <div class="sdrn-member-avatar-placeholder"><i class="fas fa-user-shield"></i></div>
+            <div class="srdn-member-avatar-placeholder"><i class="fas fa-user-shield"></i></div>
             {{/if}}
           </div>
 
-          <div class="sdrn-member-details">
-            <button type="button" class="sdrn-member-name-btn" data-action="open-member" data-id="{{id}}" title="Open character sheet">{{name}}</button>
-            <span class="sdrn-member-type-badge">{{type}}</span>
+          <div class="srdn-member-details">
+            <button type="button" class="srdn-member-name-btn" data-action="open-member" data-id="{{id}}" title="Open character sheet">{{name}}</button>
+            <span class="srdn-member-type-badge">{{type}}</span>
           </div>
 
-          <div class="sdrn-member-controls">
-            <button type="button" class="sdrn-icon-ctrl-btn" data-action="open-member" data-id="{{id}}" title="Open Sheet">
+          <div class="srdn-member-controls">
+            <button type="button" class="srdn-icon-ctrl-btn" data-action="open-member" data-id="{{id}}" title="Open Sheet">
               <i class="fas fa-external-link-alt"></i>
             </button>
-            <button type="button" class="sdrn-icon-ctrl-btn del" data-action="remove-member" data-id="{{id}}" title="Remove from group">
+            <button type="button" class="srdn-icon-ctrl-btn del" data-action="remove-member" data-id="{{id}}" title="Remove from group">
               <i class="fas fa-trash-alt"></i>
             </button>
           </div>
           {{/if}}
         </div>
         {{else}}
-        <div class="sdrn-group-dropzone">
-          <div class="sdrn-dropzone-inner">
-            <i class="fas fa-users-crown sdrn-drop-icon"></i>
-            <div class="sdrn-drop-title">No Companions in this Group</div>
-            <div class="sdrn-drop-hint">Drag Player Characters or NPCs from the sidebar to assemble your party</div>
+        <div class="srdn-group-dropzone">
+          <div class="srdn-dropzone-inner">
+            <i class="fas fa-users-crown srdn-drop-icon"></i>
+            <div class="srdn-drop-title">No Companions in this Group</div>
+            <div class="srdn-drop-hint">Drag Player Characters or NPCs from the sidebar to assemble your party</div>
           </div>
         </div>
         {{/each}}
@@ -128,9 +151,9 @@
     </section>
 
     <!-- Crônica da Party / Descrição -->
-    <section class="sdrn-group-desc-section">
-      <div class="sdrn-section-title"><i class="fas fa-scroll"></i> PARTY CHRONICLE &amp; CAMPAIGN LOG</div>
-      <textarea class="sdrn-dark-textarea" name="sd:description" rows="5" placeholder="Record guild agreements, active quests, party marching order, camp watches, or shared history...">{{_description}}</textarea>
+    <section class="srdn-group-desc-section">
+      <div class="srdn-section-title"><i class="fas fa-scroll"></i> PARTY CHRONICLE &amp; CAMPAIGN LOG</div>
+      <textarea class="srdn-dark-textarea" name="sd:description" rows="5" placeholder="Record guild agreements, active quests, party marching order, camp watches, or shared history...">{{_description}}</textarea>
     </section>
 
   </div>

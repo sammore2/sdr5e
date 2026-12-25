@@ -1,3 +1,4 @@
+import { classFeatureIdentifier } from './class-feature-identity.mjs';
 const RAGE_USES = Object.freeze([
   2, 2, 3, 3, 3, 4, 4, 4, 4, 4,
   4, 5, 5, 5, 5, 5, 6, 6, 6, 6,
@@ -9,12 +10,12 @@ export function rageDamageBonusAtLevel(level) {
   return RAGE_DAMAGE_BONUS[classLevel - 1];
 }
 
-export function rageDamageBonusForAttack(items = [], abilityKey, confirmedHit, targetCount) {
-  if (abilityKey !== 'str' || !confirmedHit || Number(targetCount) !== 1) return 0;
+export function rageDamageBonusForAttack(items = [], abilityKey, confirmedHit, targetCount, meleeAttack = true) {
+  if (abilityKey !== 'str' || !confirmedHit || Number(targetCount) !== 1 || meleeAttack !== true) return 0;
   const raging = (items || []).some((item) => {
     const data = item?.system || item?.data || {};
     return item?.type === 'feature' && data.classIdentifier === 'barbarian'
-      && data.identifier === 'rage' && data.rageActive === true;
+      && classFeatureIdentifier(data) === 'rage' && data.rageActive === true;
   });
   if (!raging) return 0;
   const barbarian = (items || []).find((item) => {
@@ -31,7 +32,7 @@ export function rageResistanceTypes(items = []) {
   const active = (items || []).some((item) => {
     const data = item?.system || item?.data || {};
     return item?.type === 'feature' && data.classIdentifier === 'barbarian'
-      && data.identifier === 'rage' && data.rageActive === true;
+      && classFeatureIdentifier(data) === 'rage' && data.rageActive === true;
   });
   return active ? ['bludgeoning', 'piercing', 'slashing'] : [];
 }
@@ -41,7 +42,7 @@ export function canCastSpellsDuringRage(items = []) {
   return !(items || []).some((item) => {
     const data = item?.system || item?.data || {};
     return item?.type === 'feature' && data.classIdentifier === 'barbarian'
-      && data.identifier === 'rage' && data.rageActive === true;
+      && classFeatureIdentifier(data) === 'rage' && data.rageActive === true;
   });
 }
 
@@ -51,7 +52,7 @@ export function rageStrengthAdvantage(items = [], abilityKey) {
   return (items || []).some((item) => {
     const data = item?.system || item?.data || {};
     return item?.type === 'feature' && data.classIdentifier === 'barbarian'
-      && data.identifier === 'rage' && data.rageActive === true;
+      && classFeatureIdentifier(data) === 'rage' && data.rageActive === true;
   });
 }
 

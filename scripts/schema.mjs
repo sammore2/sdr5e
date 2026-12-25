@@ -1,5 +1,5 @@
 // ══════════════════════════════════════════════════════════════════════════
-// SDR5E — scripts/schema.mjs
+// SRD5E — scripts/schema.mjs
 // Component Version: 0.1.0
 //
 // Rule in effect (see CLAUDE.md): formulas/numbers here are PROVISIONAL — the

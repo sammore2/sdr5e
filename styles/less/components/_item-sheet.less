@@ -1,15 +1,15 @@
 // ══════════════════════════════════════════════════════════════════════════
-// SDR5E — styles/less/components/_item-sheet.less
+// SRD5E — styles/less/components/_item-sheet.less
 // High-contrast, tactile styling & legible hover states for Item Sheet
 // ══════════════════════════════════════════════════════════════════════════
 
-.sdrn-item-tabs {
+.srdn-item-tabs {
   display: flex;
   gap: 16px;
   margin: 12px 0 8px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 
-  .sdrn-item-tab-btn {
+  .srdn-item-tab-btn {
     background: transparent;
     border: none;
     color: #94a3b8 !important;
@@ -44,8 +44,8 @@
   }
 }
 
-.sdrn-item-header-v3 {
-  .sdrn-item-name-input {
+.srdn-item-header-v3 {
+  .srdn-item-name-input {
     color: #f8fafc !important;
     transition: border-color 0.15s ease, color 0.15s ease;
 
@@ -57,7 +57,7 @@
   }
 }
 
-.sdrn-item-root .sdrn-item-name-btn {
+.srdn-item-root .srdn-item-name-btn {
   color: #e2e8f0 !important;
   transition: color 0.15s ease, text-shadow 0.15s ease;
 
@@ -68,7 +68,7 @@
   }
 }
 
-.sdrn-item-root .sdrn-metric-chip {
+.srdn-item-root .srdn-metric-chip {
   background: #14171f !important;
   border: 1px solid rgba(255, 255, 255, 0.15) !important;
   transition: border-color 0.15s ease, background-color 0.15s ease;
@@ -78,7 +78,7 @@
     background-color: #1a1e29 !important;
   }
 
-  .sdrn-chip-input {
+  .srdn-chip-input {
     color: #f1f5f9 !important;
 
     &:hover,
@@ -88,7 +88,7 @@
   }
 }
 
-.sdrn-item-root {
+.srdn-item-root {
   input:not([type="checkbox"]):not([type="radio"]),
   textarea,
   select {
@@ -110,7 +110,7 @@
     }
   }
 
-  .sdrn-item-roll-btn {
+  .srdn-item-roll-btn {
     transition: all 0.15s ease;
 
     &:hover {
@@ -121,7 +121,7 @@
     }
   }
 
-  .sdrn-item-tag {
+  .srdn-item-tag {
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.15);
     color: #cbd5e1;
@@ -134,7 +134,7 @@
     }
   }
 
-  .sdrn-effect-row {
+  .srdn-effect-row {
     transition: border-color 0.15s ease, background-color 0.15s ease;
 
     &:hover {
@@ -146,18 +146,18 @@
 
 // The item sheet scrolls inside the active tab: container and body fill the window
 // height so the tab panel (flex: 1; overflow-y: auto) has a height to scroll in.
-.sdrn-item-root > .sdrn-item-container,
-.sdrn-item-container > .sdrn-item-body {
+.srdn-item-root > .srdn-item-container,
+.srdn-item-container > .srdn-item-body {
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
 }
-.sdrn-item-container > .sdrn-item-header-v3,
-.sdrn-item-container > .sdrn-item-tabs {
+.srdn-item-container > .srdn-item-header-v3,
+.srdn-item-container > .srdn-item-tabs {
   flex-shrink: 0;
 }
-.sdrn-item-body > .sdrn-item-tab-panel {
+.srdn-item-body > .srdn-item-tab-panel {
   scrollbar-width: thin;
   scrollbar-color: rgba(184, 146, 58, 0.35) transparent;
 }

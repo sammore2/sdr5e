@@ -1,5 +1,5 @@
 // ══════════════════════════════════════════════════════════════════════════
-// SDR5E — scripts/enrich-packs.mjs
+// SRD5E — scripts/enrich-packs.mjs
 // Automates icons and Active Effects enrichment across all compendium packs
 // ══════════════════════════════════════════════════════════════════════════
 
@@ -438,7 +438,7 @@ const MAGIC_ITEM_EFFECTS = {
     conditionId: 'giant-strength',
     removeOnCombatEnd: false,
     changes: [
-      { key: 'abilities.str.value', mode: 'override', value: 21, priority: 10 }
+      { key: 'abilities.str.value', mode: 'upgrade', value: 21, priority: 10 }
     ],
     visual: { kind: 'aura', color: '#b8860b', intensity: 0.7, speed: 1.0, size: 1.2 }
   },
@@ -451,7 +451,7 @@ const MAGIC_ITEM_EFFECTS = {
     conditionId: 'giant-strength',
     removeOnCombatEnd: false,
     changes: [
-      { key: 'abilities.str.value', mode: 'override', value: 23, priority: 10 }
+      { key: 'abilities.str.value', mode: 'upgrade', value: 23, priority: 10 }
     ],
     visual: { kind: 'aura', color: '#b0c4de', intensity: 0.7, speed: 1.0, size: 1.2 }
   },
@@ -464,7 +464,7 @@ const MAGIC_ITEM_EFFECTS = {
     conditionId: 'giant-strength',
     removeOnCombatEnd: false,
     changes: [
-      { key: 'abilities.str.value', mode: 'override', value: 25, priority: 10 }
+      { key: 'abilities.str.value', mode: 'upgrade', value: 25, priority: 10 }
     ],
     visual: { kind: 'aura', color: '#ff4500', intensity: 0.8, speed: 1.2, size: 1.3 }
   },
@@ -477,7 +477,7 @@ const MAGIC_ITEM_EFFECTS = {
     conditionId: 'giant-strength',
     removeOnCombatEnd: false,
     changes: [
-      { key: 'abilities.str.value', mode: 'override', value: 27, priority: 10 }
+      { key: 'abilities.str.value', mode: 'upgrade', value: 27, priority: 10 }
     ],
     visual: { kind: 'aura', color: '#e6e6fa', intensity: 0.8, speed: 1.2, size: 1.3 }
   },
@@ -490,7 +490,7 @@ const MAGIC_ITEM_EFFECTS = {
     conditionId: 'giant-strength',
     removeOnCombatEnd: false,
     changes: [
-      { key: 'abilities.str.value', mode: 'override', value: 29, priority: 10 }
+      { key: 'abilities.str.value', mode: 'upgrade', value: 29, priority: 10 }
     ],
     visual: { kind: 'aura', color: '#1e90ff', intensity: 0.9, speed: 1.8, size: 1.4 }
   },
@@ -517,6 +517,7 @@ const MAGIC_ITEM_EFFECTS = {
     conditionId: 'ring-of-protection',
     removeOnCombatEnd: false,
     transfer: true,
+    requiresEquipped: true,
     changes: [
       { key: 'attributes.da.bonus', mode: 'add', value: 1, priority: 10 },
       { key: 'saves.str.misc', mode: 'add', value: 1, priority: 10 },
@@ -536,6 +537,7 @@ const MAGIC_ITEM_EFFECTS = {
     conditionId: 'cloak-of-protection',
     removeOnCombatEnd: false,
     transfer: true,
+    requiresEquipped: true,
     changes: [
       { key: 'attributes.da.bonus', mode: 'add', value: 1, priority: 10 },
       { key: 'saves.str.misc', mode: 'add', value: 1, priority: 10 },
@@ -568,6 +570,7 @@ const MAGIC_ITEM_EFFECTS = {
     conditionId: 'bracers-of-defense',
     removeOnCombatEnd: false,
     transfer: true,
+    requiresEquipped: true,
     changes: [
       { key: 'attributes.da.bonus', mode: 'add', value: 2, priority: 10 }
     ]
@@ -581,8 +584,9 @@ const MAGIC_ITEM_EFFECTS = {
     conditionId: 'amulet-of-health',
     removeOnCombatEnd: false,
     transfer: true,
+    requiresEquipped: true,
     changes: [
-      { key: 'abilities.con.value', mode: 'override', value: 19, priority: 10 }
+      { key: 'abilities.con.value', mode: 'upgrade', value: 19, priority: 10 }
     ]
   },
   'Headband of Intellect': {
@@ -594,8 +598,9 @@ const MAGIC_ITEM_EFFECTS = {
     conditionId: 'headband-of-intellect',
     removeOnCombatEnd: false,
     transfer: true,
+    requiresEquipped: true,
     changes: [
-      { key: 'abilities.int.value', mode: 'override', value: 19, priority: 10 }
+      { key: 'abilities.int.value', mode: 'upgrade', value: 19, priority: 10 }
     ]
   },
   'Gauntlets of Ogre Power': {
@@ -607,8 +612,9 @@ const MAGIC_ITEM_EFFECTS = {
     conditionId: 'gauntlets-of-ogre-power',
     removeOnCombatEnd: false,
     transfer: true,
+    requiresEquipped: true,
     changes: [
-      { key: 'abilities.str.value', mode: 'override', value: 19, priority: 10 }
+      { key: 'abilities.str.value', mode: 'upgrade', value: 19, priority: 10 }
     ]
   },
   'Belt of Giant Strength (Hill)': {
@@ -620,8 +626,9 @@ const MAGIC_ITEM_EFFECTS = {
     conditionId: 'belt-giant-strength',
     removeOnCombatEnd: false,
     transfer: true,
+    requiresEquipped: true,
     changes: [
-      { key: 'abilities.str.value', mode: 'override', value: 21, priority: 10 }
+      { key: 'abilities.str.value', mode: 'upgrade', value: 21, priority: 10 }
     ]
   },
   'Belt of Giant Strength (Frost or Stone)': {
@@ -633,8 +640,9 @@ const MAGIC_ITEM_EFFECTS = {
     conditionId: 'belt-giant-strength',
     removeOnCombatEnd: false,
     transfer: true,
+    requiresEquipped: true,
     changes: [
-      { key: 'abilities.str.value', mode: 'override', value: 23, priority: 10 }
+      { key: 'abilities.str.value', mode: 'upgrade', value: 23, priority: 10 }
     ]
   },
   'Belt of Giant Strength (Fire)': {
@@ -646,8 +654,9 @@ const MAGIC_ITEM_EFFECTS = {
     conditionId: 'belt-giant-strength',
     removeOnCombatEnd: false,
     transfer: true,
+    requiresEquipped: true,
     changes: [
-      { key: 'abilities.str.value', mode: 'override', value: 25, priority: 10 }
+      { key: 'abilities.str.value', mode: 'upgrade', value: 25, priority: 10 }
     ]
   },
   'Belt of Giant Strength (Cloud)': {
@@ -659,8 +668,9 @@ const MAGIC_ITEM_EFFECTS = {
     conditionId: 'belt-giant-strength',
     removeOnCombatEnd: false,
     transfer: true,
+    requiresEquipped: true,
     changes: [
-      { key: 'abilities.str.value', mode: 'override', value: 27, priority: 10 }
+      { key: 'abilities.str.value', mode: 'upgrade', value: 27, priority: 10 }
     ]
   },
   'Belt of Giant Strength (Storm)': {
@@ -672,8 +682,9 @@ const MAGIC_ITEM_EFFECTS = {
     conditionId: 'belt-giant-strength',
     removeOnCombatEnd: false,
     transfer: true,
+    requiresEquipped: true,
     changes: [
-      { key: 'abilities.str.value', mode: 'override', value: 29, priority: 10 }
+      { key: 'abilities.str.value', mode: 'upgrade', value: 29, priority: 10 }
     ]
   }
 };
@@ -984,7 +995,7 @@ export async function enrichPacks() {
           icon: row.imgUrl
         }];
         itemEffectsAdded++;
-      } else if (name.includes('+1') || name.includes('+2') || name.includes('+3')) {
+      } else if (!data.magicWeapon && (name.includes('+1') || name.includes('+2') || name.includes('+3'))) {
         const bonusMatch = name.match(/\+([123])/);
         const bonus = bonusMatch ? Number(bonusMatch[1]) : 1;
         if (subType === 'weapon') {
@@ -996,6 +1007,7 @@ export async function enrichPacks() {
             duration: -1,
             conditionId: `magic-weapon-plus-${bonus}`,
             transfer: true,
+            requiresEquipped: true,
             changes: [
               { key: 'attributes.meleeBonus', mode: 'add', value: bonus, priority: 10 },
               { key: 'attributes.rangedBonus', mode: 'add', value: bonus, priority: 10 }
@@ -1011,6 +1023,7 @@ export async function enrichPacks() {
             duration: -1,
             conditionId: `magic-armor-plus-${bonus}`,
             transfer: true,
+            requiresEquipped: true,
             changes: [
               { key: 'attributes.da.bonus', mode: 'add', value: bonus, priority: 10 }
             ]

@@ -6,16 +6,16 @@ import path from 'node:path';
 const root = path.resolve(import.meta.dirname, '..');
 // Helpers that prepend a namespace to the key they receive.
 const PREFIX_HELPERS = {
-  localizeCharacterWizard: 'SDR5E.CharacterWizard.',
-  localizeSlot: 'SDR5E.CharacterWizard.',
-  localizeEncounter: 'SDR5E.Encounter.',
-  localizeWizard: 'SDR5E.Wizard.LevelUp.',
-  localizeSpell: 'SDR5E.Spellcasting.',
-  localizeClassFeature: 'SDR5E.ClassFeatures.',
-  localizeCombat: 'SDR5E.Combat.',
-  localizeSpellDamage: 'SDR5E.Spell.',
-  localizeItemUse: 'SDR5E.ItemUse.',
-  localizeItemSpell: 'SDR5E.ItemSpell.',
+  localizeCharacterWizard: 'SRD5E.CharacterWizard.',
+  localizeSlot: 'SRD5E.CharacterWizard.',
+  localizeEncounter: 'SRD5E.Encounter.',
+  localizeWizard: 'SRD5E.Wizard.LevelUp.',
+  localizeSpell: 'SRD5E.Spellcasting.',
+  localizeClassFeature: 'SRD5E.ClassFeatures.',
+  localizeCombat: 'SRD5E.Combat.',
+  localizeSpellDamage: 'SRD5E.Spell.',
+  localizeItemUse: 'SRD5E.ItemUse.',
+  localizeItemSpell: 'SRD5E.ItemSpell.',
 };
 
 function flatKeys(object, prefix = '', out = new Set()) {
@@ -42,7 +42,7 @@ export function usedLangKeys() {
   const helperCall = new RegExp(`\\b(${Object.keys(PREFIX_HELPERS).join('|')})\\(\\s*['"]([A-Za-z0-9_.]+)['"]`, 'g');
   for (const file of files) {
     const text = readFileSync(file, 'utf8');
-    for (const [, key] of text.matchAll(/['"`](SDR5E\.[A-Za-z0-9_.-]*[A-Za-z0-9_])['"`]/g)) if (!used.has(key)) used.set(key, file);
+    for (const [, key] of text.matchAll(/['"`](SRD5E\.[A-Za-z0-9_.-]*[A-Za-z0-9_])['"`]/g)) if (!used.has(key)) used.set(key, file);
     for (const [, helper, key] of text.matchAll(helperCall)) {
       const full = PREFIX_HELPERS[helper] + key;
       if (!used.has(full)) used.set(full, file);
@@ -52,7 +52,7 @@ export function usedLangKeys() {
 }
 
 for (const lang of ['pt-BR', 'en']) {
-  test(`every SDR5E text key used in the code exists in lang/${lang}.json`, () => {
+  test(`every SRD5E text key used in the code exists in lang/${lang}.json`, () => {
     const keys = flatKeys(JSON.parse(readFileSync(path.join(root, 'lang', `${lang}.json`), 'utf8')));
     const used = usedLangKeys();
     assert.ok(used.size > 400, `found ${used.size} keys; the scan is broken`);

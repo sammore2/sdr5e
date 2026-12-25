@@ -1,3 +1,9 @@
+/** One-action casting times in the installed English and Portuguese compendiums. */
+export function spellHasActionCastingTime({ castingTime } = {}) {
+  const time = String(castingTime || '').trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+  return ['1 action', 'acao', 'uma acao', '1 acao'].includes(time);
+}
+
 /** Available cast modes for prepared spells and Wizard spellbook rituals. */
 export function wizardSpellCastOptions(spell = {}, wizardLevel = 0) {
   const spellLevel = Number(spell.spellLevel) || 0;
@@ -46,7 +52,7 @@ export function resolveWizardSpellMasteryChoices(wizardLevel, spellItems = [], l
     const data = item?.system || item?.data || {};
     return item?.type === 'spell' && data.sourceClassIdentifier === 'wizard' && data.wizardSpellbook === true
       && data.classes?.includes('wizard') && Number(data.spellLevel) === level
-      && /^1 action$/i.test(String(data.castingTime || '').trim());
+      && spellHasActionCastingTime(data);
   };
   if (!eligible(selected[0], 1) || !eligible(selected[1], 2)) return { valid: false, reason: 'spellbook-action-spells-required' };
   return { valid: true, levelOneId: String(levelOneId), levelTwoId: String(levelTwoId) };
@@ -80,7 +86,7 @@ export function resolveWizardSpellMasteryReplacement(wizardLevel, spellItems = [
   const level = Number(dataOf(current).spellLevel);
   const eligible = (item) => item?.type === 'spell' && dataOf(item).sourceClassIdentifier === 'wizard'
     && dataOf(item).wizardSpellbook === true && dataOf(item).classes?.includes('wizard')
-    && Number(dataOf(item).spellLevel) === level && /^1 action$/i.test(String(dataOf(item).castingTime || '').trim());
+    && Number(dataOf(item).spellLevel) === level && spellHasActionCastingTime(dataOf(item));
   if (![1, 2].includes(level) || !eligible(current) || !eligible(replacement)
     || String(currentSpellId) === String(replacementSpellId)) return { valid: false, reason: 'same-level-action-spellbook-replacement-required' };
   return { valid: true, currentSpellId: String(currentSpellId), replacementSpellId: String(replacementSpellId), level };
@@ -128,8 +134,8 @@ export function resolveWizardCreationMastery(wizardLevel, spellbookEntries = [],
       ...(level >= 20 ? { signature: (choice.signature || []).map(nameOf) } : {}),
     },
     options: {
-      levelOne: items.filter((item) => Number(item.data.spellLevel) === 1 && /^1 action$/i.test(String(item.data.castingTime || '').trim())),
-      levelTwo: items.filter((item) => Number(item.data.spellLevel) === 2 && /^1 action$/i.test(String(item.data.castingTime || '').trim())),
+      levelOne: items.filter((item) => Number(item.data.spellLevel) === 1 && spellHasActionCastingTime(item.data)),
+      levelTwo: items.filter((item) => Number(item.data.spellLevel) === 2 && spellHasActionCastingTime(item.data)),
       signature: items.filter((item) => Number(item.data.spellLevel) === 3),
     },
   };

@@ -19,7 +19,8 @@ export function resolveAttackAgainstTarget(roll = {}, armorClass) {
   const total = Number(roll.total);
   const ac = Number(armorClass);
   if (!Number.isFinite(total) || !Number.isFinite(ac)) return { resolved: false, hit: false, critical: false, natural };
-  return { resolved: true, hit: total >= ac, critical: false, natural };
+  const threshold = Math.min(20, Math.max(2, Math.trunc(Number(roll.meta?.srd5eCriticalThreshold) || 20)));
+  return { resolved: true, hit: total >= ac, critical: natural !== null && natural >= threshold && total >= ac, natural };
 }
 
 export function isSingleAttackTargetCount(count) {

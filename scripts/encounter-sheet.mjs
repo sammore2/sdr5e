@@ -6,7 +6,7 @@ import { attachFormSaver, readDropPayload, isCompendiumDrop, importCompendiumAct
 import { combatInitiativeFormula } from './initiative-mechanics.mjs';
 import { encounterDifficultyForXp, encounterXpBudgetForLevels } from './encounter-budget-mechanics.mjs';
 
-const localizeEncounter = (key) => window.Loom?.i18n?.localize?.(`SDR5E.Encounter.${key}`) || `SDR5E.Encounter.${key}`;
+const localizeEncounter = (key) => window.Loom?.i18n?.localize?.(`SRD5E.Encounter.${key}`) || `SRD5E.Encounter.${key}`;
 const encounterDifficultyLabels = {
   Low: 'DifficultyLow',
   Moderate: 'DifficultyModerate',
@@ -14,7 +14,7 @@ const encounterDifficultyLabels = {
   'Beyond High': 'DifficultyBeyondHigh',
 };
 
-export class Sdr5eEncounterSheet extends LoomHandlebarsMixin(LoomActorSheet) {
+export class Srd5eEncounterSheet extends LoomHandlebarsMixin(LoomActorSheet) {
   static DEFAULT_OPTIONS = { position: { width: 600, height: 500 } };
   static PARTS = { main: { template: '/marketplace/rulesets/srd5e/templates/encounter-sheet.hbs' } };
 
@@ -26,7 +26,7 @@ export class Sdr5eEncounterSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       title: props.title || 'Encounter',
       showFooter: false,
       resizable: true,
-      classes: ['sdrn-sheet', 'sdrn-encounter-sheet'],
+      classes: ['srdn-sheet', 'srdn-encounter-sheet'],
     });
   }
 
@@ -47,7 +47,7 @@ export class Sdr5eEncounterSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     const root = this.element;
     if (!root) return;
     const tab = this._activeTab || 'members';
-    root.querySelectorAll('.sdrn-encounter-tab-btn').forEach((btn) => {
+    root.querySelectorAll('.srdn-encounter-tab-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.tab === tab);
     });
     root.querySelectorAll('[data-tab-content]').forEach((panel) => {

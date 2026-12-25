@@ -1,4 +1,5 @@
-import { selectClassFeaturesToGrant } from './class-feature-grants.mjs';
+import { classFeatureIdentifier } from './class-feature-identity.mjs';
+import { classFeatureToSupersede, selectClassFeaturesToGrant } from './class-feature-grants.mjs';
 import { syncRageUses } from './rage-mechanics.mjs';
 import { bardicInspirationDieAtLevel, syncBardicInspiration } from './bardic-inspiration.mjs';
 import { rangerFavoredEnemyUsesAtLevel, syncRangerFavoredEnemyUses } from './ranger-favored-enemy.mjs';
@@ -69,9 +70,9 @@ export function buildClassFeatureGrantPlan({
   for (const entry of selected) {
     const data = structuredClone(entry.data || {});
     if (classIdentifier === 'bard' && data.identifier === 'bardic-inspiration') {
-      data.uses = syncBardicInspiration(data.uses, charismaScore);
+      data.uses = syncBardicInspiration(data.uses, charismaScore, toLevel);
       data.bardicInspirationDie = bardicInspirationDieAtLevel(toLevel);
-      data.mechanicsSupport = { ...(data.mechanicsSupport || {}), manualNoticeKey: 'SDR5E.ClassFeatures.BardicInspirationManual' };
+      data.mechanicsSupport = { ...(data.mechanicsSupport || {}), manualNoticeKey: 'SRD5E.ClassFeatures.BardicInspirationManual' };
     }
     if (classIdentifier === 'bard' && data.identifier === 'bard-expertise') {
       const picks = bardExpertiseSelections[Number(data.levelGained)] || [];
@@ -80,22 +81,21 @@ export function buildClassFeatureGrantPlan({
       }
       data.selectedExpertiseSkills = [...picks];
     }
-    if (data.identifier === 'rage') data.uses = syncRageUses(data.uses, toLevel);
-    if (classIdentifier === 'ranger' && data.identifier === 'favored-enemy') {
+    if (classFeatureIdentifier(data) === 'rage') data.uses = syncRageUses(data.uses, toLevel);
+    if (classIdentifier === 'ranger' && classFeatureIdentifier(data) === 'favored-enemy') {
       data.uses = syncRangerFavoredEnemyUses(data.uses, toLevel);
     }
-    if (classIdentifier === 'monk' && data.identifier === 'monks-focus') {
+    if (classIdentifier === 'monk' && classFeatureIdentifier(data) === 'monks-focus') {
       data.uses = syncMonkFocusUses(data.uses, toLevel);
     }
 
-    const existing = data.supersedesName && items.find((item) => item.name === data.supersedesName
-      && dataOf(item).classIdentifier === classIdentifier);
+    const existing = classFeatureToSupersede(data, items);
     if (existing) queueUpdate(existing, `feature-${keyPart(entry.name)}`, data, entry.name);
     else queueCreate(`feature-${Number(data.levelGained)}-${keyPart(entry.name)}`, entry.name, data);
   }
 
   const rage = classIdentifier === 'barbarian'
-    ? items.find((item) => dataOf(item).identifier === 'rage' && dataOf(item).classIdentifier === 'barbarian')
+    ? items.find((item) => classFeatureIdentifier(dataOf(item)) === 'rage' && dataOf(item).classIdentifier === 'barbarian')
     : null;
   if (rage) {
     const data = dataOf(rage);
@@ -106,14 +106,14 @@ export function buildClassFeatureGrantPlan({
     const inspiration = items.find((item) => dataOf(item).identifier === 'bardic-inspiration' && dataOf(item).classIdentifier === 'bard');
     if (!inspiration) throw new Error('Bardic Inspiration was not granted; Bard progression remains incomplete.');
     const data = dataOf(inspiration);
-    const next = { ...data, uses: syncBardicInspiration(data.uses, charismaScore),
+    const next = { ...data, uses: syncBardicInspiration(data.uses, charismaScore, toLevel),
       bardicInspirationDie: bardicInspirationDieAtLevel(toLevel),
-      mechanicsSupport: { ...(data.mechanicsSupport || {}), manualNoticeKey: 'SDR5E.ClassFeatures.BardicInspirationManual' } };
+      mechanicsSupport: { ...(data.mechanicsSupport || {}), manualNoticeKey: 'SRD5E.ClassFeatures.BardicInspirationManual' } };
     if (JSON.stringify(next) !== JSON.stringify(data)) queueUpdate(inspiration, 'sync-bardic-inspiration', next);
   }
   if (classIdentifier === 'ranger' && toLevel >= 1) {
     const favoredEnemy = items.find((item) => item.type === 'feature' && dataOf(item).classIdentifier === 'ranger'
-      && dataOf(item).identifier === 'favored-enemy');
+      && classFeatureIdentifier(dataOf(item)) === 'favored-enemy');
     if (!favoredEnemy || !rangerFavoredEnemyUsesAtLevel(toLevel)) {
       throw new Error('Favored Enemy was not granted; Ranger progression remains incomplete.');
     }
@@ -122,7 +122,7 @@ export function buildClassFeatureGrantPlan({
     if (JSON.stringify(uses) !== JSON.stringify(data.uses)) queueUpdate(favoredEnemy, 'sync-ranger-favored-enemy', { ...data, uses });
   }
   if (classIdentifier === 'monk' && toLevel >= 2) {
-    const focus = items.find((item) => dataOf(item).classIdentifier === 'monk' && dataOf(item).identifier === 'monks-focus');
+    const focus = items.find((item) => dataOf(item).classIdentifier === 'monk' && classFeatureIdentifier(dataOf(item)) === 'monks-focus');
     if (!focus || !monkFocusPointsAtLevel(toLevel)) throw new Error("Monk's Focus was not granted; Monk progression remains incomplete.");
     const data = dataOf(focus);
     const uses = syncMonkFocusUses(data.uses, toLevel);

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import {
-  priceToCp, spendFromWallet, addToWallet, walletCp, unitBuyCp, unitSellCp, planPurchase, planSale, userOwnsActor, formatCp,
+  moneyOf, moneyPatch, priceToCp, spendFromWallet, addToWallet, walletCp, unitBuyCp, unitSellCp, planPurchase, planSale, userOwnsActor, formatCp,
   shopCategoryOf, buildShopCategories, filterShopEntries,
 } from '../scripts/merchant.mjs';
 import { magicItemValueGp } from '../scripts/price-magic-items.mjs';
@@ -113,4 +113,16 @@ test('shop categories group magic items separately and only show categories in s
   ]);
   assert.deepEqual(filterShopEntries([sword, wand, potion], 'magic').map((e) => e.id), ['2']);
   assert.equal(buildShopCategories([sword, potion], 'magic').active, 'all');
+});
+
+test('a character buys and sells with the coins its sheet shows, and nothing else of its details changes', () => {
+  const hero = { id: 'h', type: 'character', systemData: { currency: { gp: 999 }, details: { level: 3, gp: { value: 10 }, sp: { value: 5 } } }, items: [{ id: 'r', name: 'Rope', type: 'item', data: { quantity: 2, price: { gp: 1 } } }] };
+  const merchant = merchantActor([rope], { gp: 20 });
+  assert.equal(walletCp(moneyOf(hero)), 1050);
+  const bought = planPurchase({ merchant, buyer: hero, itemId: 'rope', quantity: 2 });
+  assert.deepEqual(moneyPatch(hero, bought.buyerCurrency), { details: { pp: { value: 0 }, gp: { value: 8 }, ep: { value: 0 }, sp: { value: 5 }, cp: { value: 0 } } });
+  assert.equal(planPurchase({ merchant: merchantActor([{ ...rope, data: { quantity: 1, price: { gp: 11 } } }]), buyer: hero, itemId: 'rope', quantity: 1 }).reason, 'NotEnoughMoney');
+  const sold = planSale({ merchant, seller: hero, itemId: 'r', quantity: 2 });
+  assert.equal(moneyPatch(hero, sold.sellerCurrency).details.gp.value, 11);
+  assert.deepEqual(moneyPatch(merchant, sold.merchantCurrency), { currency: { pp: 0, gp: 19, ep: 0, sp: 0, cp: 0 } });
 });

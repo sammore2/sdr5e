@@ -21,7 +21,7 @@
           "type": "class",
           "sortOrder": 8,
           "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/classes/rogue.webp",
-          "data": "{\"identifier\":\"\",\"description\":\"Rogue: Core traits, level progression, and class features. See the Journal for the complete rules and progression.\\n\\nFull text: @UUID[Compendium.srd5e.journal.JournalEntry.ff3c61ac-0181-4f28-83c0-9a27c7b6df0c]{Open the SDR5E Journal (“class: Rogue” page).}\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"hitDie\":\"d8\",\"levels\":1,\"subclassName\":\"\",\"casterType\":\"none\",\"knownCasterType\":\"none\",\"classIdentifier\":\"rogue\",\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/classes/rogue.webp\",\"type\":\"class\",\"itemType\":\"class\"}",
+          "data": "{\"identifier\":\"\",\"description\":\"Rogue: Core traits, level progression, and class features. See the Journal for the complete rules and progression.\\n\\nFull text: @UUID[Compendium.srd5e.journal.JournalEntry.ff3c61ac-0181-4f28-83c0-9a27c7b6df0c]{Open the SRD5E Journal (“class: Rogue” page).}\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"hitDie\":\"d8\",\"levels\":1,\"subclassName\":\"\",\"casterType\":\"none\",\"knownCasterType\":\"none\",\"classIdentifier\":\"rogue\",\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/classes/rogue.webp\",\"type\":\"class\",\"itemType\":\"class\"}",
           "folderId": ""
         },
         {
@@ -30,7 +30,7 @@
           "type": "class",
           "sortOrder": 2,
           "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/classes/cleric.webp",
-          "data": "{\"identifier\":\"\",\"description\":\"Cleric: Core traits, level progression, and class features. See the Journal for the complete rules and progression.\\n\\nFull text: @UUID[Compendium.srd5e.journal.JournalEntry.ff3c61ac-0181-4f28-83c0-9a27c7b6df0c]{Open the SDR5E Journal (“class: Cleric” page).}\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"hitDie\":\"d8\",\"levels\":1,\"subclassName\":\"\",\"casterType\":\"full\",\"knownCasterType\":\"none\",\"classIdentifier\":\"cleric\",\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/classes/cleric.webp\",\"type\":\"class\",\"itemType\":\"class\"}",
+          "data": "{\"identifier\":\"\",\"description\":\"Cleric: Core traits, level progression, and class features. See the Journal for the complete rules and progression.\\n\\nFull text: @UUID[Compendium.srd5e.journal.JournalEntry.ff3c61ac-0181-4f28-83c0-9a27c7b6df0c]{Open the SRD5E Journal (“class: Cleric” page).}\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"hitDie\":\"d8\",\"levels\":1,\"subclassName\":\"\",\"casterType\":\"full\",\"knownCasterType\":\"none\",\"classIdentifier\":\"cleric\",\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/classes/cleric.webp\",\"type\":\"class\",\"itemType\":\"class\"}",
           "folderId": ""
         },
         {
@@ -39,7 +39,7 @@
           "type": "class",
           "sortOrder": 7,
           "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/classes/ranger.webp",
-          "data": "{\"identifier\":\"\",\"description\":\"Ranger: Core traits, level progression, and class features. See the Journal for the complete rules and progression.\\n\\nFull text: @UUID[Compendium.srd5e.journal.JournalEntry.ff3c61ac-0181-4f28-83c0-9a27c7b6df0c]{Open the SDR5E Journal (“class: Ranger” page).}\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"hitDie\":\"d10\",\"levels\":1,\"subclassName\":\"\",\"casterType\":\"half\",\"knownCasterType\":\"none\",\"classIdentifier\":\"ranger\",\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/classes/ranger.webp\",\"type\":\"class\",\"itemType\":\"class\"}",
+          "data": "{\"identifier\":\"\",\"description\":\"Ranger: Core traits, level progression, and class features. See the Journal for the complete rules and progression.\\n\\nFull text: @UUID[Compendium.srd5e.journal.JournalEntry.ff3c61ac-0181-4f28-83c0-9a27c7b6df0c]{Open the SRD5E Journal (“class: Ranger” page).}\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"hitDie\":\"d10\",\"levels\":1,\"subclassName\":\"\",\"casterType\":\"half\",\"knownCasterType\":\"none\",\"classIdentifier\":\"ranger\",\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/classes/ranger.webp\",\"type\":\"class\",\"itemType\":\"class\"}",
           "folderId": ""
         },
         {
@@ -48,7 +48,7 @@
           "type": "class",
           "sortOrder": 6,
           "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/classes/paladin.webp",
-          "data": "{\"identifier\":\"\",\"description\":\"Paladin: Core traits, level progression, and class features. See the Journal for the complete rules and progression.\\n\\nFull text: @UUID[Compendium.srd5e.journal.JournalEntry.ff3c61ac-0181-4f28-83c0-9a27c7b6df0c]{Open the SDR5E Journal (“class: Paladin” page).}\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"hitDie\":\"d10\",\"levels\":1,\"subclassName\":\"\",\"casterType\":\"half\",\"knownCasterType\":\"none\",\"classIdentifier\":\"paladin\",\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/classes/paladin.webp\",\"type\":\"class\",\"itemType\":\"class\"}",
+          "data": "{\"identifier\":\"\",\"description\":\"Paladin: Core traits, level progression, and class features. See the Journal for the complete rules and progression.\\n\\nFull text: @UUID[Compendium.srd5e.journal.JournalEntry.ff3c61ac-0181-4f28-83c0-9a27c7b6df0c]{Open the SRD5E Journal (“class: Paladin” page).}\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"hitDie\":\"d10\",\"levels\":1,\"subclassName\":\"\",\"casterType\":\"half\",\"knownCasterType\":\"none\",\"classIdentifier\":\"paladin\",\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/classes/paladin.webp\",\"type\":\"class\",\"itemType\":\"class\"}",
           "folderId": ""
         },
         {
@@ -57,7 +57,7 @@
           "type": "class",
           "sortOrder": 1,
           "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/classes/bard.webp",
-          "data": "{\"identifier\":\"\",\"description\":\"Bard: Core traits, level progression, and class features. See the Journal for the complete rules and progression.\\n\\nFull text: @UUID[Compendium.srd5e.journal.JournalEntry.ff3c61ac-0181-4f28-83c0-9a27c7b6df0c]{Open the SDR5E Journal (“class: Bard” page).}\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"hitDie\":\"d8\",\"levels\":1,\"subclassName\":\"\",\"casterType\":\"full\",\"knownCasterType\":\"none\",\"classIdentifier\":\"bard\",\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/classes/bard.webp\",\"type\":\"class\",\"itemType\":\"class\"}",
+          "data": "{\"identifier\":\"\",\"description\":\"Bard: Core traits, level progression, and class features. See the Journal for the complete rules and progression.\\n\\nFull text: @UUID[Compendium.srd5e.journal.JournalEntry.ff3c61ac-0181-4f28-83c0-9a27c7b6df0c]{Open the SRD5E Journal (“class: Bard” page).}\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"hitDie\":\"d8\",\"levels\":1,\"subclassName\":\"\",\"casterType\":\"full\",\"knownCasterType\":\"none\",\"classIdentifier\":\"bard\",\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/classes/bard.webp\",\"type\":\"class\",\"itemType\":\"class\"}",
           "folderId": ""
         },
         {
@@ -66,7 +66,7 @@
           "type": "class",
           "sortOrder": 10,
           "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/classes/warlock.webp",
-          "data": "{\"identifier\":\"\",\"description\":\"Warlock: Core traits, level progression, and class features. See the Journal for the complete rules and progression.\\n\\nFull text: @UUID[Compendium.srd5e.journal.JournalEntry.ff3c61ac-0181-4f28-83c0-9a27c7b6df0c]{Open the SDR5E Journal (“class: Warlock” page).}\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"hitDie\":\"d8\",\"levels\":1,\"subclassName\":\"\",\"casterType\":\"pact\",\"knownCasterType\":\"none\",\"classIdentifier\":\"warlock\",\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/classes/warlock.webp\",\"type\":\"class\",\"itemType\":\"class\"}",
+          "data": "{\"identifier\":\"\",\"description\":\"Warlock: Core traits, level progression, and class features. See the Journal for the complete rules and progression.\\n\\nFull text: @UUID[Compendium.srd5e.journal.JournalEntry.ff3c61ac-0181-4f28-83c0-9a27c7b6df0c]{Open the SRD5E Journal (“class: Warlock” page).}\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"hitDie\":\"d8\",\"levels\":1,\"subclassName\":\"\",\"casterType\":\"pact\",\"knownCasterType\":\"none\",\"classIdentifier\":\"warlock\",\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/classes/warlock.webp\",\"type\":\"class\",\"itemType\":\"class\"}",
           "folderId": ""
         },
         {
@@ -75,7 +75,7 @@
           "type": "class",
           "sortOrder": 11,
           "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/classes/wizard.webp",
-          "data": "{\"identifier\":\"\",\"description\":\"Wizard: Core traits, level progression, and class features. See the Journal for the complete rules and progression.\\n\\nFull text: @UUID[Compendium.srd5e.journal.JournalEntry.ff3c61ac-0181-4f28-83c0-9a27c7b6df0c]{Open the SDR5E Journal (“class: Wizard” page).}\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"hitDie\":\"d6\",\"levels\":1,\"subclassName\":\"\",\"casterType\":\"full\",\"knownCasterType\":\"none\",\"classIdentifier\":\"wizard\",\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/classes/wizard.webp\",\"type\":\"class\",\"itemType\":\"class\"}",
+          "data": "{\"identifier\":\"\",\"description\":\"Wizard: Core traits, level progression, and class features. See the Journal for the complete rules and progression.\\n\\nFull text: @UUID[Compendium.srd5e.journal.JournalEntry.ff3c61ac-0181-4f28-83c0-9a27c7b6df0c]{Open the SRD5E Journal (“class: Wizard” page).}\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"hitDie\":\"d6\",\"levels\":1,\"subclassName\":\"\",\"casterType\":\"full\",\"knownCasterType\":\"none\",\"classIdentifier\":\"wizard\",\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/classes/wizard.webp\",\"type\":\"class\",\"itemType\":\"class\"}",
           "folderId": ""
         },
         {
@@ -84,7 +84,7 @@
           "type": "class",
           "sortOrder": 9,
           "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/classes/sorcerer.webp",
-          "data": "{\"identifier\":\"\",\"description\":\"Sorcerer: Core traits, level progression, and class features. See the Journal for the complete rules and progression.\\n\\nFull text: @UUID[Compendium.srd5e.journal.JournalEntry.ff3c61ac-0181-4f28-83c0-9a27c7b6df0c]{Open the SDR5E Journal (“class: Sorcerer” page).}\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"hitDie\":\"d6\",\"levels\":1,\"subclassName\":\"\",\"casterType\":\"full\",\"knownCasterType\":\"none\",\"classIdentifier\":\"sorcerer\",\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/classes/sorcerer.webp\",\"type\":\"class\",\"itemType\":\"class\"}",
+          "data": "{\"identifier\":\"\",\"description\":\"Sorcerer: Core traits, level progression, and class features. See the Journal for the complete rules and progression.\\n\\nFull text: @UUID[Compendium.srd5e.journal.JournalEntry.ff3c61ac-0181-4f28-83c0-9a27c7b6df0c]{Open the SRD5E Journal (“class: Sorcerer” page).}\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"hitDie\":\"d6\",\"levels\":1,\"subclassName\":\"\",\"casterType\":\"full\",\"knownCasterType\":\"none\",\"classIdentifier\":\"sorcerer\",\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/classes/sorcerer.webp\",\"type\":\"class\",\"itemType\":\"class\"}",
           "folderId": ""
         },
         {
@@ -93,7 +93,7 @@
           "type": "class",
           "sortOrder": 0,
           "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/classes/barbarian.webp",
-          "data": "{\"identifier\":\"\",\"description\":\"Barbarian: Core traits, level progression, and class features. See the Journal for the complete rules and progression.\\n\\nFull text: @UUID[Compendium.srd5e.journal.JournalEntry.ff3c61ac-0181-4f28-83c0-9a27c7b6df0c]{Open the SDR5E Journal (“class: Barbarian” page).}\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"hitDie\":\"d12\",\"levels\":1,\"subclassName\":\"\",\"casterType\":\"none\",\"knownCasterType\":\"none\",\"classIdentifier\":\"barbarian\",\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/classes/barbarian.webp\",\"type\":\"class\",\"itemType\":\"class\"}",
+          "data": "{\"identifier\":\"\",\"description\":\"Barbarian: Core traits, level progression, and class features. See the Journal for the complete rules and progression.\\n\\nFull text: @UUID[Compendium.srd5e.journal.JournalEntry.ff3c61ac-0181-4f28-83c0-9a27c7b6df0c]{Open the SRD5E Journal (“class: Barbarian” page).}\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"hitDie\":\"d12\",\"levels\":1,\"subclassName\":\"\",\"casterType\":\"none\",\"knownCasterType\":\"none\",\"classIdentifier\":\"barbarian\",\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/classes/barbarian.webp\",\"type\":\"class\",\"itemType\":\"class\"}",
           "folderId": ""
         },
         {
@@ -102,7 +102,7 @@
           "type": "class",
           "sortOrder": 3,
           "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/classes/druid.webp",
-          "data": "{\"identifier\":\"\",\"description\":\"Druid: Core traits, level progression, and class features. See the Journal for the complete rules and progression.\\n\\nFull text: @UUID[Compendium.srd5e.journal.JournalEntry.ff3c61ac-0181-4f28-83c0-9a27c7b6df0c]{Open the SDR5E Journal (“class: Druid” page).}\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"hitDie\":\"d8\",\"levels\":1,\"subclassName\":\"\",\"casterType\":\"full\",\"knownCasterType\":\"none\",\"classIdentifier\":\"druid\",\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/classes/druid.webp\",\"type\":\"class\",\"itemType\":\"class\"}",
+          "data": "{\"identifier\":\"\",\"description\":\"Druid: Core traits, level progression, and class features. See the Journal for the complete rules and progression.\\n\\nFull text: @UUID[Compendium.srd5e.journal.JournalEntry.ff3c61ac-0181-4f28-83c0-9a27c7b6df0c]{Open the SRD5E Journal (“class: Druid” page).}\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"hitDie\":\"d8\",\"levels\":1,\"subclassName\":\"\",\"casterType\":\"full\",\"knownCasterType\":\"none\",\"classIdentifier\":\"druid\",\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/classes/druid.webp\",\"type\":\"class\",\"itemType\":\"class\"}",
           "folderId": ""
         },
         {
@@ -111,7 +111,7 @@
           "type": "class",
           "sortOrder": 4,
           "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/classes/fighter.webp",
-          "data": "{\"identifier\":\"\",\"description\":\"Fighter: Core traits, level progression, and class features. See the Journal for the complete rules and progression.\\n\\nFull text: @UUID[Compendium.srd5e.journal.JournalEntry.ff3c61ac-0181-4f28-83c0-9a27c7b6df0c]{Open the SDR5E Journal (“class: Fighter” page).}\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"hitDie\":\"d10\",\"levels\":1,\"subclassName\":\"\",\"casterType\":\"none\",\"knownCasterType\":\"none\",\"classIdentifier\":\"fighter\",\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/classes/fighter.webp\",\"type\":\"class\",\"itemType\":\"class\"}",
+          "data": "{\"identifier\":\"\",\"description\":\"Fighter: Core traits, level progression, and class features. See the Journal for the complete rules and progression.\\n\\nFull text: @UUID[Compendium.srd5e.journal.JournalEntry.ff3c61ac-0181-4f28-83c0-9a27c7b6df0c]{Open the SRD5E Journal (“class: Fighter” page).}\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"hitDie\":\"d10\",\"levels\":1,\"subclassName\":\"\",\"casterType\":\"none\",\"knownCasterType\":\"none\",\"classIdentifier\":\"fighter\",\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/classes/fighter.webp\",\"type\":\"class\",\"itemType\":\"class\"}",
           "folderId": ""
         },
         {
@@ -120,7 +120,7 @@
           "type": "class",
           "sortOrder": 5,
           "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/classes/monk.webp",
-          "data": "{\"identifier\":\"\",\"description\":\"Monk: Core traits, level progression, and class features. See the Journal for the complete rules and progression.\\n\\nFull text: @UUID[Compendium.srd5e.journal.JournalEntry.ff3c61ac-0181-4f28-83c0-9a27c7b6df0c]{Open the SDR5E Journal (“class: Monk” page).}\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"hitDie\":\"d8\",\"levels\":1,\"subclassName\":\"\",\"casterType\":\"none\",\"knownCasterType\":\"none\",\"classIdentifier\":\"monk\",\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/classes/monk.webp\",\"type\":\"class\",\"itemType\":\"class\"}",
+          "data": "{\"identifier\":\"\",\"description\":\"Monk: Core traits, level progression, and class features. See the Journal for the complete rules and progression.\\n\\nFull text: @UUID[Compendium.srd5e.journal.JournalEntry.ff3c61ac-0181-4f28-83c0-9a27c7b6df0c]{Open the SRD5E Journal (“class: Monk” page).}\",\"weight\":0,\"quantity\":1,\"rarity\":\"common\",\"isBindOnEquip\":false,\"attunement\":\"none\",\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"price\":{\"gp\":0,\"sp\":0,\"cp\":0},\"hitDie\":\"d8\",\"levels\":1,\"subclassName\":\"\",\"casterType\":\"none\",\"knownCasterType\":\"none\",\"classIdentifier\":\"monk\",\"imgUrl\":\"/marketplace/rulesets/srd5e/assets/icons/classes/monk.webp\",\"type\":\"class\",\"itemType\":\"class\"}",
           "folderId": ""
         }
       ]

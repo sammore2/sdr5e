@@ -1,3 +1,7 @@
+import { ADDON_SUBCLASS_SPELLS } from './addon-subclass-spells.mjs';
+import { subclassSlug } from './subclass-features.mjs';
+import { classFeatureIdentifier } from './class-feature-identity.mjs';
+
 const LIFE_DOMAIN_SPELLS = Object.freeze({
   3: ['Aid', 'Bless', 'Cure Wounds', 'Lesser Restoration'],
   5: ['Mass Healing Word', 'Revivify'],
@@ -32,6 +36,13 @@ const CIRCLE_LAND_SPELLS = Object.freeze({
 
 const normalize = (value) => String(value || '').trim().toLocaleLowerCase();
 
+function addonGrantTable(classIdentifier, subclassName) {
+  const slug = subclassSlug(subclassName);
+  const key = `${classIdentifier}:${slug}`;
+  return Object.hasOwn(ADDON_SUBCLASS_SPELLS, key)
+    ? { subclassName, grantIdPrefix: slug, spells: ADDON_SUBCLASS_SPELLS[key], addon: true } : null;
+}
+
 export function subclassAlwaysPreparedSpellNames(classIdentifier, subclassName, classLevel) {
   const normalizedSubclass = normalize(subclassName);
   const grantTable = classIdentifier === 'cleric' && normalizedSubclass === 'life domain'
@@ -42,7 +53,7 @@ export function subclassAlwaysPreparedSpellNames(classIdentifier, subclassName, 
         ? { subclassName: 'Fiend Patron', grantIdPrefix: 'fiend-patron', spells: FIEND_PATRON_SPELLS }
         : classIdentifier === 'sorcerer' && normalizedSubclass === 'draconic sorcery'
           ? { subclassName: 'Draconic Sorcery', grantIdPrefix: 'draconic-sorcery', spells: DRACONIC_SORCERY_SPELLS }
-          : null;
+          : addonGrantTable(classIdentifier, subclassName);
   if (!grantTable) return [];
   const level = Number(classLevel);
   if (!Number.isInteger(level) || level < 1 || level > 20) return [];
@@ -53,6 +64,7 @@ export function subclassAlwaysPreparedSpellNames(classIdentifier, subclassName, 
       subclassName: grantTable.subclassName,
       grantLevel: Number(grantLevel),
       name,
+      ...(grantTable.addon ? { addon: true } : {}),
       grantId: `${grantTable.grantIdPrefix}:${normalize(name).replaceAll(' ', '-')}`,
     })));
 }
@@ -68,7 +80,8 @@ export function resolveSubclassAlwaysPreparedSpells(classIdentifier, subclassNam
     // table, not the ordinary list membership, is the source of eligibility.
     const entry = spellEntries.find((candidate) => normalize(candidate.name) === normalize(grant.name));
     if (!entry || Number(entry.data?.spellLevel) < 0) {
-      errors.push(`grant-spell-unavailable:${grant.grantId}`);
+      // An addon list may name a spell from another book that is not installed: that must not block the level.
+      if (!grant.addon) errors.push(`grant-spell-unavailable:${grant.grantId}`);
       continue;
     }
     resolved.push({ ...grant, entry });
@@ -86,6 +99,17 @@ export function circleLandAlwaysPreparedSpellNames(terrain, classLevel) {
       classIdentifier: 'druid', subclassName: 'Circle of the Land', grantLevel: Number(grantLevel), name,
       grantId: `circle-land:${normalizedTerrain}:${normalize(name).replaceAll(' ', '-')}`,
     })));
+}
+
+/** Natural Recovery (Circle of the Land, Druid 6): one Circle Spell of level 1+ without a slot per Long Rest. */
+export function naturalRecoveryCastAvailable(actor, spell) {
+  const dataOf = (item) => item?.system || item?.data || {};
+  const data = dataOf(spell);
+  const grants = [data.subclassSpellGrantId, ...(data.subclassSpellGrantIds || [])];
+  return Number(data.spellLevel) > 0 && grants.some((id) => String(id || '').startsWith('circle-land:'))
+    && actor?.flags?.srd5e?.naturalRecoveryCastUsed !== true
+    && (actor?.items || []).some((item) => item.type === 'feature' && dataOf(item).classIdentifier === 'druid'
+      && classFeatureIdentifier(dataOf(item)) === 'natural-recovery');
 }
 
 export function resolveCircleLandAlwaysPreparedSpells(terrain, classLevel, spellEntries) {

@@ -570,7 +570,7 @@
           "type": "item",
           "sortOrder": 124,
           "imgUrl": "/marketplace/rulesets/srd5e/assets/icons/equipment/oil.webp",
-          "data": "{\"identifier\":\"oil\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"You can douse a creature, object, or space with Oil or use it as fuel, as detailed below. Dousing a Creature or an Object. When you take the Attack action, you can replace one of your attacks with throwing an Oil flask. Target one creature or object within 20 feet of yourself.\\n\\nFull text: @UUID[Compendium.srd5e.journal.JournalEntry.ff3c61ac-0181-4f28-83c0-9a27c7b6df0c]{Open the SDR5E Journal (“item: Oil” page).}\",\"weight\":1,\"price\":{\"gp\":0,\"sp\":1,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
+          "data": "{\"identifier\":\"oil\",\"quantity\":1,\"source\":\"SRD 5.2 (CC-BY-4.0)\",\"description\":\"You can douse a creature, object, or space with Oil or use it as fuel, as detailed below. Dousing a Creature or an Object. When you take the Attack action, you can replace one of your attacks with throwing an Oil flask. Target one creature or object within 20 feet of yourself.\\n\\nFull text: @UUID[Compendium.srd5e.journal.JournalEntry.ff3c61ac-0181-4f28-83c0-9a27c7b6df0c]{Open the SRD5E Journal (“item: Oil” page).}\",\"weight\":1,\"price\":{\"gp\":0,\"sp\":1,\"cp\":0},\"category\":\"gear\",\"equipped\":false}",
           "folderId": "a12c53db-de96-59bc-af8d-cdae38905aa5"
         },
         {

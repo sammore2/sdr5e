@@ -1,6 +1,6 @@
-# Contributing to SDR5E
+# Contributing to SRD5E
 
-SDR5E is a native LoomVTT ruleset. The system behavior lives in `scripts/`, the sheets in `templates/`, the texts in `lang/` and the distributed compendiums in `packs/`.
+SRD5E is a native LoomVTT ruleset. The system behavior lives in `scripts/`, the sheets in `templates/`, the texts in `lang/` and the distributed compendiums in `packs/`.
 
 ## Local checks
 
@@ -28,9 +28,9 @@ The SQLite files in `packs/` are the distributed artifacts. This repository does
 <details>
 <summary>Português (pt-BR)</summary>
 
-# Contribuindo com o SDR5E
+# Contribuindo com o SRD5E
 
-SDR5E é um ruleset nativo do LoomVTT. O comportamento do sistema fica em `scripts/`, as fichas em `templates/`, os textos em `lang/` e os compêndios distribuídos em `packs/`.
+SRD5E é um ruleset nativo do LoomVTT. O comportamento do sistema fica em `scripts/`, as fichas em `templates/`, os textos em `lang/` e os compêndios distribuídos em `packs/`.
 
 ## Verificações locais
 

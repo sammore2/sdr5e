@@ -8,6 +8,24 @@ export function rollPotionOfHealing(random = Math.random) {
   return rollD4() + rollD4() + 2;
 }
 
+const HEALING_BY_RARITY = Object.freeze({
+  common: '2d4+2',
+  uncommon: '4d4+4',
+  rare: '8d4+8',
+  'very rare': '10d4+20',
+});
+
+/** Resolves source data, including copies from before the Portuguese pack stored formulas. */
+export function consumableHealingFormula(data = {}) {
+  const byRarity = data.healing?.formulasByRarity;
+  const rarity = String(data.rarity || 'common').trim().toLowerCase();
+  if (byRarity) return Object.hasOwn(byRarity, rarity) ? byRarity[rarity] : '';
+  if (data.healing?.formula) return data.healing.formula;
+  return data.identifier === 'pocao-de-cura' && Object.hasOwn(HEALING_BY_RARITY, rarity)
+    ? HEALING_BY_RARITY[rarity]
+    : '';
+}
+
 /** Apply healing up to the actor's effective HP cap and report the actual amount. */
 export function cappedHealingResult(currentHp, maxHp, amount) {
   const current = Number(currentHp) || 0;

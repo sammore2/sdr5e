@@ -1,17 +1,17 @@
-<div class="sdrn-wizard-root">
-  <div class="sdrn-wizard-steps">
+<div class="srdn-wizard-root">
+  <div class="srdn-wizard-steps">
     {{#each _stepList}}
-    <button type="button" class="sdrn-wizard-step-dot {{#if active}}active{{/if}} {{#if done}}done{{/if}}" data-action="wizard-jump-step" data-index="{{index}}" style="cursor: pointer;">
+    <button type="button" class="srdn-wizard-step-dot {{#if active}}active{{/if}} {{#if done}}done{{/if}}" data-action="wizard-jump-step" data-index="{{index}}" style="cursor: pointer;">
       {{label}}
     </button>
     {{/each}}
   </div>
 
-  <div class="sdrn-wizard-body">
+  <div class="srdn-wizard-body">
     {{#if _hasMulticlassRecovery}}
-    <div class="sdrn-wizard-review"><strong>{{localize "SDR5E.Wizard.LevelUp.MulticlassRecoveryTitle"}}</strong>
-      {{#if _multiclassRecoveryNeedsReview}}<p>{{localize "SDR5E.Wizard.LevelUp.MulticlassRecoveryReview"}}</p>
-      {{else}}<p>{{localize "SDR5E.Wizard.LevelUp.MulticlassRecoveryResumeHint"}}</p><button type="button" class="sdrn-wizard-btn" data-action="wizard-resume-multiclass">{{localize "SDR5E.Wizard.LevelUp.ResumeMulticlassProgression"}}</button>{{/if}}
+    <div class="srdn-wizard-review"><strong>{{localize "SRD5E.Wizard.LevelUp.MulticlassRecoveryTitle"}}</strong>
+      {{#if _multiclassRecoveryNeedsReview}}<p>{{localize "SRD5E.Wizard.LevelUp.MulticlassRecoveryReview"}}</p>
+      {{else}}<p>{{localize "SRD5E.Wizard.LevelUp.MulticlassRecoveryResumeHint"}}</p><button type="button" class="srdn-wizard-btn" data-action="wizard-resume-multiclass">{{localize "SRD5E.Wizard.LevelUp.ResumeMulticlassProgression"}}</button>{{/if}}
     </div>
     {{/if}}
     {{#if _stepClass}}
@@ -20,56 +20,56 @@
     <select name="w:classId">
       {{#each _classItems}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}} (Level {{levels}})</option>{{/each}}
     </select>
-    <button type="button" class="sdrn-wizard-btn" data-action="wizard-add-multiclass">{{localize "SDR5E.Wizard.LevelUp.AddMulticlassClass"}}</button>
+    <button type="button" class="srdn-wizard-btn" data-action="wizard-add-multiclass">{{localize "SRD5E.Wizard.LevelUp.AddMulticlassClass"}}</button>
     {{/unless}}
     {{#if _addingNewClass}}
     {{#if _isMulticlassEntry}}
-    <div class="sdrn-wizard-picked"><strong>{{_multiclassClassName}}</strong> <span class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.FirstClassLevel"}}</span></div>
+    <div class="srdn-wizard-picked"><strong>{{_multiclassClassName}}</strong> <span class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.FirstClassLevel"}}</span></div>
     {{else}}
-    <p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.MulticlassWizardFirstSlice"}}</p>
-    {{#if _multiclassClassResults}}<div class="sdrn-wizard-results">
-      {{#each _multiclassClassResults}}<button type="button" class="sdrn-wizard-result" data-action="wizard-pick-class" data-id="{{id}}"><span>{{name}}</span><small>{{sourceName}}</small></button>{{/each}}
-    </div>{{else}}<p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.NoMulticlassClassEntry"}}</p>{{/if}}
+    <p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.MulticlassWizardFirstSlice"}}</p>
+    {{#if _multiclassClassResults}}<div class="srdn-wizard-results">
+      {{#each _multiclassClassResults}}<button type="button" class="srdn-wizard-result" data-action="wizard-pick-class" data-id="{{id}}"><span>{{name}}</span><small>{{sourceName}}</small></button>{{/each}}
+    </div>{{else}}<p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.NoMulticlassClassEntry"}}</p>{{/if}}
     {{/if}}
     {{/if}}
     {{/if}}
 
     {{#if _stepHp}}
     <h3>{{_className}} — Level {{_currentClassLevel}} → {{_nextClassLevel}}</h3>
-    {{#if _isMulticlassEntry}}<p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.MulticlassWizardEntryHint"}}</p>
-    {{#unless _multiclassPrerequisitesValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.MulticlassPrerequisitesFailed"}}</p>{{/unless}}
-    {{else}}<button type="button" class="sdrn-wizard-btn" data-action="wizard-add-multiclass">{{localize "SDR5E.Wizard.LevelUp.AddMulticlassClass"}}</button>{{/if}}
-    <p class="sdrn-wizard-hint"><strong>{{localize "SDR5E.Wizard.LevelUp.HitDie"}}:</strong> {{_die}}. {{localize "SDR5E.Wizard.LevelUp.FixedValue"}}: +{{_fixedHpGain}} HP ({{localize "SDR5E.Wizard.LevelUp.Average"}} + CON). {{localize "SDR5E.Wizard.LevelUp.RollResult"}}: {{_hpRoll}}.</p>
+    {{#if _isMulticlassEntry}}<p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.MulticlassWizardEntryHint"}}</p>
+    {{#unless _multiclassPrerequisitesValid}}<p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.MulticlassPrerequisitesFailed"}}</p>{{/unless}}
+    {{else}}<button type="button" class="srdn-wizard-btn" data-action="wizard-add-multiclass">{{localize "SRD5E.Wizard.LevelUp.AddMulticlassClass"}}</button>{{/if}}
+    <p class="srdn-wizard-hint"><strong>{{localize "SRD5E.Wizard.LevelUp.HitDie"}}:</strong> {{_die}}. {{localize "SRD5E.Wizard.LevelUp.FixedValue"}}: +{{_fixedHpGain}} HP ({{localize "SRD5E.Wizard.LevelUp.Average"}} + CON). {{localize "SRD5E.Wizard.LevelUp.RollResult"}}: {{_hpRoll}}.</p>
     {{#if _hpModePlayer}}
-    <label><input type="radio" name="w:hpMode" value="fixed" {{#if _hpModeFixed}}checked{{/if}} /> {{localize "SDR5E.Wizard.LevelUp.ChooseFixed"}}</label>
-    <label><input type="radio" name="w:hpMode" value="roll" {{#if _hpModeRoll}}checked{{/if}} /> {{localize "SDR5E.Wizard.LevelUp.RollHitDie"}}</label>
+    <label><input type="radio" name="w:hpMode" value="fixed" {{#if _hpModeFixed}}checked{{/if}} /> {{localize "SRD5E.Wizard.LevelUp.ChooseFixed"}}</label>
+    <label><input type="radio" name="w:hpMode" value="roll" {{#if _hpModeRoll}}checked{{/if}} /> {{localize "SRD5E.Wizard.LevelUp.RollHitDie"}}</label>
     {{/if}}
-    <div class="sdrn-bio-field"><label>{{localize "SDR5E.Wizard.LevelUp.HpGained"}} ({{_die}})</label><input type="number" value="{{_hpGain}}" disabled /></div>
+    <div class="srdn-bio-field"><label>{{localize "SRD5E.Wizard.LevelUp.HpGained"}} ({{_die}})</label><input type="number" value="{{_hpGain}}" disabled /></div>
     {{#if _unlockedFeatures.length}}
-    <div class="sdrn-wizard-review" style="margin-top: 10px;">
+    <div class="srdn-wizard-review" style="margin-top: 10px;">
       <div><strong>Features do Nível {{_nextClassLevel}}:</strong> {{_unlockedFeaturesSummary}}</div>
     </div>
     {{/if}}
     {{/if}}
 
     {{#if _stepAsi}}
-    <h3>{{#if _isEpicBoon}}{{localize "SDR5E.Wizard.LevelUp.EpicBoon"}}{{else}}{{localize "SDR5E.Wizard.LevelUp.AbilityScoreImprovement"}}{{/if}}</h3>
-    <p class="sdrn-wizard-hint">Level {{_nextClassLevel}}: {{#if _isEpicBoon}}{{localize "SDR5E.Wizard.LevelUp.EpicBoonChoiceHint"}}{{else}}{{localize "SDR5E.Wizard.LevelUp.AbilityChoiceHint"}}{{/if}}</p>
+    <h3>{{#if _isEpicBoon}}{{localize "SRD5E.Wizard.LevelUp.EpicBoon"}}{{else}}{{localize "SRD5E.Wizard.LevelUp.AbilityScoreImprovement"}}{{/if}}</h3>
+    <p class="srdn-wizard-hint">Level {{_nextClassLevel}}: {{#if _isEpicBoon}}{{localize "SRD5E.Wizard.LevelUp.EpicBoonChoiceHint"}}{{else}}{{localize "SRD5E.Wizard.LevelUp.AbilityChoiceHint"}}{{/if}}</p>
     {{#unless _isEpicBoon}}
-    <label><input type="radio" name="w:asiMode" value="scores" {{#if _asiModeScores}}checked{{/if}} /> {{localize "SDR5E.Wizard.LevelUp.AbilityScores"}}</label>
-    <label><input type="radio" name="w:asiMode" value="feat" {{#if _asiModeFeat}}checked{{/if}} /> {{localize "SDR5E.Wizard.LevelUp.Feat"}}</label>
+    <label><input type="radio" name="w:asiMode" value="scores" {{#if _asiModeScores}}checked{{/if}} /> {{localize "SRD5E.Wizard.LevelUp.AbilityScores"}}</label>
+    <label><input type="radio" name="w:asiMode" value="feat" {{#if _asiModeFeat}}checked{{/if}} /> {{localize "SRD5E.Wizard.LevelUp.Feat"}}</label>
     {{/unless}}
 
     {{#if _asiModeScores}}{{#unless _isEpicBoon}}
-    <div class="sdrn-bio-field">
-      <label>{{localize "SDR5E.Wizard.LevelUp.AbilityFirst"}}</label>
+    <div class="srdn-bio-field">
+      <label>{{localize "SRD5E.Wizard.LevelUp.AbilityFirst"}}</label>
       <select name="w:asiFirst">
         <option value="">—</option>
         {{#each _abilities}}<option value="{{key}}" {{#if atCap}}disabled{{/if}}>{{label}} ({{value}})</option>{{/each}}
       </select>
     </div>
-    <div class="sdrn-bio-field">
-      <label>{{localize "SDR5E.Wizard.LevelUp.AbilitySecond"}}</label>
+    <div class="srdn-bio-field">
+      <label>{{localize "SRD5E.Wizard.LevelUp.AbilitySecond"}}</label>
       <select name="w:asiSecond">
         <option value="">—</option>
         {{#each _abilities}}<option value="{{key}}" {{#if atCap}}disabled{{/if}}>{{label}} ({{value}})</option>{{/each}}
@@ -78,36 +78,36 @@
     {{/unless}}{{/if}}
 
     {{#if _asiModeFeat}}
-    <p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.FeatEligibilityNotice"}}</p>
+    <p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.FeatEligibilityNotice"}}</p>
     {{#if _featPicked}}
-    <div class="sdrn-wizard-picked">
-      <strong>{{_featName}}</strong> <span class="sdrn-wizard-hint">(from compendium)</span>
-      <button type="button" class="sdrn-wizard-btn" data-action="wizard-clear-feat">Change</button>
+    <div class="srdn-wizard-picked">
+      <strong>{{_featName}}</strong> <span class="srdn-wizard-hint">(from compendium)</span>
+      <button type="button" class="srdn-wizard-btn" data-action="wizard-clear-feat">Change</button>
     </div>
-    {{#if _featManual}}<p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.FeatManualInstruction"}}</p>{{/if}}
+    {{#if _featManual}}<p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.FeatManualInstruction"}}</p>{{/if}}
     <p>{{_featDescription}}</p>
     {{#if _featHasAbilityIncrease}}
-    <p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.FeatAbilityIncrease"}}</p>
-    <div class="sdrn-bio-field"><label>{{localize "SDR5E.Wizard.LevelUp.AbilityFirst"}}</label><select name="w:featAbilityFirst"><option value="">—</option>{{#each _featAbilityOptions}}<option value="{{key}}" {{#if atCap}}disabled{{/if}} {{#if selectedFirst}}selected{{/if}}>{{label}} ({{value}})</option>{{/each}}</select></div>
-    <div class="sdrn-bio-field"><label>{{localize "SDR5E.Wizard.LevelUp.AbilitySecond"}}</label><select name="w:featAbilitySecond"><option value="">—</option>{{#each _featAbilityOptions}}<option value="{{key}}" {{#if atCap}}disabled{{/if}} {{#if selectedSecond}}selected{{/if}}>{{label}} ({{value}})</option>{{/each}}</select></div>
+    <p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.FeatAbilityIncrease"}}</p>
+    <div class="srdn-bio-field"><label>{{localize "SRD5E.Wizard.LevelUp.AbilityFirst"}}</label><select name="w:featAbilityFirst"><option value="">—</option>{{#each _featAbilityOptions}}<option value="{{key}}" {{#if atCap}}disabled{{/if}} {{#if selectedFirst}}selected{{/if}}>{{label}} ({{value}})</option>{{/each}}</select></div>
+    <div class="srdn-bio-field"><label>{{localize "SRD5E.Wizard.LevelUp.AbilitySecond"}}</label><select name="w:featAbilitySecond"><option value="">—</option>{{#each _featAbilityOptions}}<option value="{{key}}" {{#if atCap}}disabled{{/if}} {{#if selectedSecond}}selected{{/if}}>{{label}} ({{value}})</option>{{/each}}</select></div>
     {{/if}}
-    {{#if _featHasChoices}}<p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.SkilledChoiceHint"}}</p>
-    <div class="sdrn-bio-field"><label>{{localize "SDR5E.Wizard.LevelUp.ProficiencyChoice1"}}</label><select name="w:featChoice1"><option value="">—</option>{{#each _featChoiceOptions}}<option value="{{value}}" {{#if selectedFirst}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
-    <div class="sdrn-bio-field"><label>{{localize "SDR5E.Wizard.LevelUp.ProficiencyChoice2"}}</label><select name="w:featChoice2"><option value="">—</option>{{#each _featChoiceOptions}}<option value="{{value}}" {{#if selectedSecond}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
-    <div class="sdrn-bio-field"><label>{{localize "SDR5E.Wizard.LevelUp.ProficiencyChoice3"}}</label><select name="w:featChoice3"><option value="">—</option>{{#each _featChoiceOptions}}<option value="{{value}}" {{#if selectedThird}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
-    {{#unless _featChoiceValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.CompleteFeatChoices"}}</p>{{/unless}}{{/if}}
+    {{#if _featHasChoices}}<p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.SkilledChoiceHint"}}</p>
+    <div class="srdn-bio-field"><label>{{localize "SRD5E.Wizard.LevelUp.ProficiencyChoice1"}}</label><select name="w:featChoice1"><option value="">—</option>{{#each _featChoiceOptions}}<option value="{{value}}" {{#if selectedFirst}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
+    <div class="srdn-bio-field"><label>{{localize "SRD5E.Wizard.LevelUp.ProficiencyChoice2"}}</label><select name="w:featChoice2"><option value="">—</option>{{#each _featChoiceOptions}}<option value="{{value}}" {{#if selectedSecond}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
+    <div class="srdn-bio-field"><label>{{localize "SRD5E.Wizard.LevelUp.ProficiencyChoice3"}}</label><select name="w:featChoice3"><option value="">—</option>{{#each _featChoiceOptions}}<option value="{{value}}" {{#if selectedThird}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
+    {{#unless _featChoiceValid}}<p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.CompleteFeatChoices"}}</p>{{/unless}}{{/if}}
     {{else}}
-    <div class="sdrn-bio-field"><label>Filter</label><input type="text" data-wizard-search="feat" value="{{_featQuery}}" placeholder="Type to filter, or pick below" /></div>
+    <div class="srdn-bio-field"><label>Filter</label><input type="text" data-wizard-search="feat" value="{{_featQuery}}" placeholder="Type to filter, or pick below" /></div>
     {{#if _featResults}}
-    <div class="sdrn-wizard-results">
+    <div class="srdn-wizard-results">
       {{#each _featResults}}
-      <button type="button" class="sdrn-wizard-result" data-action="wizard-pick-feat" data-id="{{id}}">
+      <button type="button" class="srdn-wizard-result" data-action="wizard-pick-feat" data-id="{{id}}">
         <span>{{name}}</span> <small>{{sourceName}}</small>
       </button>
       {{/each}}
     </div>
     {{else}}
-    <p class="sdrn-wizard-hint">No compendium feat packs found. Ask your GM to install a feat pack.</p>
+    <p class="srdn-wizard-hint">No compendium feat packs found. Ask your GM to install a feat pack.</p>
     {{/if}}
     {{/if}}
     {{/if}}
@@ -116,201 +116,201 @@
     {{#if _stepSubclass}}
     <h3>Choose your Subclass</h3>
     {{#if _subclassPicked}}
-    <div class="sdrn-wizard-picked">
-      <strong>{{_subclassName}}</strong> <span class="sdrn-wizard-hint">(from compendium)</span>
-      <button type="button" class="sdrn-wizard-btn" data-action="wizard-clear-subclass">Change</button>
+    <div class="srdn-wizard-picked">
+      <strong>{{_subclassName}}</strong> <span class="srdn-wizard-hint">(from compendium)</span>
+      <button type="button" class="srdn-wizard-btn" data-action="wizard-clear-subclass">Change</button>
     </div>
     {{else}}
-    <div class="sdrn-bio-field"><label>Filter</label><input type="text" data-wizard-search="subclass" value="{{_subclassQuery}}" placeholder="Type to filter, or pick below" /></div>
+    <div class="srdn-bio-field"><label>Filter</label><input type="text" data-wizard-search="subclass" value="{{_subclassQuery}}" placeholder="Type to filter, or pick below" /></div>
     {{#if _subclassResults}}
-    <div class="sdrn-wizard-results">
+    <div class="srdn-wizard-results">
       {{#each _subclassResults}}
-      <button type="button" class="sdrn-wizard-result" data-action="wizard-pick-subclass" data-id="{{id}}">
+      <button type="button" class="srdn-wizard-result" data-action="wizard-pick-subclass" data-id="{{id}}">
         <span>{{name}}</span> <small>{{sourceName}}</small>
       </button>
       {{/each}}
     </div>
     {{else}}
-    <p class="sdrn-wizard-hint">No {{_className}} subclass packs found. Ask your GM to install a subclass pack.</p>
+    <p class="srdn-wizard-hint">No {{_className}} subclass packs found. Ask your GM to install a subclass pack.</p>
     {{/if}}
     {{/if}}
     {{/if}}
 
     {{#if _stepChoices}}
     {{#if _wizardScholarRequired}}
-    <h3>{{localize "SDR5E.Wizard.LevelUp.WizardScholarHeading"}}</h3>
+    <h3>{{localize "SRD5E.Wizard.LevelUp.WizardScholarHeading"}}</h3>
     {{#if _wizardScholarFallback}}
-    <p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.WizardScholarFallbackHelp"}}</p>
+    <p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.WizardScholarFallbackHelp"}}</p>
     {{else}}
-    <p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.WizardScholarHelp"}}</p>
+    <p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.WizardScholarHelp"}}</p>
     {{/if}}
-    <div class="sdrn-bio-field"><label>{{localize "SDR5E.Wizard.LevelUp.WizardScholarSkill"}}</label><select name="w:wizardScholarSkill"><option value="">—</option>{{#each _wizardScholarOptions}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
-    {{#unless _wizardScholarChoiceValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.ChooseWizardScholarSkill"}}</p>{{/unless}}
+    <div class="srdn-bio-field"><label>{{localize "SRD5E.Wizard.LevelUp.WizardScholarSkill"}}</label><select name="w:wizardScholarSkill"><option value="">—</option>{{#each _wizardScholarOptions}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
+    {{#unless _wizardScholarChoiceValid}}<p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.ChooseWizardScholarSkill"}}</p>{{/unless}}
     {{/if}}
     {{#if _wizardSpellMasteryRequired}}
-    <h3>{{localize "SDR5E.Wizard.LevelUp.SpellMasteryHeading"}}</h3>
-    <p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.SpellMasteryHelp"}}</p>
-    <div class="sdrn-bio-field"><label>{{localize "SDR5E.Wizard.LevelUp.SpellMasteryLevelOne"}}</label><select name="w:wizardSpellMasteryLevelOne"><option value="">—</option>{{#each _wizardSpellMasteryLevelOneOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
-    <div class="sdrn-bio-field"><label>{{localize "SDR5E.Wizard.LevelUp.SpellMasteryLevelTwo"}}</label><select name="w:wizardSpellMasteryLevelTwo"><option value="">—</option>{{#each _wizardSpellMasteryLevelTwoOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
-    {{#unless _wizardSpellMasteryValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.ChooseSpellMasterySpells"}}</p>{{/unless}}
+    <h3>{{localize "SRD5E.Wizard.LevelUp.SpellMasteryHeading"}}</h3>
+    <p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.SpellMasteryHelp"}}</p>
+    <div class="srdn-bio-field"><label>{{localize "SRD5E.Wizard.LevelUp.SpellMasteryLevelOne"}}</label><select name="w:wizardSpellMasteryLevelOne"><option value="">—</option>{{#each _wizardSpellMasteryLevelOneOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
+    <div class="srdn-bio-field"><label>{{localize "SRD5E.Wizard.LevelUp.SpellMasteryLevelTwo"}}</label><select name="w:wizardSpellMasteryLevelTwo"><option value="">—</option>{{#each _wizardSpellMasteryLevelTwoOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
+    {{#unless _wizardSpellMasteryValid}}<p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.ChooseSpellMasterySpells"}}</p>{{/unless}}
     {{/if}}
     {{#if _wizardSignatureSpellsRequired}}
-    <h3>{{localize "SDR5E.Wizard.LevelUp.SignatureSpellsHeading"}}</h3>
-    <p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.SignatureSpellsHelp"}}</p>
-    <div class="sdrn-bio-field"><label>{{localize "SDR5E.Wizard.LevelUp.SignatureSpellOne"}}</label><select name="w:wizardSignatureSpellFirst"><option value="">—</option>{{#each _wizardSignatureSpellOptions}}<option value="{{id}}" {{#if firstSelected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
-    <div class="sdrn-bio-field"><label>{{localize "SDR5E.Wizard.LevelUp.SignatureSpellTwo"}}</label><select name="w:wizardSignatureSpellSecond"><option value="">—</option>{{#each _wizardSignatureSpellOptions}}<option value="{{id}}" {{#if secondSelected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
-    {{#unless _wizardSignatureSpellsValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.ChooseSignatureSpells"}}</p>{{/unless}}
+    <h3>{{localize "SRD5E.Wizard.LevelUp.SignatureSpellsHeading"}}</h3>
+    <p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.SignatureSpellsHelp"}}</p>
+    <div class="srdn-bio-field"><label>{{localize "SRD5E.Wizard.LevelUp.SignatureSpellOne"}}</label><select name="w:wizardSignatureSpellFirst"><option value="">—</option>{{#each _wizardSignatureSpellOptions}}<option value="{{id}}" {{#if firstSelected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
+    <div class="srdn-bio-field"><label>{{localize "SRD5E.Wizard.LevelUp.SignatureSpellTwo"}}</label><select name="w:wizardSignatureSpellSecond"><option value="">—</option>{{#each _wizardSignatureSpellOptions}}<option value="{{id}}" {{#if secondSelected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
+    {{#unless _wizardSignatureSpellsValid}}<p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.ChooseSignatureSpells"}}</p>{{/unless}}
     {{/if}}
     {{#if _weaponMasteryRequired}}
-    <h3>{{localize "SDR5E.Wizard.LevelUp.WeaponMasteryHeading"}}</h3>
-    <p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.WeaponMasteryHelp"}} {{_weaponMasteryCount}} / {{_weaponMasteryNeeded}}</p>
+    <h3>{{localize "SRD5E.Wizard.LevelUp.WeaponMasteryHeading"}}</h3>
+    <p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.WeaponMasteryHelp"}} {{_weaponMasteryCount}} / {{_weaponMasteryNeeded}}</p>
     {{#each _weaponMasteryOptions}}
-    <label class="sdrn-wizard-picked"><input type="checkbox" name="w:weaponMastery" value="{{identifier}}" {{#if selected}}checked{{/if}} {{#unless selected}}{{#if ../_weaponMasteryFull}}disabled{{/if}}{{/unless}}><span>{{name}} — {{mastery}}</span></label>
+    <label class="srdn-wizard-picked"><input type="checkbox" name="w:weaponMastery" value="{{identifier}}" {{#if selected}}checked{{/if}} {{#unless selected}}{{#if ../_weaponMasteryFull}}disabled{{/if}}{{/unless}}><span>{{name}} — {{mastery}}</span></label>
     {{/each}}
-    {{#unless _weaponMasteryValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.ChooseWeaponMastery"}}</p>{{/unless}}
+    {{#unless _weaponMasteryValid}}<p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.ChooseWeaponMastery"}}</p>{{/unless}}
     {{/if}}
     {{#if _fighterStyleRequired}}
-    <h3>{{localize "SDR5E.Wizard.LevelUp.FightingStyleHeading"}}</h3>
-    <p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.FightingStyleManualNotice"}}</p>
+    <h3>{{localize "SRD5E.Wizard.LevelUp.FightingStyleHeading"}}</h3>
+    <p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.FightingStyleManualNotice"}}</p>
     {{#if _fighterStylePicked}}
-    <div class="sdrn-wizard-picked"><strong>{{_fighterStylePicked.name}}</strong><button type="button" class="sdrn-wizard-btn" data-action="wizard-clear-fighting-style">{{localize "SDR5E.Wizard.LevelUp.Remove"}}</button></div>
+    <div class="srdn-wizard-picked"><strong>{{_fighterStylePicked.name}}</strong><button type="button" class="srdn-wizard-btn" data-action="wizard-clear-fighting-style">{{localize "SRD5E.Wizard.LevelUp.Remove"}}</button></div>
     <p>{{_fighterStylePicked.data.description}}</p>
     {{else}}
-    <div class="sdrn-bio-field"><label>{{localize "SDR5E.Wizard.LevelUp.Filter"}}</label><input type="text" data-wizard-search="feat" value="{{_fighterStyleQuery}}" placeholder="{{localize 'SDR5E.Wizard.LevelUp.FilterHint'}}" /></div>
-    {{#each _fighterStyleResults}}<button type="button" class="sdrn-wizard-result" data-action="wizard-pick-fighting-style" data-id="{{id}}">{{name}}</button>{{/each}}
+    <div class="srdn-bio-field"><label>{{localize "SRD5E.Wizard.LevelUp.Filter"}}</label><input type="text" data-wizard-search="feat" value="{{_fighterStyleQuery}}" placeholder="{{localize 'SRD5E.Wizard.LevelUp.FilterHint'}}" /></div>
+    {{#each _fighterStyleResults}}<button type="button" class="srdn-wizard-result" data-action="wizard-pick-fighting-style" data-id="{{id}}">{{name}}</button>{{/each}}
     {{/if}}
     {{#if _divineOrderRequired}}
-    <h3>{{localize "SDR5E.Wizard.LevelUp.DivineOrderHeading"}}</h3>
-    <p><button type="button" class="sdrn-wizard-btn {{#if _divineOrderProtector}}sdrn-wizard-btn-primary{{/if}}" data-action="wizard-pick-divine-order" data-id="protector">{{localize "SDR5E.Wizard.LevelUp.DivineOrderProtector"}}</button></p>
-    <p><button type="button" class="sdrn-wizard-btn {{#if _divineOrderThaumaturge}}sdrn-wizard-btn-primary{{/if}}" data-action="wizard-pick-divine-order" data-id="thaumaturge">{{localize "SDR5E.Wizard.LevelUp.DivineOrderThaumaturge"}}</button></p>
+    <h3>{{localize "SRD5E.Wizard.LevelUp.DivineOrderHeading"}}</h3>
+    <p><button type="button" class="srdn-wizard-btn {{#if _divineOrderProtector}}srdn-wizard-btn-primary{{/if}}" data-action="wizard-pick-divine-order" data-id="protector">{{localize "SRD5E.Wizard.LevelUp.DivineOrderProtector"}}</button></p>
+    <p><button type="button" class="srdn-wizard-btn {{#if _divineOrderThaumaturge}}srdn-wizard-btn-primary{{/if}}" data-action="wizard-pick-divine-order" data-id="thaumaturge">{{localize "SRD5E.Wizard.LevelUp.DivineOrderThaumaturge"}}</button></p>
     {{#if _divineOrderThaumaturge}}
-    <h4>{{localize "SDR5E.Wizard.LevelUp.DivineOrderCantrip"}}</h4>
+    <h4>{{localize "SRD5E.Wizard.LevelUp.DivineOrderCantrip"}}</h4>
     {{#if _divineOrderCantripPick}}
-    <div class="sdrn-wizard-picked"><strong>{{_divineOrderCantripPick.name}}</strong><button type="button" class="sdrn-wizard-btn" data-action="wizard-clear-divine-order-cantrip">{{localize "SDR5E.Wizard.LevelUp.Remove"}}</button></div>
+    <div class="srdn-wizard-picked"><strong>{{_divineOrderCantripPick.name}}</strong><button type="button" class="srdn-wizard-btn" data-action="wizard-clear-divine-order-cantrip">{{localize "SRD5E.Wizard.LevelUp.Remove"}}</button></div>
     {{else}}
-    {{#each _divineOrderCantripOptions}}<button type="button" class="sdrn-wizard-result" data-action="wizard-pick-divine-order-cantrip" data-id="{{id}}">{{name}}</button>{{/each}}
+    {{#each _divineOrderCantripOptions}}<button type="button" class="srdn-wizard-result" data-action="wizard-pick-divine-order-cantrip" data-id="{{id}}">{{name}}</button>{{/each}}
     {{/if}}
     {{/if}}
-    {{#unless _divineOrderChoiceValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.ChooseDivineOrder"}}</p>{{/unless}}
+    {{#unless _divineOrderChoiceValid}}<p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.ChooseDivineOrder"}}</p>{{/unless}}
     {{/if}}
     {{#if _primalOrderRequired}}
-    <h3>{{localize "SDR5E.Wizard.LevelUp.PrimalOrderHeading"}}</h3>
-    <p><button type="button" class="sdrn-wizard-btn {{#if _primalOrderMagician}}sdrn-wizard-btn-primary{{/if}}" data-action="wizard-pick-primal-order" data-id="magician">{{localize "SDR5E.Wizard.LevelUp.PrimalOrderMagician"}}</button></p>
-    <p><button type="button" class="sdrn-wizard-btn {{#if _primalOrderWarden}}sdrn-wizard-btn-primary{{/if}}" data-action="wizard-pick-primal-order" data-id="warden">{{localize "SDR5E.Wizard.LevelUp.PrimalOrderWarden"}}</button></p>
+    <h3>{{localize "SRD5E.Wizard.LevelUp.PrimalOrderHeading"}}</h3>
+    <p><button type="button" class="srdn-wizard-btn {{#if _primalOrderMagician}}srdn-wizard-btn-primary{{/if}}" data-action="wizard-pick-primal-order" data-id="magician">{{localize "SRD5E.Wizard.LevelUp.PrimalOrderMagician"}}</button></p>
+    <p><button type="button" class="srdn-wizard-btn {{#if _primalOrderWarden}}srdn-wizard-btn-primary{{/if}}" data-action="wizard-pick-primal-order" data-id="warden">{{localize "SRD5E.Wizard.LevelUp.PrimalOrderWarden"}}</button></p>
     {{#if _primalOrderMagician}}
-    <h4>{{localize "SDR5E.Wizard.LevelUp.PrimalOrderCantrip"}}</h4>
+    <h4>{{localize "SRD5E.Wizard.LevelUp.PrimalOrderCantrip"}}</h4>
     {{#if _primalOrderCantripPick}}
-    <div class="sdrn-wizard-picked"><strong>{{_primalOrderCantripPick.name}}</strong><button type="button" class="sdrn-wizard-btn" data-action="wizard-clear-primal-order-cantrip">{{localize "SDR5E.Wizard.LevelUp.Remove"}}</button></div>
+    <div class="srdn-wizard-picked"><strong>{{_primalOrderCantripPick.name}}</strong><button type="button" class="srdn-wizard-btn" data-action="wizard-clear-primal-order-cantrip">{{localize "SRD5E.Wizard.LevelUp.Remove"}}</button></div>
     {{else}}
-    {{#each _primalOrderCantripOptions}}<button type="button" class="sdrn-wizard-result" data-action="wizard-pick-primal-order-cantrip" data-id="{{id}}">{{name}}</button>{{/each}}
+    {{#each _primalOrderCantripOptions}}<button type="button" class="srdn-wizard-result" data-action="wizard-pick-primal-order-cantrip" data-id="{{id}}">{{name}}</button>{{/each}}
     {{/if}}
     {{/if}}
-    {{#unless _primalOrderChoiceValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.ChoosePrimalOrder"}}</p>{{/unless}}
+    {{#unless _primalOrderChoiceValid}}<p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.ChoosePrimalOrder"}}</p>{{/unless}}
     {{/if}}
     {{/if}}
     {{#if _bardExpertiseRequired}}
-    <h3>{{localize "SDR5E.Wizard.LevelUp.BardExpertiseHeading"}}</h3>
-    <p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.BardExpertiseHelp"}} {{_bardExpertiseCount}} / 2</p>
-    {{#each _bardExpertiseOptions}}<label class="sdrn-wizard-picked"><input type="checkbox" name="w:bardExpertiseSkill" value="{{key}}" {{#if selected}}checked{{/if}}><span>{{label}}</span></label>{{/each}}
-    {{#unless _bardExpertiseValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.ChooseBardExpertiseSkills"}}</p>{{/unless}}
+    <h3>{{localize "SRD5E.Wizard.LevelUp.BardExpertiseHeading"}}</h3>
+    <p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.BardExpertiseHelp"}} {{_bardExpertiseCount}} / 2</p>
+    {{#each _bardExpertiseOptions}}<label class="srdn-wizard-picked"><input type="checkbox" name="w:bardExpertiseSkill" value="{{key}}" {{#if selected}}checked{{/if}}><span>{{label}}</span></label>{{/each}}
+    {{#unless _bardExpertiseValid}}<p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.ChooseBardExpertiseSkills"}}</p>{{/unless}}
     {{/if}}
     {{#if _rogueChoicesRequired}}
-    <h3>{{localize "SDR5E.Wizard.LevelUp.RogueExpertiseHeading"}}</h3>
-    <p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.RogueExpertiseHelp"}} {{_rogueExpertiseCount}} / 2</p>
-    {{#each _rogueExpertiseOptions}}<label class="sdrn-wizard-picked"><input type="checkbox" name="w:rogueExpertiseSkill" value="{{key}}" {{#if selected}}checked{{/if}}><span>{{label}}</span></label>{{/each}}
-    {{#unless _rogueExpertiseValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.ChooseRogueExpertiseSkills"}}</p>{{/unless}}
-    <h3>{{localize "SDR5E.Wizard.LevelUp.RogueLanguageHeading"}}</h3>
-    <p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.RogueLanguageHelp"}} {{_rogueSpecialLanguage}}.</p>
-    <div class="sdrn-bio-field"><label>{{localize "SDR5E.Wizard.LevelUp.RogueAdditionalLanguage"}}</label><select name="w:rogueLanguage"><option value="">—</option>{{#each _rogueLanguageOptions}}<option value="{{name}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
-    {{#unless _rogueLanguageValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.ChooseRogueLanguage"}}</p>{{/unless}}
+    <h3>{{localize "SRD5E.Wizard.LevelUp.RogueExpertiseHeading"}}</h3>
+    <p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.RogueExpertiseHelp"}} {{_rogueExpertiseCount}} / 2</p>
+    {{#each _rogueExpertiseOptions}}<label class="srdn-wizard-picked"><input type="checkbox" name="w:rogueExpertiseSkill" value="{{key}}" {{#if selected}}checked{{/if}}><span>{{label}}</span></label>{{/each}}
+    {{#unless _rogueExpertiseValid}}<p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.ChooseRogueExpertiseSkills"}}</p>{{/unless}}
+    <h3>{{localize "SRD5E.Wizard.LevelUp.RogueLanguageHeading"}}</h3>
+    <p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.RogueLanguageHelp"}} {{_rogueSpecialLanguage}}.</p>
+    <div class="srdn-bio-field"><label>{{localize "SRD5E.Wizard.LevelUp.RogueAdditionalLanguage"}}</label><select name="w:rogueLanguage"><option value="">—</option>{{#each _rogueLanguageOptions}}<option value="{{name}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
+    {{#unless _rogueLanguageValid}}<p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.ChooseRogueLanguage"}}</p>{{/unless}}
     {{/if}}
     {{#if _warlockInvocationRequired}}
-    <h3>{{localize "SDR5E.Wizard.LevelUp.WarlockInvocationHeading"}}</h3>
-    <p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.WarlockInvocationHelp"}}</p>
-    <div class="sdrn-bio-field"><label>{{localize "SDR5E.Wizard.LevelUp.WarlockInvocationChoice"}}</label><select name="w:warlockInvocation"><option value="">—</option>{{#each _warlockInvocationOptions}}<option value="{{identifier}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
+    <h3>{{localize "SRD5E.Wizard.LevelUp.WarlockInvocationHeading"}}</h3>
+    <p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.WarlockInvocationHelp"}}</p>
+    <div class="srdn-bio-field"><label>{{localize "SRD5E.Wizard.LevelUp.WarlockInvocationChoice"}}</label><select name="w:warlockInvocation"><option value="">—</option>{{#each _warlockInvocationOptions}}<option value="{{identifier}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
     {{#if _warlockInvocationPick}}
-    <p class="sdrn-wizard-hint">{{#each _warlockInvocationOptions}}{{#if selected}}{{summary}}{{/if}}{{/each}}</p>
+    <p class="srdn-wizard-hint">{{#each _warlockInvocationOptions}}{{#if selected}}{{summary}}{{/if}}{{/each}}</p>
     {{/if}}
-    {{#unless _warlockInvocationChoiceValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.ChooseWarlockInvocation"}}</p>{{/unless}}
+    {{#unless _warlockInvocationChoiceValid}}<p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.ChooseWarlockInvocation"}}</p>{{/unless}}
     {{/if}}
     {{#each _classChoiceViews}}
-    <section class="sdrn-class-choice {{#unless valid}}is-incomplete{{/unless}}">
+    <section class="srdn-class-choice {{#unless valid}}is-incomplete{{/unless}}">
       <h3>{{title}}{{#if multi}} — {{chosen}} / {{count}}{{/if}}</h3>
-      <div class="sdrn-wizard-choices">
-        {{#each options}}<label class="sdrn-wizard-choice {{#if disabled}}is-disabled{{/if}}"><input type="{{#if ../multi}}checkbox{{else}}radio{{/if}}" name="w:classChoices.{{../id}}" value="{{value}}" {{#if checked}}checked{{/if}} {{#if disabled}}disabled{{/if}} />{{#if imgUrl}}<img class="sdrn-wizard-icon" src="{{imgUrl}}" alt="" />{{/if}}<span><strong>{{label}}</strong>{{#if hint}}<br><small>{{hint}}</small>{{/if}}{{#if blocked}}<br><small class="sdrn-wizard-prereq">{{localize "SDR5E.CharacterWizard.ClassChoice.Requires"}}: {{requires}}</small>{{/if}}</span></label>{{/each}}
+      <div class="srdn-wizard-choices">
+        {{#each options}}<label class="srdn-wizard-choice {{#if disabled}}is-disabled{{/if}}"><input type="{{#if ../multi}}checkbox{{else}}radio{{/if}}" name="w:classChoices.{{../id}}" value="{{value}}" {{#if checked}}checked{{/if}} {{#if disabled}}disabled{{/if}} />{{#if imgUrl}}<img class="srdn-wizard-icon" src="{{imgUrl}}" alt="" />{{/if}}<span><strong>{{label}}</strong>{{#if hint}}<br><small>{{hint}}</small>{{/if}}{{#if blocked}}<br><small class="srdn-wizard-prereq">{{localize "SRD5E.CharacterWizard.ClassChoice.Requires"}}: {{requires}}</small>{{/if}}</span></label>{{/each}}
       </div>
-      {{#each cantrips}}<div class="sdrn-bio-field"><label>{{localize "SDR5E.CharacterWizard.ClassChoice.ExtraCantrip"}}</label><select name="w:classChoicesCantrip.{{../id}}.{{index}}"><option value="">—</option>{{#each options}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>{{/each}}
+      {{#each cantrips}}<div class="srdn-bio-field"><label>{{localize "SRD5E.CharacterWizard.ClassChoice.ExtraCantrip"}}</label><select name="w:classChoicesCantrip.{{../id}}.{{index}}"><option value="">—</option>{{#each options}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>{{/each}}
     </section>
     {{/each}}
-    {{#unless _classChoicesValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.CharacterWizard.CompleteClassChoices"}}</p>{{/unless}}
+    {{#unless _classChoicesValid}}<p class="srdn-wizard-hint">{{localize "SRD5E.CharacterWizard.CompleteClassChoices"}}</p>{{/unless}}
     {{#if _multiclassProficiencyChoiceRequired}}
-    <h3>{{localize "SDR5E.Wizard.LevelUp.MulticlassProficiencyHeading"}}</h3>
+    <h3>{{localize "SRD5E.Wizard.LevelUp.MulticlassProficiencyHeading"}}</h3>
     {{#if _multiclassSkillChoiceCount}}
-    <p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.MulticlassSkills"}} {{_multiclassSkillCount}} / {{_multiclassSkillChoiceCount}}</p>
-    {{#each _multiclassSkillOptions}}<label class="sdrn-wizard-picked"><input type="checkbox" name="w:multiclassSkillChoice" value="{{key}}" {{#if selected}}checked{{/if}} {{#unless selected}}{{#if ../_multiclassSkillFull}}disabled{{/if}}{{/unless}}><span>{{label}}</span></label>{{/each}}
+    <p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.MulticlassSkills"}} {{_multiclassSkillCount}} / {{_multiclassSkillChoiceCount}}</p>
+    {{#each _multiclassSkillOptions}}<label class="srdn-wizard-picked"><input type="checkbox" name="w:multiclassSkillChoice" value="{{key}}" {{#if selected}}checked{{/if}} {{#unless selected}}{{#if ../_multiclassSkillFull}}disabled{{/if}}{{/unless}}><span>{{label}}</span></label>{{/each}}
     {{/if}}
     {{#if _multiclassToolChoiceCount}}
-    <p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.MulticlassTools"}} {{_multiclassToolCount}} / {{_multiclassToolChoiceCount}}</p>
-    {{#each _multiclassToolOptions}}<label class="sdrn-wizard-picked"><input type="checkbox" name="w:multiclassToolChoice" value="{{value}}" {{#if selected}}checked{{/if}} {{#unless selected}}{{#if ../_multiclassToolFull}}disabled{{/if}}{{/unless}}><span>{{label}}</span></label>{{/each}}
+    <p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.MulticlassTools"}} {{_multiclassToolCount}} / {{_multiclassToolChoiceCount}}</p>
+    {{#each _multiclassToolOptions}}<label class="srdn-wizard-picked"><input type="checkbox" name="w:multiclassToolChoice" value="{{value}}" {{#if selected}}checked{{/if}} {{#unless selected}}{{#if ../_multiclassToolFull}}disabled{{/if}}{{/unless}}><span>{{label}}</span></label>{{/each}}
     {{/if}}
-    {{#unless _multiclassSkillChoicesValid}}<p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.ChooseMulticlassProficiencies"}}</p>{{/unless}}
+    {{#unless _multiclassSkillChoicesValid}}<p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.ChooseMulticlassProficiencies"}}</p>{{/unless}}
     {{/if}}
     {{/if}}
 
     {{#if _stepSpells}}
     <h3>New Spells</h3>
-    {{#if _rangerFavoredEnemyRequired}}<p class="sdrn-wizard-hint">{{localize "SDR5E.Spellcasting.RangerFavoredEnemySpellLine"}}</p>{{/if}}
+    {{#if _rangerFavoredEnemyRequired}}<p class="srdn-wizard-hint">{{localize "SRD5E.Spellcasting.RangerFavoredEnemySpellLine"}}</p>{{/if}}
     {{#if _newArcanumCircle}}
-    <p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.MysticArcanumNew"}} {{_newArcanumCircle}}.</p>
-    <div class="sdrn-bio-field"><label>{{localize "SDR5E.Wizard.LevelUp.MysticArcanumChoose"}}</label><select name="w:arcanumPick"><option value="">—</option>{{#each _arcanumNewOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
+    <p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.MysticArcanumNew"}} {{_newArcanumCircle}}.</p>
+    <div class="srdn-bio-field"><label>{{localize "SRD5E.Wizard.LevelUp.MysticArcanumChoose"}}</label><select name="w:arcanumPick"><option value="">—</option>{{#each _arcanumNewOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
     {{/if}}
     {{#if _isWarlockSpellProgression}}
-    {{#if _arcanumOwnedOptions}}<p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.MysticArcanumReplace"}}</p>
-    <div class="sdrn-bio-field"><label>{{localize "SDR5E.Wizard.LevelUp.MysticArcanumReplaceOut"}}</label><select name="w:arcanumReplaceOut"><option value="">—</option>{{#each _arcanumOwnedOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
-    {{#if _arcanumReplacementOptions}}<div class="sdrn-bio-field"><label>{{localize "SDR5E.Wizard.LevelUp.MysticArcanumReplaceIn"}}</label><select name="w:arcanumReplaceIn"><option value="">—</option>{{#each _arcanumReplacementOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>{{/if}}{{/if}}
+    {{#if _arcanumOwnedOptions}}<p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.MysticArcanumReplace"}}</p>
+    <div class="srdn-bio-field"><label>{{localize "SRD5E.Wizard.LevelUp.MysticArcanumReplaceOut"}}</label><select name="w:arcanumReplaceOut"><option value="">—</option>{{#each _arcanumOwnedOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
+    {{#if _arcanumReplacementOptions}}<div class="srdn-bio-field"><label>{{localize "SRD5E.Wizard.LevelUp.MysticArcanumReplaceIn"}}</label><select name="w:arcanumReplaceIn"><option value="">—</option>{{#each _arcanumReplacementOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>{{/if}}{{/if}}
     {{/if}}
     {{#if _isBardSpellProgression}}
-    {{#unless _bardMetadataValid}}<p class="sdrn-wizard-hint">{{#if _isSorcererSpellProgression}}{{localize "SDR5E.Wizard.LevelUp.SorcererSpellbookReview"}}{{else if _isWarlockSpellProgression}}{{localize "SDR5E.Wizard.LevelUp.WarlockSpellbookReview"}}{{else}}{{localize "SDR5E.Wizard.LevelUp.BardSpellbookReview"}}{{/if}}</p>
+    {{#unless _bardMetadataValid}}<p class="srdn-wizard-hint">{{#if _isSorcererSpellProgression}}{{localize "SRD5E.Wizard.LevelUp.SorcererSpellbookReview"}}{{else if _isWarlockSpellProgression}}{{localize "SRD5E.Wizard.LevelUp.WarlockSpellbookReview"}}{{else}}{{localize "SRD5E.Wizard.LevelUp.BardSpellbookReview"}}{{/if}}</p>
     {{else}}
-    {{#if _isSorcererSpellProgression}}<p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.SorcererReplacementRules"}}</p>{{else if _isWarlockSpellProgression}}<p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.WarlockReplacementRules"}}</p>{{else}}<p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.BardReplacementRules"}}</p>{{/if}}
-    <div class="sdrn-bio-field"><label>{{localize "SDR5E.Wizard.LevelUp.Filter"}}</label><input type="text" data-wizard-search="spell" value="{{_spellQuery}}" placeholder="{{localize 'SDR5E.Wizard.LevelUp.FilterHint'}}" /></div>
-    <div class="sdrn-bio-field"><label>{{#if _isSorcererSpellProgression}}{{localize "SDR5E.Wizard.LevelUp.SorcererReplacePrepared"}}{{else if _isWarlockSpellProgression}}{{localize "SDR5E.Wizard.LevelUp.WarlockReplacePrepared"}}{{else}}{{localize "SDR5E.Wizard.LevelUp.BardReplacePrepared"}}{{/if}}</label><select name="w:bardReplacement.spellOut"><option value="">—</option>{{#each _bardPreparedOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
-    <div class="sdrn-bio-field"><label>{{#if _isSorcererSpellProgression}}{{localize "SDR5E.Wizard.LevelUp.SorcererNewPrepared"}}{{else if _isWarlockSpellProgression}}{{localize "SDR5E.Wizard.LevelUp.WarlockNewPrepared"}}{{else}}{{localize "SDR5E.Wizard.LevelUp.BardNewPrepared"}}{{/if}}</label><select name="w:bardReplacement.spellIn"><option value="">—</option>{{#each _bardSpellReplacementOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
-    <div class="sdrn-bio-field"><label>{{#if _isSorcererSpellProgression}}{{localize "SDR5E.Wizard.LevelUp.SorcererReplaceCantrip"}}{{else if _isWarlockSpellProgression}}{{localize "SDR5E.Wizard.LevelUp.WarlockReplaceCantrip"}}{{else}}{{localize "SDR5E.Wizard.LevelUp.BardReplaceCantrip"}}{{/if}}</label><select name="w:bardReplacement.cantripOut"><option value="">—</option>{{#each _bardCantripOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
-    <div class="sdrn-bio-field"><label>{{#if _isSorcererSpellProgression}}{{localize "SDR5E.Wizard.LevelUp.SorcererNewCantrip"}}{{else if _isWarlockSpellProgression}}{{localize "SDR5E.Wizard.LevelUp.WarlockNewCantrip"}}{{else}}{{localize "SDR5E.Wizard.LevelUp.BardNewCantrip"}}{{/if}}</label><select name="w:bardReplacement.cantripIn"><option value="">—</option>{{#each _bardCantripReplacementOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
-    {{#if _newSpellsRequired}}<p>{{localize "SDR5E.Wizard.LevelUp.PreparedSpellChoiceHint"}} {{_spellLeveledCount}} / {{_newSpellsRequired}}</p>{{/if}}
-    {{#if _newCantripsRequired}}<p>{{localize "SDR5E.Wizard.LevelUp.NewCantrips"}}: {{_spellCantripCount}} / {{_newCantripsRequired}}</p>{{/if}}
-    {{#each _spellPicksLeveled}}<div class="sdrn-wizard-picked"><strong>{{name}}</strong><button type="button" class="sdrn-wizard-btn" data-action="wizard-toggle-spell" data-id="{{id}}">{{localize "SDR5E.Wizard.LevelUp.Remove"}}</button></div>{{/each}}
-    {{#each _spellPicksCantrips}}<div class="sdrn-wizard-picked"><strong>{{name}}</strong><button type="button" class="sdrn-wizard-btn" data-action="wizard-toggle-spell" data-id="{{id}}">{{localize "SDR5E.Wizard.LevelUp.Remove"}}</button></div>{{/each}}
-    {{#if _spellResults}}<div class="sdrn-wizard-results">{{#each _spellResults}}<button type="button" class="sdrn-wizard-result" data-action="wizard-toggle-spell" data-id="{{id}}">{{name}} <small>{{#if data.spellLevel}}{{localize "SDR5E.CharacterWizard.SpellCircleShort"}} {{data.spellLevel}}{{else}}{{localize "SDR5E.CharacterWizard.CantripShort"}}{{/if}}</small></button>{{/each}}</div>{{/if}}
+    {{#if _isSorcererSpellProgression}}<p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.SorcererReplacementRules"}}</p>{{else if _isWarlockSpellProgression}}<p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.WarlockReplacementRules"}}</p>{{else}}<p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.BardReplacementRules"}}</p>{{/if}}
+    <div class="srdn-bio-field"><label>{{localize "SRD5E.Wizard.LevelUp.Filter"}}</label><input type="text" data-wizard-search="spell" value="{{_spellQuery}}" placeholder="{{localize 'SRD5E.Wizard.LevelUp.FilterHint'}}" /></div>
+    <div class="srdn-bio-field"><label>{{#if _isSorcererSpellProgression}}{{localize "SRD5E.Wizard.LevelUp.SorcererReplacePrepared"}}{{else if _isWarlockSpellProgression}}{{localize "SRD5E.Wizard.LevelUp.WarlockReplacePrepared"}}{{else}}{{localize "SRD5E.Wizard.LevelUp.BardReplacePrepared"}}{{/if}}</label><select name="w:bardReplacement.spellOut"><option value="">—</option>{{#each _bardPreparedOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
+    <div class="srdn-bio-field"><label>{{#if _isSorcererSpellProgression}}{{localize "SRD5E.Wizard.LevelUp.SorcererNewPrepared"}}{{else if _isWarlockSpellProgression}}{{localize "SRD5E.Wizard.LevelUp.WarlockNewPrepared"}}{{else}}{{localize "SRD5E.Wizard.LevelUp.BardNewPrepared"}}{{/if}}</label><select name="w:bardReplacement.spellIn"><option value="">—</option>{{#each _bardSpellReplacementOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
+    <div class="srdn-bio-field"><label>{{#if _isSorcererSpellProgression}}{{localize "SRD5E.Wizard.LevelUp.SorcererReplaceCantrip"}}{{else if _isWarlockSpellProgression}}{{localize "SRD5E.Wizard.LevelUp.WarlockReplaceCantrip"}}{{else}}{{localize "SRD5E.Wizard.LevelUp.BardReplaceCantrip"}}{{/if}}</label><select name="w:bardReplacement.cantripOut"><option value="">—</option>{{#each _bardCantripOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
+    <div class="srdn-bio-field"><label>{{#if _isSorcererSpellProgression}}{{localize "SRD5E.Wizard.LevelUp.SorcererNewCantrip"}}{{else if _isWarlockSpellProgression}}{{localize "SRD5E.Wizard.LevelUp.WarlockNewCantrip"}}{{else}}{{localize "SRD5E.Wizard.LevelUp.BardNewCantrip"}}{{/if}}</label><select name="w:bardReplacement.cantripIn"><option value="">—</option>{{#each _bardCantripReplacementOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
+    {{#if _newSpellsRequired}}<p>{{localize "SRD5E.Wizard.LevelUp.PreparedSpellChoiceHint"}} {{_spellLeveledCount}} / {{_newSpellsRequired}}</p>{{/if}}
+    {{#if _newCantripsRequired}}<p>{{localize "SRD5E.Wizard.LevelUp.NewCantrips"}}: {{_spellCantripCount}} / {{_newCantripsRequired}}</p>{{/if}}
+    {{#each _spellPicksLeveled}}<div class="srdn-wizard-picked"><strong>{{name}}</strong><button type="button" class="srdn-wizard-btn" data-action="wizard-toggle-spell" data-id="{{id}}">{{localize "SRD5E.Wizard.LevelUp.Remove"}}</button></div>{{/each}}
+    {{#each _spellPicksCantrips}}<div class="srdn-wizard-picked"><strong>{{name}}</strong><button type="button" class="srdn-wizard-btn" data-action="wizard-toggle-spell" data-id="{{id}}">{{localize "SRD5E.Wizard.LevelUp.Remove"}}</button></div>{{/each}}
+    {{#if _spellResults}}<div class="srdn-wizard-results">{{#each _spellResults}}<button type="button" class="srdn-wizard-result" data-action="wizard-toggle-spell" data-id="{{id}}">{{name}} <small>{{#if data.spellLevel}}{{localize "SRD5E.CharacterWizard.SpellCircleShort"}} {{data.spellLevel}}{{else}}{{localize "SRD5E.CharacterWizard.CantripShort"}}{{/if}}</small></button>{{/each}}</div>{{/if}}
     {{/unless}}
     {{else if _isWizardSpellProgression}}
     {{#unless _wizardMetadataValid}}
-    <p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.WizardSpellbookReview"}}</p>
+    <p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.WizardSpellbookReview"}}</p>
     {{else}}
-    <p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.WizardSpellbookChoiceHint"}} {{_wizardBookPicks.length}} / 2</p>
-    {{#if _newCantripsRequired}}<p>{{localize "SDR5E.Wizard.LevelUp.NewCantrips"}}: {{_wizardCantripPicks.length}} / {{_newCantripsRequired}}</p>{{/if}}
-    {{#each _wizardBookPicks}}<div class="sdrn-wizard-picked"><strong>{{name}}</strong><button type="button" class="sdrn-wizard-btn" data-action="wizard-toggle-wizard-book" data-id="{{id}}">{{localize "SDR5E.Wizard.LevelUp.Remove"}}</button></div>{{/each}}
-    <div class="sdrn-bio-field"><label>{{localize "SDR5E.Wizard.LevelUp.Filter"}}</label><input type="text" data-wizard-search="spell" value="{{_spellQuery}}" placeholder="{{localize 'SDR5E.Wizard.LevelUp.FilterHint'}}" /></div>
+    <p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.WizardSpellbookChoiceHint"}} {{_wizardBookPicks.length}} / 2</p>
+    {{#if _newCantripsRequired}}<p>{{localize "SRD5E.Wizard.LevelUp.NewCantrips"}}: {{_wizardCantripPicks.length}} / {{_newCantripsRequired}}</p>{{/if}}
+    {{#each _wizardBookPicks}}<div class="srdn-wizard-picked"><strong>{{name}}</strong><button type="button" class="srdn-wizard-btn" data-action="wizard-toggle-wizard-book" data-id="{{id}}">{{localize "SRD5E.Wizard.LevelUp.Remove"}}</button></div>{{/each}}
+    <div class="srdn-bio-field"><label>{{localize "SRD5E.Wizard.LevelUp.Filter"}}</label><input type="text" data-wizard-search="spell" value="{{_spellQuery}}" placeholder="{{localize 'SRD5E.Wizard.LevelUp.FilterHint'}}" /></div>
     {{#if _spellResultsByLevel.length}}
       {{#each _spellResultsByLevel}}
-      <div class="sdrn-wizard-spell-group" style="margin-top: 12px;">
+      <div class="srdn-wizard-spell-group" style="margin-top: 12px;">
         <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(201, 161, 90, 0.25); padding-bottom: 3px; margin-bottom: 6px;">
           <strong style="color: #c99738; font-size: 12px; letter-spacing: 0.5px; text-transform: uppercase;">{{label}}</strong>
           <span style="font-size: 11px; opacity: 0.6;">{{spells.length}}</span>
         </div>
-        <div class="sdrn-wizard-results">
+        <div class="srdn-wizard-results">
           {{#each spells}}
             {{#if data.spellLevel}}
-            <button type="button" class="sdrn-wizard-result" data-action="wizard-toggle-wizard-book" data-id="{{id}}">
-              <span>+ {{name}}</span> <small>{{#if data.spellLevel}}{{localize "SDR5E.CharacterWizard.SpellCircleShort"}} {{data.spellLevel}}{{else}}{{localize "SDR5E.CharacterWizard.CantripShort"}}{{/if}}</small>
+            <button type="button" class="srdn-wizard-result" data-action="wizard-toggle-wizard-book" data-id="{{id}}">
+              <span>+ {{name}}</span> <small>{{#if data.spellLevel}}{{localize "SRD5E.CharacterWizard.SpellCircleShort"}} {{data.spellLevel}}{{else}}{{localize "SRD5E.CharacterWizard.CantripShort"}}{{/if}}</small>
             </button>
             {{else if ../../_newCantripsRequired}}
-            <button type="button" class="sdrn-wizard-result" data-action="wizard-toggle-wizard-cantrip" data-id="{{id}}">
+            <button type="button" class="srdn-wizard-result" data-action="wizard-toggle-wizard-cantrip" data-id="{{id}}">
               <span>+ {{name}}</span> <small>Truque</small>
             </button>
             {{else}}
-            <button type="button" class="sdrn-wizard-result" disabled style="opacity: 0.5; cursor: not-allowed;" title="Nenhum novo truque neste nível">
+            <button type="button" class="srdn-wizard-result" disabled style="opacity: 0.5; cursor: not-allowed;" title="Nenhum novo truque neste nível">
               <span>{{name}}</span> <small>Truque</small>
             </button>
             {{/if}}
@@ -319,31 +319,31 @@
       </div>
       {{/each}}
     {{else}}
-      <p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.NoMoreSpells"}}</p>
+      <p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.NoMoreSpells"}}</p>
     {{/if}}
     {{/unless}}
     {{else}}
     {{#if _isKnownCaster}}
-    <p class="sdrn-wizard-hint">Pick {{_newSpellsRequired}} new spell(s){{#if _newCantripsRequired}} and {{_newCantripsRequired}} new cantrip(s){{/if}} — picked so far: {{_spellLeveledCount}}/{{_newSpellsRequired}} spells, {{_spellCantripCount}}/{{_newCantripsRequired}} cantrips.</p>
+    <p class="srdn-wizard-hint">Pick {{_newSpellsRequired}} new spell(s){{#if _newCantripsRequired}} and {{_newCantripsRequired}} new cantrip(s){{/if}} — picked so far: {{_spellLeveledCount}}/{{_newSpellsRequired}} spells, {{_spellCantripCount}}/{{_newCantripsRequired}} cantrips.</p>
     {{else if _isPreparedProgressionCaster}}
-    <p class="sdrn-wizard-hint">{{localize "SDR5E.Wizard.LevelUp.PreparedSpellChoiceHint"}} {{_spellLeveledCount}} / {{_preparedSpellCapacity}} {{localize "SDR5E.Wizard.LevelUp.PreparedSpells"}}{{#if _newCantripsRequired}}; {{_spellCantripCount}} / {{_newCantripsRequired}} {{localize "SDR5E.Wizard.LevelUp.NewCantrips"}}{{/if}}</p>
+    <p class="srdn-wizard-hint">{{localize "SRD5E.Wizard.LevelUp.PreparedSpellChoiceHint"}} {{_spellLeveledCount}} / {{_preparedSpellCapacity}} {{localize "SRD5E.Wizard.LevelUp.PreparedSpells"}}{{#if _newCantripsRequired}}; {{_spellCantripCount}} / {{_newCantripsRequired}} {{localize "SRD5E.Wizard.LevelUp.NewCantrips"}}{{/if}}</p>
     {{else}}
-    <p class="sdrn-wizard-hint">{{_className}} prepares from its full spell list — add any spells you want available to prepare (optional, no fixed count).</p>
+    <p class="srdn-wizard-hint">{{_className}} prepares from its full spell list — add any spells you want available to prepare (optional, no fixed count).</p>
     {{/if}}
-    <div class="sdrn-bio-field"><label>Filter</label><input type="text" data-wizard-search="spell" value="{{_spellQuery}}" placeholder="Type to filter" /></div>
+    <div class="srdn-bio-field"><label>Filter</label><input type="text" data-wizard-search="spell" value="{{_spellQuery}}" placeholder="Type to filter" /></div>
     {{#if _spellPicksLeveled}}
-    <div class="sdrn-wizard-results">
+    <div class="srdn-wizard-results">
       {{#each _spellPicksLeveled}}
-      <button type="button" class="sdrn-wizard-result sdrn-wizard-result-picked" data-action="wizard-toggle-spell" data-id="{{id}}">
-        <span>✓ {{name}}</span> <small>{{#if data.spellLevel}}{{localize "SDR5E.CharacterWizard.SpellCircleShort"}} {{data.spellLevel}}{{else}}{{localize "SDR5E.CharacterWizard.CantripShort"}}{{/if}}</small>
+      <button type="button" class="srdn-wizard-result srdn-wizard-result-picked" data-action="wizard-toggle-spell" data-id="{{id}}">
+        <span>✓ {{name}}</span> <small>{{#if data.spellLevel}}{{localize "SRD5E.CharacterWizard.SpellCircleShort"}} {{data.spellLevel}}{{else}}{{localize "SRD5E.CharacterWizard.CantripShort"}}{{/if}}</small>
       </button>
       {{/each}}
     </div>
     {{/if}}
     {{#if _spellPicksCantrips}}
-    <div class="sdrn-wizard-results">
+    <div class="srdn-wizard-results">
       {{#each _spellPicksCantrips}}
-      <button type="button" class="sdrn-wizard-result sdrn-wizard-result-picked" data-action="wizard-toggle-spell" data-id="{{id}}">
+      <button type="button" class="srdn-wizard-result srdn-wizard-result-picked" data-action="wizard-toggle-spell" data-id="{{id}}">
         <span>✓ {{name}}</span> <small>Cantrip</small>
       </button>
       {{/each}}
@@ -351,15 +351,15 @@
     {{/if}}
     {{#if _spellResultsByLevel.length}}
       {{#each _spellResultsByLevel}}
-      <div class="sdrn-wizard-spell-group" style="margin-top: 12px;">
+      <div class="srdn-wizard-spell-group" style="margin-top: 12px;">
         <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(201, 161, 90, 0.25); padding-bottom: 3px; margin-bottom: 6px;">
           <strong style="color: #c99738; font-size: 12px; letter-spacing: 0.5px; text-transform: uppercase;">{{label}}</strong>
           <span style="font-size: 11px; opacity: 0.6;">{{spells.length}}</span>
         </div>
-        <div class="sdrn-wizard-results">
+        <div class="srdn-wizard-results">
           {{#each spells}}
-          <button type="button" class="sdrn-wizard-result" data-action="wizard-toggle-spell" data-id="{{id}}">
-            <span>{{name}}</span> <small>{{#if data.spellLevel}}{{localize "SDR5E.CharacterWizard.SpellCircleShort"}} {{data.spellLevel}}{{else}}{{localize "SDR5E.CharacterWizard.CantripShort"}}{{/if}}</small>
+          <button type="button" class="srdn-wizard-result" data-action="wizard-toggle-spell" data-id="{{id}}">
+            <span>{{name}}</span> <small>{{#if data.spellLevel}}{{localize "SRD5E.CharacterWizard.SpellCircleShort"}} {{data.spellLevel}}{{else}}{{localize "SRD5E.CharacterWizard.CantripShort"}}{{/if}}</small>
           </button>
           {{/each}}
         </div>
@@ -372,34 +372,34 @@
     {{#if _stepReview}}
     <h3>Revisão</h3>
     {{#if _pendingRequirements.length}}
-    <div class="sdrn-wizard-review" style="border-left: 3px solid #e05252; background: rgba(224, 82, 82, 0.1); margin-bottom: 12px; padding: 10px;">
+    <div class="srdn-wizard-review" style="border-left: 3px solid #e05252; background: rgba(224, 82, 82, 0.1); margin-bottom: 12px; padding: 10px;">
       <strong style="color: #e05252;">⚠️ Pendências para finalizar:</strong>
       <ul style="margin: 6px 0 0 16px; padding: 0;">
         {{#each _pendingRequirements}}
         <li style="margin-bottom: 4px;">
           <span>{{message}}</span>
-          <button type="button" class="sdrn-wizard-btn" data-action="wizard-jump-step" data-index="{{stepIndex}}" style="padding: 2px 6px; font-size: 11px; margin-left: 6px;">Ir para etapa →</button>
+          <button type="button" class="srdn-wizard-btn" data-action="wizard-jump-step" data-index="{{stepIndex}}" style="padding: 2px 6px; font-size: 11px; margin-left: 6px;">Ir para etapa →</button>
         </li>
         {{/each}}
       </ul>
     </div>
     {{else}}
-    <div class="sdrn-wizard-review" style="border-left: 3px solid #2ecc71; background: rgba(46, 204, 113, 0.1); margin-bottom: 12px; padding: 10px;">
+    <div class="srdn-wizard-review" style="border-left: 3px solid #2ecc71; background: rgba(46, 204, 113, 0.1); margin-bottom: 12px; padding: 10px;">
       <strong style="color: #2ecc71;">✓ Tudo pronto! Clique em Finish para aplicar a evolução.</strong>
     </div>
     {{/if}}
-    <div class="sdrn-wizard-review">
+    <div class="srdn-wizard-review">
       <div><strong>{{_className}}</strong> — Level {{_currentClassLevel}} → {{_nextClassLevel}} (Total {{_nextTotalLevel}})</div>
-      <div><strong>HP:</strong> +{{_hpGain}} ({{localize "SDR5E.Wizard.LevelUp.HitDie"}}: {{_die}})</div>
+      <div><strong>HP:</strong> +{{_hpGain}} ({{localize "SRD5E.Wizard.LevelUp.HitDie"}}: {{_die}})</div>
       {{#if _unlockedFeatures.length}}<div><strong>Features concedidas:</strong> {{_unlockedFeaturesSummary}}</div>{{/if}}
       {{#if _subclassName}}<div>Subclass: {{_subclassName}}</div>{{/if}}
       {{#if _featName}}<div>Feat: {{_featName}}</div>{{/if}}
       {{#if _featChoiceSummary}}<div>{{_featChoiceSummary}}</div>{{/if}}
-      {{#if _featName}}<div>{{#if _featManual}}{{localize "SDR5E.Wizard.LevelUp.FeatManualInstruction"}} {{/if}}{{_featDescription}}</div>{{/if}}
+      {{#if _featName}}<div>{{#if _featManual}}{{localize "SRD5E.Wizard.LevelUp.FeatManualInstruction"}} {{/if}}{{_featDescription}}</div>{{/if}}
       {{#if _isWizardSpellProgression}}
-      {{#if _wizardBookPicks.length}}<div>{{localize "SDR5E.Wizard.LevelUp.WizardSpellbook"}}: {{_wizardBookPicks.length}}</div>{{/if}}
-      {{#if _wizardPreparedPicks.length}}<div>{{localize "SDR5E.Wizard.LevelUp.PreparedSpells"}}: {{_wizardPreparedPicks.length}}</div>{{/if}}
-      {{#if _wizardCantripPicks.length}}<div>{{localize "SDR5E.Wizard.LevelUp.NewCantrips"}}: {{_wizardCantripPicks.length}}</div>{{/if}}
+      {{#if _wizardBookPicks.length}}<div>{{localize "SRD5E.Wizard.LevelUp.WizardSpellbook"}}: {{_wizardBookPicks.length}}</div>{{/if}}
+      {{#if _wizardPreparedPicks.length}}<div>{{localize "SRD5E.Wizard.LevelUp.PreparedSpells"}}: {{_wizardPreparedPicks.length}}</div>{{/if}}
+      {{#if _wizardCantripPicks.length}}<div>{{localize "SRD5E.Wizard.LevelUp.NewCantrips"}}: {{_wizardCantripPicks.length}}</div>{{/if}}
       {{else}}
       {{#if _spellLeveledCount}}<div>New spells: {{_spellLeveledCount}}</div>{{/if}}
       {{#if _spellCantripCount}}<div>New cantrips: {{_spellCantripCount}}</div>{{/if}}
@@ -408,9 +408,9 @@
     {{/if}}
   </div>
 
-  <div class="sdrn-wizard-nav">
-    {{#unless _isFirst}}<button type="button" class="sdrn-wizard-btn" data-action="wizard-back">Back</button>{{/unless}}
-    {{#unless _isLast}}<button type="button" class="sdrn-wizard-btn sdrn-wizard-btn-primary" data-action="wizard-next">Next</button>{{/unless}}
-    {{#if _isLast}}<button type="button" class="sdrn-wizard-btn sdrn-wizard-btn-primary" data-action="wizard-finish" {{#unless _canFinish}}disabled{{/unless}}>Finish</button>{{/if}}
+  <div class="srdn-wizard-nav">
+    {{#unless _isFirst}}<button type="button" class="srdn-wizard-btn" data-action="wizard-back">Back</button>{{/unless}}
+    {{#unless _isLast}}<button type="button" class="srdn-wizard-btn srdn-wizard-btn-primary" data-action="wizard-next">Next</button>{{/unless}}
+    {{#if _isLast}}<button type="button" class="srdn-wizard-btn srdn-wizard-btn-primary" data-action="wizard-finish" {{#unless _canFinish}}disabled{{/unless}}>Finish</button>{{/if}}
   </div>
 </div>

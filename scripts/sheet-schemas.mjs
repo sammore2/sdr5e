@@ -1,5 +1,5 @@
 // ══════════════════════════════════════════════════════════════════════════
-// SDR5E — scripts/sheet-schemas.mjs
+// SRD5E — scripts/sheet-schemas.mjs
 // Component Version: 0.1.0
 //
 // Generic engine sheet schema (getSheetSchema/getItemSheetSchema) — not the
@@ -293,8 +293,8 @@ export const ITEM_SHEET_SCHEMAS = {
 };
 
 export function getSheetSchema() {
-  // Both 'character' and 'npc' now use native sheets (Sdr5eCharacterSheet /
-  // Sdr5eNpcSheet, registered via sheets.catalog) — npcSheetSchema() is kept
+  // Both 'character' and 'npc' now use native sheets (Srd5eCharacterSheet /
+  // Srd5eNpcSheet, registered via sheets.catalog) — npcSheetSchema() is kept
   // above only as inert reference for the fields it used to expose, never
   // returned anymore.
   return null;

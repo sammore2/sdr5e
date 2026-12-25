@@ -17,7 +17,7 @@
       "rows": [
         {
           "id": "fb829dd4-779e-492e-95be-ccb831ea7b25",
-          "name": "SDR5E — Regras e Referência (SRD 5.2)",
+          "name": "SRD5E — Regras e Referência (SRD 5.2)",
           "type": "JournalEntry",
           "sortOrder": 0,
           "imgUrl": "",
@@ -26,7 +26,7 @@
         },
         {
           "id": "ff3c61ac-0181-4f28-83c0-9a27c7b6df0c",
-          "name": "SDR5E — Complete Compendium Texts",
+          "name": "SRD5E — Complete Compendium Texts",
           "type": "JournalEntry",
           "sortOrder": 1,
           "imgUrl": "",

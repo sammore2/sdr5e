@@ -1,12 +1,12 @@
-# Spec-driven execution — SDR5E efetivo
+# Spec-driven execution — SRD5E efetivo
 
-Esta pasta organiza a execução verificável do plano aprovado. A especificação de origem permanece em [`.dev/PLANO-SDR5E-EFETIVO.md`](../.dev/PLANO-SDR5E-EFETIVO.md); este diretório não cria escopo novo nem substitui aquele documento.
+Esta pasta organiza a execução verificável do plano aprovado. A especificação de origem permanece em [`.dev/PLANO-SRD5E-EFETIVO.md`](../.dev/PLANO-SRD5E-EFETIVO.md); este diretório não cria escopo novo nem substitui aquele documento.
 
 ## Artefatos
 
-- [`SPEC-SDR5E-EFETIVO.md`](SPEC-SDR5E-EFETIVO.md): objetivo, limites e critérios derivados do plano original.
-- [`PLAN-SDR5E-EFETIVO.md`](PLAN-SDR5E-EFETIVO.md): sequência das nove etapas originais e dependências.
-- [`CHECKLIST-SDR5E-EFETIVO.md`](CHECKLIST-SDR5E-EFETIVO.md): 49 critérios rastreáveis com estados revalidados e lacunas abertas por evidência.
+- [`SPEC-SRD5E-EFETIVO.md`](SPEC-SRD5E-EFETIVO.md): objetivo, limites e critérios derivados do plano original.
+- [`PLAN-SRD5E-EFETIVO.md`](PLAN-SRD5E-EFETIVO.md): sequência das nove etapas originais e dependências.
+- [`CHECKLIST-SRD5E-EFETIVO.md`](CHECKLIST-SRD5E-EFETIVO.md): 49 critérios rastreáveis com estados revalidados e lacunas abertas por evidência.
 
 ## Regra de execução
 

@@ -14,8 +14,8 @@ test('sheet settings fall back to defaults for missing or invalid values', () =>
 
 test('banner style emits only the changed CSS variables', () => {
   const style = bannerStyle(readSheetSettings({ sheet: { banner: '/a "b".png', bannerPosition: 'bottom', bannerShade: 0, bannerTint: '#336699' } }));
-  assert.match(style, /--sdrn-banner-img: url\("\/a b\.png"\)/);
-  assert.match(style, /--sdrn-banner-pos: center bottom/);
+  assert.match(style, /--srdn-banner-img: url\("\/a b\.png"\)/);
+  assert.match(style, /--srdn-banner-pos: center bottom/);
   assert.match(style, /rgba\(14, 12, 10, 0\.000\) 0%/);
-  assert.match(style, /--sdrn-banner-tint: linear-gradient\(#336699, #336699\)/);
+  assert.match(style, /--srdn-banner-tint: linear-gradient\(#336699, #336699\)/);
 });

@@ -1,82 +1,82 @@
-<div class="sdrn-root">
+<div class="srdn-root">
 
-  <nav class="sdrn-side-tabs">
-    <button type="button" class="sdrn-tab-btn active" data-action="tab" data-tab="main" title="Attributes &amp; Skills"><i class="fas fa-fist-raised"></i></button>
-    <button type="button" class="sdrn-tab-btn" data-action="tab" data-tab="actions" title="Ações &amp; Movimento"><i class="fas fa-shoe-prints"></i></button>
-    <button type="button" class="sdrn-tab-btn" data-action="tab" data-tab="inventory" title="Inventory"><i class="fas fa-briefcase"></i></button>
-    <button type="button" class="sdrn-tab-btn" data-action="tab" data-tab="features" title="Features"><i class="fas fa-star"></i></button>
-    <button type="button" class="sdrn-tab-btn" data-action="tab" data-tab="spells" title="Spells"><i class="fas fa-wand-sparkles"></i></button>
-    <button type="button" class="sdrn-tab-btn" data-action="tab" data-tab="effects" title="Effects"><i class="fas fa-hat-wizard"></i></button>
-    <button type="button" class="sdrn-tab-btn" data-action="tab" data-tab="details" title="Biography"><i class="fas fa-scroll"></i></button>
-    <button type="button" class="sdrn-tab-btn" data-action="tab" data-tab="settings" title="{{localize 'SDR5E.SheetSettings.Title'}}"><i class="fas fa-gear"></i></button>
+  <nav class="srdn-side-tabs">
+    <button type="button" class="srdn-tab-btn active" data-action="tab" data-tab="main" title="Attributes &amp; Skills"><i class="fas fa-fist-raised"></i></button>
+    <button type="button" class="srdn-tab-btn" data-action="tab" data-tab="actions" title="Ações &amp; Movimento"><i class="fas fa-shoe-prints"></i></button>
+    <button type="button" class="srdn-tab-btn" data-action="tab" data-tab="inventory" title="Inventory"><i class="fas fa-briefcase"></i></button>
+    <button type="button" class="srdn-tab-btn" data-action="tab" data-tab="features" title="Features"><i class="fas fa-star"></i></button>
+    <button type="button" class="srdn-tab-btn" data-action="tab" data-tab="spells" title="Spells"><i class="fas fa-wand-sparkles"></i></button>
+    <button type="button" class="srdn-tab-btn" data-action="tab" data-tab="effects" title="Effects"><i class="fas fa-hat-wizard"></i></button>
+    <button type="button" class="srdn-tab-btn" data-action="tab" data-tab="details" title="Biography"><i class="fas fa-scroll"></i></button>
+    <button type="button" class="srdn-tab-btn" data-action="tab" data-tab="settings" title="{{localize 'SRD5E.SheetSettings.Title'}}"><i class="fas fa-gear"></i></button>
   </nav>
 
-  <div class="sdrn-body">
+  <div class="srdn-body">
 
-    <header class="sdrn-header"{{#if _sheetSettings.bannerStyle}} style="{{_sheetSettings.bannerStyle}}"{{/if}}>
-      <div class="sdrn-header-top">
-        <div class="sdrn-identity">
-          <input type="text" class="sdrn-name-input" name="name" value="{{name}}" placeholder="Character Name" />
-          <div class="sdrn-subtitle">{{#if _classLabel}}{{_classLabel}} {{_level}}{{else}}Level {{_level}}{{/if}}</div>
+    <header class="srdn-header"{{#if _sheetSettings.bannerStyle}} style="{{_sheetSettings.bannerStyle}}"{{/if}}>
+      <div class="srdn-header-top">
+        <div class="srdn-identity">
+          <input type="text" class="srdn-name-input" name="name" value="{{name}}" placeholder="Character Name" />
+          <div class="srdn-subtitle">{{#if _classLabel}}{{_classLabel}} {{_level}}{{else}}Level {{_level}}{{/if}}</div>
         </div>
-        <div class="sdrn-header-right-cluster">
-          <div class="sdrn-top-row-cluster">
-            <div class="sdrn-rest-btns">
-              <button type="button" class="sdrn-rest-btn" data-action="short-rest" title="Short Rest"><i class="fas fa-utensils"></i></button>
-              <button type="button" class="sdrn-rest-btn" data-action="long-rest" title="Long Rest"><i class="fas fa-campground"></i></button>
-              <button type="button" class="sdrn-rest-btn sdrn-mode-toggle sdrn-mode-toggle--inline" data-action="toggle-edit-mode" aria-pressed="false" title="Modo Jogo / Edição">
+        <div class="srdn-header-right-cluster">
+          <div class="srdn-top-row-cluster">
+            <div class="srdn-rest-btns">
+              <button type="button" class="srdn-rest-btn" data-action="short-rest" title="Short Rest"><i class="fas fa-utensils"></i></button>
+              <button type="button" class="srdn-rest-btn" data-action="long-rest" title="Long Rest"><i class="fas fa-campground"></i></button>
+              <button type="button" class="srdn-rest-btn srdn-mode-toggle srdn-mode-toggle--inline" data-action="toggle-edit-mode" aria-pressed="false" title="Modo Jogo / Edição">
                 <i class="fas fa-lock-open" aria-hidden="true"></i>
-                <span class="sdrn-mode-label">Edição</span>
+                <span class="srdn-mode-label">Edição</span>
               </button>
             </div>
-            <div class="sdrn-level-wrap">
-              <button type="button" class="sdrn-inspiration-badge {{#if _inspiration}}active{{/if}}" data-action="toggle-inspiration" title="Inspiration ({{#if _inspiration}}Active{{else}}Inactive{{/if}})" aria-pressed="{{_inspiration}}">
-                <svg class="sdrn-inspiration-badge-svg" viewBox="0 0 32 32">
-                  <path class="sdrn-insp-outer" d="M16 2 C16 9 23 16 30 16 C23 16 16 23 16 30 C16 23 9 16 2 16 C9 16 16 9 16 2 Z" />
-                  <polygon class="sdrn-insp-inner" points="16,6 26,16 16,26 6,16" />
-                  <path class="sdrn-insp-core" d="M16 8 C16 12 20 16 24 16 C20 16 16 20 16 24 C16 20 12 16 8 16 C12 16 16 12 16 8 Z" />
+            <div class="srdn-level-wrap">
+              <button type="button" class="srdn-inspiration-badge {{#if _inspiration}}active{{/if}}" data-action="toggle-inspiration" title="Inspiration ({{#if _inspiration}}Active{{else}}Inactive{{/if}})" aria-pressed="{{_inspiration}}">
+                <svg class="srdn-inspiration-badge-svg" viewBox="0 0 32 32">
+                  <path class="srdn-insp-outer" d="M16 2 C16 9 23 16 30 16 C23 16 16 23 16 30 C16 23 9 16 2 16 C9 16 16 9 16 2 Z" />
+                  <polygon class="srdn-insp-inner" points="16,6 26,16 16,26 6,16" />
+                  <path class="srdn-insp-core" d="M16 8 C16 12 20 16 24 16 C20 16 16 20 16 24 C16 20 12 16 8 16 C12 16 16 12 16 8 Z" />
                 </svg>
               </button>
-              <button type="button" class="sdrn-level-medallion" data-action="level-up-wizard" title="{{_levelUpTitle}}" aria-label="{{_levelUpTitle}}" {{#unless _canLevelUp}}disabled aria-disabled="true"{{/unless}}>
-                <span class="sdrn-level-num">{{_level}}</span>
+              <button type="button" class="srdn-level-medallion" data-action="level-up-wizard" title="{{_levelUpTitle}}" aria-label="{{_levelUpTitle}}" {{#unless _canLevelUp}}disabled aria-disabled="true"{{/unless}}>
+                <span class="srdn-level-num">{{_level}}</span>
               </button>
             </div>
           </div>
-          <div class="sdrn-xp-cluster">
-            <div class="sdrn-xp-text">{{_xp.value}} / {{_xp.max}}</div>
-            <div class="sdrn-xp-bar"><div class="sdrn-xp-fill" style="width:{{_xp.pct}}%"></div></div>
+          <div class="srdn-xp-cluster">
+            <div class="srdn-xp-text">{{_xp.value}} / {{_xp.max}}</div>
+            <div class="srdn-xp-bar"><div class="srdn-xp-fill" style="width:{{_xp.pct}}%"></div></div>
           </div>
         </div>
       </div>
     </header>
 
     <!-- Persistent across every tab (portrait/AC/HP/ability scores) -->
-    <div class="sdrn-persistent">
+    <div class="srdn-persistent">
 
         <!-- Coluna do portrait: módulo escuro integrado com SVGs e barras (estilo Hobbs) -->
-        <div class="sdrn-col sdrn-col-portrait">
-          <div class="sdrn-portrait-module">
-            <button type="button" class="sdrn-portrait" data-action="pick-portrait" title="Click to change portrait">
-              {{#if avatarUrl}}<img src="{{avatarUrl}}" alt="" />{{else}}<div class="sdrn-portrait-placeholder">?</div>{{/if}}
+        <div class="srdn-col srdn-col-portrait">
+          <div class="srdn-portrait-module">
+            <button type="button" class="srdn-portrait" data-action="pick-portrait" title="Click to change portrait">
+              {{#if avatarUrl}}<img src="{{avatarUrl}}" alt="" />{{else}}<div class="srdn-portrait-placeholder">?</div>{{/if}}
             </button>
 
-            <div class="sdrn-ac-row">
-              <div class="sdrn-exhaustion-side">
+            <div class="srdn-ac-row">
+              <div class="srdn-exhaustion-side">
                 {{#each _exhaustionLeft}}
-                <button type="button" class="sdrn-exhaustion-pip {{#if filled}}filled{{/if}}" data-action="set-exhaustion" data-level="{{level}}" title="Exhaustion Level {{level}}"></button>
+                <button type="button" class="srdn-exhaustion-pip {{#if filled}}filled{{/if}}" data-action="set-exhaustion" data-level="{{level}}" title="Exhaustion Level {{level}}"></button>
                 {{/each}}
               </div>
-              <div class="sdrn-ac-shield-wrap" title="Armor Class">
-                <input class="sdrn-ac-circle" type="number" name="sd:attributes.da.base" value="{{_acBase}}" title="Base Armor Class ({{_ac}} com bônus)" />
+              <div class="srdn-ac-shield-wrap" title="Armor Class">
+                <input class="srdn-ac-circle" type="number" name="sd:attributes.da.base" value="{{_acBase}}" title="Base Armor Class ({{_ac}} com bônus)" />
               </div>
-              <div class="sdrn-exhaustion-side">
+              <div class="srdn-exhaustion-side">
                 {{#each _exhaustionRight}}
-                <button type="button" class="sdrn-exhaustion-pip {{#if filled}}filled{{/if}}" data-action="set-exhaustion" data-level="{{level}}" title="Exhaustion Level {{level}}"></button>
+                <button type="button" class="srdn-exhaustion-pip {{#if filled}}filled{{/if}}" data-action="set-exhaustion" data-level="{{level}}" title="Exhaustion Level {{level}}"></button>
                 {{/each}}
               </div>
             </div>
             {{#if _showUnarmoredDefenseChoice}}
-            <label class="sdrn-ac-formula-choice">{{_unarmoredDefenseLabel}}
+            <label class="srdn-ac-formula-choice">{{_unarmoredDefenseLabel}}
               <select name="sd:srd5eUnarmoredDefenseClass">
                 <option value="">—</option>
                 {{#each _unarmoredDefenseChoices}}
@@ -87,102 +87,102 @@
             {{/if}}
 
             <!-- Mini stats poligonais com styling dark tático (Initiative, Walk, Proficiency) -->
-            <div class="sdrn-mini-stat-row">
-              <button type="button" class="sdrn-mini-stat sdrn-mini-stat-btn" data-action="roll-initiative" title="Roll Initiative">
-                <div class="sdrn-stat-polygon-wrap">
-                  <svg class="sdrn-stat-svg" viewBox="0 0 44 32" preserveAspectRatio="none">
-                    <polygon points="11,1 33,1 43,16 33,31 11,31 1,16" class="sdrn-stat-poly" />
+            <div class="srdn-mini-stat-row">
+              <button type="button" class="srdn-mini-stat srdn-mini-stat-btn" data-action="roll-initiative" title="Roll Initiative">
+                <div class="srdn-stat-polygon-wrap">
+                  <svg class="srdn-stat-svg" viewBox="0 0 44 32" preserveAspectRatio="none">
+                    <polygon points="11,1 33,1 43,16 33,31 11,31 1,16" class="srdn-stat-poly" />
                   </svg>
-                  <span class="sdrn-mini-stat-num">{{_initiative}}</span>
+                  <span class="srdn-mini-stat-num">{{_initiative}}</span>
                 </div>
-                <div class="sdrn-mini-stat-label">INITIATIVE</div>
+                <div class="srdn-mini-stat-label">INITIATIVE</div>
               </button>
 
-              <div class="sdrn-mini-stat">
-                <div class="sdrn-stat-polygon-wrap">
-                  <svg class="sdrn-stat-svg" viewBox="0 0 44 32" preserveAspectRatio="none">
-                    <polygon points="8,1 36,1 43,16 36,31 8,31 1,16" class="sdrn-stat-poly" />
+              <div class="srdn-mini-stat">
+                <div class="srdn-stat-polygon-wrap">
+                  <svg class="srdn-stat-svg" viewBox="0 0 44 32" preserveAspectRatio="none">
+                    <polygon points="8,1 36,1 43,16 36,31 8,31 1,16" class="srdn-stat-poly" />
                   </svg>
-                  <span class="sdrn-mini-stat-num" title="{{_movement.walkTitle}}">{{_speed}}</span>
+                  <span class="srdn-mini-stat-num" title="{{_movement.walkTitle}}">{{_speed}}</span>
                 </div>
-                <div class="sdrn-mini-stat-label">WALK</div>
+                <div class="srdn-mini-stat-label">WALK</div>
               </div>
-              <div class="sdrn-movement-tags">{{#each _movement.others}}<span class="sdrn-tag" title="{{title}}">{{label}} {{value}}</span>{{/each}}{{#if _movement.hover}}<span class="sdrn-tag">Hover</span>{{/if}}</div>
+              <div class="srdn-movement-tags">{{#each _movement.others}}<span class="srdn-tag" title="{{title}}">{{label}} {{value}}</span>{{/each}}{{#if _movement.hover}}<span class="srdn-tag">Hover</span>{{/if}}</div>
 
-              <div class="sdrn-mini-stat">
-                <div class="sdrn-stat-polygon-wrap">
-                  <svg class="sdrn-stat-svg" viewBox="0 0 44 32" preserveAspectRatio="none">
-                    <polygon points="11,1 33,1 43,16 33,31 11,31 1,16" class="sdrn-stat-poly" />
+              <div class="srdn-mini-stat">
+                <div class="srdn-stat-polygon-wrap">
+                  <svg class="srdn-stat-svg" viewBox="0 0 44 32" preserveAspectRatio="none">
+                    <polygon points="11,1 33,1 43,16 33,31 11,31 1,16" class="srdn-stat-poly" />
                   </svg>
-                  <span class="sdrn-mini-stat-num">{{_prof}}</span>
+                  <span class="srdn-mini-stat-num">{{_prof}}</span>
                 </div>
-                <div class="sdrn-mini-stat-label">PROFICIENCY</div>
+                <div class="srdn-mini-stat-label">PROFICIENCY</div>
               </div>
             </div>
 
             <!-- HIT POINTS: barra dark com preenchimento verde e números DENTRO da barra -->
-            <div class="sdrn-dark-bar-group">
-              <div class="sdrn-dark-bar-header">
+            <div class="srdn-dark-bar-group">
+              <div class="srdn-dark-bar-header">
                 <span>HIT POINTS</span>
               </div>
-              <div class="sdrn-dark-bar sdrn-hp-bar">
-                <div class="sdrn-dark-bar-fill sdrn-hp-fill" style="width:{{_health.pct}}%">
-                  <div class="sdrn-dark-bar-text">
-                    <input class="sdrn-bar-input" type="number" name="sd:resources.health.value" value="{{_health.value}}" />
-                    <span class="sdrn-bar-sep">/</span>
-                    <input class="sdrn-bar-input" type="number" name="sd:resources.health.max" value="{{_health.max}}" />
+              <div class="srdn-dark-bar srdn-hp-bar">
+                <div class="srdn-dark-bar-fill srdn-hp-fill" style="width:{{_health.pct}}%">
+                  <div class="srdn-dark-bar-text">
+                    <input class="srdn-bar-input" type="number" name="sd:resources.health.value" value="{{_health.value}}" />
+                    <span class="srdn-bar-sep">/</span>
+                    <input class="srdn-bar-input" type="number" name="sd:resources.health.max" value="{{_health.max}}" />
                   </div>
                 </div>
-                <div class="sdrn-dark-bar-tmp">
-                  <input class="sdrn-bar-input sdrn-tmp-input" type="number" name="sd:resources.health.temp" value="{{_health.temp}}" placeholder="TMP" />
+                <div class="srdn-dark-bar-tmp">
+                  <input class="srdn-bar-input srdn-tmp-input" type="number" name="sd:resources.health.temp" value="{{_health.temp}}" placeholder="TMP" />
                 </div>
               </div>
             </div>
 
             <!-- HIT DICE: barra dark com preenchimento carmesim e números DENTRO da barra -->
-            <div class="sdrn-dark-bar-group">
-              <div class="sdrn-dark-bar-header">
+            <div class="srdn-dark-bar-group">
+              <div class="srdn-dark-bar-header">
                 <span>HIT DICE</span>
-                <button type="button" class="sdrn-dark-bar-btn" data-action="spend-hit-die" title="Spend Hit Die">Spend</button>
+                <button type="button" class="srdn-dark-bar-btn" data-action="spend-hit-die" title="Spend Hit Die">Spend</button>
               </div>
-              <div class="sdrn-dark-bar sdrn-hd-bar">
-                <div class="sdrn-dark-bar-fill sdrn-hd-fill" style="width:{{_hitDice.pct}}%">
-                  <div class="sdrn-dark-bar-text">
+              <div class="srdn-dark-bar srdn-hd-bar">
+                <div class="srdn-dark-bar-fill srdn-hd-fill" style="width:{{_hitDice.pct}}%">
+                  <div class="srdn-dark-bar-text">
                     <span>{{_hitDice.value}}</span>
-                    <span class="sdrn-bar-sep">/</span>
+                    <span class="srdn-bar-sep">/</span>
                     <span>{{_hitDice.max}}</span>
-                    <span class="sdrn-bar-die">{{_hitDice.die}}</span>
+                    <span class="srdn-bar-die">{{_hitDice.die}}</span>
                   </div>
                 </div>
               </div>
             </div>
 
             <!-- Skull tab no rodapé do módulo -->
-            <button type="button" class="sdrn-skull-tab {{#if _showDeathSaves}}active{{/if}}" data-action="roll-death-save" title="Death Saves">
+            <button type="button" class="srdn-skull-tab {{#if _showDeathSaves}}active{{/if}}" data-action="roll-death-save" title="Death Saves">
               <i class="fas fa-skull"></i>
             </button>
           </div>
 
-          <div class="sdrn-favorites-section">
-            <div class="sdrn-favorites-title"><i class="fas fa-bookmark"></i> FAVORITES</div>
-            <div class="sdrn-favorites-drop">
+          <div class="srdn-favorites-section">
+            <div class="srdn-favorites-title"><i class="fas fa-bookmark"></i> FAVORITES</div>
+            <div class="srdn-favorites-drop">
               <span>DROP FAVORITE</span>
             </div>
           </div>
 
           {{#if _showDeathSaves}}
-          <div class="sdrn-box sdrn-death-saves-block" style="margin-top:6px;">
-            <div class="sdrn-box-title">Death Saves</div>
-            <div class="sdrn-death-saves-row">
-              <div class="sdrn-death-saves-group">
+          <div class="srdn-box srdn-death-saves-block" style="margin-top:6px;">
+            <div class="srdn-box-title">Death Saves</div>
+            <div class="srdn-death-saves-row">
+              <div class="srdn-death-saves-group">
                 {{#each _deathSaves.successPips}}
-                <span class="sdrn-death-pip success {{#if filled}}filled{{/if}}"></span>
+                <span class="srdn-death-pip success {{#if filled}}filled{{/if}}"></span>
                 {{/each}}
               </div>
-              <button type="button" class="sdrn-death-roll-btn" data-action="roll-death-save" title="Roll Death Saving Throw"><i class="fas fa-skull"></i></button>
-              <div class="sdrn-death-saves-group">
+              <button type="button" class="srdn-death-roll-btn" data-action="roll-death-save" title="Roll Death Saving Throw"><i class="fas fa-skull"></i></button>
+              <div class="srdn-death-saves-group">
                 {{#each _deathSaves.failurePips}}
-                <span class="sdrn-death-pip failure {{#if filled}}filled{{/if}}"></span>
+                <span class="srdn-death-pip failure {{#if filled}}filled{{/if}}"></span>
                 {{/each}}
               </div>
             </div>
@@ -190,175 +190,175 @@
           {{/if}}
 
           {{#if _classResource.max}}
-          <div class="sdrn-box sdrn-class-resource-block" style="margin-top:6px;">
-            <div class="sdrn-box-title">
+          <div class="srdn-box srdn-class-resource-block" style="margin-top:6px;">
+            <div class="srdn-box-title">
               {{_classResource.label}}
-              <span class="sdrn-resource-reset">{{_classResource.reset}}</span>
+              <span class="srdn-resource-reset">{{_classResource.reset}}</span>
             </div>
-            <div class="sdrn-hp-embed">
-              <div class="sdrn-hp-bar-embed">
-                <div class="sdrn-resource-fill" style="width:{{_classResource.pct}}%"></div>
-                <div class="sdrn-hp-text">
-                  <input class="sdrn-hp-input" type="number" name="sd:resources.primary.value" value="{{_classResource.value}}" />
+            <div class="srdn-hp-embed">
+              <div class="srdn-hp-bar-embed">
+                <div class="srdn-resource-fill" style="width:{{_classResource.pct}}%"></div>
+                <div class="srdn-hp-text">
+                  <input class="srdn-hp-input" type="number" name="sd:resources.primary.value" value="{{_classResource.value}}" />
                   <span>/</span>
-                  <input class="sdrn-hp-input" type="number" name="sd:resources.primary.max" value="{{_classResource.max}}" />
+                  <input class="srdn-hp-input" type="number" name="sd:resources.primary.max" value="{{_classResource.max}}" />
                 </div>
               </div>
             </div>
           </div>
           {{else}}
-          <button type="button" class="sdrn-add-btn" data-action="add-class-resource" title="Set up a class resource (Rage, Ki, Sorcery Points, Lay on Hands...)">+ Add Class Resource</button>
+          <button type="button" class="srdn-add-btn" data-action="add-class-resource" title="Set up a class resource (Rage, Ki, Sorcery Points, Lay on Hands...)">+ Add Class Resource</button>
           {{/if}}
         </div>
 
       <!-- Área de conteúdo: atributos fixos no topo + abas que trocam -->
-      <div class="sdrn-content-col">
+      <div class="srdn-content-col">
 
         <!-- Faixa de ability pennants: dark tactical styling com mod em destaque e score base -->
-        <div class="sdrn-header-abilities">
+        <div class="srdn-header-abilities">
           {{#each _abilities}}
-          <div class="sdrn-mini-ability" title="{{label}}">
-            <span class="sdrn-mini-abbr">{{abbr}}</span>
-            <button type="button" class="sdrn-mini-mod sdrn-ability-shield" data-action="roll-ability" data-key="{{key}}" data-mode="test" title="Roll {{label}} ({{mod}})">
+          <div class="srdn-mini-ability" title="{{label}}">
+            <span class="srdn-mini-abbr">{{abbr}}</span>
+            <button type="button" class="srdn-mini-mod srdn-ability-shield" data-action="roll-ability" data-key="{{key}}" data-mode="test" title="Roll {{label}} ({{mod}})">
               <b>{{mod}}</b>
             </button>
-            <div class="sdrn-mini-score-wrap">
-              <input class="sdrn-mini-score" type="number" name="sd:abilities.{{key}}.value" value="{{score}}" min="1" max="30" title="Score: {{score}}" />
+            <div class="srdn-mini-score-wrap">
+              <input class="srdn-mini-score" type="number" name="sd:abilities.{{key}}.value" value="{{score}}" min="1" max="30" title="Score: {{score}}" />
             </div>
           </div>
           {{/each}}
         </div>
 
-    <div data-tab-content="main" class="sdrn-tab-panel">
-      <div class="sdrn-columns">
+    <div data-tab-content="main" class="srdn-tab-panel">
+      <div class="srdn-columns">
 
         <!-- Sub-colunas: skills | saves+tags -->
-        <div class="sdrn-col sdrn-col-mid">
-<div class="sdrn-box sdrn-skills">
-            <div class="sdrn-box-title"><i class="fas fa-briefcase"></i> Skills</div>
+        <div class="srdn-col srdn-col-mid">
+<div class="srdn-box srdn-skills">
+            <div class="srdn-box-title"><i class="fas fa-briefcase"></i> Skills</div>
             {{#each _skills}}
-            <div class="sdrn-skill-row">
-              <button type="button" class="sdrn-dot-btn" data-action="toggle-skill-prof" data-key="{{key}}" title="Toggle proficiency">
-                <span class="sdrn-dot {{#if proficient}}filled{{/if}}"></span>
+            <div class="srdn-skill-row">
+              <button type="button" class="srdn-dot-btn" data-action="toggle-skill-prof" data-key="{{key}}" title="Toggle proficiency">
+                <span class="srdn-dot {{#if proficient}}filled{{/if}}"></span>
               </button>
-              <span class="sdrn-skill-ability">{{ability}}</span>
-              <span class="sdrn-skill-label">{{label}}</span>
-              <button type="button" class="sdrn-skill-btn" data-action="roll-skill" data-key="{{key}}">{{total}}</button>
-              <span class="sdrn-skill-passive" title="Passive">{{passive}}</span>
-              <i class="fas fa-cog sdrn-row-gear"></i>
+              <span class="srdn-skill-ability">{{ability}}</span>
+              <span class="srdn-skill-label">{{label}}</span>
+              <button type="button" class="srdn-skill-btn" data-action="roll-skill" data-key="{{key}}">{{total}}</button>
+              <span class="srdn-skill-passive" title="Passive">{{passive}}</span>
+              <i class="fas fa-cog srdn-row-gear"></i>
             </div>
             {{/each}}
           </div>
 
-          <div class="sdrn-box sdrn-tools">
-            <div class="sdrn-box-title"><i class="fas fa-wrench"></i> Tools</div>
-            <div class="sdrn-tag-list">
-              {{#each _proficiencies.tools}}<span class="sdrn-tag">{{this}}</span>{{else}}<span class="sdrn-empty">&mdash;</span>{{/each}}
+          <div class="srdn-box srdn-tools">
+            <div class="srdn-box-title"><i class="fas fa-wrench"></i> Tools</div>
+            <div class="srdn-tag-list">
+              {{#each _proficiencies.tools}}<span class="srdn-tag">{{this}}</span>{{else}}<span class="srdn-empty">&mdash;</span>{{/each}}
             </div>
           </div>
         </div>
 
-        <div class="sdrn-col sdrn-col-right">
-          <div class="sdrn-box sdrn-saves">
-            <div class="sdrn-box-title"><i class="fas fa-shield-halved"></i> Saving Throws</div>
-            <div class="sdrn-saves-grid">
+        <div class="srdn-col srdn-col-right">
+          <div class="srdn-box srdn-saves">
+            <div class="srdn-box-title"><i class="fas fa-shield-halved"></i> Saving Throws</div>
+            <div class="srdn-saves-grid">
               {{#each _saves}}
-              <div class="sdrn-save-row">
-                <button type="button" class="sdrn-dot-btn" data-action="toggle-save-prof" data-key="{{key}}" title="Toggle proficiency">
-                  <span class="sdrn-dot {{#if proficient}}filled{{/if}}"></span>
+              <div class="srdn-save-row">
+                <button type="button" class="srdn-dot-btn" data-action="toggle-save-prof" data-key="{{key}}" {{#if grantedProficiency}}disabled title="{{localize 'SRD5E.ClassFeatures.GrantedSaveProficiency'}}"{{else}}title="Toggle proficiency"{{/if}}>
+                  <span class="srdn-dot {{#if proficient}}filled{{/if}}"></span>
                 </button>
-                <button type="button" class="sdrn-save-btn" data-action="roll-save" data-key="{{key}}">
-                  <span class="sdrn-save-label">{{label}}</span>
-                  <span class="sdrn-save-total">{{total}}</span>
+                <button type="button" class="srdn-save-btn" data-action="roll-save" data-key="{{key}}">
+                  <span class="srdn-save-label">{{label}}</span>
+                  <span class="srdn-save-total">{{total}}</span>
                 </button>
-                <i class="fas fa-cog sdrn-row-gear"></i>
+                <i class="fas fa-cog srdn-row-gear"></i>
               </div>
               {{/each}}
             </div>
-            <div class="sdrn-concentration-row">
-              <button type="button" class="sdrn-conc-toggle {{#if _concentrating}}active{{/if}}" data-action="toggle-concentration" title="Toggle Concentrating (auto-prompts a save on damage while active)">
+            <div class="srdn-concentration-row">
+              <button type="button" class="srdn-conc-toggle {{#if _concentrating}}active{{/if}}" data-action="toggle-concentration" title="Toggle Concentrating (auto-prompts a save on damage while active)">
                 <i class="fas fa-brain"></i>
               </button>
-              <button type="button" class="sdrn-save-btn sdrn-conc-btn" data-action="roll-save" data-key="con" title="Concentration check (rola CON save)">
-                <span class="sdrn-save-label">Concentration</span>
+              <button type="button" class="srdn-save-btn srdn-conc-btn" data-action="roll-save" data-key="con" title="Concentration check (rola CON save)">
+                <span class="srdn-save-label">Concentration</span>
               </button>
             </div>
           </div>
 
-          <div class="sdrn-identity-cards">
+          <div class="srdn-identity-cards">
             {{#if _identity.race}}
-            <div class="sdrn-id-card">
-              <button type="button" class="sdrn-id-card-icon" data-action="pick-item-icon" data-id="{{_identity.race.id}}" title="Click to choose icon">
+            <div class="srdn-id-card">
+              <button type="button" class="srdn-id-card-icon" data-action="pick-item-icon" data-id="{{_identity.race.id}}" title="Click to choose icon">
                 {{#if _identity.race.imgUrl}}
-                <img class="sdrn-id-card-img" src="{{_identity.race.imgUrl}}" alt="" />
+                <img class="srdn-id-card-img" src="{{_identity.race.imgUrl}}" alt="" />
                 {{else if _identity.race.icon}}
-                <span class="sdrn-id-card-emoji">{{_identity.race.icon}}</span>
+                <span class="srdn-id-card-emoji">{{_identity.race.icon}}</span>
                 {{else}}
                 <i class="fas fa-paw"></i>
                 {{/if}}
               </button>
-              <button type="button" class="sdrn-id-card-content" data-action="open-item" data-id="{{_identity.race.id}}" title="Open Race Details">
-                <div class="sdrn-id-title">{{_identity.race.name}}</div>
-                <div class="sdrn-id-sub">{{#if _identity.race.subtitle}}{{_identity.race.subtitle}}{{else}}Race{{/if}}</div>
+              <button type="button" class="srdn-id-card-content" data-action="open-item" data-id="{{_identity.race.id}}" title="Open Race Details">
+                <div class="srdn-id-title">{{_identity.race.name}}</div>
+                <div class="srdn-id-sub">{{#if _identity.race.subtitle}}{{_identity.race.subtitle}}{{else}}Race{{/if}}</div>
               </button>
             </div>
             {{else}}
-            <button type="button" class="sdrn-add-btn" data-action="create-item" data-item-type="race">+ Add Race</button>
+            <button type="button" class="srdn-add-btn" data-action="create-item" data-item-type="race">+ Add Race</button>
             {{/if}}
 
             {{#if _identity.background}}
-            <div class="sdrn-id-card">
-              <button type="button" class="sdrn-id-card-icon" data-action="pick-item-icon" data-id="{{_identity.background.id}}" title="Click to choose icon">
+            <div class="srdn-id-card">
+              <button type="button" class="srdn-id-card-icon" data-action="pick-item-icon" data-id="{{_identity.background.id}}" title="Click to choose icon">
                 {{#if _identity.background.imgUrl}}
-                <img class="sdrn-id-card-img" src="{{_identity.background.imgUrl}}" alt="" />
+                <img class="srdn-id-card-img" src="{{_identity.background.imgUrl}}" alt="" />
                 {{else if _identity.background.icon}}
-                <span class="sdrn-id-card-emoji">{{_identity.background.icon}}</span>
+                <span class="srdn-id-card-emoji">{{_identity.background.icon}}</span>
                 {{else}}
                 <i class="fas fa-scroll"></i>
                 {{/if}}
               </button>
-              <button type="button" class="sdrn-id-card-content" data-action="open-item" data-id="{{_identity.background.id}}" title="Open Background Details">
-                <div class="sdrn-id-title">{{_identity.background.name}}</div>
-                <div class="sdrn-id-sub">{{#if _identity.background.subtitle}}{{_identity.background.subtitle}}{{else}}Background{{/if}}</div>
+              <button type="button" class="srdn-id-card-content" data-action="open-item" data-id="{{_identity.background.id}}" title="Open Background Details">
+                <div class="srdn-id-title">{{_identity.background.name}}</div>
+                <div class="srdn-id-sub">{{#if _identity.background.subtitle}}{{_identity.background.subtitle}}{{else}}Background{{/if}}</div>
               </button>
             </div>
             {{else}}
-            <button type="button" class="sdrn-add-btn" data-action="create-item" data-item-type="background">+ Add Background</button>
+            <button type="button" class="srdn-add-btn" data-action="create-item" data-item-type="background">+ Add Background</button>
             {{/if}}
           </div>
 
-          <div class="sdrn-box sdrn-traits-container">
-            <div class="sdrn-trait-row">
-              <div class="sdrn-trait-title"><i class="fas fa-eye"></i> Senses</div>
-              <div class="sdrn-tag-list">
-                {{#each _senses}}<span class="sdrn-tag">{{this}}</span>{{else}}<span class="sdrn-empty">&mdash;</span>{{/each}}
+          <div class="srdn-box srdn-traits-container">
+            <div class="srdn-trait-row">
+              <div class="srdn-trait-title"><i class="fas fa-eye"></i> Senses</div>
+              <div class="srdn-tag-list">
+                {{#each _senses}}<span class="srdn-tag">{{this}}</span>{{else}}<span class="srdn-empty">&mdash;</span>{{/each}}
               </div>
             </div>
-            <div class="sdrn-trait-row">
-              <div class="sdrn-trait-title"><i class="fas fa-shield-halved"></i> Resistances</div>
-              <div class="sdrn-tag-list">
-                {{#each _traits.dr}}<span class="sdrn-tag sdrn-tag-good">{{this}}</span>{{else}}<span class="sdrn-empty">&mdash;</span>{{/each}}
+            <div class="srdn-trait-row">
+              <div class="srdn-trait-title"><i class="fas fa-shield-halved"></i> Resistances</div>
+              <div class="srdn-tag-list">
+                {{#each _traits.dr}}<span class="srdn-tag srdn-tag-good">{{this}}</span>{{else}}<span class="srdn-empty">&mdash;</span>{{/each}}
               </div>
             </div>
-            <div class="sdrn-trait-row">
-              <div class="sdrn-trait-title"><i class="fas fa-shield-virus"></i> Immunities</div>
-              <div class="sdrn-tag-list">
-                {{#each _traits.di}}<span class="sdrn-tag sdrn-tag-good">{{this}}</span>{{else}}<span class="sdrn-empty">&mdash;</span>{{/each}}
+            <div class="srdn-trait-row">
+              <div class="srdn-trait-title"><i class="fas fa-shield-virus"></i> Immunities</div>
+              <div class="srdn-tag-list">
+                {{#each _traits.di}}<span class="srdn-tag srdn-tag-good">{{this}}</span>{{else}}<span class="srdn-empty">&mdash;</span>{{/each}}
               </div>
             </div>
-            <div class="sdrn-trait-row">
-              <div class="sdrn-trait-title"><i class="fas fa-shield"></i> Armor</div>
-              <div class="sdrn-tag-list">
-                {{#each _proficiencies.armor}}<span class="sdrn-tag">{{this}}</span>{{else}}<span class="sdrn-empty">&mdash;</span>{{/each}}
+            <div class="srdn-trait-row">
+              <div class="srdn-trait-title"><i class="fas fa-shield"></i> Armor</div>
+              <div class="srdn-tag-list">
+                {{#each _proficiencies.armor}}<span class="srdn-tag">{{this}}</span>{{else}}<span class="srdn-empty">&mdash;</span>{{/each}}
               </div>
             </div>
-            <div class="sdrn-trait-row">
-              <div class="sdrn-trait-title"><i class="fas fa-hammer"></i> Weapons</div>
-              <div class="sdrn-tag-list">
+            <div class="srdn-trait-row">
+              <div class="srdn-trait-title"><i class="fas fa-hammer"></i> Weapons</div>
+              <div class="srdn-tag-list">
                 {{#each _weaponCategories}}
-                {{#if active}}<span class="sdrn-tag">{{label}}</span>{{/if}}
+                {{#if active}}<span class="srdn-tag">{{label}}</span>{{/if}}
                 {{/each}}
-                {{#each _namedWeaponProfs}}<span class="sdrn-tag">{{this}}</span>{{/each}}
+                {{#each _namedWeaponProfs}}<span class="srdn-tag">{{this}}</span>{{/each}}
               </div>
             </div>
           </div>
@@ -366,81 +366,109 @@
 
       </div>
     </div>
-    <div data-tab-content="actions" class="sdrn-tab-panel" style="display:none">
+    <div data-tab-content="actions" class="srdn-tab-panel" style="display:none">
 
         <!-- Resumo de Deslocamento & Ação -->
-        <div class="sdrn-box sdrn-actions-overview">
-          <div class="sdrn-actions-overview-row">
-            <span class="sdrn-overview-pill"><i class="fas fa-shoe-prints"></i> Speed: <b>{{_speed}}</b></span>
-            <span class="sdrn-overview-pill"><i class="fas fa-bolt"></i> Initiative: <b>{{_initiative}}</b></span>
-            <span class="sdrn-overview-pill"><i class="fas fa-award"></i> Proficiency: <b>{{_prof}}</b></span>
+        <div class="srdn-box srdn-actions-overview">
+          <div class="srdn-actions-overview-row">
+            <span class="srdn-overview-pill"><i class="fas fa-shoe-prints"></i> Speed: <b>{{_speed}}</b></span>
+            <span class="srdn-overview-pill"><i class="fas fa-bolt"></i> Initiative: <b>{{_initiative}}</b></span>
+            <span class="srdn-overview-pill"><i class="fas fa-award"></i> Proficiency: <b>{{_prof}}</b></span>
           </div>
         </div>
 
         <!-- Seção: Armas & Ataques -->
-        <div class="sdrn-box sdrn-actions-weapons">
-          <div class="sdrn-box-title">⚔️ Weapons &amp; Attacks</div>
+        <div class="srdn-box srdn-actions-weapons">
+          <div class="srdn-box-title">⚔️ Weapons &amp; Attacks</div>
+          {{#if _dragonbornBreath}}
+          <div class="srdn-item-row">
+            <span class="srdn-item-name">{{localize "SRD5E.DragonbornBreath.Name"}}</span>
+            <span class="srdn-item-sub">{{_dragonbornBreath.formula}} · {{_dragonbornBreath.remaining}} / {{_dragonbornBreath.max}}</span>
+            <button type="button" class="srdn-item-roll-btn" data-action="dragonborn-breath" data-id="{{_dragonbornBreath.id}}">{{localize "SRD5E.DragonbornBreath.Use"}}</button>
+          </div>
+          {{/if}}
           
           <!-- Ataque Desarmado sempre disponível -->
-          <div class="sdrn-item-row sdrn-combat-attack-row">
-            <span class="sdrn-item-icon">🥊</span>
-            <div class="sdrn-item-details">
-              <span class="sdrn-item-name">Unarmed Strike</span>
-              <span class="sdrn-item-sub">1 + STR · Bludgeoning</span>
+          <div class="srdn-item-row srdn-combat-attack-row">
+            <span class="srdn-item-icon">🥊</span>
+            <div class="srdn-item-details">
+              <span class="srdn-item-name">Unarmed Strike</span>
+              <span class="srdn-item-sub">1 + STR · Bludgeoning</span>
             </div>
-            <div class="sdrn-item-actions">
-              <button type="button" class="sdrn-item-roll-btn sdrn-btn-atk" data-action="unarmed-attack" title="Roll Attack"><i class="fas fa-sword"></i> Atk</button>
-              <button type="button" class="sdrn-item-roll-btn sdrn-btn-dmg" data-action="unarmed-damage" title="Roll Damage"><i class="fas fa-burst"></i> Dmg</button>
-              <button type="button" class="sdrn-item-roll-btn" data-action="unarmed-grapple" title="{{_grappleButton}}">{{_grappleButton}}</button>
-              <button type="button" class="sdrn-item-roll-btn" data-action="unarmed-shove" title="{{_shoveButton}}">{{_shoveButton}}</button>
+            <div class="srdn-item-actions">
+              <button type="button" class="srdn-item-roll-btn srdn-btn-atk" data-action="unarmed-attack" title="Roll Attack"><i class="fas fa-sword"></i> Atk</button>
+              <button type="button" class="srdn-item-roll-btn srdn-btn-dmg" data-action="unarmed-damage" title="Roll Damage"><i class="fas fa-burst"></i> Dmg</button>
+              <button type="button" class="srdn-item-roll-btn" data-action="unarmed-grapple" title="{{_grappleButton}}">{{_grappleButton}}</button>
+              <button type="button" class="srdn-item-roll-btn" data-action="unarmed-shove" title="{{_shoveButton}}">{{_shoveButton}}</button>
             </div>
           </div>
 
           <!-- Lista de Armas do Personagem -->
           {{#each _weapons}}
-          <div class="sdrn-item-row sdrn-combat-attack-row" draggable="true" data-drag-item-id="{{id}}" data-drag-item-name="{{name}}" data-drag-item-img="{{imgUrl}}">
-            <button type="button" class="sdrn-item-icon sdrn-item-icon-btn" data-action="post-item-chat" data-id="{{id}}" title="Post to Chat">
+          <div class="srdn-item-row srdn-combat-attack-row" draggable="true" data-drag-item-id="{{id}}" data-drag-item-name="{{name}}" data-drag-item-img="{{imgUrl}}">
+            <button type="button" class="srdn-item-icon srdn-item-icon-btn" data-action="post-item-chat" data-id="{{id}}" title="Post to Chat">
               {{#if imgUrl}}<img src="{{imgUrl}}" alt="" />{{else}}🗡️{{/if}}
             </button>
-            <div class="sdrn-item-details">
-              <button type="button" class="sdrn-item-name sdrn-item-name-btn" data-action="open-item" data-id="{{id}}">{{name}}</button>
-              <span class="sdrn-item-sub">{{#if equipped}}<span class="sdrn-badge-equipped">Equipped</span>{{else}}Inventory{{/if}}</span>
+            <div class="srdn-item-details">
+              <button type="button" class="srdn-item-name srdn-item-name-btn" data-action="open-item" data-id="{{id}}">{{name}}</button>
+              <span class="srdn-item-sub">{{#if equipped}}<span class="srdn-badge-equipped">Equipped</span>{{else}}Inventory{{/if}}</span>
             </div>
-            <div class="sdrn-item-actions">
-              <button type="button" class="sdrn-item-roll-btn sdrn-btn-atk" data-action="roll-attack" data-id="{{id}}" title="Roll Attack"><i class="fas fa-sword"></i> Atk</button>
-              <button type="button" class="sdrn-item-roll-btn sdrn-btn-dmg" data-action="roll-damage" data-id="{{id}}" title="Roll Damage"><i class="fas fa-burst"></i> Dmg</button>
-              <button type="button" class="sdrn-item-equip {{#if equipped}}active{{/if}}" data-action="toggle-equip" data-id="{{id}}" title="Equip / Unequip">
+            <div class="srdn-item-actions">
+              <button type="button" class="srdn-item-roll-btn srdn-btn-atk" data-action="roll-attack" data-id="{{id}}" title="Roll Attack"><i class="fas fa-sword"></i> Atk</button>
+              <button type="button" class="srdn-item-roll-btn srdn-btn-dmg" data-action="roll-damage" data-id="{{id}}" title="Roll Damage"><i class="fas fa-burst"></i> Dmg</button>
+              <button type="button" class="srdn-item-equip {{#if equipped}}active{{/if}}" data-action="toggle-equip" data-id="{{id}}" title="Equip / Unequip">
                 {{#if equipped}}Equipped{{else}}Equip{{/if}}
               </button>
             </div>
           </div>
           {{/each}}
           {{#unless _weapons.length}}
-          <div class="sdrn-empty-row">No weapons equipped or in inventory.</div>
+          <div class="srdn-empty-row">No weapons equipped or in inventory.</div>
           {{/unless}}
         </div>
 
         <!-- Seção: Recursos Rápidos / Ações de Combate (Second Wind, Action Surge, Rage, etc.) -->
         {{#if _actionFeatures.length}}
-        <div class="sdrn-box sdrn-actions-features">
-          <div class="sdrn-box-title">⚡ Quick Combat Features</div>
+        <div class="srdn-box srdn-actions-features">
+          <div class="srdn-box-title">⚡ Quick Combat Features</div>
           {{#each _actionFeatures}}
-          <div class="sdrn-item-row" draggable="true" data-drag-item-id="{{id}}" data-drag-item-name="{{name}}" data-drag-item-img="{{imgUrl}}">
-            <button type="button" class="sdrn-item-icon sdrn-item-icon-btn" data-action="post-item-chat" data-id="{{id}}" title="Post to Chat">
+          <div class="srdn-item-row" draggable="true" data-drag-item-id="{{id}}" data-drag-item-name="{{name}}" data-drag-item-img="{{imgUrl}}">
+            <button type="button" class="srdn-item-icon srdn-item-icon-btn" data-action="post-item-chat" data-id="{{id}}" title="Post to Chat">
               {{#if imgUrl}}<img src="{{imgUrl}}" alt="" />{{else}}⭐{{/if}}
             </button>
-            <button type="button" class="sdrn-item-name sdrn-item-name-btn" data-action="open-item" data-id="{{id}}">{{name}}</button>
+            <button type="button" class="srdn-item-name srdn-item-name-btn" data-action="open-item" data-id="{{id}}">{{name}}</button>
             {{#if isRage}}
-            <button type="button" class="sdrn-item-roll-btn" data-action="activate-feature" data-id="{{id}}">{{#if rageActive}}{{localize "SDR5E.ClassFeatures.EndRage"}}{{else}}{{localize "SDR5E.ClassFeatures.StartRage"}}{{/if}}</button>
-            {{#if rageCanExtend}}<button type="button" class="sdrn-item-roll-btn" data-action="extend-rage" data-id="{{id}}" title="{{localize 'SDR5E.ClassFeatures.RageExtensionPrompt'}}">{{localize "SDR5E.ClassFeatures.MaintainRage"}}</button>{{/if}}
+            <button type="button" class="srdn-item-roll-btn" data-action="activate-feature" data-id="{{id}}">{{#if rageActive}}{{localize "SRD5E.ClassFeatures.EndRage"}}{{else}}{{localize "SRD5E.ClassFeatures.StartRage"}}{{/if}}</button>
+            {{#if rageCanExtend}}<button type="button" class="srdn-item-roll-btn" data-action="extend-rage" data-id="{{id}}" title="{{localize 'SRD5E.ClassFeatures.RageExtensionPrompt'}}">{{localize "SRD5E.ClassFeatures.MaintainRage"}}</button>{{/if}}
             {{/if}}
-            {{#if isMonkFocusPool}}<button type="button" class="sdrn-item-roll-btn" data-action="activate-feature" data-id="{{id}}" title="{{localize 'SDR5E.ClassFeatures.SpendFocusPoint'}}">{{localize "SDR5E.ClassFeatures.SpendFocusPoint"}}</button>{{/if}}
-            {{#if isUncannyMetabolism}}<button type="button" class="sdrn-item-roll-btn" data-action="activate-feature" data-id="{{id}}" title="{{localize 'SDR5E.ClassFeatures.UncannyMetabolismManual'}}">{{localize "SDR5E.ClassFeatures.UseUncannyMetabolism"}}</button>{{/if}}
+            {{#if isBardicInspiration}}<button type="button" class="srdn-item-roll-btn" data-action="grant-bardic-inspiration" data-id="{{id}}" title="{{localize 'SRD5E.ClassFeatures.BardicInspirationUse'}}">{{localize "SRD5E.ClassFeatures.BardicInspirationUse"}}</button>{{/if}}
+            {{#if isAasimarHealingHands}}<button type="button" class="srdn-item-roll-btn" data-action="use-aasimar-healing-hands" data-id="{{id}}" title="{{localize 'SRD5E.RacialFeatures.HealingHandsTitle'}}">{{localize "SRD5E.RacialFeatures.UseHealingHands"}}</button>{{/if}}
+            {{#if isDwarfStonecunning}}<button type="button" class="srdn-item-roll-btn" data-action="use-dwarf-stonecunning" data-id="{{id}}" title="{{localize 'SRD5E.RacialFeatures.StonecunningTitle'}}">{{localize "SRD5E.RacialFeatures.UseStonecunning"}}</button>{{/if}}
+            {{#if isOrcAdrenalineRush}}<button type="button" class="srdn-item-roll-btn" data-action="use-orc-adrenaline-rush" data-id="{{id}}" title="{{localize 'SRD5E.OrcAdrenaline.Reminder'}}">{{localize "SRD5E.OrcAdrenaline.Use"}}</button>{{/if}}
+            {{#if canRecoverBardicInspiration}}<button type="button" class="srdn-item-roll-btn" data-action="recover-bardic-inspiration" data-id="{{id}}" title="{{localize 'SRD5E.ClassFeatures.BardicFontUseTitle'}}">{{localize "SRD5E.ClassFeatures.BardicFontUseButton"}}</button>{{/if}}
+            {{#if isMonkFocusPool}}<button type="button" class="srdn-item-roll-btn" data-action="activate-feature" data-id="{{id}}" title="{{localize 'SRD5E.ClassFeatures.SpendFocusPoint'}}">{{localize "SRD5E.ClassFeatures.SpendFocusPoint"}}</button>{{/if}}
+            {{#if isMonkFlurry}}<button type="button" class="srdn-item-roll-btn" data-action="activate-feature" data-id="{{id}}">{{localize "SRD5E.ClassFeatures.FlurryOfBlowsUse"}}</button>{{/if}}
+            {{#if isMonkPatientDefense}}<button type="button" class="srdn-item-roll-btn" data-action="monk-bonus-action" data-id="{{id}}" data-spend-focus="false">{{localize "SRD5E.ClassFeatures.PatientDefenseDisengage"}}</button><button type="button" class="srdn-item-roll-btn" data-action="monk-bonus-action" data-id="{{id}}" data-spend-focus="true">{{localize "SRD5E.ClassFeatures.PatientDefenseDodge"}}</button>{{/if}}
+            {{#if isMonkStepOfTheWind}}<button type="button" class="srdn-item-roll-btn" data-action="monk-bonus-action" data-id="{{id}}" data-spend-focus="false">{{localize "SRD5E.ClassFeatures.StepWindDash"}}</button><button type="button" class="srdn-item-roll-btn" data-action="monk-bonus-action" data-id="{{id}}" data-spend-focus="true">{{localize "SRD5E.ClassFeatures.StepWindDashDisengage"}}</button>{{/if}}
+            {{#if isCunningAction}}<button type="button" class="srdn-item-roll-btn" data-action="cunning-action" data-id="{{id}}">{{localize "SRD5E.ClassFeatures.CunningActionUse"}}</button>{{/if}}
+            {{#if isActionSurge}}<button type="button" class="srdn-item-roll-btn" data-action="action-surge" data-id="{{id}}">{{localize "SRD5E.ClassFeatures.ActionSurgeUse"}} ({{usesLabel}})</button>{{/if}}
+            {{#if isMonkSuperiorDefense}}<button type="button" class="srdn-item-roll-btn" data-action="monk-superior-defense" data-id="{{id}}">{{localize "SRD5E.ClassFeatures.SuperiorDefenseUse"}}</button>{{/if}}
+            {{#if isTireless}}<button type="button" class="srdn-item-roll-btn" data-action="activate-feature" data-id="{{id}}">{{localize "SRD5E.ClassFeatures.TirelessUse"}}</button>{{/if}}
+            {{#if isMagicalCunning}}<button type="button" class="srdn-item-roll-btn" data-action="use-magical-cunning" data-id="{{id}}" {{#if magicalCunningUsed}}disabled{{/if}}>{{localize "SRD5E.ClassFeatures.MagicalCunning"}}</button>{{/if}}
+            {{#if isChannelDivinity}}<button type="button" class="srdn-item-roll-btn" data-action="activate-feature" data-id="{{id}}">{{localize "SRD5E.ClassFeatures.SpendClassFeatureUse"}}</button>{{/if}}
+            {{#if isWildShape}}<button type="button" class="srdn-item-roll-btn" data-action="activate-feature" data-id="{{id}}">{{localize "SRD5E.ClassFeatures.SpendClassFeatureUse"}}</button>{{/if}}
+
+            {{#if isInnateSorcery}}<button type="button" class="srdn-item-roll-btn" data-action="activate-feature" data-id="{{id}}">{{localize "SRD5E.ClassFeatures.InnateSorceryUse"}}</button>{{#if innateSorceryActive}} <span>{{localize "SRD5E.ClassFeatures.InnateSorceryActive"}}</span>{{/if}}{{/if}}
+            {{#if isWholenessOfBody}}<button type="button" class="srdn-item-roll-btn" data-action="activate-feature" data-id="{{id}}">{{localize "SRD5E.ClassFeatures.WholenessOfBody"}}</button>{{/if}}
+            {{#if isSecondWind}}<button type="button" class="srdn-item-roll-btn" data-action="activate-feature" data-id="{{id}}">{{localize "SRD5E.ClassFeatures.SecondWind"}}</button>{{/if}}
+            {{#if isLayOnHands}}<button type="button" class="srdn-item-roll-btn" data-action="use-lay-on-hands" data-id="{{id}}">{{localize "SRD5E.ClassFeatures.LayOnHandsUse"}}</button>{{/if}}
             {{#if resourceCost}}
-            <button type="button" class="sdrn-item-roll-btn" data-action="activate-feature" data-id="{{id}}" title="Spend {{resourceCost}} from the class resource pool">Activate ({{resourceCost}})</button>
+            <button type="button" class="srdn-item-roll-btn" data-action="activate-feature" data-id="{{id}}" title="Spend {{resourceCost}} from the class resource pool">Activate ({{resourceCost}})</button>
+            {{else if genericFeatureActivation}}
+            <button type="button" class="srdn-item-roll-btn" data-action="activate-feature" data-id="{{id}}">{{genericFeatureActivationLabel}}</button>
             {{/if}}
-            {{#if usesLabel}}<span class="sdrn-feature-col-uses">{{usesLabel}}</span>{{/if}}
-            {{#if recoveryLabel}}<span class="sdrn-feature-col-recovery">{{recoveryLabel}}</span>{{/if}}
+            {{#if usesLabel}}<span class="srdn-feature-col-uses">{{usesLabel}}</span>{{/if}}
+            {{#if recoveryLabel}}<span class="srdn-feature-col-recovery">{{recoveryLabel}}</span>{{/if}}
           </div>
           {{/each}}
         </div>
@@ -448,249 +476,270 @@
 
     </div>
 
-    <div data-tab-content="inventory" class="sdrn-tab-panel" style="display:none">
-      <div class="sdrn-box sdrn-carrying-box">
-        <div class="sdrn-carrying-row">
-          <span class="sdrn-carrying-weight">{{_carrying.weight}} / {{_carrying.capacity}}</span>
-          <span class="sdrn-carrying-stat"><b>{{_carrying.str}}</b> STR</span>
-          <span class="sdrn-carrying-stat"><b>{{_carrying.sizeLabel}}</b> Size</span>
-          <span class="sdrn-carrying-stat"><b>&times;{{_carrying.multiplier}}</b> Mult.</span>
+    <div data-tab-content="inventory" class="srdn-tab-panel" style="display:none">
+      <div class="srdn-box srdn-carrying-box">
+        <div class="srdn-carrying-row">
+          <span class="srdn-carrying-weight">{{_carrying.weight}} / {{_carrying.capacity}}</span>
+          <span class="srdn-carrying-stat"><b>{{_carrying.str}}</b> STR</span>
+          <span class="srdn-carrying-stat"><b>{{_carrying.sizeLabel}}</b> Size</span>
+          <span class="srdn-carrying-stat"><b>&times;{{_carrying.multiplier}}</b> Mult.</span>
         </div>
       </div>
-      <div class="sdrn-box sdrn-currency-box">
-        <div class="sdrn-box-title">Currency</div>
-        <div class="sdrn-currency-row">
-          <label class="sdrn-currency-field"><span>PP</span><input type="number" min="0" name="sd:details.pp.value" value="{{_currency.pp}}" /></label>
-          <label class="sdrn-currency-field"><span>GP</span><input type="number" min="0" name="sd:details.gp.value" value="{{_currency.gp}}" /></label>
-          <label class="sdrn-currency-field"><span>EP</span><input type="number" min="0" name="sd:details.ep.value" value="{{_currency.ep}}" /></label>
-          <label class="sdrn-currency-field"><span>SP</span><input type="number" min="0" name="sd:details.sp.value" value="{{_currency.sp}}" /></label>
-          <label class="sdrn-currency-field"><span>CP</span><input type="number" min="0" name="sd:details.cp.value" value="{{_currency.cp}}" /></label>
+      <div class="srdn-box srdn-currency-box">
+        <div class="srdn-box-title">Currency</div>
+        <div class="srdn-currency-row">
+          <label class="srdn-currency-field"><span>PP</span><input type="number" min="0" name="sd:details.pp.value" value="{{_currency.pp}}" /></label>
+          <label class="srdn-currency-field"><span>GP</span><input type="number" min="0" name="sd:details.gp.value" value="{{_currency.gp}}" /></label>
+          <label class="srdn-currency-field"><span>EP</span><input type="number" min="0" name="sd:details.ep.value" value="{{_currency.ep}}" /></label>
+          <label class="srdn-currency-field"><span>SP</span><input type="number" min="0" name="sd:details.sp.value" value="{{_currency.sp}}" /></label>
+          <label class="srdn-currency-field"><span>CP</span><input type="number" min="0" name="sd:details.cp.value" value="{{_currency.cp}}" /></label>
         </div>
       </div>
-      <div class="sdrn-box">
-        <div class="sdrn-box-title">🥊 Unarmed Strike</div>
-        <div class="sdrn-item-row">
-          <span class="sdrn-item-name">Unarmed Strike (1 + STR, bludgeoning)</span>
-          <button type="button" class="sdrn-item-roll-btn" data-action="unarmed-attack" title="Roll Attack"><i class="fas fa-sword"></i> Atk</button>
-          <button type="button" class="sdrn-item-roll-btn" data-action="unarmed-damage" title="Roll Damage"><i class="fas fa-burst"></i> Dmg</button>
-          <button type="button" class="sdrn-item-roll-btn" data-action="unarmed-grapple" title="{{_grappleButton}}">{{_grappleButton}}</button>
-          <button type="button" class="sdrn-item-roll-btn" data-action="unarmed-shove" title="{{_shoveButton}}">{{_shoveButton}}</button>
+      <div class="srdn-box">
+        <div class="srdn-box-title">🥊 Unarmed Strike</div>
+        <div class="srdn-item-row">
+          <span class="srdn-item-name">Unarmed Strike (1 + STR, bludgeoning)</span>
+          <button type="button" class="srdn-item-roll-btn" data-action="unarmed-attack" title="Roll Attack"><i class="fas fa-sword"></i> Atk</button>
+          <button type="button" class="srdn-item-roll-btn" data-action="unarmed-damage" title="Roll Damage"><i class="fas fa-burst"></i> Dmg</button>
+          <button type="button" class="srdn-item-roll-btn" data-action="unarmed-grapple" title="{{_grappleButton}}">{{_grappleButton}}</button>
+          <button type="button" class="srdn-item-roll-btn" data-action="unarmed-shove" title="{{_shoveButton}}">{{_shoveButton}}</button>
         </div>
       </div>
       {{#each _inventory}}
-      <div class="sdrn-box">
-        <div class="sdrn-box-title">{{icon}} {{label}}{{#if lootTotal}} — {{lootTotal}}{{/if}}</div>
+      <div class="srdn-box">
+        <div class="srdn-box-title">{{icon}} {{label}}{{#if lootTotal}} — {{lootTotal}}{{/if}}</div>
         {{#each items}}
-        <div class="sdrn-item-row" draggable="true" data-drag-item-id="{{id}}" data-drag-item-name="{{name}}" data-drag-item-img="{{imgUrl}}">
-          <button type="button" class="sdrn-item-icon sdrn-item-icon-btn" data-action="post-item-chat" data-id="{{id}}" title="Post to Chat">{{#if imgUrl}}<img src="{{imgUrl}}" alt="" />{{else}}{{icon}}{{/if}}</button>
-          <button type="button" class="sdrn-item-name sdrn-item-name-btn" data-action="open-item" data-id="{{id}}">{{name}}</button>
+        <div class="srdn-item-row" draggable="true" data-drag-item-id="{{id}}" data-drag-item-name="{{name}}" data-drag-item-img="{{imgUrl}}">
+          <button type="button" class="srdn-item-icon srdn-item-icon-btn" data-action="post-item-chat" data-id="{{id}}" title="Post to Chat">{{#if imgUrl}}<img src="{{imgUrl}}" alt="" />{{else}}{{icon}}{{/if}}</button>
+          <button type="button" class="srdn-item-name srdn-item-name-btn" data-action="open-item" data-id="{{id}}">{{name}}</button>
           {{#if isWeapon}}
-          <button type="button" class="sdrn-item-roll-btn" data-action="roll-attack" data-id="{{id}}" title="Roll Attack"><i class="fas fa-sword"></i> Atk</button>
-          <button type="button" class="sdrn-item-roll-btn" data-action="roll-damage" data-id="{{id}}" title="Roll Damage"><i class="fas fa-burst"></i> Dmg</button>
+          <button type="button" class="srdn-item-roll-btn" data-action="roll-attack" data-id="{{id}}" title="Roll Attack"><i class="fas fa-sword"></i> Atk</button>
+          <button type="button" class="srdn-item-roll-btn" data-action="roll-damage" data-id="{{id}}" title="Roll Damage"><i class="fas fa-burst"></i> Dmg</button>
           {{/if}}
           {{#if isConsumable}}
-          <button type="button" class="sdrn-item-roll-btn" data-action="use-consumable" data-id="{{id}}" title="Use">Use</button>
-          {{#if usesLabel}}<span class="sdrn-empty">{{usesLabel}}</span>{{/if}}
+          <button type="button" class="srdn-item-roll-btn" data-action="use-consumable" data-id="{{id}}" title="Use">Use</button>
+          {{#if usesLabel}}<span class="srdn-empty">{{usesLabel}}</span>{{/if}}
           {{/if}}
           {{#if isSpellItem}}
-          <button type="button" class="sdrn-item-roll-btn" data-action="use-spell-item" data-id="{{id}}" title="{{localize "SDR5E.ItemSpell.Cast"}}"><i class="fas fa-wand-sparkles"></i> {{localize "SDR5E.ItemSpell.Cast"}}</button>
-          {{#if chargesLabel}}<span class="sdrn-empty">{{chargesLabel}}</span>{{/if}}
+          <button type="button" class="srdn-item-roll-btn" data-action="use-spell-item" data-id="{{id}}" title="{{localize "SRD5E.ItemSpell.Cast"}}"><i class="fas fa-wand-sparkles"></i> {{localize "SRD5E.ItemSpell.Cast"}}</button>
+          {{#if chargesLabel}}<span class="srdn-empty">{{chargesLabel}}</span>{{/if}}
           {{/if}}
           {{#if isHealersKit}}
-          <button type="button" class="sdrn-item-roll-btn" data-action="use-healers-kit" data-id="{{id}}" title="Use Healer's Kit">Use</button>
-          {{#if usesLabel}}<span class="sdrn-empty">{{usesLabel}}</span>{{/if}}
+          <button type="button" class="srdn-item-roll-btn" data-action="use-healers-kit" data-id="{{id}}" title="Use Healer's Kit">Use</button>
+          {{#if usesLabel}}<span class="srdn-empty">{{usesLabel}}</span>{{/if}}
           {{/if}}
           {{#if isTool}}
-          <button type="button" class="sdrn-item-roll-btn" data-action="roll-tool" data-id="{{id}}" title="Tool Check"><i class="fas fa-screwdriver-wrench"></i> Check</button>
-          <span class="sdrn-dot {{#if proficient}}filled{{/if}}" title="{{#if proficient}}Proficient{{else}}Not proficient{{/if}}"></span>
-          <button type="button" class="sdrn-item-roll-btn" data-action="toggle-tool-prof" data-id="{{id}}" title="Toggle proficiency">{{#if proficient}}Proficient{{else}}Not Prof.{{/if}}</button>
+          <button type="button" class="srdn-item-roll-btn" data-action="roll-tool" data-id="{{id}}" title="Tool Check"><i class="fas fa-screwdriver-wrench"></i> Check</button>
+          <span class="srdn-dot {{#if proficient}}filled{{/if}}" title="{{#if proficient}}Proficient{{else}}Not proficient{{/if}}"></span>
+          <button type="button" class="srdn-item-roll-btn" data-action="toggle-tool-prof" data-id="{{id}}" title="Toggle proficiency">{{#if proficient}}Proficient{{else}}Not Prof.{{/if}}</button>
           {{/if}}
-          {{#if hasQuantity}}<input type="number" min="0" class="sdrn-item-qty" data-action="set-quantity" data-id="{{id}}" value="{{quantity}}" title="Quantity" />{{/if}}
+          {{#if hasQuantity}}<input type="number" min="0" class="srdn-item-qty" data-action="set-quantity" data-id="{{id}}" value="{{quantity}}" title="Quantity" />{{/if}}
           {{#if attunementRequired}}
-          <button type="button" class="sdrn-item-attune {{#if attuned}}active{{/if}}" data-action="toggle-attune" data-id="{{id}}" title="Requires Attunement">
+          <button type="button" class="srdn-item-attune {{#if attuned}}active{{/if}}" data-action="toggle-attune" data-id="{{id}}" title="Requires Attunement">
             <i class="fas fa-sun"></i>
           </button>
           {{/if}}
           {{#if showEquip}}
-          <button type="button" class="sdrn-item-equip {{#if equipped}}active{{/if}}" data-action="toggle-equip" data-id="{{id}}">
+          <button type="button" class="srdn-item-equip {{#if equipped}}active{{/if}}" data-action="toggle-equip" data-id="{{id}}">
             {{#if equipped}}Equipped{{else}}Equip{{/if}}
           </button>
           {{/if}}
-          {{#if isMovable}}<button type="button" class="sdrn-item-roll-btn" data-action="move-to-container" data-id="{{id}}" title="Move to container"><i class="fas fa-box"></i> Move</button>{{/if}}
-          <button type="button" class="sdrn-item-del" data-action="delete-item" data-id="{{id}}" title="Delete">&times;</button>
+          {{#if isMovable}}<button type="button" class="srdn-item-roll-btn" data-action="move-to-container" data-id="{{id}}" title="Move to container"><i class="fas fa-box"></i> Move</button>{{/if}}
+          <button type="button" class="srdn-item-del" data-action="delete-item" data-id="{{id}}" title="Delete">&times;</button>
         </div>
         {{#if isContainer}}
-        <div class="sdrn-container-meta">
-          {{#if capacityLabel}}<span class="sdrn-container-cap {{#if capacityOver}}over{{/if}}">{{capacityLabel}}</span>{{/if}}
-          <button type="button" class="sdrn-item-roll-btn" data-action="toggle-container" data-id="{{id}}">{{#if containerOpen}}Collapse{{else}}Expand{{/if}} ({{containerContents.length}})</button>
+        <div class="srdn-container-meta">
+          {{#if capacityLabel}}<span class="srdn-container-cap {{#if capacityOver}}over{{/if}}">{{capacityLabel}}</span>{{/if}}
+          <button type="button" class="srdn-item-roll-btn" data-action="toggle-container" data-id="{{id}}">{{#if containerOpen}}Collapse{{else}}Expand{{/if}} ({{containerContents.length}})</button>
         </div>
         {{#if containerOpen}}
-        <div class="sdrn-container-contents" style="margin-left:16px;">
+        <div class="srdn-container-contents" style="margin-left:16px;">
           {{#each containerContents}}
-          <div class="sdrn-item-row sdrn-item-nested" draggable="true" data-drag-item-id="{{id}}" data-drag-item-name="{{name}}" data-drag-item-img="{{imgUrl}}" style="margin-left: {{depth}}em;">
-            <button type="button" class="sdrn-item-icon sdrn-item-icon-btn" data-action="post-item-chat" data-id="{{id}}">{{#if imgUrl}}<img src="{{imgUrl}}" alt="" />{{else}}{{icon}}{{/if}}</button>
-            <button type="button" class="sdrn-item-name sdrn-item-name-btn" data-action="open-item" data-id="{{id}}">{{name}}</button>
-            {{#if isWeapon}}<button type="button" class="sdrn-item-roll-btn" data-action="roll-attack" data-id="{{id}}">Atk</button><button type="button" class="sdrn-item-roll-btn" data-action="roll-damage" data-id="{{id}}">Dmg</button>{{/if}}
-            {{#if isConsumable}}<button type="button" class="sdrn-item-roll-btn" data-action="use-consumable" data-id="{{id}}">Use</button>{{/if}}
-            {{#if isHealersKit}}<button type="button" class="sdrn-item-roll-btn" data-action="use-healers-kit" data-id="{{id}}">Use</button>{{/if}}
-            {{#if isTool}}<button type="button" class="sdrn-item-roll-btn" data-action="roll-tool" data-id="{{id}}">Check</button>{{/if}}
-            {{#if hasQuantity}}<span class="sdrn-empty">x{{quantity}}</span>{{/if}}
-            {{#if isContainer}}<span class="sdrn-empty">{{capacityLabel}}</span><button type="button" data-action="toggle-container" data-id="{{id}}">{{#if containerOpen}}Collapse{{else}}Expand{{/if}}</button>{{/if}}
-            <button type="button" class="sdrn-item-roll-btn" data-action="move-to-container" data-id="{{id}}">Move</button>
-            <button type="button" class="sdrn-item-del" data-action="delete-item" data-id="{{id}}">&times;</button>
+          <div class="srdn-item-row srdn-item-nested" draggable="true" data-drag-item-id="{{id}}" data-drag-item-name="{{name}}" data-drag-item-img="{{imgUrl}}" style="margin-left: {{depth}}em;">
+            <button type="button" class="srdn-item-icon srdn-item-icon-btn" data-action="post-item-chat" data-id="{{id}}">{{#if imgUrl}}<img src="{{imgUrl}}" alt="" />{{else}}{{icon}}{{/if}}</button>
+            <button type="button" class="srdn-item-name srdn-item-name-btn" data-action="open-item" data-id="{{id}}">{{name}}</button>
+            {{#if isWeapon}}<button type="button" class="srdn-item-roll-btn" data-action="roll-attack" data-id="{{id}}">Atk</button><button type="button" class="srdn-item-roll-btn" data-action="roll-damage" data-id="{{id}}">Dmg</button>{{/if}}
+            {{#if isConsumable}}<button type="button" class="srdn-item-roll-btn" data-action="use-consumable" data-id="{{id}}">Use</button>{{/if}}
+            {{#if isHealersKit}}<button type="button" class="srdn-item-roll-btn" data-action="use-healers-kit" data-id="{{id}}">Use</button>{{/if}}
+            {{#if isTool}}<button type="button" class="srdn-item-roll-btn" data-action="roll-tool" data-id="{{id}}">Check</button>{{/if}}
+            {{#if hasQuantity}}<span class="srdn-empty">x{{quantity}}</span>{{/if}}
+            {{#if isContainer}}<span class="srdn-empty">{{capacityLabel}}</span><button type="button" data-action="toggle-container" data-id="{{id}}">{{#if containerOpen}}Collapse{{else}}Expand{{/if}}</button>{{/if}}
+            <button type="button" class="srdn-item-roll-btn" data-action="move-to-container" data-id="{{id}}">Move</button>
+            <button type="button" class="srdn-item-del" data-action="delete-item" data-id="{{id}}">&times;</button>
           </div>
           {{/each}}
-          {{#unless containerContents.length}}<div class="sdrn-empty-row">Empty</div>{{/unless}}
+          {{#unless containerContents.length}}<div class="srdn-empty-row">Empty</div>{{/unless}}
         </div>
         {{/if}}
         {{/if}}
         {{else}}
-        <div class="sdrn-empty-row">No {{label}} yet.</div>
+        <div class="srdn-empty-row">No {{label}} yet.</div>
         {{/each}}
-        <button type="button" class="sdrn-add-btn" data-action="create-item" data-item-type="{{type}}">+ Add {{label}}</button>
+        <button type="button" class="srdn-add-btn" data-action="create-item" data-item-type="{{type}}">+ Add {{label}}</button>
       </div>
       {{/each}}
     </div>
 
-    <div data-tab-content="features" class="sdrn-tab-panel" style="display:none">
+    <div data-tab-content="features" class="srdn-tab-panel" style="display:none">
       {{#if _identity.class}}
-      <div class="sdrn-feature-class-card">
-        <button type="button" class="sdrn-feature-class-icons" data-action="open-item" data-id="{{_identity.class.id}}" title="Open Class">
-          {{#if _identity.class.imgUrl}}<img class="sdrn-id-card-img" src="{{_identity.class.imgUrl}}" alt="" />{{else}}<i class="fas fa-shield-halved"></i>{{/if}}
+      <div class="srdn-feature-class-card">
+        <button type="button" class="srdn-feature-class-icons" data-action="open-item" data-id="{{_identity.class.id}}" title="Open Class">
+          {{#if _identity.class.imgUrl}}<img class="srdn-id-card-img" src="{{_identity.class.imgUrl}}" alt="" />{{else}}<i class="fas fa-shield-halved"></i>{{/if}}
           {{#if _identity.class.subclassId}}<i class="fas fa-fire"></i>{{/if}}
         </button>
-        <button type="button" class="sdrn-feature-class-name" data-action="open-item" data-id="{{_identity.class.id}}">
-          <div class="sdrn-id-title">{{_identity.class.name}}</div>
-          <div class="sdrn-id-sub">{{#if _identity.class.subclassName}}{{_identity.class.subclassName}}{{else}}{{_identity.class.subtitle}}{{/if}}</div>
+        <button type="button" class="srdn-feature-class-name" data-action="open-item" data-id="{{_identity.class.id}}">
+          <div class="srdn-id-title">{{_identity.class.name}}</div>
+          <div class="srdn-id-sub">{{#if _identity.class.subclassName}}{{_identity.class.subclassName}}{{else}}{{_identity.class.subtitle}}{{/if}}</div>
         </button>
-        <div class="sdrn-feature-class-level">{{_identity.class.level}}</div>
+        <div class="srdn-feature-class-level">{{_identity.class.level}}</div>
       </div>
       {{else}}
-      <button type="button" class="sdrn-add-btn" data-action="create-item" data-item-type="class">+ Add Class</button>
+      <button type="button" class="srdn-add-btn" data-action="create-item" data-item-type="class">+ Add Class</button>
       {{/if}}
       {{#each _featureGroups}}
-      <div class="sdrn-box sdrn-feature-group">
-        <div class="sdrn-box-title sdrn-feature-group-title">{{source}} Features</div>
-        <div class="sdrn-feature-header-row">
-          <span class="sdrn-feature-col-name">Name</span>
-          <span class="sdrn-feature-col-uses">Uses</span>
-          <span class="sdrn-feature-col-recovery">Recovery</span>
+      <div class="srdn-box srdn-feature-group">
+        <div class="srdn-box-title srdn-feature-group-title">{{source}} Features</div>
+        <div class="srdn-feature-header-row">
+          <span class="srdn-feature-col-name">Name</span>
+          <span class="srdn-feature-col-uses">Uses</span>
+          <span class="srdn-feature-col-recovery">Recovery</span>
         </div>
         {{#each items}}
-        <div class="sdrn-item-row sdrn-feature-row" draggable="true" data-drag-item-id="{{id}}" data-drag-item-name="{{name}}" data-drag-item-img="{{imgUrl}}">
-          <button type="button" class="sdrn-item-icon sdrn-item-icon-btn" data-action="post-item-chat" data-id="{{id}}" title="Post to Chat">{{#if imgUrl}}<img src="{{imgUrl}}" alt="" />{{else}}{{icon}}{{/if}}</button>
-          <button type="button" class="sdrn-item-name sdrn-item-name-btn" data-action="open-item" data-id="{{id}}">{{name}}</button>
+        <div class="srdn-item-row srdn-feature-row" draggable="true" data-drag-item-id="{{id}}" data-drag-item-name="{{name}}" data-drag-item-img="{{imgUrl}}">
+          <button type="button" class="srdn-item-icon srdn-item-icon-btn" data-action="post-item-chat" data-id="{{id}}" title="Post to Chat">{{#if imgUrl}}<img src="{{imgUrl}}" alt="" />{{else}}{{icon}}{{/if}}</button>
+          <button type="button" class="srdn-item-name srdn-item-name-btn" data-action="open-item" data-id="{{id}}">{{name}}</button>
           {{#if isRage}}
-          <button type="button" class="sdrn-item-roll-btn" data-action="activate-feature" data-id="{{id}}">{{#if rageActive}}{{localize "SDR5E.ClassFeatures.EndRage"}}{{else}}{{localize "SDR5E.ClassFeatures.StartRage"}}{{/if}}</button>
-          {{#if rageCanExtend}}<button type="button" class="sdrn-item-roll-btn" data-action="extend-rage" data-id="{{id}}" title="{{localize 'SDR5E.ClassFeatures.RageExtensionPrompt'}}">{{localize "SDR5E.ClassFeatures.MaintainRage"}}</button>{{/if}}
+          <button type="button" class="srdn-item-roll-btn" data-action="activate-feature" data-id="{{id}}">{{#if rageActive}}{{localize "SRD5E.ClassFeatures.EndRage"}}{{else}}{{localize "SRD5E.ClassFeatures.StartRage"}}{{/if}}</button>
+          {{#if rageCanExtend}}<button type="button" class="srdn-item-roll-btn" data-action="extend-rage" data-id="{{id}}" title="{{localize 'SRD5E.ClassFeatures.RageExtensionPrompt'}}">{{localize "SRD5E.ClassFeatures.MaintainRage"}}</button>{{/if}}
           {{/if}}
-          {{#if isMonkFocusPool}}<button type="button" class="sdrn-item-roll-btn" data-action="activate-feature" data-id="{{id}}" title="{{localize 'SDR5E.ClassFeatures.SpendFocusPoint'}}">{{localize "SDR5E.ClassFeatures.SpendFocusPoint"}}</button>{{/if}}
-          {{#if isUncannyMetabolism}}<button type="button" class="sdrn-item-roll-btn" data-action="activate-feature" data-id="{{id}}" title="{{localize 'SDR5E.ClassFeatures.UncannyMetabolismManual'}}">{{localize "SDR5E.ClassFeatures.UseUncannyMetabolism"}}</button>{{/if}}
+          {{#if isBardicInspiration}}<button type="button" class="srdn-item-roll-btn" data-action="grant-bardic-inspiration" data-id="{{id}}" title="{{localize 'SRD5E.ClassFeatures.BardicInspirationUse'}}">{{localize "SRD5E.ClassFeatures.BardicInspirationUse"}}</button>{{/if}}
+          {{#if isAasimarHealingHands}}<button type="button" class="srdn-item-roll-btn" data-action="use-aasimar-healing-hands" data-id="{{id}}" title="{{localize 'SRD5E.RacialFeatures.HealingHandsTitle'}}">{{localize "SRD5E.RacialFeatures.UseHealingHands"}}</button>{{/if}}
+          {{#if isDwarfStonecunning}}<button type="button" class="srdn-item-roll-btn" data-action="use-dwarf-stonecunning" data-id="{{id}}" title="{{localize 'SRD5E.RacialFeatures.StonecunningTitle'}}">{{localize "SRD5E.RacialFeatures.UseStonecunning"}}</button>{{/if}}
+          {{#if isOrcAdrenalineRush}}<button type="button" class="srdn-item-roll-btn" data-action="use-orc-adrenaline-rush" data-id="{{id}}" title="{{localize 'SRD5E.OrcAdrenaline.Reminder'}}">{{localize "SRD5E.OrcAdrenaline.Use"}}</button>{{/if}}
+          {{#if canRecoverBardicInspiration}}<button type="button" class="srdn-item-roll-btn" data-action="recover-bardic-inspiration" data-id="{{id}}" title="{{localize 'SRD5E.ClassFeatures.BardicFontUseTitle'}}">{{localize "SRD5E.ClassFeatures.BardicFontUseButton"}}</button>{{/if}}
+          {{#if isMonkFocusPool}}<button type="button" class="srdn-item-roll-btn" data-action="activate-feature" data-id="{{id}}" title="{{localize 'SRD5E.ClassFeatures.SpendFocusPoint'}}">{{localize "SRD5E.ClassFeatures.SpendFocusPoint"}}</button>{{/if}}
+          {{#if isMonkFlurry}}<button type="button" class="srdn-item-roll-btn" data-action="activate-feature" data-id="{{id}}">{{localize "SRD5E.ClassFeatures.FlurryOfBlowsUse"}}</button>{{/if}}
+          {{#if isMonkPatientDefense}}<button type="button" class="srdn-item-roll-btn" data-action="monk-bonus-action" data-id="{{id}}" data-spend-focus="false">{{localize "SRD5E.ClassFeatures.PatientDefenseDisengage"}}</button><button type="button" class="srdn-item-roll-btn" data-action="monk-bonus-action" data-id="{{id}}" data-spend-focus="true">{{localize "SRD5E.ClassFeatures.PatientDefenseDodge"}}</button>{{/if}}
+          {{#if isMonkStepOfTheWind}}<button type="button" class="srdn-item-roll-btn" data-action="monk-bonus-action" data-id="{{id}}" data-spend-focus="false">{{localize "SRD5E.ClassFeatures.StepWindDash"}}</button><button type="button" class="srdn-item-roll-btn" data-action="monk-bonus-action" data-id="{{id}}" data-spend-focus="true">{{localize "SRD5E.ClassFeatures.StepWindDashDisengage"}}</button>{{/if}}
+          {{#if isCunningAction}}<button type="button" class="srdn-item-roll-btn" data-action="cunning-action" data-id="{{id}}">{{localize "SRD5E.ClassFeatures.CunningActionUse"}}</button>{{/if}}
+          {{#if isActionSurge}}<button type="button" class="srdn-item-roll-btn" data-action="action-surge" data-id="{{id}}">{{localize "SRD5E.ClassFeatures.ActionSurgeUse"}} ({{usesLabel}})</button>{{/if}}
+          {{#if isMonkSuperiorDefense}}<button type="button" class="srdn-item-roll-btn" data-action="monk-superior-defense" data-id="{{id}}">{{localize "SRD5E.ClassFeatures.SuperiorDefenseUse"}}</button>{{/if}}
+          {{#if isTireless}}<button type="button" class="srdn-item-roll-btn" data-action="activate-feature" data-id="{{id}}">{{localize "SRD5E.ClassFeatures.TirelessUse"}}</button>{{/if}}
+          {{#if isMagicalCunning}}<button type="button" class="srdn-item-roll-btn" data-action="use-magical-cunning" data-id="{{id}}" {{#if magicalCunningUsed}}disabled{{/if}}>{{localize "SRD5E.ClassFeatures.MagicalCunning"}}</button>{{/if}}
+          {{#if isChannelDivinity}}<button type="button" class="srdn-item-roll-btn" data-action="activate-feature" data-id="{{id}}">{{localize "SRD5E.ClassFeatures.SpendClassFeatureUse"}}</button>{{/if}}
+          {{#if isWildShape}}<button type="button" class="srdn-item-roll-btn" data-action="activate-feature" data-id="{{id}}">{{localize "SRD5E.ClassFeatures.SpendClassFeatureUse"}}</button>{{/if}}
+
+          {{#if isInnateSorcery}}<button type="button" class="srdn-item-roll-btn" data-action="activate-feature" data-id="{{id}}">{{localize "SRD5E.ClassFeatures.InnateSorceryUse"}}</button>{{#if innateSorceryActive}} <span>{{localize "SRD5E.ClassFeatures.InnateSorceryActive"}}</span>{{/if}}{{/if}}
+          {{#if isWholenessOfBody}}<button type="button" class="srdn-item-roll-btn" data-action="activate-feature" data-id="{{id}}">{{localize "SRD5E.ClassFeatures.WholenessOfBody"}}</button>{{/if}}
+          {{#if isSecondWind}}<button type="button" class="srdn-item-roll-btn" data-action="activate-feature" data-id="{{id}}">{{localize "SRD5E.ClassFeatures.SecondWind"}}</button>{{/if}}
+          {{#if isLayOnHands}}<button type="button" class="srdn-item-roll-btn" data-action="use-lay-on-hands" data-id="{{id}}">{{localize "SRD5E.ClassFeatures.LayOnHandsUse"}}</button>{{/if}}
           {{#if resourceCost}}
-          <button type="button" class="sdrn-item-roll-btn" data-action="activate-feature" data-id="{{id}}" title="Spend {{resourceCost}} from the class resource pool">Activate ({{resourceCost}})</button>
+          <button type="button" class="srdn-item-roll-btn" data-action="activate-feature" data-id="{{id}}" title="Spend {{resourceCost}} from the class resource pool">Activate ({{resourceCost}})</button>
+          {{else if genericFeatureActivation}}
+            <button type="button" class="srdn-item-roll-btn" data-action="activate-feature" data-id="{{id}}">{{genericFeatureActivationLabel}}</button>
           {{/if}}
-          <span class="sdrn-feature-col-uses">{{usesLabel}}</span>
-          <span class="sdrn-feature-col-recovery">{{recoveryLabel}}</span>
-          <button type="button" class="sdrn-item-del" data-action="delete-item" data-id="{{id}}" title="Delete">&times;</button>
+          <span class="srdn-feature-col-uses">{{usesLabel}}</span>
+          <span class="srdn-feature-col-recovery">{{recoveryLabel}}</span>
+          <button type="button" class="srdn-item-del" data-action="delete-item" data-id="{{id}}" title="Delete">&times;</button>
         </div>
-        {{#if supportHint}}<div class="sdrn-wizard-hint">{{supportHint}}</div>{{/if}}
-        {{#if rageNotice}}<div class="sdrn-wizard-hint">{{rageNotice}}</div>{{/if}}
-        {{#if arcaneRecoveryNotice}}<div class="sdrn-wizard-hint">{{arcaneRecoveryNotice}}</div>{{/if}}
-        {{#if expertiseSkillLabel}}<div class="sdrn-wizard-hint">Expertise: {{expertiseSkillLabel}}</div>{{/if}}
-        {{#if memorizeSpellNotice}}<div class="sdrn-wizard-hint">{{memorizeSpellNotice}}</div>{{/if}}
+        {{#if supportHint}}<div class="srdn-wizard-hint">{{supportHint}}</div>{{/if}}
+        {{#if rageNotice}}<div class="srdn-wizard-hint">{{rageNotice}}</div>{{/if}}
+        {{#if arcaneRecoveryNotice}}<div class="srdn-wizard-hint">{{arcaneRecoveryNotice}}</div>{{/if}}
+        {{#if expertiseSkillLabel}}<div class="srdn-wizard-hint">Expertise: {{expertiseSkillLabel}}</div>{{/if}}
+        {{#if memorizeSpellNotice}}<div class="srdn-wizard-hint">{{memorizeSpellNotice}}</div>{{/if}}
         {{/each}}
       </div>
       {{else}}
-      <div class="sdrn-box"><div class="sdrn-empty-row">No Features yet.</div></div>
+      <div class="srdn-box"><div class="srdn-empty-row">No Features yet.</div></div>
       {{/each}}
-      <button type="button" class="sdrn-add-btn" data-action="create-item" data-item-type="feature">+ Add Feature</button>
+      <button type="button" class="srdn-add-btn" data-action="create-item" data-item-type="feature">+ Add Feature</button>
     </div>
 
-    <div data-tab-content="spells" class="sdrn-tab-panel" style="display:none">
-      <div class="sdrn-spellcasting-header">
-        <div class="sdrn-spell-stat"><div class="sdrn-spell-stat-num">{{_spellcasting.ability}}</div><div class="sdrn-spell-stat-label">Ability</div></div>
-        <div class="sdrn-spell-stat"><div class="sdrn-spell-stat-num">{{_spellcasting.dc}}</div><div class="sdrn-spell-stat-label">Spell DC</div></div>
-        <div class="sdrn-spell-stat"><div class="sdrn-spell-stat-num">{{_spellcasting.attackBonus}}</div><div class="sdrn-spell-stat-label">Attack</div></div>
-        <div class="sdrn-spell-stat"><div class="sdrn-spell-stat-num">{{_spellcasting.prepared}}/{{_spellcasting.preparedMax}}</div><div class="sdrn-spell-stat-label">Prepared</div></div>
+    <div data-tab-content="spells" class="srdn-tab-panel" style="display:none">
+      <div class="srdn-spellcasting-header">
+        <div class="srdn-spell-stat"><div class="srdn-spell-stat-num">{{_spellcasting.ability}}</div><div class="srdn-spell-stat-label">Ability</div></div>
+        <div class="srdn-spell-stat"><div class="srdn-spell-stat-num">{{_spellcasting.dc}}</div><div class="srdn-spell-stat-label">Spell DC</div></div>
+        <div class="srdn-spell-stat"><div class="srdn-spell-stat-num">{{_spellcasting.attackBonus}}</div><div class="srdn-spell-stat-label">Attack</div></div>
+        <div class="srdn-spell-stat"><div class="srdn-spell-stat-num">{{_spellcasting.prepared}}/{{_spellcasting.preparedMax}}</div><div class="srdn-spell-stat-label">Prepared</div></div>
       </div>
-      {{#if _pactMagic.needsReview}}<div class="sdrn-wizard-hint">{{localize "SDR5E.Spellcasting.PactReview"}}</div>{{/if}}
+      {{#if _pactMagic.needsReview}}<div class="srdn-wizard-hint">{{localize "SRD5E.Spellcasting.PactReview"}}</div>{{/if}}
       {{#if _pactMagic.active}}
-      <div class="sdrn-box-title">{{localize "SDR5E.Spellcasting.PactMagic"}} — {{localize "SDR5E.Spellcasting.SlotLevel"}} {{_pactMagic.spellLevel}}: {{_pactMagic.value}}/{{_pactMagic.max}}</div>
+      <div class="srdn-box-title">{{localize "SRD5E.Spellcasting.PactMagic"}} — {{localize "SRD5E.Spellcasting.SlotLevel"}} {{_pactMagic.spellLevel}}: {{_pactMagic.value}}/{{_pactMagic.max}}</div>
       {{/if}}
       {{#each _spellsByLevel}}
-      <div class="sdrn-box">
-        <div class="sdrn-box-title">
+      <div class="srdn-box">
+        <div class="srdn-box-title">
           {{label}}
-          {{#if slots}}<span class="sdrn-empty">&nbsp;— {{slots.value}}/{{slots.max}} slots</span>{{/if}}
+          {{#if slots}}<span class="srdn-empty">&nbsp;— {{slots.value}}/{{slots.max}} slots</span>{{/if}}
         </div>
         {{#each spells}}
-        <div class="sdrn-item-row" draggable="true" data-drag-item-id="{{id}}" data-drag-item-name="{{name}}" data-drag-item-img="{{imgUrl}}">
-          <span class="sdrn-item-icon">{{#if imgUrl}}<img src="{{imgUrl}}" alt="" />{{else}}{{icon}}{{/if}}</span>
-          <button type="button" class="sdrn-item-name sdrn-item-name-btn" data-action="open-item" data-id="{{id}}">{{name}}</button>
-          {{#if isRangerFavoredEnemy}}<span class="sdrn-feature-col-uses" title="{{localize "SDR5E.Spellcasting.RangerFavoredEnemyUses"}}">{{localize "SDR5E.Spellcasting.RangerFavoredEnemyUses"}} {{rangerFavoredEnemyUsesLabel}}</span>{{/if}}
-          {{#if canCastNormally}}<button type="button" class="sdrn-item-roll-btn" data-action="cast-spell" data-id="{{id}}" title="{{localize "SDR5E.Spellcasting.CastSpell"}}">{{localize "SDR5E.Spellcasting.Cast"}}</button>{{/if}}
-          {{#if canCastAsRitual}}<button type="button" class="sdrn-item-roll-btn" data-action="cast-ritual" data-id="{{id}}" title="{{localize "SDR5E.Spellcasting.CastRitual"}}">{{localize "SDR5E.Spellcasting.Ritual"}}</button>{{/if}}
-          <button type="button" class="sdrn-item-roll-btn" data-action="roll-spell-attack" data-id="{{id}}" title="Roll Spell Attack">Atk</button>
-          {{#if hasDamage}}<button type="button" class="sdrn-item-roll-btn" data-action="roll-spell-damage" data-id="{{id}}" title="Roll Spell Damage">Dmg</button>{{/if}}
+        <div class="srdn-item-row" draggable="true" data-drag-item-id="{{id}}" data-drag-item-name="{{name}}" data-drag-item-img="{{imgUrl}}">
+          <span class="srdn-item-icon">{{#if imgUrl}}<img src="{{imgUrl}}" alt="" />{{else}}{{icon}}{{/if}}</span>
+          <button type="button" class="srdn-item-name srdn-item-name-btn" data-action="open-item" data-id="{{id}}">{{name}}</button>
+          {{#if isRangerFavoredEnemy}}<span class="srdn-feature-col-uses" title="{{localize "SRD5E.Spellcasting.RangerFavoredEnemyUses"}}">{{localize "SRD5E.Spellcasting.RangerFavoredEnemyUses"}} {{rangerFavoredEnemyUsesLabel}}</span>{{/if}}
+          {{#if canCastNormally}}<button type="button" class="srdn-item-roll-btn" data-action="cast-spell" data-id="{{id}}" title="{{localize "SRD5E.Spellcasting.CastSpell"}}">{{localize "SRD5E.Spellcasting.Cast"}}</button>{{/if}}
+          {{#if canCastAsRitual}}<button type="button" class="srdn-item-roll-btn" data-action="cast-ritual" data-id="{{id}}" title="{{localize "SRD5E.Spellcasting.CastRitual"}}">{{localize "SRD5E.Spellcasting.Ritual"}}</button>{{/if}}
+          <button type="button" class="srdn-item-roll-btn" data-action="roll-spell-attack" data-id="{{id}}" title="Roll Spell Attack">Atk</button>
+          {{#if hasDamage}}<button type="button" class="srdn-item-roll-btn" data-action="roll-spell-damage" data-id="{{id}}" title="Roll Spell Damage">Dmg</button>{{/if}}
           {{#unless isCantrip}}
           {{#unless alwaysPrepared}}
-          <button type="button" class="sdrn-item-prepared {{#if prepared}}active{{/if}}" data-action="toggle-prepared" data-id="{{id}}" title="{{#if prepared}}Magia Preparada (clique para desmarcar){{else}}Preparar Magia{{/if}}">
+          <button type="button" class="srdn-item-prepared {{#if prepared}}active{{/if}}" data-action="toggle-prepared" data-id="{{id}}" title="{{#if prepared}}Magia Preparada (clique para desmarcar){{else}}Preparar Magia{{/if}}">
             <i class="fas fa-book"></i>
-            <span class="sdrn-prep-label">Prep</span>
+            <span class="srdn-prep-label">Prep</span>
           </button>
           {{/unless}}
           {{/unless}}
-          <button type="button" class="sdrn-item-del" data-action="delete-item" data-id="{{id}}" title="Delete">&times;</button>
+          <button type="button" class="srdn-item-del" data-action="delete-item" data-id="{{id}}" title="Delete">&times;</button>
         </div>
         {{/each}}
       </div>
       {{/each}}
-      <button type="button" class="sdrn-add-btn" data-action="create-item" data-item-type="spell">+ Add Spell</button>
+      <button type="button" class="srdn-add-btn" data-action="create-item" data-item-type="spell">+ Add Spell</button>
     </div>
 
-    <div data-tab-content="effects" class="sdrn-tab-panel sdrn-effects-tab-panel" style="display:none">
+    <div data-tab-content="effects" class="srdn-tab-panel srdn-effects-tab-panel" style="display:none">
       <!-- Seção 1: Condições de Status (D&D 5e Conditions Palette) -->
-      <div class="sdrn-effects-section">
-        <div class="sdrn-effects-section-hdr">
-          <div class="sdrn-section-title">
+      <div class="srdn-effects-section">
+        <div class="srdn-effects-section-hdr">
+          <div class="srdn-section-title">
             <i class="fas fa-shield-virus"></i>
             <span>Condições de Status (D&D 5e)</span>
           </div>
-          <span class="sdrn-section-hint">Clique em qualquer condição para aplicar ou remover</span>
+          <span class="srdn-section-hint">Clique em qualquer condição para aplicar ou remover</span>
         </div>
 
         <!-- Chips de Condições Atualmente Ativas -->
         {{#if _activeConditions.length}}
-        <div class="sdrn-active-conditions-strip">
-          <span class="sdrn-active-strip-label">Ativas:</span>
+        <div class="srdn-active-conditions-strip">
+          <span class="srdn-active-strip-label">Ativas:</span>
           {{#each _activeConditions}}
-          <button type="button" class="sdrn-active-condition-tag" data-action="toggle-condition" data-condition="{{id}}" title="Remover {{label}}">
+          <button type="button" class="srdn-active-condition-tag" data-action="toggle-condition" data-condition="{{id}}" title="Remover {{label}}">
             <i class="{{icon}}"></i>
             <span>{{label}}</span>
-            <span class="sdrn-tag-remove">&times;</span>
+            <span class="srdn-tag-remove">&times;</span>
           </button>
           {{/each}}
-          <button type="button" class="sdrn-clear-conditions-btn" data-action="clear-conditions" title="Remover todas as condições">Limpar Todas</button>
+          <button type="button" class="srdn-clear-conditions-btn" data-action="clear-conditions" title="Remover todas as condições">Limpar Todas</button>
         </div>
         {{/if}}
 
         <!-- Grid com Todas as Condições Disponíveis (Clique para alternar) -->
-        <div class="sdrn-conditions-grid">
+        <div class="srdn-conditions-grid">
           {{#each _allConditions}}
           <button type="button" 
-                  class="sdrn-condition-card {{#if active}}is-active{{/if}}" 
+                  class="srdn-condition-card {{#if active}}is-active{{/if}}" 
                   data-action="toggle-condition" 
                   data-condition="{{id}}" 
                   title="{{description}}">
-            <div class="sdrn-cond-icon-wrap" style="color: {{color}};">
+            <div class="srdn-cond-icon-wrap" style="color: {{color}};">
               <i class="{{icon}}"></i>
             </div>
-            <div class="sdrn-cond-info">
-              <span class="sdrn-cond-name">{{label}}</span>
-              <span class="sdrn-cond-status">{{#if active}}Ativo{{else}}Inativo{{/if}}</span>
+            <div class="srdn-cond-info">
+              <span class="srdn-cond-name">{{label}}</span>
+              <span class="srdn-cond-status">{{#if active}}Ativo{{else}}Inativo{{/if}}</span>
             </div>
             {{#if active}}
-            <span class="sdrn-cond-check"><i class="fas fa-check"></i></span>
+            <span class="srdn-cond-check"><i class="fas fa-check"></i></span>
             {{/if}}
           </button>
           {{/each}}
@@ -698,153 +747,153 @@
       </div>
 
       <!-- Seção 2: Buffs & Efeitos Mágicos Ativos (Loom ActiveEffects) -->
-      <div class="sdrn-effects-section" style="margin-top: 14px;">
-        <div class="sdrn-effects-section-hdr">
-          <div class="sdrn-section-title">
+      <div class="srdn-effects-section" style="margin-top: 14px;">
+        <div class="srdn-effects-section-hdr">
+          <div class="srdn-section-title">
             <i class="fas fa-wand-magic-sparkles"></i>
             <span>Buffs &amp; Efeitos Mágicos Ativos</span>
           </div>
-          <button type="button" class="sdrn-quick-add-btn" data-action="create-custom-effect" title="Criar Efeito Personalizado">
+          <button type="button" class="srdn-quick-add-btn" data-action="create-custom-effect" title="Criar Efeito Personalizado">
             <i class="fas fa-plus"></i> Novo Efeito
           </button>
         </div>
 
         <!-- Presets Rápidos de Magias Populares -->
-        <div class="sdrn-buff-presets-strip">
-          <span class="sdrn-presets-label"><i class="fas fa-bolt"></i> Aplicar Rápido:</span>
+        <div class="srdn-buff-presets-strip">
+          <span class="srdn-presets-label"><i class="fas fa-bolt"></i> Aplicar Rápido:</span>
           {{#each _buffPresets}}
-          <button type="button" class="sdrn-preset-btn" data-action="apply-buff-preset" data-preset-id="{{id}}" title="{{description}}">
+          <button type="button" class="srdn-preset-btn" data-action="apply-buff-preset" data-preset-id="{{id}}" title="{{description}}">
             <i class="{{icon}}"></i> + {{name}}
           </button>
           {{/each}}
         </div>
 
         <!-- Lista de Efeitos Ativos Instalados no Ator -->
-        <div class="sdrn-active-effects-list">
+        <div class="srdn-active-effects-list">
           {{#each _effects}}
-          <div class="sdrn-effect-row {{#if disabled}}is-disabled{{/if}}">
-            <div class="sdrn-effect-icon">
+          <div class="srdn-effect-row {{#if disabled}}is-disabled{{/if}}">
+            <div class="srdn-effect-icon">
               <i class="{{#if disabled}}fas fa-pause-circle{{else}}fas fa-magic{{/if}}"></i>
             </div>
-            <div class="sdrn-effect-main">
-              <div class="sdrn-effect-header-line">
-                <span class="sdrn-effect-title">{{name}}</span>
-                <span class="sdrn-effect-duration-badge">{{durationLabel}}</span>
+            <div class="srdn-effect-main">
+              <div class="srdn-effect-header-line">
+                <span class="srdn-effect-title">{{name}}</span>
+                <span class="srdn-effect-duration-badge">{{durationLabel}}</span>
               </div>
               {{#if changesSummary}}
-              <div class="sdrn-effect-changes">{{changesSummary}}</div>
+              <div class="srdn-effect-changes">{{changesSummary}}</div>
               {{/if}}
             </div>
-            <div class="sdrn-effect-actions">
-              <button type="button" class="sdrn-icon-ctrl-btn" data-action="toggle-effect-disabled" data-id="{{id}}" title="{{#if disabled}}Ativar Efeito{{else}}Pausar Efeito{{/if}}">
+            <div class="srdn-effect-actions">
+              <button type="button" class="srdn-icon-ctrl-btn" data-action="toggle-effect-disabled" data-id="{{id}}" title="{{#if disabled}}Ativar Efeito{{else}}Pausar Efeito{{/if}}">
                 <i class="{{#if disabled}}fas fa-play{{else}}fas fa-pause{{/if}}"></i>
               </button>
-              <button type="button" class="sdrn-icon-ctrl-btn del" data-action="delete-effect" data-id="{{id}}" title="Remover Efeito">
+              <button type="button" class="srdn-icon-ctrl-btn del" data-action="delete-effect" data-id="{{id}}" title="Remover Efeito">
                 <i class="fas fa-trash-alt"></i>
               </button>
             </div>
           </div>
           {{else}}
-          <div class="sdrn-empty-row">Nenhum buff ou efeito mágico ativo no momento. Clique em um dos atalhos acima ou adicione um novo efeito.</div>
+          <div class="srdn-empty-row">Nenhum buff ou efeito mágico ativo no momento. Clique em um dos atalhos acima ou adicione um novo efeito.</div>
           {{/each}}
         </div>
       </div>
     </div>
 
-    <div data-tab-content="details" class="sdrn-tab-panel" style="display:none">
+    <div data-tab-content="details" class="srdn-tab-panel" style="display:none">
       <!-- Background stays free text until it becomes a compendium item -->
-      <div class="sdrn-bio-grid">
-        <div class="sdrn-bio-field"><label>Alignment</label><input type="text" name="sd:details.alignment" value="{{_bio.alignment}}" /></div>
-        <div class="sdrn-bio-field"><label>Eyes</label><input type="text" name="sd:details.eyes" value="{{_bio.eyes}}" /></div>
-        <div class="sdrn-bio-field"><label>Height</label><input type="text" name="sd:details.height" value="{{_bio.height}}" /></div>
-        <div class="sdrn-bio-field"><label>Faith</label><input type="text" name="sd:details.deity" value="{{_bio.faith}}" /></div>
-        <div class="sdrn-bio-field"><label>Hair</label><input type="text" name="sd:details.hair" value="{{_bio.hair}}" /></div>
-        <div class="sdrn-bio-field"><label>Weight</label><input type="text" name="sd:details.weight" value="{{_bio.weight}}" /></div>
-        <div class="sdrn-bio-field"><label>Gender</label><input type="text" name="sd:details.gender" value="{{_bio.gender}}" /></div>
-        <div class="sdrn-bio-field"><label>Skin</label><input type="text" name="sd:details.skin" value="{{_bio.skin}}" /></div>
-        <div class="sdrn-bio-field"><label>Age</label><input type="text" name="sd:details.age" value="{{_bio.age}}" /></div>
-        <div class="sdrn-bio-field"><label>Background</label><input type="text" name="sd:details.background" value="{{_background}}" /></div>
-        <div class="sdrn-bio-field"><label>Level</label><input type="number" name="sd:details.level" value="{{_level}}" min="1" max="20" /></div>
+      <div class="srdn-bio-grid">
+        <div class="srdn-bio-field"><label>Alignment</label><input type="text" name="sd:details.alignment" value="{{_bio.alignment}}" /></div>
+        <div class="srdn-bio-field"><label>Eyes</label><input type="text" name="sd:details.eyes" value="{{_bio.eyes}}" /></div>
+        <div class="srdn-bio-field"><label>Height</label><input type="text" name="sd:details.height" value="{{_bio.height}}" /></div>
+        <div class="srdn-bio-field"><label>Faith</label><input type="text" name="sd:details.deity" value="{{_bio.faith}}" /></div>
+        <div class="srdn-bio-field"><label>Hair</label><input type="text" name="sd:details.hair" value="{{_bio.hair}}" /></div>
+        <div class="srdn-bio-field"><label>Weight</label><input type="text" name="sd:details.weight" value="{{_bio.weight}}" /></div>
+        <div class="srdn-bio-field"><label>Gender</label><input type="text" name="sd:details.gender" value="{{_bio.gender}}" /></div>
+        <div class="srdn-bio-field"><label>Skin</label><input type="text" name="sd:details.skin" value="{{_bio.skin}}" /></div>
+        <div class="srdn-bio-field"><label>Age</label><input type="text" name="sd:details.age" value="{{_bio.age}}" /></div>
+        <div class="srdn-bio-field"><label>Background</label><input type="text" name="sd:details.background" value="{{_background}}" /></div>
+        <div class="srdn-bio-field"><label>Level</label><input type="number" name="sd:details.level" value="{{_level}}" min="1" max="20" /></div>
       </div>
 
-      <div class="sdrn-bio-pair">
-        <div class="sdrn-box"><div class="sdrn-box-title"><i class="fas fa-flag"></i> Ideals</div><textarea name="sd:details.ideals" rows="4">{{_bio.ideals}}</textarea></div>
-        <div class="sdrn-box"><div class="sdrn-box-title"><i class="fas fa-masks-theater"></i> Personality Traits</div><textarea name="sd:details.personalityTraits" rows="4">{{_bio.personalityTraits}}</textarea></div>
+      <div class="srdn-bio-pair">
+        <div class="srdn-box"><div class="srdn-box-title"><i class="fas fa-flag"></i> Ideals</div><textarea name="sd:details.ideals" rows="4">{{_bio.ideals}}</textarea></div>
+        <div class="srdn-box"><div class="srdn-box-title"><i class="fas fa-masks-theater"></i> Personality Traits</div><textarea name="sd:details.personalityTraits" rows="4">{{_bio.personalityTraits}}</textarea></div>
       </div>
-      <div class="sdrn-bio-pair">
-        <div class="sdrn-box"><div class="sdrn-box-title"><i class="fas fa-link"></i> Bonds</div><textarea name="sd:details.bonds" rows="4">{{_bio.bonds}}</textarea></div>
-        <div class="sdrn-box"><div class="sdrn-box-title"><i class="fas fa-user"></i> Appearance</div><textarea name="sd:details.appearance" rows="4">{{_bio.appearance}}</textarea></div>
+      <div class="srdn-bio-pair">
+        <div class="srdn-box"><div class="srdn-box-title"><i class="fas fa-link"></i> Bonds</div><textarea name="sd:details.bonds" rows="4">{{_bio.bonds}}</textarea></div>
+        <div class="srdn-box"><div class="srdn-box-title"><i class="fas fa-user"></i> Appearance</div><textarea name="sd:details.appearance" rows="4">{{_bio.appearance}}</textarea></div>
       </div>
-      <div class="sdrn-bio-pair">
-        <div class="sdrn-box"><div class="sdrn-box-title"><i class="fas fa-heart-crack"></i> Flaws</div><textarea name="sd:details.flaws" rows="4">{{_bio.flaws}}</textarea></div>
-        <div class="sdrn-box"></div>
+      <div class="srdn-bio-pair">
+        <div class="srdn-box"><div class="srdn-box-title"><i class="fas fa-heart-crack"></i> Flaws</div><textarea name="sd:details.flaws" rows="4">{{_bio.flaws}}</textarea></div>
+        <div class="srdn-box"></div>
       </div>
 
-      <div class="sdrn-box">
-        <div class="sdrn-box-title"><i class="fas fa-shield-halved"></i> Damage Resistances</div>
+      <div class="srdn-box">
+        <div class="srdn-box-title"><i class="fas fa-shield-halved"></i> Damage Resistances</div>
         {{#each _damageTraits}}
-        <div class="sdrn-box-title" style="margin-top:8px;font-size:0.8em">{{label}}</div>
-        <div class="sdrn-tag-list">
+        <div class="srdn-box-title" style="margin-top:8px;font-size:0.8em">{{label}}</div>
+        <div class="srdn-tag-list">
           {{#each types}}
-          <button type="button" class="sdrn-tag sdrn-tag-toggle {{#if active}}active{{/if}}" data-action="toggle-damage-trait" data-cat="{{../cat}}" data-type="{{type}}">{{label}}</button>
+          <button type="button" class="srdn-tag srdn-tag-toggle {{#if active}}active{{/if}}" data-action="toggle-damage-trait" data-cat="{{../cat}}" data-type="{{type}}">{{label}}</button>
           {{/each}}
         </div>
         {{/each}}
       </div>
 
-      <div class="sdrn-box">
-        <div class="sdrn-box-title"><i class="fas fa-feather"></i> Biography</div>
+      <div class="srdn-box">
+        <div class="srdn-box-title"><i class="fas fa-feather"></i> Biography</div>
         <textarea name="sd:details.biography" rows="10">{{_biography}}</textarea>
       </div>
     </div>
 
-    <div data-tab-content="settings" class="sdrn-tab-panel sdrn-settings-panel" style="display:none">
-      <div class="sdrn-box">
-        <div class="sdrn-box-title"><i class="fas fa-image"></i> {{localize "SDR5E.SheetSettings.Banner"}}</div>
-        <div class="sdrn-banner-presets">
+    <div data-tab-content="settings" class="srdn-tab-panel srdn-settings-panel" style="display:none">
+      <div class="srdn-box">
+        <div class="srdn-box-title"><i class="fas fa-image"></i> {{localize "SRD5E.SheetSettings.Banner"}}</div>
+        <div class="srdn-banner-presets">
           {{#each _sheetSettings.presets}}
-          <button type="button" class="sdrn-banner-preset {{#if active}}active{{/if}}" data-action="set-banner" data-url="{{url}}" title="{{label}}" aria-label="{{label}}" aria-pressed="{{active}}" style="background-image:url('{{url}}')"></button>
+          <button type="button" class="srdn-banner-preset {{#if active}}active{{/if}}" data-action="set-banner" data-url="{{url}}" title="{{label}}" aria-label="{{label}}" aria-pressed="{{active}}" style="background-image:url('{{url}}')"></button>
           {{/each}}
         </div>
-        <div class="sdrn-settings-actions">
-          <button type="button" class="sdrn-settings-btn" data-action="pick-banner"><i class="fas fa-folder-open"></i> {{localize "SDR5E.SheetSettings.PickImage"}}</button>
-          <button type="button" class="sdrn-settings-btn" data-action="reset-banner"><i class="fas fa-rotate-left"></i> {{localize "SDR5E.SheetSettings.ResetBanner"}}</button>
+        <div class="srdn-settings-actions">
+          <button type="button" class="srdn-settings-btn" data-action="pick-banner"><i class="fas fa-folder-open"></i> {{localize "SRD5E.SheetSettings.PickImage"}}</button>
+          <button type="button" class="srdn-settings-btn" data-action="reset-banner"><i class="fas fa-rotate-left"></i> {{localize "SRD5E.SheetSettings.ResetBanner"}}</button>
         </div>
-        <label class="sdrn-settings-field"><span>{{localize "SDR5E.SheetSettings.Position"}}</span>
+        <label class="srdn-settings-field"><span>{{localize "SRD5E.SheetSettings.Position"}}</span>
           <select name="sd:sheet.bannerPosition" data-always-on>
             {{#each _sheetSettings.positions}}<option value="{{id}}" {{#if active}}selected{{/if}}>{{label}}</option>{{/each}}
           </select>
         </label>
-        <label class="sdrn-settings-field"><span>{{localize "SDR5E.SheetSettings.Shade"}}</span>
+        <label class="srdn-settings-field"><span>{{localize "SRD5E.SheetSettings.Shade"}}</span>
           <input type="range" min="0" max="100" step="5" name="sd:sheet.bannerShade" value="{{_sheetSettings.bannerShade}}" data-always-on />
         </label>
-        <div class="sdrn-settings-field"><span>{{localize "SDR5E.SheetSettings.Tint"}}</span>
-          <span class="sdrn-settings-inline">
-            <input type="color" name="sd:sheet.bannerTint" value="{{#if _sheetSettings.bannerTint}}{{_sheetSettings.bannerTint}}{{else}}#8b1515{{/if}}" aria-label="{{localize 'SDR5E.SheetSettings.Tint'}}" data-always-on />
-            {{#if _sheetSettings.bannerTint}}<button type="button" class="sdrn-settings-btn" data-action="clear-banner-tint">{{localize "SDR5E.SheetSettings.NoTint"}}</button>{{else}}<em>{{localize "SDR5E.SheetSettings.NoTint"}}</em>{{/if}}
+        <div class="srdn-settings-field"><span>{{localize "SRD5E.SheetSettings.Tint"}}</span>
+          <span class="srdn-settings-inline">
+            <input type="color" name="sd:sheet.bannerTint" value="{{#if _sheetSettings.bannerTint}}{{_sheetSettings.bannerTint}}{{else}}#8b1515{{/if}}" aria-label="{{localize 'SRD5E.SheetSettings.Tint'}}" data-always-on />
+            {{#if _sheetSettings.bannerTint}}<button type="button" class="srdn-settings-btn" data-action="clear-banner-tint">{{localize "SRD5E.SheetSettings.NoTint"}}</button>{{else}}<em>{{localize "SRD5E.SheetSettings.NoTint"}}</em>{{/if}}
           </span>
         </div>
       </div>
 
-      <div class="sdrn-box">
-        <div class="sdrn-box-title"><i class="fas fa-id-card"></i> {{localize "SDR5E.SheetSettings.Sheet"}}</div>
-        <label class="sdrn-settings-field"><span>{{localize "SDR5E.SheetSettings.DefaultTab"}}</span>
+      <div class="srdn-box">
+        <div class="srdn-box-title"><i class="fas fa-id-card"></i> {{localize "SRD5E.SheetSettings.Sheet"}}</div>
+        <label class="srdn-settings-field"><span>{{localize "SRD5E.SheetSettings.DefaultTab"}}</span>
           <select name="sd:sheet.defaultTab" data-always-on>
             {{#each _sheetSettings.tabs}}<option value="{{id}}" {{#if active}}selected{{/if}}>{{label}}</option>{{/each}}
           </select>
         </label>
-        <label class="sdrn-settings-check"><input type="checkbox" name="sd:sheet.startUnlocked" {{#if _sheetSettings.startUnlocked}}checked{{/if}} data-always-on /> {{localize "SDR5E.SheetSettings.StartUnlocked"}}</label>
+        <label class="srdn-settings-check"><input type="checkbox" name="sd:sheet.startUnlocked" {{#if _sheetSettings.startUnlocked}}checked{{/if}} data-always-on /> {{localize "SRD5E.SheetSettings.StartUnlocked"}}</label>
       </div>
 
-      <div class="sdrn-box">
-        <div class="sdrn-box-title"><i class="fas fa-dice-d20"></i> {{localize "SDR5E.SheetSettings.Rolls"}}</div>
-        <label class="sdrn-settings-field"><span>{{localize "SDR5E.SheetSettings.RollMode"}}</span>
+      <div class="srdn-box">
+        <div class="srdn-box-title"><i class="fas fa-dice-d20"></i> {{localize "SRD5E.SheetSettings.Rolls"}}</div>
+        <label class="srdn-settings-field"><span>{{localize "SRD5E.SheetSettings.RollMode"}}</span>
           <select name="sd:sheet.rollMode" data-always-on>
             {{#each _sheetSettings.rollModes}}<option value="{{id}}" {{#if active}}selected{{/if}}>{{label}}</option>{{/each}}
           </select>
         </label>
-        <label class="sdrn-settings-check"><input type="checkbox" name="sd:sheet.rollSkipDialog" {{#if _sheetSettings.rollSkipDialog}}checked{{/if}} data-always-on /> {{localize "SDR5E.SheetSettings.RollSkipDialog"}}</label>
-        <p class="sdrn-settings-hint">{{localize "SDR5E.SheetSettings.RollSkipDialogHint"}}</p>
+        <label class="srdn-settings-check"><input type="checkbox" name="sd:sheet.rollSkipDialog" {{#if _sheetSettings.rollSkipDialog}}checked{{/if}} data-always-on /> {{localize "SRD5E.SheetSettings.RollSkipDialog"}}</label>
+        <p class="srdn-settings-hint">{{localize "SRD5E.SheetSettings.RollSkipDialogHint"}}</p>
       </div>
     </div>
 

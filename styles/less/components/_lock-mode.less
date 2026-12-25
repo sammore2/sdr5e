@@ -1,8 +1,8 @@
 // Lock/edit mode: in play ('Jogo') fields read as plain values; 'Edição' reveals the controls marked data-edit-only.
-.sdrn-root {
+.srdn-root {
   position: relative;
 
-  .sdrn-mode-toggle {
+  .srdn-mode-toggle {
     // In the normal flow: it takes its own row and never covers another element.
     position: static;
     margin: 0 0 8px;
@@ -41,11 +41,11 @@
     -moz-appearance: textfield;
   }
 
-  &.is-editing .sdrn-portrait-source {
+  &.is-editing .srdn-portrait-source {
     display: flex;
   }
 
-  .sdrn-portrait-source {
+  .srdn-portrait-source {
     position: absolute;
     left: 0;
     right: 0;
@@ -55,25 +55,25 @@
     background: rgba(10, 9, 8, 0.85);
   }
 
-  .sdrn-portrait-source button {
+  .srdn-portrait-source button {
     flex: 1;
     height: 24px;
     font-size: 11px;
     cursor: pointer;
   }
 
-  .sdrn-portrait-source button[aria-pressed="true"] {
+  .srdn-portrait-source button[aria-pressed="true"] {
     border-color: #b8923a;
   }
 }
 
 // In the character header the toggle sits with the rest buttons: icon only, the label stays for screen readers.
-.sdrn-root .sdrn-mode-toggle--inline {
+.srdn-root .srdn-mode-toggle--inline {
   margin: 0;
   padding: 0 8px;
 }
 
-.sdrn-root .sdrn-mode-toggle--inline .sdrn-mode-label {
+.srdn-root .srdn-mode-toggle--inline .srdn-mode-label {
   position: absolute;
   width: 1px;
   height: 1px;

@@ -1,5 +1,53 @@
 # Changelog
 
+## [1.1.0] - 2026-12-24
+
+Loot, tile tests, trap damage and the token Hit Point bar need the LoomVTT version that comes after 3.3.9. On older versions the rest of the ruleset works without them.
+
+### Added
+- Class features now work from the sheet and the chat cards, asking the player when the rule leaves a choice. Among them:
+  - Barbarian: Reckless Attack, Danger Sense, Brutal Strike, Frenzy, Relentless Rage, Persistent Rage.
+  - Bard: Bardic Inspiration on the roll card, Cutting Words, Countercharm, Peerless Skill.
+  - Cleric: Divine Spark, Turn and Sear Undead, Preserve Life, Blessed Strikes.
+  - Druid: Elemental Fury, Wild Resurgence, Archdruid.
+  - Fighter: Second Wind, Action Surge, Tactical Mind, Tactical Master, Indomitable, Studied Attacks, Survivor, wider critical range for the Champion.
+  - Monk: Flurry of Blows, Patient Defense, Step of the Wind, Deflect Attacks, Slow Fall, Stunning Strike, Empowered Strikes, Evasion, Uncanny Metabolism, Superior Defense.
+  - Paladin: Lay on Hands, Restoring Touch, Aura of Protection, Sacred Weapon, Abjure Foes.
+  - Ranger: Tireless, Precise Hunter, Feral Senses.
+  - Rogue: Sneak Attack, Cunning Strike, Cunning Action, Steady Aim, Uncanny Dodge, Evasion, Stroke of Luck.
+  - Sorcerer: Font of Magic, Metamagic, Innate Sorcery, Sorcerous Restoration.
+  - Warlock: Magical Cunning, Eldritch Master, Dark One's Own Luck.
+  - Wizard: Potent Cantrip, Overchannel.
+- Species: Dragonborn Breath Weapon, Dwarf Stonecunning, Orc Adrenaline Rush, Goliath Powerful Build and Aasimar Healing Hands.
+- Extra Attack and reactions are counted per turn.
+- Magic items apply their bonuses. Magic weapons are made from an ordinary weapon you pick, with their extra damage, and items that let you choose a resistance ask for it.
+- Spells with several rays or darts (Scorching Ray, Eldritch Blast, Magic Missile) spread them over the marked targets.
+- Creature actions can be used from the NPC sheet, with a Recharge roll.
+- Loot: chests and fallen creatures use the ruleset's items and coins, and locks open with a roll to pick or force them.
+- Subclass features and always-prepared spells are granted for addon subclasses.
+
+### Changed
+- The ruleset is now called SRD5E everywhere, and the repository moved to sammore2/srd5e.
+- Group sheet: a list of the items the group holds in common. Loot can be sent to the group from the loot window, and each item given to a member from the sheet.
+- Pushes move the token on square-grid maps: the Push weapon mastery (5 or 10 feet), Shove and the Barbarian's Forceful Blow. The token stops before a wall, another creature or the map edge.
+- Circle of the Land Druids can cast one Circle Spell without a slot per Long Rest with Natural Recovery.
+- Active tiles can ask for a saving throw, a skill, an ability check or a passive score, rolled with the character's own numbers.
+
+### Fixed
+- Spells with an effect (Bless, Aid, Haste) now reach every marked target up to the slot's limit; before, the effect always went to the caster. Effects that need a failed save (Hold Person, Bane) are applied from a button on the cast card.
+- Effects of a concentration spell leave every target when the caster's Concentration ends.
+- Aid raises current Hit Points too, also on monsters. Delayed Blast Fireball adds 1d6 at the end of each of the caster's turns.
+- Upcasting: Aid, False Life and Magic Weapon now follow the slot level; the cast card shows extra targets and other gains of a higher slot.
+- Spells: Spiritual Weapon, Flame Blade, Arcane Sword and Conjure Fey add the spellcasting modifier to their damage, and Spiritual Weapon rolls its damage again.
+- Short Rest: a Circle of the Land Druid can now recover spell slots with Natural Recovery.
+- Sorcerers of level 2 and higher now get their Sorcery Points on the sheet without setting them up by hand.
+- Group rest: each member is now asked about Hit Dice, slot recovery, Sorcery Points and spell or weapon changes, as on their own sheet.
+- Weapon Mastery: the Club counts as a Light weapon, so it can lead into a Nick attack.
+- Map tiles: damage and healing from a trap change the real Hit Points and follow the rules for temporary Hit Points, resistances and Concentration.
+- Tokens: the Hit Point bar follows damage, healing and rests, and loot knows when a monster is down.
+- Roll cards: the "target succeeded on save" and knock out boxes can be checked again.
+- Roll cards: buttons line up side by side with the same size. "Apply falling damage" no longer shows on attacks.
+
 ## [1.0.1] - 2026-12-19
 
 ### Fixed
@@ -14,8 +62,8 @@
 
 ### Fixed
 - Character sheet: dropping an item from the compendium now adds it through the actor's embedded item route, keeping it out of the global Items sidebar.
-- Character sheet: addon tabs are mounted before the SDR5E tab bar is moved, so Loom Achievement tabs join the sheet navigation.
-- Compendiums: descriptions longer than 1,000 characters across classes, equipment, features, magic items, races, spells, and subclasses are summarized; the complete text is kept in the SDR5E Journal and linked from each entry.
+- Character sheet: addon tabs are mounted before the SRD5E tab bar is moved, so Loom Achievement tabs join the sheet navigation.
+- Compendiums: descriptions longer than 1,000 characters across classes, equipment, features, magic items, races, spells, and subclasses are summarized; the complete text is kept in the SRD5E Journal and linked from each entry.
 
 
 All notable changes to this project are documented here.

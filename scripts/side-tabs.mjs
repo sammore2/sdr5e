@@ -29,7 +29,7 @@ function removeDock(sheet) {
 // because they no longer bubble through the window.
 export function attachSideTabs(sheet, onClick) {
   const win = sheet.element;
-  const nav = win?.querySelector('.sdrn-side-tabs');
+  const nav = win?.querySelector('.srdn-side-tabs');
   // A second render pass finds no fresh nav inside the window: the one from the first pass is already floating.
   if (!nav) return;
   // Re-render: the buttons are static, so keep the dock on screen and drop the fresh copy; swapping it made it flicker.

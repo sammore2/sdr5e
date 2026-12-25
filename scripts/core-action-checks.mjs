@@ -39,10 +39,10 @@ export function coreActionActivityView(skills = {}, localize = (key) => key) {
     const firstAvailable = allOptions.find((option) => option.available);
     return {
       action,
-      label: localize(`SDR5E.CoreActions.${action}`),
-      contextLabel: ['search', 'study'].includes(action) ? localize('SDR5E.CoreActions.ContextLabel') : '',
-      contextPlaceholder: ['search', 'study'].includes(action) ? localize('SDR5E.CoreActions.ContextPlaceholder') : '',
-      rollLabel: localize('SDR5E.CoreActions.RollCheck'),
+      label: localize(`SRD5E.CoreActions.${action}`),
+      contextLabel: ['search', 'study'].includes(action) ? localize('SRD5E.CoreActions.ContextLabel') : '',
+      contextPlaceholder: ['search', 'study'].includes(action) ? localize('SRD5E.CoreActions.ContextPlaceholder') : '',
+      rollLabel: localize('SRD5E.CoreActions.RollCheck'),
       skillOptions: allOptions.map((option) => ({ ...option, selected: option.key === firstAvailable?.key })),
       selectedSkill: firstAvailable?.key || '',
       disabled: !firstAvailable,

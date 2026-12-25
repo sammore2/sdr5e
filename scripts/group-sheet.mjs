@@ -3,16 +3,16 @@ import { getSetting, setSetting } from './settings.mjs';
 import { takeRest } from './rest.mjs';
 import { attachFormSaver, readDropPayload, actorPortrait } from './utils.mjs';
 import { fetchPreparedActor } from './prepare-data.mjs';
-import { Sdr5eCharacterSheet } from './character-sheet.mjs';
-import { Sdr5eNpcSheet } from './npc-sheet.mjs';
+import { Srd5eCharacterSheet } from './character-sheet.mjs';
+import { Srd5eNpcSheet } from './npc-sheet.mjs';
 import { groupXpAwardPreview, resolveGroupXpRecipients } from './group-xp.mjs';
 
 function groupXpText(key, values = {}) {
-  const source = window.Loom?.i18n?.localize?.(`SDR5E.GroupXP.${key}`) || `SDR5E.GroupXP.${key}`;
+  const source = window.Loom?.i18n?.localize?.(`SRD5E.GroupXP.${key}`) || `SRD5E.GroupXP.${key}`;
   return Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, String(value)), source);
 }
 
-export class Sdr5eGroupSheet extends LoomHandlebarsMixin(LoomActorSheet) {
+export class Srd5eGroupSheet extends LoomHandlebarsMixin(LoomActorSheet) {
   static DEFAULT_OPTIONS = { position: { width: 720, height: 620 } };
   static PARTS = { main: { template: '/marketplace/rulesets/srd5e/templates/group-sheet.hbs' } };
 
@@ -25,7 +25,7 @@ export class Sdr5eGroupSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       showFooter: false,
       resizable: true,
       allowOverflow: true,
-      classes: ['sdrn-sheet', 'sdrn-group-sheet'],
+      classes: ['srdn-sheet', 'srdn-group-sheet'],
     });
   }
 
@@ -48,7 +48,11 @@ export class Sdr5eGroupSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     await super.mount();
     attachFormSaver(this);
     this.element?.addEventListener('input', (e) => this._onChangeForm(e));
-    this.element?.addEventListener('change', (e) => this._onChangeForm(e));
+    this.element?.addEventListener('change', (e) => {
+      const give = e.target?.closest?.('[data-give-item]');
+      if (give) void this._giveItem(give.dataset.giveItem, give.value);
+      else this._onChangeForm(e);
+    });
   }
   _postRender() {
     if (typeof super._postRender === 'function') super._postRender();
@@ -104,6 +108,8 @@ export class Sdr5eGroupSheet extends LoomHandlebarsMixin(LoomActorSheet) {
       systemData: sd,
       _members: memberInfos,
       _currency: currency,
+      _items: (this.document?.items || []).map((i) => ({ id: i.id, name: i.name, img: i.imgUrl || '', quantity: Number(i.data?.quantity) || 1 })),
+      _receivers: memberInfos.filter((m) => !m.missing).map((m) => ({ id: m.id, name: m.name })),
       _description: sd.description || '',
       _isPrimary: isPrimary,
       _canAwardXP: window.Loom?.user?.isGM === true,
@@ -119,7 +125,7 @@ export class Sdr5eGroupSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     if (action === 'remove-member') { void this._removeMember(id); return; }
     if (action === 'open-member') {
       api.get(`/actors/${id}`).then((a)=>{
-        const Sheet = a?.type==='character' ? Sdr5eCharacterSheet : a?.type==='npc' ? Sdr5eNpcSheet : null;
+        const Sheet = a?.type==='character' ? Srd5eCharacterSheet : a?.type==='npc' ? Srd5eNpcSheet : null;
         if(Sheet) windowManager.open(`actor-sheet-${id}`, Sheet, { actorId: id });
         else windowManager.open(`actor-sheet-${id}`, null, { actorId: id });
       });
@@ -149,11 +155,7 @@ export class Sdr5eGroupSheet extends LoomHandlebarsMixin(LoomActorSheet) {
         const actor = await api.get(`/actors/${mid}`);
         if(!actor || actor.type!=='character') continue;
         const fresh = await api.get(`/actors/${mid}`);
-        const rested = await takeRest(fresh, kind, {
-          promptPreparedSpells: kind === 'long'
-            ? (restingActor) => Sdr5eCharacterSheet.promptPreparedSpells(restingActor)
-            : undefined,
-        });
+        const rested = await takeRest(fresh, kind, Srd5eCharacterSheet.restPrompts(fresh));
         if (rested) count++;
       }catch(e){ console.warn('rest failed',e); }
     }
@@ -187,9 +189,9 @@ export class Sdr5eGroupSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     }
 
     const form = document.createElement('div');
-    form.className = 'sdrn-group-xp-form';
+    form.className = 'srdn-group-xp-form';
     const label = document.createElement('label');
-    label.className = 'sdrn-group-xp-amount-label';
+    label.className = 'srdn-group-xp-amount-label';
     label.append(document.createTextNode(groupXpText('PerCharacterLabel')));
     const input = document.createElement('input');
     input.type = 'number';
@@ -199,18 +201,18 @@ export class Sdr5eGroupSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     input.inputMode = 'numeric';
     label.append(input);
     const summary = document.createElement('p');
-    summary.className = 'sdrn-group-xp-preview';
+    summary.className = 'srdn-group-xp-preview';
     const chooseSpecific = document.createElement('input');
     chooseSpecific.type = 'checkbox';
     const modeLabel = document.createElement('label');
-    modeLabel.className = 'sdrn-group-xp-mode';
+    modeLabel.className = 'srdn-group-xp-mode';
     modeLabel.append(chooseSpecific, document.createTextNode(groupXpText('ChooseRecipients')));
     const recipientList = document.createElement('div');
-    recipientList.className = 'sdrn-group-xp-recipients';
+    recipientList.className = 'srdn-group-xp-recipients';
     recipientList.hidden = true;
     for (const member of memberActors) {
       const row = document.createElement('label');
-      row.className = 'sdrn-group-xp-recipient';
+      row.className = 'srdn-group-xp-recipient';
       const checkbox = document.createElement('input');
       checkbox.type = 'checkbox';
       checkbox.value = member.id;
@@ -353,7 +355,7 @@ export class Sdr5eGroupSheet extends LoomHandlebarsMixin(LoomActorSheet) {
           rollbackFailed = true;
         }
       }
-      console.error('[SDR5E] Group XP award failed', error);
+      console.error('[SRD5E] Group XP award failed', error);
       showToast?.(groupXpText(rollbackFailed ? 'AwardPartialFailure' : 'AwardRolledBack', {
         completed: completed.length,
         count: snapshots.length,
@@ -456,6 +458,17 @@ export class Sdr5eGroupSheet extends LoomHandlebarsMixin(LoomActorSheet) {
     await api.put(`/actors/${this.document.id}`, { systemData: { ...sd, currency: vault } });
     const coinDetails = `PP ${perPp}, GP ${perGp}, EP ${perEp}, SP ${perSp}, CP ${perCp} each`;
     await window.Loom.chat.post({ content:`Award treasure: ${coinDetails}`, flags:{ srd5e:{ name:`${this.document.name} — Award treasure`, description:`<div>Each of ${n} characters receives ${coinDetails}. Coin remainder in vault.</div>` } } });
+    await this._reloadDocument();
+  }
+
+  /** Out of the group's bag, to a member. The server checks who may take it. */
+  async _giveItem(itemId, actorId) {
+    if (!itemId || !actorId) return;
+    try {
+      await api.post(`/loots/group/${this.document.id}/give`, { itemId, actorId });
+    } catch {
+      showToast?.(window.Loom?.i18n?.localize?.('SRD5E.Loot.GiveFailed') || 'The item could not be given', 'error');
+    }
     await this._reloadDocument();
   }
 

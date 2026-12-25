@@ -3,15 +3,15 @@
   "engineVersion": ">=0.1.0",
   "type": "ruleset",
   "name": "srd5e",
-  "title": "SDR5E (Modern SRD)",
-  "version": "1.0.1",
+  "title": "SRD5E (Modern SRD)",
+  "version": "1.1.0",
   "author": "Rob Sammore",
   "license": "MIT AND CC-BY-4.0",
   "description": "Independent free ruleset for LoomVTT. Code is licensed under MIT; SRD-derived content is licensed under CC-BY-4.0.",
-  "repository": "https://github.com/sammore2/sdr5e",
-  "bugs": "https://github.com/sammore2/sdr5e/issues",
-  "manifest": "https://github.com/sammore2/sdr5e/releases/latest/download/ruleset.json",
-  "download": "https://github.com/sammore2/sdr5e/releases/latest/download/srd5e.zip",
+  "repository": "https://github.com/sammore2/srd5e",
+  "bugs": "https://github.com/sammore2/srd5e/issues",
+  "manifest": "https://github.com/sammore2/srd5e/releases/latest/download/ruleset.json",
+  "download": "https://github.com/sammore2/srd5e/releases/latest/download/srd5e.zip",
   "active": true,
   "backgroundUrl": "/marketplace/rulesets/srd5e/assets/ui/system-banner.png",
   "client": "srd5e.mjs",
@@ -163,5 +163,26 @@
     "vehicle",
     "encounter"
   ],
+  "loot": {
+    "itemTypes": ["weapon", "armor", "item", "consumable", "tool", "loot", "container"],
+    "coins": [
+      { "id": "pp", "label": "SRD5E.Shop.CoinPp", "value": 1000 },
+      { "id": "gp", "label": "SRD5E.Shop.CoinGp", "value": 100 },
+      { "id": "ep", "label": "SRD5E.Shop.CoinEp", "value": 50, "change": false },
+      { "id": "sp", "label": "SRD5E.Shop.CoinSp", "value": 10 },
+      { "id": "cp", "label": "SRD5E.Shop.CoinCp", "value": 1 }
+    ],
+    "coinPath": { "character": "details.{coin}.value", "*": "currency.{coin}" },
+    "deathTypes": ["npc"],
+    "partyTypes": ["character"],
+    "group": { "type": "group", "members": "members" },
+    "hpPath": "resources.health.value",
+    "quantityPath": "quantity",
+    "resetOnTake": { "equipped": false, "attuned": false },
+    "checks": [
+      { "id": "pick", "label": "SRD5E.Loot.Pick" },
+      { "id": "force", "label": "SRD5E.Loot.Force" }
+    ]
+  },
   "starterOutfit": "peasant"
 }

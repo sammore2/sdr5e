@@ -1,13 +1,14 @@
 {
   "name": "srd5e",
-  "version": "1.0.1",
-  "description": "SDR5E — D20 fantasy ruleset for LoomVTT built on SRD mechanics (CC-BY-4.0)",
+  "version": "1.1.0",
+  "description": "SRD5E — D20 fantasy ruleset for LoomVTT built on SRD mechanics (CC-BY-4.0)",
   "scripts": {
     "verify": "node scripts/verify.mjs",
     "test": "node --test",
     "check": "npm test && npm run verify",
     "packs:export": "node scripts/pack-sources.mjs export",
     "packs:build": "node scripts/pack-sources.mjs build",
+    "inventory:mechanics": "node scripts/mechanics-inventory.mjs",
     "css": "gulp css",
     "css:watch": "gulp cssWatch"
   },
@@ -30,12 +31,12 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/sammore2/sdr5e"
+    "url": "https://github.com/sammore2/srd5e"
   },
   "bugs": {
-    "url": "https://github.com/sammore2/sdr5e/issues"
+    "url": "https://github.com/sammore2/srd5e/issues"
   },
-  "homepage": "https://github.com/sammore2/sdr5e#readme",
+  "homepage": "https://github.com/sammore2/srd5e#readme",
   "devDependencies": {
     "@babel/core": "^7.29.0",
     "@babel/eslint-parser": "^7.28.6",

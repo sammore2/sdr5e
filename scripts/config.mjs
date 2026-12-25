@@ -1,5 +1,5 @@
 // ══════════════════════════════════════════════════════════════════════════
-// SDR5E — scripts/config.mjs
+// SRD5E — scripts/config.mjs
 // Component Version: 0.1.0
 // Shared constants: skill/ability tables, labels, item-type maps.
 // Pure data, no imports — every other module depends on this one.

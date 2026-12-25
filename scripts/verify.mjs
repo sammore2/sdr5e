@@ -61,9 +61,9 @@ for (const language of manifest.languages) {
 problems.push(...await verifyPackSources());
 
 if (problems.length) {
-  console.error(`SDR5E verification failed (${problems.length} issue${problems.length === 1 ? '' : 's'}):`);
+  console.error(`SRD5E verification failed (${problems.length} issue${problems.length === 1 ? '' : 's'}):`);
   for (const problem of problems) console.error(`- ${problem}`);
   process.exitCode = 1;
 } else {
-  console.log(`SDR5E verification passed: ${runtimeFiles.length} JavaScript entry points, ${refs.length} manifest references, ${manifest.compendiums.length} compendiums, and ${manifest.languages.length} language files.`);
+  console.log(`SRD5E verification passed: ${runtimeFiles.length} JavaScript entry points, ${refs.length} manifest references, ${manifest.compendiums.length} compendiums, and ${manifest.languages.length} language files.`);
 }

@@ -1,4 +1,4 @@
-# SDR5E
+# SRD5E
 
 Contexto completo: .agents/AGENTS.md
 

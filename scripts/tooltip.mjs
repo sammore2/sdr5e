@@ -14,7 +14,7 @@ let activeTarget = null;
 function ensureCard() {
   if (card) return card;
   card = document.createElement('div');
-  card.className = 'sdrn-tooltip';
+  card.className = 'srdn-tooltip';
   card.setAttribute('role', 'tooltip');
   card.hidden = true;
   document.body.appendChild(card);
@@ -27,19 +27,19 @@ function fill(target) {
   const kind = target.dataset.tooltipKind || '';
   if (kind) {
     const tag = document.createElement('span');
-    tag.className = 'sdrn-tooltip-kind';
+    tag.className = 'srdn-tooltip-kind';
     tag.textContent = kind;
     el.appendChild(tag);
   }
   const title = document.createElement('div');
-  title.className = 'sdrn-tooltip-title';
+  title.className = 'srdn-tooltip-title';
   title.textContent = target.dataset.tooltipTitle || '';
   el.appendChild(title);
   const body = document.createElement('div');
-  body.className = 'sdrn-tooltip-body';
+  body.className = 'srdn-tooltip-body';
   body.textContent = target.dataset.tooltipBody || '';
   el.appendChild(body);
-  el.id = el.id || 'sdrn-tooltip-' + Math.random().toString(36).slice(2, 8);
+  el.id = el.id || 'srdn-tooltip-' + Math.random().toString(36).slice(2, 8);
   target.setAttribute('aria-describedby', el.id);
 }
 

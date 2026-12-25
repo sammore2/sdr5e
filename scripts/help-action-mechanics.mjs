@@ -60,11 +60,11 @@ export function helpActionView(systemData = {}, value = [], localize = (key) => 
   const records = normalizeHelpRecords(value).map((record, index) => ({
     ...record,
     index,
-    modeLabel: localize(record.mode === 'ability' ? 'SDR5E.HelpAction.AbilityMode' : 'SDR5E.HelpAction.AttackMode'),
+    modeLabel: localize(record.mode === 'ability' ? 'SRD5E.HelpAction.AbilityMode' : 'SRD5E.HelpAction.AttackMode'),
     proficiencyLabel: record.mode === 'ability'
       ? helpProficiencyOptions(systemData, localize).find((option) => option.kind === record.proficiencyKind && option.key === record.proficiencyKey)?.label || record.proficiencyKey
       : '',
-    description: localize(record.mode === 'ability' ? 'SDR5E.HelpAction.AbilityRecord' : 'SDR5E.HelpAction.AttackRecord')
+    description: localize(record.mode === 'ability' ? 'SRD5E.HelpAction.AbilityRecord' : 'SRD5E.HelpAction.AttackRecord')
       .replace('{ally}', record.allyName)
       .replace('{enemy}', record.enemyName || '')
       .replace('{proficiency}', record.mode === 'ability'
@@ -79,24 +79,24 @@ export function helpActionView(systemData = {}, value = [], localize = (key) => 
     records,
     proficiencies,
     hasProficiencies: proficiencies.length > 0,
-    title: localize('SDR5E.HelpAction.Title'),
-    note: localize('SDR5E.HelpAction.Note'),
-    abilityMode: localize('SDR5E.HelpAction.AbilityMode'),
-    attackMode: localize('SDR5E.HelpAction.AttackMode'),
-    allyLabel: localize('SDR5E.HelpAction.Ally'),
-    enemyLabel: localize('SDR5E.HelpAction.Enemy'),
-    proficiencyLabel: localize('SDR5E.HelpAction.Proficiency'),
-    recordLabel: localize('SDR5E.HelpAction.Record'),
-    clearLabel: localize('SDR5E.HelpAction.Clear'),
-    removeLabel: localize('SDR5E.HelpAction.Remove'),
-    abilityHint: localize('SDR5E.HelpAction.AbilityHint'),
-    attackHint: localize('SDR5E.HelpAction.AttackHint'),
-    invalidTarget: localize('SDR5E.HelpAction.InvalidTarget'),
-    unavailableProficiency: localize('SDR5E.HelpAction.UnavailableProficiency'),
-    saveFailed: localize('SDR5E.HelpAction.SaveFailed'),
+    title: localize('SRD5E.HelpAction.Title'),
+    note: localize('SRD5E.HelpAction.Note'),
+    abilityMode: localize('SRD5E.HelpAction.AbilityMode'),
+    attackMode: localize('SRD5E.HelpAction.AttackMode'),
+    allyLabel: localize('SRD5E.HelpAction.Ally'),
+    enemyLabel: localize('SRD5E.HelpAction.Enemy'),
+    proficiencyLabel: localize('SRD5E.HelpAction.Proficiency'),
+    recordLabel: localize('SRD5E.HelpAction.Record'),
+    clearLabel: localize('SRD5E.HelpAction.Clear'),
+    removeLabel: localize('SRD5E.HelpAction.Remove'),
+    abilityHint: localize('SRD5E.HelpAction.AbilityHint'),
+    attackHint: localize('SRD5E.HelpAction.AttackHint'),
+    invalidTarget: localize('SRD5E.HelpAction.InvalidTarget'),
+    unavailableProficiency: localize('SRD5E.HelpAction.UnavailableProficiency'),
+    saveFailed: localize('SRD5E.HelpAction.SaveFailed'),
     modeOptions: [
-      { key: 'skill', label: localize('SDR5E.HelpAction.Skill') },
-      { key: 'tool', label: localize('SDR5E.HelpAction.Tool') },
+      { key: 'skill', label: localize('SRD5E.HelpAction.Skill') },
+      { key: 'tool', label: localize('SRD5E.HelpAction.Tool') },
     ],
   };
 }

@@ -41,6 +41,21 @@ export function hasBarbarianFastMovement(items = []) {
   });
 }
 
+/** Unarmored Movement scales with Monk class level, including multiclass characters. */
+export function monkUnarmoredMovementBonus(items = []) {
+  let level = 0;
+  for (const item of items || []) {
+    const data = item.system || item.data || {};
+    if (item.type === 'armor' && data.equipped === true) return 0;
+    if (item.type === 'class' && data.classIdentifier === 'monk') {
+      level = Math.max(level, Number(data.levels) || 0);
+    }
+  }
+  if (level < 2) return 0;
+  const extraTiers = [6, 10, 14, 18].filter((tier) => level >= tier).length;
+  return feetToMeters(10 + 5 * extraTiers);
+}
+
 export const MOVEMENT_LEDGER_MODES = Object.freeze(['walk', 'climb', 'crawl', 'swim', 'fly', 'burrow']);
 
 export function normalizeMovementLedger(value = {}) {
@@ -151,39 +166,39 @@ export function movementLedgerView(value, speeds, localize = (key) => key) {
     segments: evaluated.segments.map((segment, index) => ({
       ...segment,
       index,
-      modeLabel: localize(`SDR5E.MovementLedger.Mode.${segment.mode}`),
+      modeLabel: localize(`SRD5E.MovementLedger.Mode.${segment.mode}`),
       distanceText: `${segment.distance} m`,
       costText: `${segment.cost} m`,
     })),
     dashBonuses: evaluated.dashBonuses.map((bonus, index) => ({
       ...bonus,
       index,
-      modeLabel: localize(`SDR5E.MovementLedger.Mode.${bonus.mode}`),
+      modeLabel: localize(`SRD5E.MovementLedger.Mode.${bonus.mode}`),
       amountText: `${bonus.amount} m`,
     })),
-    title: localize('SDR5E.MovementLedger.Title'),
-    castSelect: localize('SDR5E.MovementLedger.CastSelect'),
-    castUnavailable: localize('SDR5E.MovementLedger.CastUnavailable'),
-    slowPenalty: localize('SDR5E.MovementLedger.SlowPenalty'),
-    note: localize('SDR5E.MovementLedger.Note'),
-    distanceLabel: localize('SDR5E.MovementLedger.Distance'),
-    modeFieldLabel: localize('SDR5E.MovementLedger.ModeLabel'),
-    difficultLabel: localize('SDR5E.MovementLedger.DifficultTerrain'),
-    addLabel: localize('SDR5E.MovementLedger.Add'),
-    resetLabel: localize('SDR5E.MovementLedger.Reset'),
-    spentLabel: localize('SDR5E.MovementLedger.Spent'),
-    remainingLabel: localize('SDR5E.MovementLedger.Remaining'),
-    removeLabel: localize('SDR5E.MovementLedger.Remove'),
-    dashLabel: localize('SDR5E.MovementLedger.Dash'),
-    addDashLabel: localize('SDR5E.MovementLedger.AddDash'),
-    dashBonusLabel: localize('SDR5E.MovementLedger.DashBonus'),
-    dashActionNote: localize('SDR5E.MovementLedger.DashActionNote'),
-    removeDashLabel: localize('SDR5E.MovementLedger.RemoveDash'),
-    meterUnit: localize('SDR5E.MovementLedger.Meters'),
-    exceededMessage: localize('SDR5E.MovementLedger.Exceeded'),
-    unavailableMessage: localize('SDR5E.MovementLedger.SpeedUnavailable'),
-    modes: MOVEMENT_LEDGER_MODES.map((key) => ({ key, label: localize(`SDR5E.MovementLedger.Mode.${key}`) })),
-    dashModes: ['walk', 'climb', 'swim', 'fly', 'burrow'].filter((key) => Number(speeds?.[key]) > 0).map((key) => ({ key, label: localize(`SDR5E.MovementLedger.Mode.${key}`) })),
+    title: localize('SRD5E.MovementLedger.Title'),
+    castSelect: localize('SRD5E.MovementLedger.CastSelect'),
+    castUnavailable: localize('SRD5E.MovementLedger.CastUnavailable'),
+    slowPenalty: localize('SRD5E.MovementLedger.SlowPenalty'),
+    note: localize('SRD5E.MovementLedger.Note'),
+    distanceLabel: localize('SRD5E.MovementLedger.Distance'),
+    modeFieldLabel: localize('SRD5E.MovementLedger.ModeLabel'),
+    difficultLabel: localize('SRD5E.MovementLedger.DifficultTerrain'),
+    addLabel: localize('SRD5E.MovementLedger.Add'),
+    resetLabel: localize('SRD5E.MovementLedger.Reset'),
+    spentLabel: localize('SRD5E.MovementLedger.Spent'),
+    remainingLabel: localize('SRD5E.MovementLedger.Remaining'),
+    removeLabel: localize('SRD5E.MovementLedger.Remove'),
+    dashLabel: localize('SRD5E.MovementLedger.Dash'),
+    addDashLabel: localize('SRD5E.MovementLedger.AddDash'),
+    dashBonusLabel: localize('SRD5E.MovementLedger.DashBonus'),
+    dashActionNote: localize('SRD5E.MovementLedger.DashActionNote'),
+    removeDashLabel: localize('SRD5E.MovementLedger.RemoveDash'),
+    meterUnit: localize('SRD5E.MovementLedger.Meters'),
+    exceededMessage: localize('SRD5E.MovementLedger.Exceeded'),
+    unavailableMessage: localize('SRD5E.MovementLedger.SpeedUnavailable'),
+    modes: MOVEMENT_LEDGER_MODES.map((key) => ({ key, label: localize(`SRD5E.MovementLedger.Mode.${key}`) })),
+    dashModes: ['walk', 'climb', 'swim', 'fly', 'burrow'].filter((key) => Number(speeds?.[key]) > 0).map((key) => ({ key, label: localize(`SRD5E.MovementLedger.Mode.${key}`) })),
     empty: evaluated.segments.length === 0,
   };
 }

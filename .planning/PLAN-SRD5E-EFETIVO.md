@@ -1,6 +1,6 @@
-# Plano de execução — SDR5E efetivo
+# Plano de execução — SRD5E efetivo
 
-A ordem segue as nove etapas de [`.dev/PLANO-SDR5E-EFETIVO.md`](../.dev/PLANO-SDR5E-EFETIVO.md). Os IDs abaixo remetem ao checklist; não são um novo cronograma inventado. Dentro de uma etapa, escolher o próximo item que esteja aberto, tenha pré-requisitos satisfeitos e possa ser validado com evidência proporcional.
+A ordem segue as nove etapas de [`.dev/PLANO-SRD5E-EFETIVO.md`](../.dev/PLANO-SRD5E-EFETIVO.md). Os IDs abaixo remetem ao checklist; não são um novo cronograma inventado. Dentro de uma etapa, escolher o próximo item que esteja aberto, tenha pré-requisitos satisfeitos e possa ser validado com evidência proporcional.
 
 | Etapa | Entrega especificada no plano | Checklist | Dependência e prova de saída |
 | --- | --- | --- | --- |

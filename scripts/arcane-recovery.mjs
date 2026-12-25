@@ -1,4 +1,10 @@
-/** Resolve the SRD Wizard Arcane Recovery choice without mutating its input. */
+/** Features that recover spell slots on a Short Rest: same budget (half the class level, round up), once per Long Rest. */
+export const SLOT_RECOVERIES = Object.freeze([
+  { classIdentifier: 'wizard', feature: 'arcane-recovery', usedFlag: 'arcaneRecoveryUsed', textKey: 'ArcaneRecovery' },
+  { classIdentifier: 'druid', feature: 'natural-recovery', usedFlag: 'naturalRecoveryUsed', textKey: 'NaturalRecovery' },
+]);
+
+/** Resolve the slot choice of Arcane Recovery (or Natural Recovery, with the Druid level) without mutating its input. */
 export function resolveArcaneRecovery({ wizardLevel, spellSlots = {}, selected = {} } = {}) {
   const level = Math.trunc(Number(wizardLevel));
   if (!Number.isInteger(level) || level < 1 || level > 20) return { valid: false, reason: 'invalid-wizard-level' };
