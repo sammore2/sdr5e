@@ -164,24 +164,72 @@
     "encounter"
   ],
   "loot": {
-    "itemTypes": ["weapon", "armor", "item", "consumable", "tool", "loot", "container"],
-    "coins": [
-      { "id": "pp", "label": "SRD5E.Shop.CoinPp", "value": 1000 },
-      { "id": "gp", "label": "SRD5E.Shop.CoinGp", "value": 100 },
-      { "id": "ep", "label": "SRD5E.Shop.CoinEp", "value": 50, "change": false },
-      { "id": "sp", "label": "SRD5E.Shop.CoinSp", "value": 10 },
-      { "id": "cp", "label": "SRD5E.Shop.CoinCp", "value": 1 }
+    "itemTypes": [
+      "weapon",
+      "armor",
+      "item",
+      "consumable",
+      "tool",
+      "loot",
+      "container"
     ],
-    "coinPath": { "character": "details.{coin}.value", "*": "currency.{coin}" },
-    "deathTypes": ["npc"],
-    "partyTypes": ["character"],
-    "group": { "type": "group", "members": "members" },
+    "coins": [
+      {
+        "id": "pp",
+        "label": "SRD5E.Shop.CoinPp",
+        "value": 1000
+      },
+      {
+        "id": "gp",
+        "label": "SRD5E.Shop.CoinGp",
+        "value": 100
+      },
+      {
+        "id": "ep",
+        "label": "SRD5E.Shop.CoinEp",
+        "value": 50,
+        "change": false
+      },
+      {
+        "id": "sp",
+        "label": "SRD5E.Shop.CoinSp",
+        "value": 10
+      },
+      {
+        "id": "cp",
+        "label": "SRD5E.Shop.CoinCp",
+        "value": 1
+      }
+    ],
+    "coinPath": {
+      "character": "details.{coin}.value",
+      "*": "currency.{coin}"
+    },
+    "deathTypes": [
+      "npc"
+    ],
+    "partyTypes": [
+      "character"
+    ],
+    "group": {
+      "type": "group",
+      "members": "members"
+    },
     "hpPath": "resources.health.value",
     "quantityPath": "quantity",
-    "resetOnTake": { "equipped": false, "attuned": false },
+    "resetOnTake": {
+      "equipped": false,
+      "attuned": false
+    },
     "checks": [
-      { "id": "pick", "label": "SRD5E.Loot.Pick" },
-      { "id": "force", "label": "SRD5E.Loot.Force" }
+      {
+        "id": "pick",
+        "label": "SRD5E.Loot.Pick"
+      },
+      {
+        "id": "force",
+        "label": "SRD5E.Loot.Force"
+      }
     ]
   },
   "starterOutfit": "peasant"
